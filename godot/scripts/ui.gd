@@ -568,19 +568,42 @@ func open_modes(tower_f: Callable) -> void:
 	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 760)
 	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n레벨업마다 마법 3개 중 하나.", true],
 		["RPG 모드", "디아블로처럼 스킬 트리(최대 20단계)와\n능력치(레벨당 2)를 직접 찍어요. 레벨 99까지.", true],
-		["묘지 모드", "넓은 한 필드에서 몰려오는 적을 버티는 뱀서식.\n맵 7개 · 캐릭터 8명.", false]]
+		["묘지 모드", "넓은 한 필드에서 몰려오는 적을 15분 버티는 뱀서식.\n저장 없이 매번 새로.", true]]
 	for m in info:
 		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 12, 14, 12)))
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v)
 		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
 		var d = hl(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
-		var md: String = "rpg" if m[0] == "RPG 모드" else "tower"
-		if m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
+		var md: String = "rpg" if m[0] == "RPG 모드" else ("grave" if m[0] == "묘지 모드" else "tower")
+		if md == "grave": v.add_child(_sbtn("맵 고르기", func(): open_grave_maps(tower_f), false))
+		elif m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
 		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
 		col.add_child(p)
 	box.add_child(col)
 	box.add_child(row([btn("돌아가기", func(): open_title(), true)]))
+	_focus_first()
+
+func open_grave_maps(back_f: Callable) -> void:
+	_no_title_grad(); _begin("grave")
+	box.add_child(h2("묘지 모드 · 맵 고르기"))
+	var rec: Dictionary = Game.grave_rec()
+	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 8); _center(col, 640)
+	for i in Game.GRAVE_MAPS.size():
+		var m: Dictionary = Game.GRAVE_MAPS[i]; var open: bool = i < int(rec.open)
+		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 10, 14, 10)))
+		var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 10); p.add_child(h)
+		var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 2); h.add_child(nv)
+		nv.add_child(label(m.name, 17, GOLD if open else MUTED, display))
+		var bt: float = float(rec.best.get(str(i), 0.0))
+		nv.add_child(label("최고 기록 %02d:%02d" % [int(bt) / 60, int(bt) % 60] if bt > 0 else "기록 없음", 12, INK if open else MUTED))
+		nv.add_child(hl(m.desc, 12, MUTED))
+		var mi: int = i
+		if open: h.add_child(_sbtn("시작", func(): main.grave_start(mi), false))
+		else: h.add_child(_sbtn("잠김", func(): main.hud.show_toast("앞 맵에서 15분을 버티면 열려요"), true))
+		col.add_child(p)
+	box.add_child(col)
+	box.add_child(row([btn("돌아가기", func(): open_modes(back_f), true)]))
 	_focus_first()
 
 var new_slot := 0
@@ -807,6 +830,12 @@ func open_gate() -> void:
 func open_end() -> void:
 	_no_title_grad(); _begin("end")
 	var G = game.G; var P = game.P; var win: bool = game.end_win
+	if G.get("grave") != null:
+		var gt: float = G.grave.t; var gmi: int = G.grave.map
+		box.add_child(h2("살아남았다!" if win else "쓰러졌습니다"))
+		box.add_child(stats([["맵", Game.GRAVE_MAPS[gmi].name], ["버틴 시간", "%02d:%02d" % [int(gt) / 60, int(gt) % 60]], ["레벨", P.lv], ["처치", G.kills]]))
+		box.add_child(row([btn("다시 도전", func(): main.grave_start(gmi)), btn("처음 화면으로", func(): main.to_title(false), true)]))
+		_focus_first(); return
 	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌습니다"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
 		var nt = label("%s 단계가 열렸어요 · 몬스터 레벨이 %d층부터 다시 시작돼요" % [game.tier_name(int(G.tier) + 1), 101 + 100 * int(G.tier)], 17, Color(D.TIERS[int(G.tier) + 1].color), display)
@@ -1511,6 +1540,10 @@ func _tab_stats(body: Control) -> void:
 	_statrow(g2, "보조 마법 대기", "-%d%%" % int(round((1 - (1 - .12 * pv.get("focus", 0)) * (1 - st.cdr)) * 100)), "(-%d%%)" % int(round(st.cdr * 100)) if st.cdr > 0 else "")
 	_statrow(g2, "받는 피해", "-%d%%" % int(round(min(.5, st.res) * 100)), "(장비)" if st.res > 0 else "")
 	_statrow(g2, "금화 획득", "+%d%%" % int(round(st.gold * 100)), "(장비)" if st.gold > 0 else "")
+	if st.get("crit", 0.0) > 0: _statrow(g2, "치명타", "%d%% · ×%.1f" % [int(round(st.crit * 100)), 1.8 + st.get("critd", 0.0)])
+	if st.get("leech", 0.0) > 0: _statrow(g2, "생명 흡수", "%.1f%%" % (st.leech * 100))
+	if st.get("mf", 0.0) > 0: _statrow(g2, "좋은 아이템", "+%d%%" % int(round(st.mf * 100)))
+	if st.get("xp", 0.0) > 0: _statrow(g2, "경험치", "+%d%%" % int(round(st.xp * 100)))
 	if P.active != null:
 		var a: Dictionary = game.attack_of(P.active)
 		if a.kind == "shot": _statrow(g2, a.name, "피해 %d~%d · 마나 %.1f" % [int(a.dmg[0]), int(a.dmg[1]), a.mana])

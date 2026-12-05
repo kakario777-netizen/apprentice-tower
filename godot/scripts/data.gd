@@ -212,6 +212,12 @@ const AFX := {
 	cast = {pre = false, n = ["재치", "신속", "질풍", "번개", "찰나"]},
 	spd = {pre = false, n = ["사슴", "표범", "바람", "유성", "순간"]},
 	cdr = {pre = false, n = ["명상", "통찰", "지혜", "현자", "시간"]},
+	crit = {pre = true, n = ["매서운", "치명적인", "급소의", "처형자의", "사신의"]},
+	critd = {pre = true, n = ["잔인한", "무자비한", "참혹한", "도살자의", "종말의"]},
+	leech = {pre = false, n = ["거머리", "박쥐", "흡혈", "망자", "흡혈귀 왕"]},
+	mf = {pre = false, n = ["행운", "보물", "발견", "황금 눈", "운명"]},
+	xp = {pre = false, n = ["배움", "깨달음", "통달", "학식", "현인"]},
+	allsk = {pre = true, n = ["재능 있는", "비범한", "천재의", "대마법사의", "신성한"]},
 }
 static func is_pre(k: String) -> bool: return AFX.get(k.split(":")[0], {pre = true}).pre
 const RARENAMES := ["황혼", "망령", "폭풍", "잿빛", "월광", "심연", "서약", "유성", "파수", "은하", "핏빛", "서리", "흑요", "천둥", "고요"]
@@ -235,6 +241,14 @@ const UNIQUES := [
 	{name = "거신의 띠", lv = 1, base = "belt", mods = [["hp", 40, 70], ["res", .05, .08]]},
 	{name = "바람 걸음", lv = 25, base = "boots", mods = [["spd", .05, .07], ["cast", .05, .08]]},
 	{name = "그림자 발자국", lv = 1, base = "boots", mods = [["spd", .03, .05], ["sec:blink", 1, 1], ["res", .04, .06]]},
+	{name = "피의 서약", lv = 20, base = "ring", mods = [["leech", .04, .06], ["crit", .04, .06], ["hp", 15, 25]]},
+	{name = "행운의 동전 목걸이", lv = 15, base = "amulet", mods = [["mf", .3, .5], ["gold", .3, .5], ["xp", .05, .08]]},
+	{name = "만물의 열쇠", lv = 60, base = "amulet", mods = [["allsk", 1, 1], ["mp", 25, 40], ["cast", .06, .1]]},
+	{name = "학살자의 완드", lv = 40, base = "wand", mods = [["crit", .08, .12], ["critd", .4, .6], ["dmg", .1, .15]]},
+	{name = "흡혈귀의 손", lv = 30, base = "gloves", mods = [["leech", .05, .08], ["cast", .06, .1], ["crit", .03, .05]]},
+	{name = "보물 사냥꾼의 장화", lv = 10, base = "boots", mods = [["spd", .03, .05], ["mf", .25, .4], ["gold", .2, .3]]},
+	{name = "현자의 로브", lv = 50, base = "robe", mods = [["allsk", 1, 1], ["xp", .06, .1], ["res", .06, .1]]},
+	{name = "무한의 고리", lv = 70, base = "ring", mods = [["allsk", 1, 1], ["crit", .05, .07], ["leech", .03, .05]]},
 ]
 # 세트: 같은 세트를 여러 개 끼면 추가 효과(초록색)
 const SETS := {
@@ -272,7 +286,7 @@ static func eff_mods(it) -> Array:
 	var out: Array = []
 	for m in it.mods:
 		var k: String = m.k; var v = m.v
-		if is_skill(k): v = int(v) + e
+		if is_skill(k) or k == "allsk": v = int(v) + (e if is_skill(k) else 0)
 		elif k == "hp" or k == "mp": v = int(round(float(v) * (1 + .2 * e)))
 		elif k == "spd": v = snappedf(float(v) * (1 + .05 * e), .01)   # 이동 속도는 강화해도 조금만
 		else: v = snappedf(float(v) * (1 + .2 * e), .01)
@@ -314,6 +328,12 @@ static func mod_text(m: Dictionary) -> String:
 		"res": return "받는 피해 -%d%%" % pct
 		"spd": return "이동 속도 +%d%%" % pct
 		"gold": return "금화 획득 +%d%%" % pct
+		"crit": return "치명타 확률 +%d%%" % pct
+		"critd": return "치명타 피해 +%d%%" % pct
+		"leech": return "피해의 %d%% 생명 흡수" % pct
+		"mf": return "좋은 아이템 확률 +%d%%" % pct
+		"xp": return "경험치 +%d%%" % pct
+		"allsk": return "모든 주 마법 +%d" % int(v)
 	return t
 
 const TALK := {

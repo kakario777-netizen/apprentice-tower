@@ -340,7 +340,11 @@ class HudDraw extends Control:
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
 		if int(G.get("tier", 0)) > 0: wh = "%s %s" % [game.tier_name(), wh]
+		if G.get("grave") != null:
+			var gt: float = G.grave.t
+			wh = "%s · %02d:%02d / 15:00 · 처치 %d" % [game.GRAVE_MAPS[G.grave.map].name, int(gt) / 60, int(gt) % 60, G.kills]
 		var info = "%s · %s · 금화 %d%s" % [wh, game.act_name(), G.gold, " · 샌드박스" if G.sb != null else ""]
+		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
 		text(Vector2(cx, Tp + 34), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
 		# 미니맵 표시

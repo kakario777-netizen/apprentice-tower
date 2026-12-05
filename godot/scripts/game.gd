@@ -82,7 +82,7 @@ func has_el(el: String) -> bool:
 func recalc() -> void:
 	if P.get("mode", "tower") == "rpg": rpg_sync()
 	var pv: Dictionary = P["pass"]
-	var st = {hp = 0.0, mp = 0.0, regen = 0.0, dmg = 0.0, cast = 0.0, cdr = 0.0, res = 0.0, spd = 0.0, gold = 0.0}
+	var st = {hp = 0.0, mp = 0.0, regen = 0.0, dmg = 0.0, cast = 0.0, cdr = 0.0, res = 0.0, spd = 0.0, gold = 0.0, crit = 0.0, critd = 0.0, leech = 0.0, mf = 0.0, xp = 0.0, allsk = 0.0}
 	var bp = {}; var bs = {}; var bc = {}
 	var all: Array = []; var sets = {}
 	for k in D.SLOTS:
@@ -107,6 +107,8 @@ func recalc() -> void:
 	if P.get("mode", "tower") == "rpg":
 		var sa: Dictionary = P.stat
 		st.dmg += .015 * sa.int; st.hp += 4 * sa.vit; st.mp += 3 * sa.ene; st.regen += .03 * sa.ene; st.cast += .008 * sa.dex; st.spd += .003 * sa.dex
+	if st.allsk > 0:
+		for el in D.PRIM_ORDER: bp[el] = bp.get(el, 0) + int(st.allsk)
 	P.st = st; P.bonus = {prim = bp, sub = bs, sec = bc}
 	var fus: Array = Array(String(P.fusion).split("+")) if P.fusion != null else []
 	P.ep = {}
@@ -304,6 +306,8 @@ func active_list() -> Array:
 func enter_tower(from := 0) -> void:
 	if active_list().is_empty():
 		set_state("first"); return
+	if G.get("grave") != null:
+		ui.emit("buttons"); set_state("play"); G.banner = {text = GRAVE_MAPS[G.grave.map].name, t = 2.6}; return
 	G.townRet = null
 	G.floor = from if from > 0 else (G.resume if G.resume else 1)
 	gen_floor(); ui.emit("buttons"); set_state("play"); save()
@@ -644,6 +648,11 @@ func damage_enemy(e: Dictionary, amt: float, els, silent := false) -> void:
 		# 봉인(무적) 중: 피해 없음
 		if randf() < .15: float_text(e.x, e.y - e.r, "무적", "#c9a3ff")
 		return
+	# 치명타(장비): 기본 ×1.8 + 치명타 피해 옵션
+	if not silent and P.st.get("crit", 0.0) > 0 and randf() < P.st.crit:
+		amt *= 1.8 + P.st.get("critd", 0.0)
+		if randf() < .5: float_text(e.x, e.y - e.r - 14, "치명!", "#ffcf4a")
+	if P.st.get("leech", 0.0) > 0: P.hp = min(P.maxhp, P.hp + min(amt, e.hp) * P.st.leech)
 	if e.shield > 0:
 		var a: float = min(e.shield, amt); e.shield -= a; amt -= a; e.shieldRegen = 7.0
 		if e.shield <= 0: ring(e.x, e.y, e.r, e.r + 24, .3, "#9fd0ff")
@@ -732,12 +741,13 @@ func kill_enemy(e: Dictionary) -> void:
 		G.drops.append({x = e.x + rnd(-8, 8), y = e.y + rnd(-8, 8), kind = "gold", v = max(1, int(round((300 + lvf() * 30 if e.isBoss else (ri(2, 6) + lvf()) * 4) * diff_d().reward * (1 + P.st.gold) * GOLD_RATE))), t = 0.0, vx = rnd(-90, 90), vy = rnd(-90, 90), h = 0.0, vh = rnd(70, 120), id = nid()})
 	if not e.isBoss and lvf() >= 20 and randf() < (.006 if lvf() >= 50 else .003): drop_stone(e.x, e.y, 1)
 	# 한 층을 다 돌아야 3~4개 주울까 말까
-	var ip: float = (.022 if (e.type == "demon" or e.type == "mage") else .013) * (.7 if lvf() < 5 else 1.0)
+	var ip: float = (.35 if G.get("grave") != null else 1.0) * (.022 if (e.type == "demon" or e.type == "mage") else .013) * (.7 if lvf() < 5 else 1.0) * (2.2 if P.get("mode", "tower") == "rpg" else 1.3)
 	if not e.isBoss and not e.get("elite", false) and e.xp > 1 and randf() < ip: drop_item(e.x, e.y)
 	if e.get("elite", false):
 		# 유니크 몬스터: 장비 1~2개(좋은 등급 쪽으로) + 낮은 확률로 강화석
 		drop_item(e.x - 8, e.y, roll_rarity(3.0 if lvf() >= 5 else 1.0, "magic"))
 		if lvf() >= 5 and randf() < .2: drop_item(e.x + 8, e.y, "", 2.0)
+		if P.get("mode", "tower") == "rpg": drop_item(e.x, e.y + 8, "", 1.5)
 		var ep: float = .08 if lvf() < 10 else (.3 if lvf() < 30 else .45)
 		if randf() < ep: drop_stone(e.x, e.y, 2 if (lvf() >= 40 and randf() < .2) else 1)
 	if e.get("cowq", false):
@@ -769,7 +779,9 @@ func kill_enemy(e: Dictionary) -> void:
 		elif lvf() < 30:
 			if randf() < .8: drop_stone(e.x, e.y + 10, ri(1, 2))
 		else: drop_stone(e.x, e.y + 10, ri(1, 3))
-	if e.isBoss and G.floor != D.COW and not _other_boss_alive(null): boss_cleared()
+	if e.isBoss and G.get("grave") != null:
+		G.banner = {text = "%s 처치!" % e.name, t = 2.4}
+	elif e.isBoss and G.floor != D.COW and not _other_boss_alive(null): boss_cleared()
 
 func _other_boss_alive(ex) -> bool:
 	for o in G.enemies:
@@ -1207,7 +1219,7 @@ func hurt_player(d: float) -> void:
 		P.hp = 0.0; game_over(false)
 
 func gain_xp(n: float) -> void:
-	var v = int(round(n * diff_d().reward)); P.xp += v
+	var v = int(round(n * diff_d().reward * (1 + P.st.get("xp", 0.0)))); P.xp += v
 	var up := false
 	if P.get("mode", "tower") == "rpg":
 		while P.xp >= P.next and P.lv < 99:
@@ -1307,6 +1319,81 @@ func rpg_sync() -> void:
 	for sd in D.PASSIVES:
 		var l := rpg_lv("pass", sd.id); P["pass"][sd.id] = int(ceil(l * float(sd.max) / RPG_MAX))
 
+# ================= 묘지 모드(본야드식 뱀서): 넓은 한 필드에서 15분 버티기 =================
+const GRAVE_WIN := 900.0
+const GRAVE_MAPS := [
+	{name = "버려진 묘지", desc = "기본 맵. 15분을 버티면 다음 맵이 열려요.", spd = 1.0, hp = 1.0, rate = 1.0, elite = 60.0},
+	{name = "안개 늪", desc = "몬스터가 빠르고 더 많이 몰려와요.", spd = 1.25, hp = .9, rate = 1.4, elite = 50.0},
+	{name = "저주받은 성당", desc = "몬스터가 단단하고 엘리트가 자주 나와요.", spd = 1.05, hp = 1.6, rate = 1.1, elite = 30.0},
+]
+const GRAVE_CFG := "user://grave.cfg"
+static func grave_rec() -> Dictionary:
+	var c := ConfigFile.new(); c.load(GRAVE_CFG)
+	return {open = int(c.get_value("g", "open", 1)), best = c.get_value("g", "best", {})}
+static func grave_save_rec(mi: int, t: float, win: bool) -> void:
+	var c := ConfigFile.new(); c.load(GRAVE_CFG)
+	var best: Dictionary = c.get_value("g", "best", {})
+	best[str(mi)] = max(float(best.get(str(mi), 0.0)), t); c.set_value("g", "best", best)
+	if win: c.set_value("g", "open", max(int(c.get_value("g", "open", 1)), min(GRAVE_MAPS.size(), mi + 2)))
+	c.save(GRAVE_CFG)
+
+func start_grave(mi: int) -> void:
+	no_save = true
+	G = fresh_g("norm"); P = fresh_p(); P.mode = "grave"; recalc()
+	G.grave = {map = mi, t = 0.0, sp = 2.0, el = float(GRAVE_MAPS[mi].elite), boss = [300.0, 600.0, 900.0], bi = 0, done = false}
+	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
+	randomize(); mg = MapGen.new(); mg.gen_meadow()
+	G.floor = 1; P.x = mg.start.x; P.y = mg.start.y
+	mg.build_flow(P.x, P.y); level_changed = true
+	set_state("first")
+
+func _grave_pos(dmin := 380.0, dmax := 470.0):
+	for i in 14:
+		var a := rnd(0, TAU); var d := rnd(dmin, dmax)
+		var x: float = P.x + cos(a) * d; var y: float = P.y + sin(a) * d * .8
+		if x > 40 and y > 40 and x < MapGen.MW * T - 40 and y < MapGen.MH * T - 40 and not mg.hits(x, y, 16): return Vector2(x, y)
+	return null
+
+func _grave_buff(e: Dictionary, m: Dictionary) -> void:
+	e.aggro = true; e.spd *= m.spd; e.hp *= m.hp; e.max *= m.hp
+
+func upd_grave(dt: float) -> void:
+	var gv = G.get("grave")
+	if gv == null or gv.done or G.state != "play" or active_list().is_empty(): return
+	var m: Dictionary = GRAVE_MAPS[gv.map]
+	gv.t += dt
+	G.floor = clampi(1 + int(gv.t / 12.0), 1, 99)       # 시간이 갈수록 강한 몬스터(15분이면 75층 수준)
+	var live := 0
+	for e in G.enemies:
+		if not e.dead: live += 1
+	gv.sp -= dt
+	if gv.sp <= 0:
+		gv.sp = max(.3, 1.5 - gv.t / 700.0) / m.rate
+		if live < 110:
+			for k in 1 + int(gv.t / 100.0):
+				var p = _grave_pos()
+				if p == null: break
+				var e := spawn_enemy(pick_type(), p.x, p.y); _grave_buff(e, m); e.xp = max(1, int(e.xp * .7))
+	gv.el -= dt
+	if gv.el <= 0:
+		gv.el = float(m.elite)
+		var p = _grave_pos()
+		if p != null:
+			var e := spawn_elite(pick_type(), p.x, p.y); _grave_buff(e, m)
+			G.banner = {text = e.name, t = 1.6}
+	if gv.bi < 3 and gv.t >= gv.boss[gv.bi]:
+		var p = _grave_pos(300, 360)
+		if p != null:
+			var b := spawn_floor_boss(["named", "sub", "tier"][gv.bi], p.x, p.y); _grave_buff(b, m); G.bossMax = b.max
+			G.banner = {text = "%d분 · %s 등장!" % [int(gv.boss[gv.bi] / 60), b.name], t = 3.0}; sfx.emit("roar")
+			gv.bi += 1
+	if gv.t >= GRAVE_WIN and gv.bi >= 3 and not _other_boss_alive(null):
+		gv.done = true; grave_save_rec(gv.map, gv.t, true)
+		for e in G.enemies:
+			if not e.dead: e.dead = true; smoke(e.x, e.y, 4)
+		G.banner = {text = "살아남았다!", t = 3.0}; sfx.emit("levelup")
+		get_tree().create_timer(2.5).timeout.connect(func(): game_over(true))
+
 # ================= 레벨업 선택지 =================
 func build_options() -> Array:
 	var o: Array = []
@@ -1405,6 +1492,13 @@ func roll_mod(slot: String, used: Dictionary, lvl: int, mult: float, strong: boo
 	add.call("res", 2.4 if slot == "cloak" else (1.6 if slot in ["belt", "boots"] else .6), func(): return snappedf(rnd(.03, .07) * mult, .01))
 	if slot == "boots": add.call("spd", 2.4, func(): return snappedf(rnd(.02, .04), .01))   # 이동 속도는 장화에만, 조금씩
 	add.call("gold", .8, func(): return snappedf(rnd(.1, .3) * mult, .01))
+	# 디아블로식 추가 옵션
+	add.call("crit", 1.6 if slot in ["weapon", "gloves", "ring"] else .5, func(): return snappedf(rnd(.02, .05) * mult, .01))
+	if slot in ["weapon", "gloves", "amulet"]: add.call("critd", 1.0, func(): return snappedf(rnd(.15, .3) * mult, .01))
+	if slot in ["ring", "amulet", "gloves"]: add.call("leech", 1.0, func(): return snappedf(rnd(.015, .035) * mult, .005))
+	if slot in ["ring", "amulet", "boots", "belt"]: add.call("mf", 1.2, func(): return snappedf(rnd(.08, .2) * mult, .01))
+	if slot in ["amulet", "cloak", "belt"]: add.call("xp", .7, func(): return snappedf(rnd(.02, .05) * mult, .01))
+	if strong and slot in ["amulet", "weapon"] and lvl >= 30: add.call("allsk", .25, func(): return 1)
 	if pool.is_empty(): return {}
 	var tot = 0.0
 	for o in pool: tot += o.w
@@ -1524,7 +1618,7 @@ func roll_rarity(luck := 1.0, min_rar := "normal", f_over := -1) -> String:
 	return out
 
 func drop_item(x: float, y: float, rar := "", luck := 1.0) -> Dictionary:
-	var it = make_item(rar if rar != "" else roll_rarity(luck), lvf())
+	var it = make_item(rar if rar != "" else roll_rarity(luck * (1 + P.st.get("mf", 0.0))), lvf())
 	G.drops.append({id = nid(), x = x, y = y, kind = "item", it = it, t = 0.0, vx = rnd(-80, 80), vy = rnd(-80, 80), h = 0.0, vh = rnd(100, 150)})
 	if it.rar in ["set", "unique"]: toast.emit("%s 아이템이 떨어졌다!" % D.RAR[it.rar].name)
 	return it
@@ -1749,6 +1843,7 @@ func next_floor() -> void:
 var end_win := false
 func game_over(win: bool) -> void:
 	end_win = win
+	if not win and G.get("grave") != null and not G.grave.done: grave_save_rec(G.grave.map, G.grave.t, false)
 	set_state("win" if win else "dead")
 	ui.emit("end")
 
@@ -1758,6 +1853,7 @@ func revive() -> void:
 # ================= 효과 =================
 # 층의 몬스터를 모두 잡으면 "이 층은 깨끗하다"(솔로몬킵) + 작은 보상
 func _check_clean(n: int) -> void:
+	if G.get("grave") != null: return
 	if G.floor <= 0 or G.get("cleanDone", true) or n > 0 or G.get("cowQ", 0) > 0: return
 	G.cleanDone = true
 	G.banner = {text = "이 층은 깨끗하다!", t = 2.6}
@@ -1877,6 +1973,7 @@ func update(dt: float) -> void:
 		sfx.emit("portal")
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.portal.x, ty = G.portal.y - 4, what = "portal", dur = 1.1}
 	upd_terrace_event(dt)
+	upd_grave(dt)
 	for hd in G.herds:
 		if hd.aggro: continue
 		hd.t -= dt

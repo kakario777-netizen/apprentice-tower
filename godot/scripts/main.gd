@@ -39,6 +39,7 @@ var test_floor := 0
 var test_inp = null
 var samples_dir := ""
 var rpgshot := false
+var gravetest := false
 var lvtest := false
 var fxtest := false
 var tiertest := false
@@ -81,6 +82,7 @@ func _ready() -> void:
 		elif a == "--padtest": padtest = true
 		elif a == "--movetest": movetest = true
 		elif a == "--rpgshot": rpgshot = true
+		elif a == "--gravetest": gravetest = true
 		elif a == "--bosstest": bosstest = true
 		elif a.begins_with("--seed="): seed(int(a.substr(7)))
 	add_child(game)
@@ -104,6 +106,7 @@ func _ready() -> void:
 	ui.open_title()
 	if test_floor > 0 or shot_mode != "": _test_setup()
 	if rpgshot: _run_rpgshot(); return
+	if gravetest: _run_gravetest(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -190,7 +193,11 @@ func _title_scene() -> void:
 	game.no_save = true
 	game.G = game.fresh_g("easy"); game.P = game.fresh_p(); game.recalc(); game.go_town(false); game.G.banner.t = 0
 	game.set_state("title")
+func grave_start(mi: int) -> void:
+	ui.hide_all(); game.start_grave(mi); hud.build_buttons(); autosave_t = 0.0
 func first_back() -> void:
+	if game.G.get("grave") != null:
+		to_title(false); return
 	ui.hide_all(); game.set_state("play"); game.P.y += 40
 func try_talk() -> void:
 	var n = game.near_npc()
@@ -522,6 +529,22 @@ func _run_rpgshot() -> void:
 	game.rpg_learn("sec", "nova"); hud.build_buttons(); await _frames(6)
 	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
+	get_tree().quit()
+
+func _run_gravetest() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10); grave_start(1); await _frames(4); await _snap("g0_first")
+	ui.hide_all(); game.pick_first("fire"); game.G.sb = {god = true, mana = true, nocd = true, still = false}
+	for i in 240:
+		game.P.firing = true; await get_tree().process_frame
+	await _snap("g1_play")
+	game.G.grave.t = 298.0
+	for i in 240:
+		game.P.firing = true; await get_tree().process_frame
+	await _snap("g2_boss"); print("GRAVE t=", game.G.grave.t, " floor=", game.G.floor, " enemies=", game.G.enemies.filter(func(e): return not e.dead).size(), " lv=", game.P.lv)
+	game.G.grave.t = 901.0; game.G.grave.bi = 3
+	for e in game.G.enemies: e.dead = true
+	await _frames(200); await _snap("g3_end")
 	get_tree().quit()
 
 func _run_samples() -> void:
