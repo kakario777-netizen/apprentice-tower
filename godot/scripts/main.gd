@@ -40,6 +40,7 @@ var test_inp = null
 var samples_dir := ""
 var rpgshot := false
 var gravetest := false
+var uishot := false
 var lvtest := false
 var fxtest := false
 var tiertest := false
@@ -83,6 +84,7 @@ func _ready() -> void:
 		elif a == "--movetest": movetest = true
 		elif a == "--rpgshot": rpgshot = true
 		elif a == "--gravetest": gravetest = true
+		elif a == "--uishot": uishot = true
 		elif a == "--bosstest": bosstest = true
 		elif a.begins_with("--seed="): seed(int(a.substr(7)))
 	add_child(game)
@@ -107,6 +109,7 @@ func _ready() -> void:
 	if test_floor > 0 or shot_mode != "": _test_setup()
 	if rpgshot: _run_rpgshot(); return
 	if gravetest: _run_gravetest(); return
+	if uishot: _run_uishot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -529,6 +532,19 @@ func _run_rpgshot() -> void:
 	game.rpg_learn("sec", "nova"); hud.build_buttons(); await _frames(6)
 	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
+	get_tree().quit()
+
+func _run_uishot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10); await _snap("u0_title")
+	ui.open_modes(func(): pass); await _frames(3); await _snap("u1_modes")
+	ui.open_grave_lobby(func(): pass); await _frames(3); await _snap("u2_grave")
+	ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); game.P.prim.fire = 3; game.P.active = "fire"; game.recalc(); hud.build_buttons(); await _frames(6)
+	ui.open_pause(); await _frames(3); await _snap("u3_pause")
+	ui.open_tab("settings"); await _frames(3); await _snap("u4_settings")
+	ui.open_tab("stats"); await _frames(3); await _snap("u5_stats")
+	ui.hide_all(); game.G.pendingLv = 1; game.set_state("levelup"); ui.open_level(); await _frames(6); await _snap("u6_level")
+	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[1]); await _frames(4); await _snap("u7_shop")
 	get_tree().quit()
 
 func _run_gravetest() -> void:

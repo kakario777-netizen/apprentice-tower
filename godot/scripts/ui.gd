@@ -26,15 +26,15 @@ static func init_fonts() -> void:
 	theme.set_color("font_hover_color", "Button", Color("#1b1206"))
 	theme.set_color("font_pressed_color", "Button", Color("#1b1206"))
 	theme.set_color("font_focus_color", "Button", Color("#1b1206"))
-	theme.set_color("font_disabled_color", "Button", Color(.1, .07, .02, .6))
+	theme.set_color("font_disabled_color", "Button", Color(.78, .72, .66, .85))
 	theme.set_font("font", "Button", bold)
 	theme.set_font_size("font_size", "Button", 15)
-	theme.set_stylebox("normal", "Button", btn_sb(false))
-	theme.set_stylebox("hover", "Button", btn_sb(false, .06))
-	theme.set_stylebox("pressed", "Button", btn_sb(false, -.08))
-	theme.set_stylebox("disabled", "Button", btn_sb(false, -.3))
+	theme.set_stylebox("normal", "Button", btn_box(false))
+	theme.set_stylebox("hover", "Button", btn_box(false, .06))
+	theme.set_stylebox("pressed", "Button", btn_box(false, -.08))
+	theme.set_stylebox("disabled", "Button", btn_box(false, -.3))
 	theme.set_stylebox("focus", "Button", focus_sb())
-	theme.set_stylebox("panel", "PanelContainer", sb(PANEL, 8, LINE, 1, Vector4(12, 12, 12, 12)))
+	theme.set_stylebox("panel", "PanelContainer", panel_box(Vector4(16, 14, 16, 14)))
 	var vs = StyleBoxFlat.new(); vs.bg_color = Color(1, 1, 1, .12); vs.set_corner_radius_all(3)
 	theme.set_stylebox("grabber", "VScrollBar", vs); theme.set_stylebox("grabber_highlight", "VScrollBar", vs)
 	theme.set_stylebox("scroll", "VScrollBar", StyleBoxEmpty.new())
@@ -55,6 +55,37 @@ static func btn_sb(ghost: bool, light := 0.0) -> StyleBoxFlat:
 		s.border_width_bottom = 2; s.border_color = Color("#4a2e0c")
 		s.shadow_color = Color(0, 0, 0, .4); s.shadow_size = 4; s.shadow_offset = Vector2(0, 2)
 	return s
+
+# 그림 틀(9분할)을 축소해서 그리는 스타일: 고해상도 그림을 선명하게, 테두리는 얇게
+class FrameBox extends StyleBox:
+	var tex: StyleBoxTexture
+	var k := .34
+	func setup(t: StyleBoxTexture, k_: float, pad: Vector4) -> FrameBox:
+		tex = t; k = k_
+		content_margin_left = pad.x; content_margin_top = pad.y; content_margin_right = pad.z; content_margin_bottom = pad.w
+		return self
+	func with_pad(pad: Vector4) -> FrameBox: return FrameBox.new().setup(tex, k, pad)
+	func _draw(ci: RID, rect: Rect2) -> void:
+		RenderingServer.canvas_item_add_set_transform(ci, Transform2D(0.0, Vector2(k, k), 0.0, rect.position))
+		tex.draw(ci, Rect2(Vector2.ZERO, rect.size / k))
+		RenderingServer.canvas_item_add_set_transform(ci, Transform2D())
+
+static var _tex_cache := {}
+static func _ninetex(name: String, m: float) -> StyleBoxTexture:
+	if _tex_cache.has(name): return _tex_cache[name]
+	var t := StyleBoxTexture.new(); t.texture = load("res://art/ui/menu/%s.png" % name)
+	t.texture_margin_left = m; t.texture_margin_right = m; t.texture_margin_top = m; t.texture_margin_bottom = m
+	_tex_cache[name] = t
+	return t
+static func panel_box(pad := Vector4(18, 16, 18, 16)) -> FrameBox:
+	return FrameBox.new().setup(_ninetex("panel", 64), .34, pad)
+# 버튼: 금빛(기본) · 어두운(ghost) · 밝게(light>0) · 눌림(light<0) · 꺼짐(light<=-.3)
+static func btn_box(ghost: bool, light := 0.0, pad := Vector4(22, 10, 22, 12)) -> FrameBox:
+	var n := "btn_dark" if ghost else "btn_gold"
+	if light <= -.3: n = "btn_off"
+	elif light > 0: n += "_hi"
+	elif light < 0: n += "_dn"
+	return FrameBox.new().setup(_ninetex(n, 30), .34, pad)
 
 static func focus_sb() -> StyleBoxFlat:
 	var s = StyleBoxFlat.new(); s.draw_center = false; s.set_border_width_all(3); s.border_color = Color("#fff4d2"); s.set_corner_radius_all(8)      # 금색 버튼 위에서도 보이게 밝은 테두리
@@ -79,8 +110,7 @@ static func iname(it) -> String: return String(it.name) + (" +%d" % int(it.enh) 
 class Card extends PanelContainer:
 	signal pressed
 	var color = Color("#e3b04b")
-	var normal: StyleBoxFlat
-	var focused: StyleBoxFlat
+
 	var _down = false
 	func _init(opt: Dictionary) -> void:
 		color = Color(opt.color)
@@ -88,9 +118,7 @@ class Card extends PanelContainer:
 		var big: bool = opt.get("big", false)
 		var bgc: Color = Ui.PANEL.lerp(color, .14)
 		if big: bgc.a = .8
-		normal = Ui.sb(bgc, 10 if big else 8, Ui.LINE, 1, Vector4(18, 16, 18, 16) if big else Vector4(14, 12, 14, 12)); normal.border_color = Ui.LINE.lerp(color, .55); normal.border_width_top = 1
-		focused = normal.duplicate(); focused.border_color = Ui.GOLD; focused.set_border_width_all(2)
-		add_theme_stylebox_override("panel", normal)
+		add_theme_stylebox_override("panel", Ui.panel_box(Vector4(22, 18, 22, 18) if big else Vector4(18, 15, 18, 15)))
 		var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 12); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(h)
 		if opt.has("icon") and opt.icon != null:
 			var t = TextureRect.new(); t.texture = load(Ui.icon_path(opt.icon)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -99,8 +127,8 @@ class Card extends PanelContainer:
 		var tg = Ui.label(opt.tag, 13 if big else 11, Ui.MUTED); tg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(tg)
 		var tt = Ui.label(opt.title, 22 if big else 18, Ui.INK, Ui.display); tt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(tt)
 		var ds = Ui.label(opt.desc, 15 if big else 13, Ui.MUTED.lightened(.15) if big else Ui.MUTED); ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(ds)
-		focus_entered.connect(func(): add_theme_stylebox_override("panel", focused))
-		focus_exited.connect(func(): add_theme_stylebox_override("panel", normal))
+		focus_entered.connect(func(): self_modulate = Color(1.35, 1.2, .9))
+		focus_exited.connect(func(): self_modulate = Color.WHITE)
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed: _down = true
@@ -372,8 +400,16 @@ func _center(c: Control, maxw := 760.0) -> Control:
 	c.custom_minimum_size.x = min(maxw, vs.x - 32)
 	return c
 
-func h2(t: String) -> Label:
-	var l = label(t, 24, GOLD, display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return l
+# 제목: 리본 띠 그림 위에 글자(그림 비율 그대로)
+func h2(t: String) -> Control:
+	var w: float = min(560.0, uvs().x - 40); var h: float = w * 85.0 / 750.0
+	var tr = TextureRect.new(); tr.texture = load("res://art/ui/ui_hud_banner.png"); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.custom_minimum_size = Vector2(w, h); tr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var l = label(t, 22, Color("#f6d98a"), display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_outline_color", Color("#1a0f05")); l.add_theme_constant_override("outline_size", 5)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_top = -2
+	tr.add_child(l)
+	return tr
 
 func lead(t: String, w := 520.0) -> Label:
 	var l = label(t, 14, MUTED); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -382,7 +418,7 @@ func lead(t: String, w := 520.0) -> Label:
 func btn(t: String, fn: Callable, ghost := false) -> Button:
 	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
 	if ghost:
-		b.add_theme_stylebox_override("normal", btn_sb(true)); b.add_theme_stylebox_override("hover", btn_sb(true, .05)); b.add_theme_stylebox_override("pressed", btn_sb(true, -.05))
+		b.add_theme_stylebox_override("normal", btn_box(true)); b.add_theme_stylebox_override("hover", btn_box(true, .05)); b.add_theme_stylebox_override("pressed", btn_box(true, -.05))
 		b.add_theme_color_override("font_color", INK); b.add_theme_color_override("font_hover_color", INK); b.add_theme_color_override("font_pressed_color", INK); b.add_theme_color_override("font_focus_color", INK)
 		b.add_theme_font_override("font", body)
 	b.pressed.connect(func(): main.snd.play("click"))
@@ -517,7 +553,7 @@ func open_tier_pick(si: int, sv: Dictionary) -> void:
 var del_ask := -1
 func _sbtn(t: String, fn: Callable, ghost: bool, fs := 14) -> Button:
 	var b = btn(t, fn, ghost); b.add_theme_font_size_override("font_size", fs)
-	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, _small(btn_sb(ghost)))
+	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, _small(btn_box(ghost)))
 	return b
 
 func open_slots(for_new: bool) -> void:
@@ -596,7 +632,8 @@ func open_grave_lobby(back_f: Callable) -> void:
 	var tl = label("묘지 모드", 24, GOLD, display); tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(tl)
 	top.add_child(label("묘지 금화 %d" % rec.gold, 17, Color("#ffd76a"), bold))
 	box.add_child(top)
-	var body = VBoxContainer.new(); body.add_theme_constant_override("separation", 8); _center(body, 900); box.add_child(body)
+	var gp = PanelContainer.new(); gp.add_theme_stylebox_override("panel", _pnl()); _center(gp, 900); box.add_child(gp)
+	var body = VBoxContainer.new(); body.add_theme_constant_override("separation", 8); gp.add_child(body)
 	var sec = func(t: String) -> HFlowContainer:
 		body.add_child(label(t, 16, GOLD, display))
 		var f = HFlowContainer.new(); f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); body.add_child(f)
@@ -953,7 +990,7 @@ func _render_talk() -> void:
 			nv.add_child(label(it.name, 14)); nv.add_child(label("%s · %d/%d개" % [it.desc, game.P.pot.get(it.id, 0), game.pot_max(it.id)], 12, MUTED))
 			var b = btn("금화 %d" % it.price, func():
 				game.buy(it.id); _render_talk())
-			b.add_theme_font_size_override("font_size", 13); b.add_theme_stylebox_override("normal", _small(btn_sb(false)))
+			b.add_theme_font_size_override("font_size", 13); b.add_theme_stylebox_override("normal", _small(btn_box(false)))
 			b.disabled = game.G.gold < it.price or game.P.pot.get(it.id, 0) >= game.pot_max(it.id)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			r.add_child(b); g.add_child(p)
@@ -989,7 +1026,7 @@ func _render_trade() -> void:
 	box.add_child(head)
 	var cols = HBoxContainer.new(); cols.add_theme_constant_override("separation", 12); _center(cols, W)
 	# 왼쪽: 물약·주문서
-	var left = PanelContainer.new(); left.add_theme_stylebox_override("panel", sb(Color(.09, .07, .12, .92), 10, LINE, 1, Vector4(12, 12, 12, 12)))
+	var left = PanelContainer.new(); left.add_theme_stylebox_override("panel", panel_box(Vector4(18, 16, 18, 16)))
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL; left.size_flags_stretch_ratio = 1.0
 	var lv = VBoxContainer.new(); lv.add_theme_constant_override("separation", 5); left.add_child(lv)
 	lv.add_child(label("물약 · 주문서", 14, MUTED))
@@ -1002,7 +1039,7 @@ func _render_trade() -> void:
 		var bf = func():
 			game.buy(it.id); _render_trade()
 		var b = btn("금화 %d" % it.price, bf); b.add_theme_font_size_override("font_size", 14)
-		for st in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(st, _small(btn_sb(false, -.3 if st == "disabled" else 0.0)))
+		for st in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(st, _small(btn_box(false, -.3 if st == "disabled" else 0.0)))
 		b.disabled = G.gold < it.price or P.pot.get(it.id, 0) >= game.pot_max(it.id); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(b); lv.add_child(r)
 	# 가방 늘리기
@@ -1014,7 +1051,7 @@ func _render_trade() -> void:
 	var bagf = func():
 		game.buy_bag(); _render_trade()
 	var bb = btn("금화 %d" % D.bag_price(P.bagMax) if P.bagMax < D.BAG_LIMIT else "최대", bagf); bb.add_theme_font_size_override("font_size", 14)
-	for st in ["normal", "hover", "pressed", "disabled"]: bb.add_theme_stylebox_override(st, _small(btn_sb(false, -.3 if st == "disabled" else 0.0)))
+	for st in ["normal", "hover", "pressed", "disabled"]: bb.add_theme_stylebox_override(st, _small(btn_box(false, -.3 if st == "disabled" else 0.0)))
 	bb.disabled = P.bagMax >= D.BAG_LIMIT or G.gold < D.bag_price(P.bagMax); bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	br.add_child(bb); lv.add_child(br)
 	# 물약 주머니 늘리기(물약 최대 소지 수 +1, 10개까지 · 비쌈)
@@ -1026,12 +1063,12 @@ func _render_trade() -> void:
 	var pouchf = func():
 		game.buy_pouch(); _render_trade()
 	var pb = btn("금화 %d" % game.pouch_price() if pmx < 10 else "최대", pouchf); pb.add_theme_font_size_override("font_size", 14)
-	for st in ["normal", "hover", "pressed", "disabled"]: pb.add_theme_stylebox_override(st, _small(btn_sb(false, -.3 if st == "disabled" else 0.0)))
+	for st in ["normal", "hover", "pressed", "disabled"]: pb.add_theme_stylebox_override(st, _small(btn_box(false, -.3 if st == "disabled" else 0.0)))
 	pb.disabled = pmx >= 10 or G.gold < game.pouch_price(); pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pr_.add_child(pb); lv.add_child(pr_)
 	cols.add_child(left)
 	# 오른쪽: 오늘의 장비(마을에 올 때마다 바뀜)
-	var right = PanelContainer.new(); right.add_theme_stylebox_override("panel", sb(Color(.09, .07, .12, .92), 10, LINE, 1, Vector4(12, 12, 12, 12)))
+	var right = PanelContainer.new(); right.add_theme_stylebox_override("panel", panel_box(Vector4(18, 16, 18, 16)))
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; right.size_flags_stretch_ratio = 1.15
 	var rv = VBoxContainer.new(); rv.add_theme_constant_override("separation", 5); right.add_child(rv)
 	rv.add_child(label("오늘의 장비 · 마을에 올 때마다 바뀌어요", 14, MUTED))
@@ -1048,7 +1085,7 @@ func _render_trade() -> void:
 		var bif = func():
 			game.buy_item(i); _render_trade()
 		var b = btn("금화 %d" % it.price, bif); b.add_theme_font_size_override("font_size", 14)
-		for st in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(st, _small(btn_sb(false, -.3 if st == "disabled" else 0.0)))
+		for st in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(st, _small(btn_box(false, -.3 if st == "disabled" else 0.0)))
 		b.disabled = G.gold < it.price; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(b); rv.add_child(r)
 	cols.add_child(right)
@@ -1141,7 +1178,8 @@ func _render_enhance() -> void:
 	box.add_child(row([btn("닫기", closef)]))
 	_focus_first()
 
-func _small(s: StyleBoxFlat) -> StyleBoxFlat:
+func _small(s: StyleBox) -> StyleBox:
+	if s is FrameBox: return s.with_pad(Vector4(14, 7, 14, 9))
 	var x = s.duplicate(); x.content_margin_left = 12; x.content_margin_right = 12; x.content_margin_top = 7; x.content_margin_bottom = 7; return x
 
 func _portrait(n) -> Control:
@@ -1312,7 +1350,7 @@ func _render_bag() -> void:
 		var rr = HFlowContainer.new(); rr.add_theme_constant_override("h_separation", 10); rr.add_theme_constant_override("v_separation", 8)
 		var sbtn = func(t: String, fn: Callable, ghost: bool):
 			var b = btn(t, fn, ghost); b.add_theme_font_size_override("font_size", 14)
-			for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, _small(btn_sb(ghost)))
+			for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, _small(btn_box(ghost)))
 			rr.add_child(b)
 		if trade_bag:
 			# 판매 모드: 착용 버튼 대신 판매만
@@ -1501,10 +1539,8 @@ func _equip(slot: String, quick := false) -> void:
 const TABS := [["stats", "능력치"], ["bag", "가방"], ["magic", "마법"], ["record", "기록"], ["settings", "설정"]]
 var tab := "bag"
 
-func _pnl(pad := Vector4(14, 12, 14, 12)) -> StyleBoxFlat:
-	var st = sb(Color(.13, .105, .18, .97), 12, Color(.62, .5, .3, .7), 1, pad)
-	st.border_width_top = 2
-	return st
+func _pnl(pad := Vector4(14, 12, 14, 12)) -> StyleBox:
+	return panel_box(pad + Vector4(4, 4, 4, 4))
 
 func _tabbar(active: String) -> Control:
 	var vs = uvs()
@@ -1512,8 +1548,7 @@ func _tabbar(active: String) -> Control:
 	for t in TABS:
 		var on: bool = t[0] == active
 		var b = Button.new(); b.text = t[1]; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(min(110.0, (vs.x - 140) / 5.0), 38)
-		var st = sb(Color("#e3b04b") if on else Color(.2, .16, .26), 8, Color("#e3b04b") if on else Color(.45, .38, .52), 1, Vector4(10, 6, 10, 6))
-		for k in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, st)
+		b.add_theme_stylebox_override("normal", btn_box(not on, 0.0, Vector4(10, 6, 10, 8))); b.add_theme_stylebox_override("hover", btn_box(not on, .05, Vector4(10, 6, 10, 8))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(10, 6, 10, 8)))
 		b.add_theme_font_override("font", bold); b.add_theme_font_size_override("font_size", 15)
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#1b1206") if on else INK)
 		var id: String = t[0]
@@ -1659,8 +1694,7 @@ func _tab_skills(body: Control) -> void:
 		var inf: Dictionary = game.rpg_info(kind, id); var l: int = game.rpg_lv(kind, id); var why: String = game.rpg_block(kind, id)
 		var b = Button.new(); b.custom_minimum_size = Vector2(150, 58); b.focus_mode = Control.FOCUS_ALL; b.clip_text = true
 		var col := Color("#e3b04b") if why == "" else (Color(.45, .38, .52) if l == 0 else Color(.62, .5, .3))
-		var st = sb(Color(.18, .14, .24) if l else Color(.1, .08, .14), 8, col, 2 if why == "" else 1, Vector4(6, 4, 6, 4))
-		for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, st)
+		for k in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, btn_box(true, (.05 if why == "" else (0.0 if l else -.3)) if k != "pressed" else -.05, Vector4(6, 4, 6, 6)))
 		var h = HBoxContainer.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.set_anchors_preset(Control.PRESET_FULL_RECT); h.offset_left = 6; h.offset_right = -6; h.add_theme_constant_override("separation", 6); b.add_child(h)
 		var t = TextureRect.new(); t.texture = load(icon_path(inf.icon)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(40, 40); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if l == 0: t.modulate = Color(.5, .5, .5)
@@ -1851,8 +1885,7 @@ func open_sand() -> void:
 func _chip(box_: Control, t: String, fn: Callable, pressed = null, sand := true) -> Button:
 	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
 	var on: bool = pressed == true
-	var s = sb(GOLD if on else PANEL, 5, GOLD if on else LINE, 1, Vector4(11, 8, 11, 8))
-	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, s)
+	b.add_theme_stylebox_override("normal", btn_box(not on, 0.0, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("hover", btn_box(not on, .05, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(12, 7, 12, 9)))
 	b.add_theme_font_override("font", body); b.add_theme_font_size_override("font_size", 13)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#1b1206") if on else INK)
 	if sand:
