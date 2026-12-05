@@ -455,7 +455,7 @@ func _title_block() -> Control:
 		var fs := Game.free_slot()
 		if fs >= 0: open_new(fs)
 		else: open_slots(true)
-	items.append(btn("새로 시작", newf))
+	items.append(btn("새로 시작", func(): open_modes(newf)))
 	if sv != null: items.append(btn("캐릭터 선택", func(): open_slots(false), true))
 	items.append(btn("샌드박스 (테스트용)", func(): main.sand_start(), true))
 	v.add_child(row(items, false))
@@ -552,6 +552,27 @@ func open_slots(for_new: bool) -> void:
 	var backf = func():
 		del_ask = -1; open_title()
 	box.add_child(row([btn("돌아가기", backf, true)]))
+	_focus_first()
+
+# 모드 선택: 탑(지금 게임) · RPG(디아블로식, 준비 중) · 묘지(본야드식 뱀서, 준비 중)
+func open_modes(tower_f: Callable) -> void:
+	_no_title_grad(); _begin("modes")
+	box.add_child(h2("어떤 모드로 할까요?"))
+	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 760)
+	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n짧고 빠르게 한 판.", true],
+		["RPG 모드", "디아블로처럼 스킬 트리·스탯·장비 파밍.\n액트 5개 · 난이도 3단계.", false],
+		["묘지 모드", "넓은 한 필드에서 몰려오는 적을 버티는 뱀서식.\n맵 7개 · 캐릭터 8명.", false]]
+	for m in info:
+		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 12, 14, 12)))
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v)
+		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
+		var d = label(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 54); v.add_child(d)
+		if m[2]: v.add_child(_sbtn("시작", tower_f, false))
+		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
+		col.add_child(p)
+	box.add_child(col)
+	box.add_child(row([btn("돌아가기", func(): open_title(), true)]))
 	_focus_first()
 
 var new_slot := 0

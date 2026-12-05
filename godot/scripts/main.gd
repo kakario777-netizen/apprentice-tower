@@ -402,7 +402,11 @@ func _process(dt: float) -> void:
 		_read_input(st)
 		if G.pendingLv > 0: tscale = move_toward(tscale, .12, dt * 2.2)
 		elif tscale < 1.0: tscale = move_toward(tscale, 1.0, dt * 1.35)
-		game.update(dt * tscale)
+		# 타격감: 처치 순간 아주 짧게 멈춤
+		var hs: float = float(G.get("hitstop", 0.0))
+		if hs > 0:
+			G.hitstop = hs - dt; game.update(dt * tscale * .06)
+		else: game.update(dt * tscale)
 		autosave_t += dt
 		if autosave_t >= autosave_min * 60.0:
 			autosave_t = 0.0; game.save()

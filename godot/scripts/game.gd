@@ -255,6 +255,7 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 
 func clear_level() -> void:
 	G.corpses = []; G.anims = []; G.debris = []; G.chests = []; G.enemies = []; G.shots = []; G.eshots = []; G.zones = []; G.drops = []; G.fx = []
+	G.cleanDone = false
 	G.rings = []; G.bolts = []; G.texts = []; G.bossMax = 0.0; G.lights = []; G.cone = null; G.herds = []; G.redPortal = null
 
 # ================= 맵 =================
@@ -522,7 +523,48 @@ func spawn_elite(t: String, x: float, y: float) -> Dictionary:
 	e.r *= 1.3; e.hmul = 1.45; e.dmg *= rnd(2.6, 3.4); e.xp = int(e.xp * 20); e.spd *= 1.35
 	e.cd = e.cd * .55; e.tint = pick(ELITE_COL)
 	boss_setup(e, "elite", .9 + G.floor / 120.0)
+	give_traits(e)
 	return e
+
+# 엘리트 특성(솔로몬킵·디아블로식): 이름 앞에 붙고, 층이 높을수록 개수가 늘어남
+const TRAITS := {fast = "날쌘", explode = "폭발하는", blink = "순간이동하는", shield = "보호막의", split = "분열하는", summon = "소환하는", frenzy = "광폭한"}
+func give_traits(e: Dictionary) -> void:
+	var n: int = 1 if G.floor < 15 else (2 if G.floor < 50 else 3)
+	var keys: Array = TRAITS.keys(); keys.shuffle()
+	var tr: Array = keys.slice(0, n)
+	e.traits = tr
+	var pre: Array = []
+	for t in tr: pre.append(TRAITS[t])
+	e.name = "%s %s" % [" ".join(pre), e.name]
+	if tr.has("fast"): e.spd *= 1.4; e.cd *= .8
+	if tr.has("shield"): e.shield = e.max * .35; e.shieldMax = e.shield
+	if tr.has("summon"): e.named = true; e.t1 = 4.0
+	if tr.has("blink"): e.blinkT = rnd(3.0, 5.0)
+
+func _elite_traits(e: Dictionary, dt: float) -> void:
+	var tr: Array = e.traits
+	if tr.has("shield") and e.shield < e.get("shieldMax", 0.0) and e.shieldRegen <= 0:
+		e.shield = min(e.shieldMax, e.shield + e.shieldMax * .15 * dt)
+	if tr.has("blink") and e.aggro:
+		e.blinkT -= dt
+		if e.blinkT <= 0:
+			e.blinkT = rnd(3.5, 5.5)
+			var a: float = rnd(0, TAU); var nx: float = P.x + cos(a) * 90; var ny: float = P.y + sin(a) * 90
+			if not mg.hits(nx, ny, e.r):
+				smoke(e.x, e.y, 8, "#3a2a50"); e.x = nx; e.y = ny; smoke(e.x, e.y, 8, "#3a2a50"); sfx.emit("blink")
+	if tr.has("frenzy") and e.hp < e.max * .4 and not e.get("frenzied", false):
+		e.frenzied = true; e.spd *= 1.5; e.dmg *= 1.3; e.cd *= .6
+		float_text(e.x, e.y - e.r - 10, "광폭!", "#ff6a5a")
+
+func _elite_death(e: Dictionary) -> void:
+	var tr: Array = e.traits
+	if tr.has("explode"):
+		tele("circle", e.x, e.y, .9, e.dmg * 1.5, {r = 70.0})
+	if tr.has("split"):
+		for i in 3:
+			var a: float = i / 3.0 * TAU; var sx: float = e.x + cos(a) * 20; var sy: float = e.y + sin(a) * 20
+			if mg.hits(sx, sy, 8): sx = e.x; sy = e.y
+			var c := spawn_enemy(e.type, sx, sy, 1.5); c.aggro = true
 
 func drop_stone(x: float, y: float, n: int) -> void:
 	for i in n: G.drops.append({id = nid(), x = x, y = y, kind = "stone", t = 0.0, vx = rnd(-70, 70), vy = rnd(-70, 70), h = 0.0, vh = rnd(110, 160)})
@@ -599,7 +641,12 @@ func damage_enemy(e: Dictionary, amt: float, els, silent := false) -> void:
 	if e.shield > 0:
 		var a: float = min(e.shield, amt); e.shield -= a; amt -= a; e.shieldRegen = 7.0
 		if e.shield <= 0: ring(e.x, e.y, e.r, e.r + 24, .3, "#9fd0ff")
-	e.hp -= amt; e.flash = .08; e.aggro = true
+	e.hp -= amt; e.flash = .1; e.aggro = true
+	# 타격감: 넉백(보스는 거의 안 밀림)
+	if amt >= 1 and not e.isBoss:
+		var kdx: float = e.x - P.x; var kdy: float = e.y - P.y; var kd: float = max(1.0, hyp(kdx, kdy))
+		var kp: float = clamp(amt / max(1.0, float(e.max)) * 420.0, 30.0, 170.0) * (.45 if e.get("elite", false) else 1.0)
+		e.kbx = float(e.get("kbx", 0.0)) + kdx / kd * kp; e.kby = float(e.get("kby", 0.0)) + kdy / kd * kp
 	if e.atkT <= 0: e.hitT = min(.22, anim_dur(spr_name(e), "hit"))
 	if els != null:
 		if els.has("fire") and P.es.burn:
@@ -641,6 +688,11 @@ func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
 	e.dead = true; G.kills += 1
 	sfx.emit("roar" if (e.isBoss or e.get("elite", false)) else "die")
+	# 타격감: 처치 순간 멈춤·흔들림
+	if e.isBoss: G.hitstop = .16; G.shake = max(G.shake, .4)
+	elif e.get("elite", false): G.hitstop = .09; G.shake = max(G.shake, .22)
+	else: G.hitstop = max(float(G.get("hitstop", 0.0)), .025); G.shake = max(G.shake, .05)
+	if e.has("traits"): _elite_death(e)
 	var kk: String = e.name if e.isBoss else e.type
 	G.killsBy[kk] = G.killsBy.get(kk, 0) + 1
 	var nm = spr_name(e)
@@ -798,6 +850,11 @@ func boss_ai(e: Dictionary, dt: float, d: float) -> void:
 
 func upd_enemy(e: Dictionary, dt: float) -> void:
 	e.flash = max(0.0, e.flash - dt); e.wob += dt * 6; e.atkCd -= dt
+	if e.has("kbx"):
+		mg.move(e, e.kbx * dt, e.kby * dt)
+		var kf: float = exp(-12.0 * dt); e.kbx *= kf; e.kby *= kf
+		if absf(e.kbx) + absf(e.kby) < 5: e.erase("kbx"); e.erase("kby")
+	if e.has("traits"): _elite_traits(e, dt)
 	if e.burnT > 0:
 		e.burnT -= dt
 		if randf() < dt * 8: G.fx.append({x = e.x + rnd(-e.r, e.r) * .6, y = e.y, vx = 0.0, vy = -40.0, life = .4, max = .4, color = "#ff8a3a", size = 2.0})
@@ -1616,6 +1673,17 @@ func revive() -> void:
 	G.townRet = null; G.gold -= G.gold / 2; P.poisonT = 0.0; P.slowT = 0.0; recalc(); go_town(false)
 
 # ================= 효과 =================
+# 층의 몬스터를 모두 잡으면 "이 층은 깨끗하다"(솔로몬킵) + 작은 보상
+func _check_clean(n: int) -> void:
+	if G.floor <= 0 or G.get("cleanDone", true) or n > 0 or G.get("cowQ", 0) > 0: return
+	G.cleanDone = true
+	G.banner = {text = "이 층은 깨끗하다!", t = 2.6}
+	sfx.emit("levelup")
+	var g: int = int(round((20 + G.floor * 6) * diff_d().reward * (1 + P.st.gold)))
+	for i in 3:
+		G.drops.append({x = P.x + rnd(-20, 20), y = P.y + rnd(-20, 20), kind = "gold", v = max(1, g / 3), t = 0.0, vx = rnd(-60, 60), vy = rnd(-60, 60), h = 0.0, vh = rnd(80, 120), id = nid()})
+	gain_xp(int(3 + G.floor * 1.5))
+
 func burst(x: float, y: float, color: String, n: int, sp: float, life: float, size: float, h := -1.0) -> void:
 	for i in n:
 		var a = rnd(0, TAU); var v = rnd(.3, 1) * sp
@@ -1825,6 +1893,7 @@ func update(dt: float) -> void:
 	_set_anim(P, "hit" if P.hitT > 0 else ("run" if hyp(P.vx, P.vy) > 22 else "stance"))   # 시전도 한 손 스태프 자세 그대로(끝만 빛남)
 	if P.anim == "attack" and P.at >= anim_dur("player", "attack"): P.at = 0.0
 	var live: Array = G.enemies.filter(func(e): return not e.dead)
+	_check_clean(live.size())
 	for i in live.size():
 		for j in range(i + 1, live.size()):
 			var a: Dictionary = live[i]; var b: Dictionary = live[j]; var dx: float = b.x - a.x; var dy: float = b.y - a.y; var d = hyp(dx, dy); var m: float = a.r + b.r
