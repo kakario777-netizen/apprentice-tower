@@ -19,6 +19,7 @@ var title_t := 0.0
 var pad_swap := false
 var quality := 1.0
 var show_fps := false
+var dev_desc := false
 var snd := Snd.new()
 var autosave_min := 5          # 자동 저장 간격(분): 5 · 10 · 15 · 30
 var autosave_t := 0.0
@@ -55,7 +56,7 @@ func _ready() -> void:
 	var cfg = ConfigFile.new()
 	if cfg.load(SETTINGS) == OK:
 		pad_swap = cfg.get_value("pad", "swap", false)
-		quality = cfg.get_value("gfx", "quality", 1.0); show_fps = cfg.get_value("gfx", "fps", false)
+		quality = cfg.get_value("gfx", "quality", 1.0); show_fps = cfg.get_value("gfx", "fps", false); dev_desc = cfg.get_value("gfx", "devdesc", false)
 		autosave_min = cfg.get_value("game", "autosave", 5)
 		snd.music_vol = cfg.get_value("sound", "music", .7); snd.sfx_vol = cfg.get_value("sound", "sfx", .9)
 	Game.migrate_old()
@@ -196,7 +197,7 @@ func try_talk() -> void:
 	if n != null and game.G.state == "play": ui.open_talk(n)
 func save_settings() -> void:
 	var cfg = ConfigFile.new(); cfg.set_value("pad", "swap", pad_swap)
-	cfg.set_value("gfx", "quality", quality); cfg.set_value("gfx", "fps", show_fps); cfg.set_value("game", "autosave", autosave_min)
+	cfg.set_value("gfx", "quality", quality); cfg.set_value("gfx", "fps", show_fps); cfg.set_value("gfx", "devdesc", dev_desc); cfg.set_value("game", "autosave", autosave_min)
 	cfg.set_value("sound", "music", snd.music_vol); cfg.set_value("sound", "sfx", snd.sfx_vol); cfg.save(SETTINGS)
 
 func set_quality(q: float) -> void:

@@ -111,6 +111,12 @@ class Card extends PanelContainer:
 		elif ev.is_action_pressed("ui_accept"):
 			pressed.emit(); accept_event()
 
+# 회색 설명(도움말): 설정의 '개발자 모드 설명'을 켰을 때만 보임
+func hl(t: String, size: int, col := INK, f: Font = null) -> Label:
+	var l := label(t, size, col, f); l.visible = main.dev_desc; return l
+func hlead(t: String, w := 520.0) -> Label:
+	var l := lead(t, w); l.visible = main.dev_desc; return l
+
 static func label(t: String, size: int, col := INK, f: Font = null) -> Label:
 	var l = Label.new(); l.text = t; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", col)
 	if f: l.add_theme_font_override("font", f)
@@ -445,7 +451,7 @@ func _title_block() -> Control:
 	t.add_theme_color_override("font_outline_color", Color("#2a1606")); t.add_theme_constant_override("outline_size", 6)
 	t.add_theme_color_override("font_shadow_color", Color(.94, .75, .35, .35)); t.add_theme_constant_override("shadow_outline_size", 18); t.add_theme_constant_override("shadow_offset_x", 0); t.add_theme_constant_override("shadow_offset_y", 0)
 	v.add_child(t)
-	var ld = label("마법학교 졸업 시험은 단 하나. 흑마법사가 차지한 탑을 꼭대기까지 올라가 쓰러뜨리는 것.", 14, MUTED); ld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ld.custom_minimum_size.x = 540
+	var ld = hl("마법학교 졸업 시험은 단 하나. 흑마법사가 차지한 탑을 꼭대기까지 올라가 쓰러뜨리는 것.", 14, MUTED); ld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ld.custom_minimum_size.x = 540
 	v.add_child(ld)
 	var li := Game.latest_slot()
 	var sv = Game.read_slot(li) if li >= 0 else null
@@ -461,7 +467,7 @@ func _title_block() -> Control:
 	v.add_child(row(items, false))
 	if sv != null:
 		v.add_child(label("이어하기: %s" % _slot_line(sv), 12, MUTED))
-	v.add_child(label("왼쪽을 끌어 이동 · 오른쪽을 눌러 조준·발사 · 컨트롤러도 연결하면 바로 쓸 수 있어요", 12, MUTED))
+	v.add_child(hl("왼쪽을 끌어 이동 · 오른쪽을 눌러 조준·발사 · 컨트롤러도 연결하면 바로 쓸 수 있어요", 12, MUTED))
 	var cr = label("캐릭터·몬스터·아이템·마법 그림: Flare (Clint Bellanger 외, CC-BY-SA 3.0)를 가공해 사용 · 고도 엔진으로 제작", 11, MUTED); cr.modulate.a = .7
 	v.add_child(cr)
 	return v
@@ -485,7 +491,7 @@ func _slot_line(sv: Dictionary) -> String:
 func open_tier_pick(si: int, sv: Dictionary) -> void:
 	_no_title_grad(); _begin("tier")
 	box.add_child(h2("어느 단계로 들어갈까요?"))
-	box.add_child(lead("단계마다 오른 층과 웨이포인트는 따로 기억돼요. 캐릭터·장비·금화는 함께 써요."))
+	box.add_child(hlead("단계마다 오른 층과 웨이포인트는 따로 기억돼요. 캐릭터·장비·금화는 함께 써요."))
 	var tm := int(sv.get("tierMax", 0)); var cur := int(sv.get("tier", 0)); var tiers: Dictionary = sv.get("tiers", {})
 	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 560)
 	for t in range(0, tm + 1):
@@ -517,7 +523,7 @@ func _sbtn(t: String, fn: Callable, ghost: bool, fs := 14) -> Button:
 func open_slots(for_new: bool) -> void:
 	_no_title_grad(); _begin("slots")
 	box.add_child(h2("캐릭터 선택" if not for_new else "어느 칸에 새로 시작할까요?"))
-	box.add_child(lead("캐릭터마다 따로 저장돼요. 화면을 끄거나 층을 오르거나 포탈을 타면 자동으로 저장됩니다."))
+	box.add_child(hlead("캐릭터마다 따로 저장돼요. 화면을 끄거나 층을 오르거나 포탈을 타면 자동으로 저장됩니다."))
 	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 8); _center(col, 640)
 	for i in Game.SLOT_N:
 		var sv = Game.read_slot(i)
@@ -568,7 +574,7 @@ func open_modes(tower_f: Callable) -> void:
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v)
 		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
-		var d = label(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
+		var d = hl(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
 		var md: String = "rpg" if m[0] == "RPG 모드" else "tower"
 		if m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
 		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
@@ -592,7 +598,7 @@ func open_new(slot_i := -1) -> void:
 func open_first() -> void:
 	_no_title_grad(); _begin("first")
 	box.add_child(h2("이름과 첫 마법"))
-	box.add_child(lead("탑에 들어가기 전에 이름을 정하고, 시험에 가져갈 첫 마법을 고르세요. 이름은 세이브 칸에 표시돼요."))
+	box.add_child(hlead("탑에 들어가기 전에 이름을 정하고, 시험에 가져갈 첫 마법을 고르세요. 이름은 세이브 칸에 표시돼요."))
 	var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 8); nr.alignment = BoxContainer.ALIGNMENT_CENTER
 	var le = LineEdit.new(); le.text = String(game.P.get("name", "견습생")); le.max_length = 12; le.custom_minimum_size = Vector2(240, 42)
 	le.placeholder_text = "이름"; le.add_theme_font_override("font", display); le.add_theme_font_size_override("font_size", 18)
@@ -765,7 +771,7 @@ func open_pause() -> void:
 	if G.floor > 0: its.append(btn("지도", mapf, true))
 	its.append_array([btn("샌드박스", func(): open_sand(), true), btn("처음 화면으로", func(): main.to_title(), true)])
 	box.add_child(row(its))
-	if main.hud.pad_on: box.add_child(lead("START 계속하기 · SELECT 가방 · L3 지도 · B 닫기"))
+	if main.hud.pad_on: box.add_child(hlead("START 계속하기 · SELECT 가방 · L3 지도 · B 닫기"))
 	_focus_first()
 
 # ================= 탑 문(웨이포인트) =================
@@ -773,7 +779,7 @@ func open_gate() -> void:
 	_no_title_grad(); _begin("gate", .7)
 	var G = game.G
 	box.add_child(h2("어디서부터 오를까요?" if int(G.tier) == 0 else "%s · 어디서부터 오를까요?" % game.tier_name()))
-	box.add_child(lead("열어 둔 웨이포인트 층으로 바로 갈 수 있어요."))
+	box.add_child(hlead("열어 둔 웨이포인트 층으로 바로 갈 수 있어요."))
 	var items: Array = []
 	var go = func(f):
 		hide_all(); game.set_state("play"); game.enter_tower(f)
@@ -956,7 +962,7 @@ func _render_trade() -> void:
 		r.add_child(b); rv.add_child(r)
 	cols.add_child(right)
 	box.add_child(cols)
-	var tip = label("안 쓰는 장비는 아래 '물건 판매 (가방 열기)'로 팔 수 있어요.", 12, MUTED); tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(tip)
+	var tip = hl("안 쓰는 장비는 아래 '물건 판매 (가방 열기)'로 팔 수 있어요.", 12, MUTED); tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(tip)
 	var obf = func():
 		talk_npc = null; open_bag(true)
 	box.add_child(row([btn("물건 판매 (가방 열기)", obf), btn("닫기", close_talk)]))
@@ -1008,7 +1014,7 @@ func _render_enhance() -> void:
 		rv.add_child(label("왼쪽에서 장비를 고르세요.", 14, MUTED))
 		var tb = "성공률: " + " · ".join(D.ENH_RATE.map(func(x): return "%d%%" % x))
 		var tl = label(tb, 12, MUTED); tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rv.add_child(tl)
-		var t2 = label("한 번 성공할 때마다 옵션 +20%, 스킬 +1. 실패하면 강화석만 사라져요.", 12, MUTED); t2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rv.add_child(t2)
+		var t2 = hl("한 번 성공할 때마다 옵션 +20%, 스킬 +1. 실패하면 강화석만 사라져요.", 12, MUTED); t2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rv.add_child(t2)
 	else:
 		var e: int = int(sel_it.get("enh", 0))
 		rv.add_child(label(iname(sel_it), 17, Color(D.RAR[sel_it.rar].color), display))
@@ -1038,7 +1044,7 @@ func _render_enhance() -> void:
 		if enh_msg != "": rv.add_child(label(enh_msg, 15, GREEN if enh_msg.begins_with("성공") else Color("#ff9a8a"), display))
 	cols.add_child(right)
 	box.add_child(cols)
-	var tip = label("강화석은 보스와 이름 붙은 유니크 몬스터가 낮은 확률로 떨어뜨려요.", 12, MUTED); tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(tip)
+	var tip = hl("강화석은 보스와 이름 붙은 유니크 몬스터가 낮은 확률로 떨어뜨려요.", 12, MUTED); tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(tip)
 	var closef = func():
 		enh_sel = null; enh_msg = ""; close_talk()
 	box.add_child(row([btn("닫기", closef)]))
@@ -1177,7 +1183,7 @@ func _render_bag() -> void:
 	if it == null and trade_bag:
 		dv.add_child(label("물건 판매", 16, GOLD, display))
 		dv.add_child(label("가방에서 팔 물건을 눌러 고르세요.", 14, INK))
-		dv.add_child(label("고른 뒤 [판매]를 누르면 값을 알려 드려요.", 13, MUTED))
+		dv.add_child(hl("고른 뒤 [판매]를 누르면 값을 알려 드려요.", 13, MUTED))
 	elif it == null:
 		dv.add_child(label("착용 효과", 14, GOLD, display))
 		var tot = {}
@@ -1189,8 +1195,8 @@ func _render_bag() -> void:
 		if tot.is_empty(): es.add_child(label("착용한 장비가 없어요.", 12, MUTED))
 		for k in tot.keys(): es.add_child(label(D.mod_text({k = k, v = snappedf(tot[k], .01)}), 13, INK))
 		dv.add_child(es)
-		var p = label("아이템에 올리면 자세히 · A 로 바로 착용·벗기" if main.hud.pad_on else "아이템을 누르면 자세히, 두 번 누르면 바로 착용·벗기", 12, MUTED); dv.add_child(p)
-		if not trade_bag: dv.add_child(label("장비 판매는 마을의 상인 미라와 거래할 때만 돼요.", 12, MUTED))
+		var p = hl("아이템에 올리면 자세히 · A 로 바로 착용·벗기" if main.hud.pad_on else "아이템을 누르면 자세히, 두 번 누르면 바로 착용·벗기", 12, MUTED); dv.add_child(p)
+		if not trade_bag: dv.add_child(hl("장비 판매는 마을의 상인 미라와 거래할 때만 돼요.", 12, MUTED))
 	else:
 		dv.add_child(label(iname(it), 16, Color(D.RAR[it.rar].color), display))
 		var bname: String = String(it.get("bname", D.base(it.base).names[D.tier(int(it.lvl))]))
@@ -1198,7 +1204,7 @@ func _render_bag() -> void:
 		var mcol: Color = Color("#ffe6b0") if it.rar == "unique" else (Color("#a8f0a8") if it.rar == "set" else INK)
 		for m in D.eff_mods(it): dv.add_child(label("• " + D.mod_text(m), 14, mcol))
 		if int(it.get("enh", 0)) > 0: dv.add_child(label("강화 +%d (옵션 +%d%%, 스킬 +%d)" % [int(it.enh), int(it.enh) * 20, int(it.enh)], 12, GREEN))
-		elif D.can_enhance(it): dv.add_child(label("마을의 카엘 교수가 강화석으로 강화해 줘요.", 12, MUTED))
+		elif D.can_enhance(it): dv.add_child(hl("마을의 카엘 교수가 강화석으로 강화해 줘요.", 12, MUTED))
 		if it.get("set", "") != "":
 			var S: Dictionary = D.SETS[it.set]; var cnt: int = game.set_count(it.set)
 			dv.add_child(label("%s (%d/%d 착용)" % [S.name, cnt, S.pieces.size()], 13, Color(D.RAR.set.color), bold))
@@ -1286,7 +1292,7 @@ func _render_bag() -> void:
 	dt.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; dt.custom_minimum_size = Vector2(0, DH + 18)
 	dsc.add_child(dt)
 	if hb.get_child_count() > 1:
-		var hint = label("옆으로 밀면 더 있어요 ›", 11, MUTED); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var hint = hl("옆으로 밀면 더 있어요 ›", 11, MUTED); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var holder = VBoxContainer.new(); holder.add_theme_constant_override("separation", 2); holder.add_child(dsc); holder.add_child(hint)
 		if below:
 			holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; box.add_child(holder)
@@ -1482,7 +1488,7 @@ func _tab_stats(body: Control) -> void:
 			var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 8); v0.add_child(h)
 			var nl = label(sr[1], 15, INK, bold); nl.custom_minimum_size.x = 44; h.add_child(nl)
 			var vl = label(str(P.stat[sr[0]]), 15, GOLD, bold); vl.custom_minimum_size.x = 34; h.add_child(vl)
-			var ds = label(sr[2], 12, MUTED); ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(ds)
+			var ds = hl(sr[2], 12, MUTED); ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(ds)
 			var sk: String = sr[0]
 			if P.stp > 0:
 				var pb = _sbtn("+", func():
@@ -1522,7 +1528,7 @@ func _tab_stats(body: Control) -> void:
 	for id in P.secOrder:
 		var b: int = int(P.bonus.sec.get(id, 0))
 		_statrow(g3, D.sec(id).name, "%d단계" % P.esec.get(id, P.sec[id]), "+%d" % b if b > 0 else "")
-	var note = label("초록색 숫자는 장비로 늘어난 만큼이에요.", 12, GREEN); body.get_child(0).add_child(note)
+	var note = hl("초록색 숫자는 장비로 늘어난 만큼이에요.", 12, GREEN); body.get_child(0).add_child(note)
 
 func _tab_magic(body: Control) -> void:
 	var P = game.P
@@ -1533,7 +1539,7 @@ func _tab_magic(body: Control) -> void:
 		var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 0); h.add_child(nv)
 		var top = HBoxContainer.new(); nv.add_child(top)
 		var nl = label(name, 15, INK, bold); nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(nl); top.add_child(label(lv, 14, GOLD))
-		var dl = label(desc, 12, MUTED); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; nv.add_child(dl)
+		var dl = hl(desc, 12, MUTED); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; nv.add_child(dl)
 		v.add_child(h)
 	var any := false
 	for id in D.PRIM_ORDER:
@@ -1553,7 +1559,7 @@ func _tab_magic(body: Control) -> void:
 func _tab_skills(body: Control) -> void:
 	var P = game.P
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); body.add_child(v)
-	v.add_child(label("남은 스킬 포인트 %d  ·  다음 단계는 (배우는 레벨 + 현재 단계) 레벨부터" % P.sp, 15, GOLD, bold))
+	v.add_child(label("남은 스킬 포인트 %d" % P.sp, 15, GOLD, bold))
 	var cell = func(g: Container, kind: String, id: String):
 		var inf: Dictionary = game.rpg_info(kind, id); var l: int = game.rpg_lv(kind, id); var why: String = game.rpg_block(kind, id)
 		var b = Button.new(); b.custom_minimum_size = Vector2(150, 58); b.focus_mode = Control.FOCUS_ALL; b.clip_text = true
@@ -1594,7 +1600,7 @@ func _tab_skills(body: Control) -> void:
 			var kk: String = key
 			ff.add_child(_sbtn(D.FUSIONS[kk].name, func():
 				game.rpg_fuse(kk); _rerender("magic"), false, 13))
-	else: v.add_child(label("융합 마법: 레벨 18 · 주 마법 두 개를 10단계 이상 올리면 열려요", 12, MUTED))
+	else: v.add_child(hl("융합 마법: 레벨 18 · 주 마법 두 개를 10단계 이상 올리면 열려요", 12, MUTED))
 
 # 다시 그려도 보던 자리(스크롤) 유지
 func _rerender(id: String) -> void:
@@ -1627,6 +1633,7 @@ func _tab_settings(body: Control) -> void:
 	v.add_child(label("컨트롤러", 17, GOLD, display))
 	v.add_child(row([btn("버튼 배치: %s" % ("닌텐도식 (A·B 바꿈)" if main.pad_swap else "엑스박스식"), swf, true)], false))
 	var pi = label("연결됨: %s" % main.pad_name() if main.pad_connected() else "컨트롤러를 연결하면 바로 쓸 수 있어요 (유선·블루투스).", 12, MUTED); v.add_child(pi)
+	if not main.pad_connected(): pi.visible = main.dev_desc
 	v.add_child(label("화면", 17, GOLD, display))
 	var qf = func(q):
 		main.set_quality(q); open_tab("settings")
@@ -1635,10 +1642,13 @@ func _tab_settings(body: Control) -> void:
 		var b = _chip(HBoxContainer.new(), q[1], qf.bind(q[0]), absf(main.quality - q[0]) < .01, false)
 		b.get_parent().remove_child(b); qr.append(b)
 	v.add_child(row(qr, false))
-	v.add_child(label("가볍게를 고르면 화면 해상도를 낮춰서 덜 뜨겁고 더 부드러워져요.", 12, MUTED))
+	v.add_child(hl("가볍게를 고르면 화면 해상도를 낮춰서 덜 뜨겁고 더 부드러워져요.", 12, MUTED))
 	var fpsf = func():
 		main.show_fps = not main.show_fps; main.save_settings(); open_tab("settings")
 	v.add_child(row([btn("FPS 표시: %s" % ("켜짐" if main.show_fps else "꺼짐"), fpsf, true)], false))
+	var devf = func():
+		main.dev_desc = not main.dev_desc; main.save_settings(); open_tab("settings")
+	v.add_child(row([btn("개발자 모드 설명: %s" % ("켜짐" if main.dev_desc else "꺼짐"), devf, true)], false))
 	v.add_child(label("소리", 17, GOLD, display))
 	for kind in [["배경음", "music"], ["효과음", "sfx"]]:
 		var cr: Array = []
@@ -1663,7 +1673,7 @@ func _tab_settings(body: Control) -> void:
 		var b = _chip(HBoxContainer.new(), "%d분마다" % mn, af.bind(mn), main.autosave_min == mn, false)
 		b.get_parent().remove_child(b); ar.append(b)
 	v.add_child(row(ar, false))
-	var al = label("정해 둔 간격마다, 그리고 화면을 끄거나 층을 오르거나 포탈을 타거나 일시정지할 때 저장돼요. (%d번 칸 · %s)" % [Game.slot + 1, String(game.P.get("name", ""))], 12, MUTED)
+	var al = hl("정해 둔 간격마다, 그리고 화면을 끄거나 층을 오르거나 포탈을 타거나 일시정지할 때 저장돼요. (%d번 칸 · %s)" % [Game.slot + 1, String(game.P.get("name", ""))], 12, MUTED)
 	al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(al)
 	v.add_child(label("게임", 17, GOLD, display))
 	var savef = func():
@@ -1779,7 +1789,7 @@ func _render_sand() -> void:
 	_begin("sand", .88, BoxContainer.ALIGNMENT_BEGIN)
 	var G = game.G; var P = game.P
 	box.add_child(h2("샌드박스"))
-	var hp = label("테스트 전용 설정이에요. 닫으면 바로 게임으로 돌아갑니다.", 12, MUTED); hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(hp)
+	var hp = hl("테스트 전용 설정이에요. 닫으면 바로 게임으로 돌아갑니다.", 12, MUTED); hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(hp)
 	var body_ = VBoxContainer.new(); body_.add_theme_constant_override("separation", 14); _center(body_, 560); box.add_child(body_)
 	var c = _chips(_grp(body_, "치트"))
 	for kv in [["무적", "god"], ["무한 마나", "mana"], ["보조 마법 쿨타임 없음", "nocd"], ["적 멈춤", "still"]]:
