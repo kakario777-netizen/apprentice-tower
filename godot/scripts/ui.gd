@@ -478,6 +478,7 @@ func _slot_line(sv: Dictionary) -> String:
 		if d.id == sv.diff: dn = d.name
 	var fl := int(sv.get("floor", 0))
 	var wh: String = ("%d층" % fl if fl < D.ROOF else "옥상") if fl > 0 else "마을 (다음 %d층)" % int(sv.resume)
+	if String(sv.P.get("mode", "tower")) == "rpg": dn = "RPG · " + dn
 	return "%s · %s · Lv %d · %s · 금화 %d" % [String(sv.P.get("name", "견습생")), dn, int(sv.P.lv), wh, int(sv.gold)]
 
 # ================= 단계 고르기(이어하기) =================
@@ -559,16 +560,17 @@ func open_modes(tower_f: Callable) -> void:
 	_no_title_grad(); _begin("modes")
 	box.add_child(h2("어떤 모드로 할까요?"))
 	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 760)
-	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n짧고 빠르게 한 판.", true],
-		["RPG 모드", "디아블로처럼 스킬 트리·스탯·장비 파밍.\n액트 5개 · 난이도 3단계.", false],
+	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n레벨업마다 마법 3개 중 하나.", true],
+		["RPG 모드", "디아블로처럼 스킬 트리(최대 20단계)와\n능력치(레벨당 2)를 직접 찍어요. 레벨 99까지.", true],
 		["묘지 모드", "넓은 한 필드에서 몰려오는 적을 버티는 뱀서식.\n맵 7개 · 캐릭터 8명.", false]]
 	for m in info:
 		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 12, 14, 12)))
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v)
 		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
-		var d = label(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 54); v.add_child(d)
-		if m[2]: v.add_child(_sbtn("시작", tower_f, false))
+		var d = label(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
+		var md: String = "rpg" if m[0] == "RPG 모드" else "tower"
+		if m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
 		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
 		col.add_child(p)
 	box.add_child(col)
@@ -1440,7 +1442,9 @@ func open_tab(id: String) -> void:
 	box.add_child(body)
 	match id:
 		"stats": _tab_stats(body)
-		"magic": _tab_magic(body)
+		"magic":
+			if game.P.get("mode", "tower") == "rpg": _tab_skills(body)
+			else: _tab_magic(body)
 		"record": _tab_record(body)
 		"settings": _tab_settings(body)
 	if re_idx >= 0:
@@ -1471,6 +1475,19 @@ func _tab_stats(body: Control) -> void:
 		var g = GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 16); g.add_theme_constant_override("v_separation", 5); v.add_child(g)
 		return g
 	var pct = func(v: float) -> String: return "+%d%%" % int(round(v * 100)) if v > 0.0001 else ""
+	if P.get("mode", "tower") == "rpg":
+		var v0 = VBoxContainer.new(); v0.add_theme_constant_override("separation", 6); v0.custom_minimum_size.x = 250; cols.add_child(v0)
+		v0.add_child(label("능력치 (남은 %d)" % P.stp, 17, GOLD, display))
+		for sr in [["int", "지능", "마법 피해 +1.5%"], ["vit", "체력", "생명 +4"], ["ene", "정신", "마나 +3 · 회복 +3%"], ["dex", "민첩", "시전 +0.8% · 이동 +0.3%"]]:
+			var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 8); v0.add_child(h)
+			var nl = label(sr[1], 15, INK, bold); nl.custom_minimum_size.x = 44; h.add_child(nl)
+			var vl = label(str(P.stat[sr[0]]), 15, GOLD, bold); vl.custom_minimum_size.x = 34; h.add_child(vl)
+			var ds = label(sr[2], 12, MUTED); ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(ds)
+			var sk: String = sr[0]
+			if P.stp > 0:
+				var pb = _sbtn("+", func():
+					game.rpg_stat(sk); _rerender("stats"), false, 16)
+				pb.custom_minimum_size = Vector2(40, 34); pb.set_meta("key", "st:" + sk); h.add_child(pb)
 	var g1: GridContainer = mk.call("기본")
 	_statrow(g1, "레벨", str(P.lv))
 	_statrow(g1, "경험치", "%d / %d" % [P.xp, P.next])
@@ -1531,6 +1548,60 @@ func _tab_magic(body: Control) -> void:
 	for sd in D.PASSIVES:
 		if P["pass"].get(sd.id, 0): row_.call({t = "pass", id = sd.id}, sd.name, "%d단계" % P["pass"][sd.id], sd.desc)
 	if not any: v.add_child(label("아직 익힌 마법이 없어요.", 14, MUTED))
+
+# RPG 모드 스킬 트리: 계열별 줄, 각 칸 눌러 1포인트
+func _tab_skills(body: Control) -> void:
+	var P = game.P
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); body.add_child(v)
+	v.add_child(label("남은 스킬 포인트 %d  ·  다음 단계는 (배우는 레벨 + 현재 단계) 레벨부터" % P.sp, 15, GOLD, bold))
+	var cell = func(g: Container, kind: String, id: String):
+		var inf: Dictionary = game.rpg_info(kind, id); var l: int = game.rpg_lv(kind, id); var why: String = game.rpg_block(kind, id)
+		var b = Button.new(); b.custom_minimum_size = Vector2(150, 58); b.focus_mode = Control.FOCUS_ALL; b.clip_text = true
+		var col := Color("#e3b04b") if why == "" else (Color(.45, .38, .52) if l == 0 else Color(.62, .5, .3))
+		var st = sb(Color(.18, .14, .24) if l else Color(.1, .08, .14), 8, col, 2 if why == "" else 1, Vector4(6, 4, 6, 4))
+		for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, st)
+		var h = HBoxContainer.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.set_anchors_preset(Control.PRESET_FULL_RECT); h.offset_left = 6; h.offset_right = -6; h.add_theme_constant_override("separation", 6); b.add_child(h)
+		var t = TextureRect.new(); t.texture = load(icon_path(inf.icon)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(40, 40); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if l == 0: t.modulate = Color(.5, .5, .5)
+		h.add_child(t)
+		var nv = VBoxContainer.new(); nv.add_theme_constant_override("separation", 0); nv.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nv.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.add_child(nv)
+		var nl = label(inf.name, 13, INK if l else MUTED, bold); nl.mouse_filter = Control.MOUSE_FILTER_IGNORE; nv.add_child(nl)
+		var ll = label("%d / %d" % [l, game.RPG_MAX] if why == "" or why == "포인트 없음" or why == "최고 단계" else why, 11, GOLD if why == "" else MUTED); ll.mouse_filter = Control.MOUSE_FILTER_IGNORE; nv.add_child(ll)
+		b.tooltip_text = inf.desc
+		b.pressed.connect(func():
+			if game.rpg_learn(kind, id): _rerender("magic")
+			else: main.hud.show_toast("%s: %s" % [inf.name, why if why != "" else "배울 수 없어요"]))
+		b.set_meta("key", "sk:%s:%s" % [kind, id])
+		g.add_child(b)
+	var sect = func(title: String) -> HFlowContainer:
+		v.add_child(label(title, 16, GOLD, display))
+		var f = HFlowContainer.new(); f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); v.add_child(f)
+		return f
+	for el in D.PRIM_ORDER:
+		var f: HFlowContainer = sect.call("%s 계열" % D.PRIMARIES[el].name)
+		cell.call(f, "prim", el)
+		for sd in D.SUBS:
+			if sd.of == el: cell.call(f, "sub", sd.id)
+	var fs: HFlowContainer = sect.call("보조 마법 (칸 %d개)" % D.secondary_slots(P.lv))
+	for sd in D.SECONDARIES: cell.call(fs, "sec", sd.id)
+	var fp: HFlowContainer = sect.call("수련")
+	for sd in D.PASSIVES: cell.call(fp, "pass", sd.id)
+	var fu: Array = game.rpg_fusions()
+	if P.fusion != null: v.add_child(label("융합: %s" % D.FUSIONS[P.fusion].name, 15, GOLD, bold))
+	elif fu.size():
+		var ff: HFlowContainer = sect.call("융합 마법 (하나만, 1포인트)")
+		for key in fu:
+			var kk: String = key
+			ff.add_child(_sbtn(D.FUSIONS[kk].name, func():
+				game.rpg_fuse(kk); _rerender("magic"), false, 13))
+	else: v.add_child(label("융합 마법: 레벨 18 · 주 마법 두 개를 10단계 이상 올리면 열려요", 12, MUTED))
+
+# 다시 그려도 보던 자리(스크롤) 유지
+func _rerender(id: String) -> void:
+	var sv: int = scroll.scroll_vertical
+	open_tab(id)
+	await get_tree().process_frame
+	scroll.scroll_vertical = sv
 
 func _tab_record(body: Control) -> void:
 	var G = game.G; var P = game.P

@@ -37,6 +37,7 @@ var bench_n := 0
 var test_floor := 0
 var test_inp = null
 var samples_dir := ""
+var rpgshot := false
 var lvtest := false
 var fxtest := false
 var tiertest := false
@@ -78,6 +79,7 @@ func _ready() -> void:
 		elif a == "--terrtest": terrtest = true
 		elif a == "--padtest": padtest = true
 		elif a == "--movetest": movetest = true
+		elif a == "--rpgshot": rpgshot = true
 		elif a == "--bosstest": bosstest = true
 		elif a.begins_with("--seed="): seed(int(a.substr(7)))
 	add_child(game)
@@ -100,6 +102,7 @@ func _ready() -> void:
 	_title_scene()
 	ui.open_title()
 	if test_floor > 0 or shot_mode != "": _test_setup()
+	if rpgshot: _run_rpgshot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -506,6 +509,19 @@ func _fight(n: int) -> void:
 		test_inp = {mx = 0.0, my = 0.0, firing = true, ang = atan2(e.y - game.P.y, e.x - game.P.x) if e != null else 0.0}
 		await get_tree().process_frame
 	test_inp = null
+
+# RPG 모드 화면 확인(개발용): --samples=DIR --rpgshot
+func _run_rpgshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10); ui.open_modes(func(): pass); await _frames(4); await _snap("r0_modes")
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
+	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 24; P.sp = 30; P.stp = 9; game.recalc()
+	for i in 12: game.rpg_learn("prim", "fire")
+	for i in 3: game.rpg_learn("sub", "blast")
+	game.rpg_learn("sec", "nova"); hud.build_buttons(); await _frames(6)
+	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
+	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
+	get_tree().quit()
 
 func _run_samples() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir)

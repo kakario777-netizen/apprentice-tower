@@ -51,7 +51,8 @@ func fresh_p() -> Dictionary:
 		pot = {pothp = 2, potmp = 1, scroll = 1}, potCd = 0.0, bag = [], bagMax = D.BAG_START, stones = 0, potMax = 5, name = "견습생", eq = {amulet = null, weapon = null, cloak = null, gloves = null, ring1 = null, ring2 = null, belt = null, boots = null},
 		st = {}, ep = {}, es = {}, esec = {}, bonus = {prim = {}, sub = {}, sec = {}},
 		vx = 0.0, vy = 0.0, cdShot = 0.0, ward = 0.0, hardenT = 0.0, inv = 0.0, slowT = 0.0, poisonT = 0.0, poisonDps = 0.0, face = -PI / 2,
-		secCd = {}, speed = 150.0, firing = false, walk = 0.0, hitT = 0.0, at = 0.0, anim = "stance", tip = null}
+		secCd = {}, speed = 150.0, firing = false, walk = 0.0, hitT = 0.0, at = 0.0, anim = "stance", tip = null,
+		mode = "tower", sp = 0, stp = 0, stat = {int = 0, vit = 0, ene = 0, dex = 0}, rp = {}}
 	p["pass"] = {}
 	return p
 
@@ -79,6 +80,7 @@ func has_el(el: String) -> bool:
 	return P.fusion != null and el in String(P.fusion).split("+")
 
 func recalc() -> void:
+	if P.get("mode", "tower") == "rpg": rpg_sync()
 	var pv: Dictionary = P["pass"]
 	var st = {hp = 0.0, mp = 0.0, regen = 0.0, dmg = 0.0, cast = 0.0, cdr = 0.0, res = 0.0, spd = 0.0, gold = 0.0}
 	var bp = {}; var bs = {}; var bc = {}
@@ -102,11 +104,14 @@ func recalc() -> void:
 		elif t == "sub": bs[parts[1]] = bs.get(parts[1], 0) + m.v
 		elif t == "sec": bc[parts[1]] = bc.get(parts[1], 0) + m.v
 		else: st[t] = st.get(t, 0.0) + m.v
+	if P.get("mode", "tower") == "rpg":
+		var sa: Dictionary = P.stat
+		st.dmg += .015 * sa.int; st.hp += 4 * sa.vit; st.mp += 3 * sa.ene; st.regen += .03 * sa.ene; st.cast += .008 * sa.dex; st.spd += .003 * sa.dex
 	P.st = st; P.bonus = {prim = bp, sub = bs, sec = bc}
 	var fus: Array = Array(String(P.fusion).split("+")) if P.fusion != null else []
 	P.ep = {}
 	for k in P.prim.keys():
-		P.ep[k] = min(15, P.prim[k] + bp.get(k, 0)) if (P.prim[k] > 0 or k in fus) else 0
+		P.ep[k] = min(25 if P.get("mode", "tower") == "rpg" else 15, P.prim[k] + bp.get(k, 0)) if (P.prim[k] > 0 or k in fus) else 0
 	P.es = {}
 	for sd in D.SUBS:
 		var b = P.subs.get(sd.id, 0) + bs.get(sd.id, 0)
@@ -125,16 +130,17 @@ func set_state(s: String) -> void:
 	G.state = s
 	ui.emit("state")
 
+var next_mode := "tower"
 func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
-	G = fresh_g(diff); P = fresh_p(); recalc()
+	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; recalc()
 	go_town(true)
 
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax"]: pd[k] = P[k]
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp"]: pd[k] = P[k]
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
 	G.tiers[str(G.tier)] = tier_snap()
 	var f = FileAccess.open(slot_path(slot), FileAccess.WRITE)
@@ -1203,6 +1209,14 @@ func hurt_player(d: float) -> void:
 func gain_xp(n: float) -> void:
 	var v = int(round(n * diff_d().reward)); P.xp += v
 	var up := false
+	if P.get("mode", "tower") == "rpg":
+		while P.xp >= P.next and P.lv < 99:
+			sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); lv_fx(); P.sp += 1; P.stp += 2; recalc()
+			P.hp = min(P.maxhp, P.hp + P.maxhp * .2); P.mp = min(P.maxmp, P.mp + P.maxmp * .3); up = true
+		if up:
+			levelup_blast(); G.bagNew = true; ui.emit("buttons")
+			G.banner = {text = "레벨 %d · 스킬 +1 · 능력치 +2" % P.lv, t = 2.4}
+		return
 	while P.xp >= P.next:
 		sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); G.pendingLv += 1; G.lvDelay = .45; lv_fx(); recalc()
 		P.hp = min(P.maxhp, P.hp + P.maxhp * .2); P.mp = min(P.maxmp, P.mp + P.maxmp * .3); up = true
@@ -1224,6 +1238,74 @@ func levelup_blast() -> void:
 		damage_enemy(e, dmg * (1.0 - .35 * d / R), {arcane = true})
 		if not e.isBoss and d > 1: mg.move(e, (e.x - P.x) / d * 46, (e.y - P.y) / d * 46)
 	G.eshots = G.eshots.filter(func(s_): return hyp(s_.x - P.x, s_.y - P.y) > R)
+
+# ================= RPG 모드: 스킬 트리(최대 20) · 능력치(레벨당 2) =================
+const RPG_MAX := 20
+# 스킬 종류별 정보: [이름, 최대 단계(원래 게임), 처음 배울 수 있는 레벨]
+func rpg_info(kind: String, id: String) -> Dictionary:
+	match kind:
+		"prim": return {name = D.PRIMARIES[id].name, max = 10, base = 1, desc = D.PRIMARIES[id].desc, icon = {t = "el", el = id}}
+		"sub":
+			for sd in D.SUBS:
+				if sd.id == id: return {name = sd.name, max = sd.max, base = 3, desc = sd.desc, of = sd.of, icon = {t = "sub", el = sd.of, id = id}}
+		"sec":
+			var sd: Dictionary = D.sec(id); return {name = sd.name, max = sd.max, base = max(2, int(sd.lv) * 2), desc = sd.desc, icon = {t = "sec", id = id}}
+		"pass":
+			for sd in D.PASSIVES:
+				if sd.id == id: return {name = sd.name, max = sd.max, base = 2, desc = sd.desc, icon = {t = "pass", id = id}}
+	return {}
+
+func rpg_lv(kind: String, id: String) -> int: return int(P.rp.get(kind + ":" + id, 0))
+
+# 배울 수 없으면 이유, 배울 수 있으면 ""
+func rpg_block(kind: String, id: String) -> String:
+	var l := rpg_lv(kind, id)
+	if l >= RPG_MAX: return "최고 단계"
+	var inf := rpg_info(kind, id)
+	var need: int = inf.base + l
+	if P.lv < need: return "레벨 %d 필요" % need
+	if kind == "sub" and rpg_lv("prim", inf.of) < 1: return "%s 먼저" % D.PRIMARIES[inf.of].name
+	if kind == "sec" and l == 0 and P.secOrder.size() >= D.secondary_slots(P.lv): return "보조 칸 부족"
+	if P.sp <= 0: return "포인트 없음"
+	return ""
+
+func rpg_learn(kind: String, id: String) -> bool:
+	if rpg_block(kind, id) != "": return false
+	var k := kind + ":" + id
+	P.rp[k] = rpg_lv(kind, id) + 1; P.sp -= 1
+	if kind == "prim" and P.active == null: P.active = id
+	if kind == "sec" and not id in P.secOrder: P.secOrder.append(id)
+	recalc(); ui.emit("buttons"); sfx.emit("ok"); save()
+	return true
+
+# 융합: 두 주 마법이 10단계 이상이고 레벨 18부터
+func rpg_fusions() -> Array:
+	var out: Array = []
+	if P.fusion != null or P.lv < 18: return out
+	var ok: Array = D.PRIM_ORDER.filter(func(k): return rpg_lv("prim", k) >= 10)
+	for i in ok.size():
+		for j in range(i + 1, ok.size()):
+			var pair = [ok[i], ok[j]]; pair.sort(); out.append("%s+%s" % pair)
+	return out
+
+func rpg_fuse(key: String) -> void:
+	if P.sp <= 0 or not key in rpg_fusions(): return
+	P.sp -= 1; P.fusion = key; P.active = key; recalc(); ui.emit("buttons"); sfx.emit("ok"); save()
+
+func rpg_stat(k: String) -> void:
+	if P.stp <= 0: return
+	P.stp -= 1; P.stat[k] += 1; recalc(); sfx.emit("ok")
+
+# 20단계 포인트 → 원래 게임 단계로 환산(첫 포인트부터 효과, 20이면 원래 최대)
+func rpg_sync() -> void:
+	for id in D.PRIM_ORDER: P.prim[id] = rpg_lv("prim", id)
+	for sd in D.SUBS:
+		var l := rpg_lv("sub", sd.id); P.subs[sd.id] = int(ceil(l * float(sd.max) / RPG_MAX))
+	for sd in D.SECONDARIES:
+		var l := rpg_lv("sec", sd.id)
+		if l: P.sec[sd.id] = int(ceil(l * float(sd.max) / RPG_MAX))
+	for sd in D.PASSIVES:
+		var l := rpg_lv("pass", sd.id); P["pass"][sd.id] = int(ceil(l * float(sd.max) / RPG_MAX))
 
 # ================= 레벨업 선택지 =================
 func build_options() -> Array:
@@ -1290,6 +1372,7 @@ func apply_option(o: Dictionary) -> void:
 func pick_first(id: String, nm := "") -> void:
 	if nm.strip_edges() != "": P.name = nm.strip_edges().left(12)
 	P.prim[id] = 1; P.active = id
+	if P.get("mode", "tower") == "rpg": P.rp["prim:" + id] = 1; recalc()
 	G.banner = {text = "%s을(를) 익혔다" % D.PRIMARIES[id].name, t = 2.0}
 	enter_tower()
 
