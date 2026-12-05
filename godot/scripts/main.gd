@@ -193,8 +193,8 @@ func _title_scene() -> void:
 	game.no_save = true
 	game.G = game.fresh_g("easy"); game.P = game.fresh_p(); game.recalc(); game.go_town(false); game.G.banner.t = 0
 	game.set_state("title")
-func grave_start(mi: int) -> void:
-	ui.hide_all(); game.start_grave(mi); hud.build_buttons(); autosave_t = 0.0
+func grave_start(sel: Dictionary) -> void:
+	ui.hide_all(); game.start_grave(sel); hud.build_buttons(); autosave_t = 0.0
 func first_back() -> void:
 	if game.G.get("grave") != null:
 		to_title(false); return
@@ -533,18 +533,20 @@ func _run_rpgshot() -> void:
 
 func _run_gravetest() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
-	await _frames(10); grave_start(1); await _frames(4); await _snap("g0_first")
-	ui.hide_all(); game.pick_first("fire"); game.G.sb = {god = true, mana = true, nocd = true, still = false}
-	for i in 240:
-		game.P.firing = true; await get_tree().process_frame
-	await _snap("g1_play")
-	game.G.grave.t = 298.0
-	for i in 240:
-		game.P.firing = true; await get_tree().process_frame
-	await _snap("g2_boss"); print("GRAVE t=", game.G.grave.t, " floor=", game.G.floor, " enemies=", game.G.enemies.filter(func(e): return not e.dead).size(), " lv=", game.P.lv)
-	game.G.grave.t = 901.0; game.G.grave.bi = 3
+	await _frames(10); ui.open_grave_lobby(func(): pass); await _frames(4); await _snap("g0_lobby")
+	grave_start({map = 0, diff = 1, char = "lucre", perks = ["life", "ring", "sec"]}); game.G.sb = {god = true, mana = true, nocd = true, still = false}
+	for i in 300: await get_tree().process_frame
+	await _snap("g1_play"); print("GRAVE w=", game.G.grave.wave, " left=", game.G.grave.left, " st=", game.G.grave.state)
 	for e in game.G.enemies: e.dead = true
-	await _frames(200); await _snap("g3_end")
+	game.G.grave.left = 0
+	for i in 200: await get_tree().process_frame
+	print("GRAVE w=", game.G.grave.wave, " st=", game.G.grave.state)
+	game.G.grave.wave = 4; game.G.grave.state = "break"; game.G.grave.t = 0.1
+	for i in 120: await get_tree().process_frame
+	await _snap("g2_boss"); print("GRAVE w=", game.G.grave.wave, " floor=", game.G.floor, " boss=", game.G.bossMax)
+	game.G.grave.wave = 16; game.G.sb = null; game.P.hp = 1; game.P.inv = 0.0; game.hurt_player(999.0)
+	await _frames(30); await _snap("g3_end")
+	print("REC ", Game.grave_rec())
 	get_tree().quit()
 
 func _run_samples() -> void:

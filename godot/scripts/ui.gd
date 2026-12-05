@@ -568,7 +568,7 @@ func open_modes(tower_f: Callable) -> void:
 	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 760)
 	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n레벨업마다 마법 3개 중 하나.", true],
 		["RPG 모드", "디아블로처럼 스킬 트리(최대 20단계)와\n능력치(레벨당 2)를 직접 찍어요. 레벨 99까지.", true],
-		["묘지 모드", "넓은 한 필드에서 몰려오는 적을 15분 버티는 뱀서식.\n저장 없이 매번 새로.", true]]
+		["묘지 모드", "솔로몬의 본야드처럼 묘지에서 끝없이 몰려오는 웨이브를 버텨요.\n번 금화로 퍽·캐릭터를 사요.", true]]
 	for m in info:
 		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 12, 14, 12)))
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -576,7 +576,7 @@ func open_modes(tower_f: Callable) -> void:
 		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
 		var d = hl(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
 		var md: String = "rpg" if m[0] == "RPG 모드" else ("grave" if m[0] == "묘지 모드" else "tower")
-		if md == "grave": v.add_child(_sbtn("맵 고르기", func(): open_grave_maps(tower_f), false))
+		if md == "grave": v.add_child(_sbtn("묘지로", func(): open_grave_lobby(tower_f), false))
 		elif m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
 		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
 		col.add_child(p)
@@ -584,27 +584,89 @@ func open_modes(tower_f: Callable) -> void:
 	box.add_child(row([btn("돌아가기", func(): open_title(), true)]))
 	_focus_first()
 
-func open_grave_maps(back_f: Callable) -> void:
-	_no_title_grad(); _begin("grave")
-	box.add_child(h2("묘지 모드 · 맵 고르기"))
+# 묘지 모드 준비 화면(본야드식): 묘지·난이도·캐릭터·퍽(이번 판)·강장제·퍽 칸
+var gsel := {map = 0, diff = 0, char = "sirmin", perks = []}
+func open_grave_lobby(back_f: Callable) -> void:
+	_no_title_grad(); _begin("grave", .9, BoxContainer.ALIGNMENT_BEGIN)
 	var rec: Dictionary = Game.grave_rec()
-	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 8); _center(col, 640)
+	if not gsel.char in rec.chars: gsel.char = "sirmin"
+	var cost := 0
+	for id in gsel.perks: cost += int(Game.grave_perk(id).price)
+	var top = HBoxContainer.new(); _center(top, 900)
+	var tl = label("묘지 모드", 24, GOLD, display); tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(tl)
+	top.add_child(label("묘지 금화 %d" % rec.gold, 17, Color("#ffd76a"), bold))
+	box.add_child(top)
+	var body = VBoxContainer.new(); body.add_theme_constant_override("separation", 8); _center(body, 900); box.add_child(body)
+	var sec = func(t: String) -> HFlowContainer:
+		body.add_child(label(t, 16, GOLD, display))
+		var f = HFlowContainer.new(); f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); body.add_child(f)
+		return f
+	var re = func(): open_grave_lobby(back_f)
+	var fm: HFlowContainer = sec.call("묘지")
 	for i in Game.GRAVE_MAPS.size():
-		var m: Dictionary = Game.GRAVE_MAPS[i]; var open: bool = i < int(rec.open)
-		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 10, 14, 10)))
-		var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 10); p.add_child(h)
-		var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 2); h.add_child(nv)
-		nv.add_child(label(m.name, 17, GOLD if open else MUTED, display))
-		var bt: float = float(rec.best.get(str(i), 0.0))
-		nv.add_child(label("최고 기록 %02d:%02d" % [int(bt) / 60, int(bt) % 60] if bt > 0 else "기록 없음", 12, INK if open else MUTED))
-		nv.add_child(hl(m.desc, 12, MUTED))
-		var mi: int = i
-		if open: h.add_child(_sbtn("시작", func(): main.grave_start(mi), false))
-		else: h.add_child(_sbtn("잠김", func(): main.hud.show_toast("앞 맵에서 15분을 버티면 열려요"), true))
-		col.add_child(p)
-	box.add_child(col)
-	box.add_child(row([btn("돌아가기", func(): open_modes(back_f), true)]))
+		var open: bool = i < int(rec.open); var mi: int = i
+		var bw: int = int(rec.best.get("%d_%d" % [i, gsel.diff], 0))
+		var t: String = Game.GRAVE_MAPS[i].name + (" · 최고 %d" % bw if bw > 0 else "") if open else Game.GRAVE_MAPS[i].name + " (잠김)"
+		_chip(fm, t, func():
+			if open:
+				gsel.map = mi; _rerender_g(re)
+			else: main.hud.show_toast("앞 묘지에서 웨이브 %d까지 버티면 열려요" % Game.GRAVE_OPEN_WAVE), gsel.map == i, false)
+	var fd: HFlowContainer = sec.call("난이도")
+	for i in Game.GRAVE_DIFFS.size():
+		var di: int = i; var d: Dictionary = Game.GRAVE_DIFFS[i]
+		_chip(fd, "%s · 금화 ×%.1f" % [d.name, d.gold], func():
+			gsel.diff = di; _rerender_g(re), gsel.diff == i, false)
+	var fc: HFlowContainer = sec.call("캐릭터")
+	for ch in Game.GRAVE_CHARS:
+		var have: bool = ch.id in rec.chars; var cid: String = ch.id; var pr: int = ch.price
+		var b = _chip(fc, "%s %s%s" % [ch.title, ch.name, "" if have else " · %d" % pr], func():
+			if have:
+				gsel.char = cid; _rerender_g(re)
+			elif rec.gold >= pr:
+				var cs: Array = rec.chars.duplicate(); cs.append(cid); Game.grave_put("chars", cs); Game.grave_put("gold", rec.gold - pr)
+				gsel.char = cid; main.snd.play("book"); _rerender_g(re)
+			else: main.hud.show_toast("묘지 금화가 모자라요"), gsel.char == ch.id, false)
+		if not have: b.modulate = Color(.75, .75, .75)
+		b.tooltip_text = ch.desc
+	body.add_child(label(Game.grave_char(gsel.char).desc, 13, INK))
+	var fp: HFlowContainer = sec.call("퍽 (이번 판만 · %d/%d칸 · 합계 %d)" % [gsel.perks.size(), rec.slots, cost])
+	for pk in Game.GRAVE_PERKS:
+		var pid: String = pk.id; var on: bool = pid in gsel.perks
+		var b = _chip(fp, "%s %d" % [pk.name, pk.price], func():
+			if pid in gsel.perks: gsel.perks.erase(pid)
+			elif gsel.perks.size() < int(rec.slots):
+				gsel.perks.append(pid); main.hud.show_toast(Game.grave_perk(pid).desc)
+			else: main.hud.show_toast("퍽 칸이 가득 찼어요")
+			_rerender_g(re), on, false)
+		b.tooltip_text = pk.desc
+	var extra: Array = []
+	if not rec.last.is_empty():
+		var lc := 0
+		for id in rec.last: lc += int(Game.grave_perk(id).price)
+		extra.append(btn("강장제: 지난번 퍽 반값 (%d)" % (lc / 2), func():
+			gsel.perks = rec.last.duplicate(); gsel.tonic = true; _rerender_g(re), true))
+	if int(rec.slots) < 4:
+		var sp: int = 1500 if int(rec.slots) == 2 else 3000
+		extra.append(btn("퍽 칸 늘리기 (%d)" % sp, func():
+			if rec.gold >= sp:
+				Game.grave_put("slots", int(rec.slots) + 1); Game.grave_put("gold", rec.gold - sp); _rerender_g(re)
+			else: main.hud.show_toast("묘지 금화가 모자라요"), true))
+	if extra.size(): body.add_child(row(extra, false))
+	var pay: int = cost / 2 if gsel.get("tonic", false) else cost
+	var go = func():
+		if pay > rec.gold:
+			main.hud.show_toast("묘지 금화가 모자라요 (퍽 %d)" % pay); return
+		Game.grave_put("gold", rec.gold - pay); Game.grave_put("last", gsel.perks.duplicate())
+		var sel: Dictionary = gsel.duplicate(true); gsel.perks = []; gsel.erase("tonic")
+		main.grave_start(sel)
+	box.add_child(row([btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go), btn("돌아가기", func(): open_title(), true)]))
 	_focus_first()
+
+func _rerender_g(f: Callable) -> void:
+	var sv: int = scroll.scroll_vertical
+	f.call()
+	await get_tree().process_frame
+	scroll.scroll_vertical = sv
 
 var new_slot := 0
 func open_new(slot_i := -1) -> void:
@@ -831,10 +893,10 @@ func open_end() -> void:
 	_no_title_grad(); _begin("end")
 	var G = game.G; var P = game.P; var win: bool = game.end_win
 	if G.get("grave") != null:
-		var gt: float = G.grave.t; var gmi: int = G.grave.map
-		box.add_child(h2("살아남았다!" if win else "쓰러졌습니다"))
-		box.add_child(stats([["맵", Game.GRAVE_MAPS[gmi].name], ["버틴 시간", "%02d:%02d" % [int(gt) / 60, int(gt) % 60]], ["레벨", P.lv], ["처치", G.kills]]))
-		box.add_child(row([btn("다시 도전", func(): main.grave_start(gmi)), btn("처음 화면으로", func(): main.to_title(false), true)]))
+		var gv: Dictionary = G.grave; game.grave_finish()
+		box.add_child(h2("웨이브 %d에서 쓰러졌습니다" % gv.wave))
+		box.add_child(stats([["묘지", "%s · %s" % [Game.GRAVE_MAPS[gv.map].name, Game.GRAVE_DIFFS[gv.diff].name]], ["캐릭터", Game.grave_char(gv.char).name], ["레벨", P.lv], ["처치", G.kills], ["얻은 묘지 금화", gv.get("earned", 0)]]))
+		box.add_child(row([btn("묘지로 돌아가기", func(): main.to_title(false); open_grave_lobby(func(): pass)), btn("처음 화면으로", func(): main.to_title(false), true)]))
 		_focus_first(); return
 	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌습니다"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):

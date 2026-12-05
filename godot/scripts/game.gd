@@ -107,6 +107,7 @@ func recalc() -> void:
 	if P.get("mode", "tower") == "rpg":
 		var sa: Dictionary = P.stat
 		st.dmg += .015 * sa.int; st.hp += 4 * sa.vit; st.mp += 3 * sa.ene; st.regen += .03 * sa.ene; st.cast += .008 * sa.dex; st.spd += .003 * sa.dex
+	for pk in P.get("perm", {}).keys(): st[pk] = st.get(pk, 0.0) + float(P.perm[pk])
 	if st.allsk > 0:
 		for el in D.PRIM_ORDER: bp[el] = bp.get(el, 0) + int(st.allsk)
 	P.st = st; P.bonus = {prim = bp, sub = bs, sec = bc}
@@ -307,7 +308,7 @@ func enter_tower(from := 0) -> void:
 	if active_list().is_empty():
 		set_state("first"); return
 	if G.get("grave") != null:
-		ui.emit("buttons"); set_state("play"); G.banner = {text = GRAVE_MAPS[G.grave.map].name, t = 2.6}; return
+		ui.emit("buttons"); set_state("play"); return
 	G.townRet = null
 	G.floor = from if from > 0 else (G.resume if G.resume else 1)
 	gen_floor(); ui.emit("buttons"); set_state("play"); save()
@@ -1215,6 +1216,8 @@ func hurt_player(d: float) -> void:
 		rumble.emit(160 if d > 15 else 90, .9 if d > 15 else .5)
 		float_text(P.x, P.y - 16, str(int(round(d))), "#ff6b6b")
 	G.shake = .15
+	if P.hp <= 0 and P.get("revive", false):
+		P.revive = false; P.hp = P.maxhp * .5; P.inv = 2.0; G.banner = {text = "한 번 더!", t = 2.0}; levelup_blast(); return
 	if P.hp <= 0:
 		P.hp = 0.0; game_over(false)
 
@@ -1319,80 +1322,188 @@ func rpg_sync() -> void:
 	for sd in D.PASSIVES:
 		var l := rpg_lv("pass", sd.id); P["pass"][sd.id] = int(ceil(l * float(sd.max) / RPG_MAX))
 
-# ================= 묘지 모드(본야드식 뱀서): 넓은 한 필드에서 15분 버티기 =================
-const GRAVE_WIN := 900.0
+# ================= 묘지 모드(솔로몬의 본야드식) =================
+# 넓은 한 필드 · 웨이브(진형·좀비 웨이브·5웨이브마다 보스) · 끝없이 버티기
+# 판 사이: 묘지 금화로 퍽(이번 판 강화)·강장제(지난 퍽 반값)·캐릭터 해금·퍽 칸 늘리기
 const GRAVE_MAPS := [
-	{name = "버려진 묘지", desc = "기본 맵. 15분을 버티면 다음 맵이 열려요.", spd = 1.0, hp = 1.0, rate = 1.0, elite = 60.0},
-	{name = "안개 늪", desc = "몬스터가 빠르고 더 많이 몰려와요.", spd = 1.25, hp = .9, rate = 1.4, elite = 50.0},
-	{name = "저주받은 성당", desc = "몬스터가 단단하고 엘리트가 자주 나와요.", spd = 1.05, hp = 1.6, rate = 1.1, elite = 30.0},
+	{name = "묘지", desc = "기본 묘지.", spd = 1.0, hp = 1.0, rate = 1.0},
+	{name = "지하 납골당", desc = "몬스터가 단단하고 엘리트가 자주 섞여 나와요.", spd = 1.0, hp = 1.4, rate = 1.0},
+	{name = "지옥 골짜기", desc = "몬스터가 빠르고 더 많이 몰려와요.", spd = 1.25, hp = 1.1, rate = 1.4},
+]
+const GRAVE_OPEN_WAVE := 15        # 이 웨이브까지 버티면 다음 묘지가 열림
+const GRAVE_DIFFS := [
+	{name = "견습", hp = 1.0, dmg = 1.0, gold = 1.0},
+	{name = "마법사", hp = 1.6, dmg = 1.4, gold = 1.6},
+	{name = "대마법사", hp = 2.5, dmg = 2.0, gold = 2.5},
+]
+# 캐릭터: 시작 마법 + 특징(본야드는 캐릭터마다 시작 기술이 다름)
+const GRAVE_CHARS := [
+	{id = "sirmin", name = "시르민", title = "마법사", prim = "arcane", price = 0, desc = "비전탄 · 최대 마나 +20", perm = {mp = 20.0}},
+	{id = "lucre", name = "루크레티아", title = "불의 마법사", prim = "fire", price = 0, desc = "화염구 · 마법 피해 +10%", perm = {dmg = .1}},
+	{id = "morth", name = "모르트", title = "얼음을 묶는 자", prim = "frost", price = 300, desc = "냉기 숨결 · 받는 피해 -10%", perm = {res = .1}},
+	{id = "aliss", name = "알리스", title = "마녀", prim = "storm", price = 300, desc = "번개 · 시전 속도 +10%", perm = {cast = .1}},
+	{id = "gris", name = "그리젤다", title = "여마법사", prim = "arcane", price = 700, desc = "비전탄 + 산성비", perm = {}, sec = "acid"},
+	{id = "athic", name = "아티쿠스", title = "점술사", prim = "fire", price = 700, desc = "화염구 · 좋은 아이템 +50% · 금화 +30%", perm = {mf = .5, gold = .3}},
+	{id = "andra", name = "안드라", title = "영매", prim = "frost", price = 1000, desc = "냉기 숨결 + 순간이동", perm = {}, sec = "blink"},
+	{id = "wegnus", name = "베그누스", title = "백색의", prim = "storm", price = 1500, desc = "번개 + 정화의 빛 · 최대 생명 +40", perm = {hp = 40.0}, sec = "purge"},
+]
+# 퍽: 판을 시작하기 전에 금화로 사서 이번 판에만 적용
+const GRAVE_PERKS := [
+	{id = "life", name = "생명 증가", desc = "최대 생명 +40으로 시작", price = 150},
+	{id = "mana", name = "마나 증가", desc = "최대 마나 +40으로 시작", price = 150},
+	{id = "quick", name = "빠른 시전", desc = "'빠른 시전' 2단계로 시작", price = 250},
+	{id = "rush", name = "돌진", desc = "'가벼운 발' 2단계로 시작", price = 200},
+	{id = "skill2", name = "시작 마법 +2", desc = "시작 마법 3단계로 시작", price = 400},
+	{id = "sec", name = "보조 마법 하나 더", desc = "무작위 보조 마법을 들고 시작", price = 350},
+	{id = "pots", name = "물약 꾸러미", desc = "물약 각 +3, 위험할 때 자동으로 마심", price = 200},
+	{id = "ring", name = "마법 반지", desc = "무작위 매직 반지를 끼고 시작", price = 250},
+	{id = "gold", name = "금화 부자", desc = "금화가 50% 더 떨어짐", price = 300},
+	{id = "xp", name = "빠른 배움", desc = "경험치 +30%", price = 300},
+	{id = "revive", name = "한 번 더", desc = "한 번 쓰러져도 생명 절반으로 일어남", price = 600},
+	{id = "glass", name = "유리 대포", desc = "주는 피해 2배, 받는 피해 2배", price = 200},
+	{id = "boss", name = "솔로몬의 부름", desc = "보스 웨이브가 3웨이브마다(보상 많음)", price = 100},
 ]
 const GRAVE_CFG := "user://grave.cfg"
 static func grave_rec() -> Dictionary:
 	var c := ConfigFile.new(); c.load(GRAVE_CFG)
-	return {open = int(c.get_value("g", "open", 1)), best = c.get_value("g", "best", {})}
-static func grave_save_rec(mi: int, t: float, win: bool) -> void:
-	var c := ConfigFile.new(); c.load(GRAVE_CFG)
-	var best: Dictionary = c.get_value("g", "best", {})
-	best[str(mi)] = max(float(best.get(str(mi), 0.0)), t); c.set_value("g", "best", best)
-	if win: c.set_value("g", "open", max(int(c.get_value("g", "open", 1)), min(GRAVE_MAPS.size(), mi + 2)))
-	c.save(GRAVE_CFG)
+	return {open = int(c.get_value("g", "open", 1)), best = c.get_value("g", "best", {}), gold = int(c.get_value("g", "gold", 0)),
+		chars = c.get_value("g", "chars", ["sirmin", "lucre"]), slots = int(c.get_value("g", "slots", 2)), last = c.get_value("g", "last", [])}
+static func grave_put(k: String, v) -> void:
+	var c := ConfigFile.new(); c.load(GRAVE_CFG); c.set_value("g", k, v); c.save(GRAVE_CFG)
+static func grave_perk(id: String) -> Dictionary:
+	for pk in GRAVE_PERKS:
+		if pk.id == id: return pk
+	return {}
+static func grave_char(id: String) -> Dictionary:
+	for ch in GRAVE_CHARS:
+		if ch.id == id: return ch
+	return GRAVE_CHARS[0]
 
-func start_grave(mi: int) -> void:
+# 판 끝: 번 금화를 묘지 금화로, 기록·해금 저장
+func grave_finish() -> void:
+	var gv: Dictionary = G.grave
+	if gv.get("saved", false): return
+	gv.saved = true
+	var rec := grave_rec()
+	var earned: int = int(G.gold * GRAVE_DIFFS[gv.diff].gold) + gv.wave * 10
+	gv.earned = earned
+	grave_put("gold", rec.gold + earned)
+	var best: Dictionary = rec.best; var key := "%d_%d" % [gv.map, gv.diff]
+	best[key] = max(int(best.get(key, 0)), gv.wave); grave_put("best", best)
+	if gv.wave >= GRAVE_OPEN_WAVE: grave_put("open", max(rec.open, min(GRAVE_MAPS.size(), gv.map + 2)))
+
+# sel = {map, diff, char, perks:Array}
+func start_grave(sel: Dictionary) -> void:
 	no_save = true
-	G = fresh_g("norm"); P = fresh_p(); P.mode = "grave"; recalc()
-	G.grave = {map = mi, t = 0.0, sp = 2.0, el = float(GRAVE_MAPS[mi].elite), boss = [300.0, 600.0, 900.0], bi = 0, done = false}
+	G = fresh_g("norm"); P = fresh_p(); P.mode = "grave"
+	var ch := grave_char(sel.char)
+	G.grave = {map = sel.map, diff = sel.diff, char = sel.char, perks = sel.perks, wave = 0, state = "break", t = 2.5, left = 0, spT = 0.0, form = 0, tot = 0.0, saved = false}
 	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
 	randomize(); mg = MapGen.new(); mg.gen_meadow()
 	G.floor = 1; P.x = mg.start.x; P.y = mg.start.y
+	# 캐릭터·퍽 적용
+	var pm: Dictionary = ch.perm.duplicate()
+	var pk: Array = sel.perks
+	if "life" in pk: pm.hp = pm.get("hp", 0.0) + 40.0
+	if "mana" in pk: pm.mp = pm.get("mp", 0.0) + 40.0
+	if "gold" in pk: pm.gold = pm.get("gold", 0.0) + .5
+	if "xp" in pk: pm.xp = pm.get("xp", 0.0) + .3
+	if "glass" in pk:
+		pm.dmg = pm.get("dmg", 0.0) + 1.0; pm.res = pm.get("res", 0.0) - 1.0
+	P.perm = pm
+	if "quick" in pk: P["pass"].quick = 2
+	if "rush" in pk: P["pass"].swift = 2
+	if "pots" in pk:
+		for k in ["pothp", "potmp"]: P.pot[k] = P.pot.get(k, 0) + 3
+		P.autopot = true
+	if "revive" in pk: P.revive = true
+	P.prim[ch.prim] = 3 if "skill2" in pk else 1; P.active = ch.prim
+	var secs: Array = []
+	if ch.has("sec"): secs.append(ch.sec)
+	if "sec" in pk:
+		var c2: Array = D.SECONDARIES.map(func(x): return x.id).filter(func(x): return not x in secs)
+		secs.append(pick(c2))
+	for sid in secs:
+		P.sec[sid] = 1; P.secOrder.append(sid)
+	if "ring" in pk: P.eq.ring1 = make_item("magic", 5, "ring")
+	recalc(); P.hp = P.maxhp; P.mp = P.maxmp
 	mg.build_flow(P.x, P.y); level_changed = true
-	set_state("first")
+	ui.emit("buttons"); set_state("play")
+	G.banner = {text = "%s · %s" % [GRAVE_MAPS[sel.map].name, GRAVE_DIFFS[sel.diff].name], t = 2.4}
 
-func _grave_pos(dmin := 380.0, dmax := 470.0):
-	for i in 14:
-		var a := rnd(0, TAU); var d := rnd(dmin, dmax)
-		var x: float = P.x + cos(a) * d; var y: float = P.y + sin(a) * d * .8
+func _grave_pos(a: float, dmin := 400.0, dmax := 470.0):
+	for i in 12:
+		var aa := a + rnd(-.35, .35); var d := rnd(dmin, dmax)
+		var x: float = P.x + cos(aa) * d; var y: float = P.y + sin(aa) * d * .8
 		if x > 40 and y > 40 and x < MapGen.MW * T - 40 and y < MapGen.MH * T - 40 and not mg.hits(x, y, 16): return Vector2(x, y)
+		a = rnd(0, TAU)
 	return null
 
-func _grave_buff(e: Dictionary, m: Dictionary) -> void:
-	e.aggro = true; e.spd *= m.spd; e.hp *= m.hp; e.max *= m.hp
+func _grave_buff(e: Dictionary) -> void:
+	var m: Dictionary = GRAVE_MAPS[G.grave.map]; var df: Dictionary = GRAVE_DIFFS[G.grave.diff]
+	e.aggro = true; e.spd *= m.spd; e.hp *= m.hp * df.hp; e.max *= m.hp * df.hp; e.dmg *= df.dmg
+
+func _grave_boss_wave(w: int) -> bool:
+	return w % (3 if "boss" in G.grave.perks else 5) == 0
+
+func _grave_next_wave() -> void:
+	var gv: Dictionary = G.grave
+	gv.wave += 1; gv.state = "fight"
+	var w: int = gv.wave; var m: Dictionary = GRAVE_MAPS[gv.map]
+	G.floor = clampi(1 + w * 2, 1, 99)          # 웨이브가 오를수록 강한 몬스터
+	gv.left = int((8 + w * 3) * m.rate); gv.spT = 0.0
+	gv.zombie = w % 4 == 0                       # 좀비 웨이브: 한 종류가 대량으로
+	if gv.zombie: gv.left = int(gv.left * 1.6)
+	gv.form = randi() % 3                        # 진형: 0 한쪽에서 · 1 사방 포위 · 2 두 갈래
+	gv.ang = rnd(0, TAU)
+	if _grave_boss_wave(w):
+		var kinds := ["named", "sub", "tier"]
+		var p = _grave_pos(gv.ang, 330, 380)
+		if p != null:
+			var b := spawn_floor_boss(kinds[mini(w / 5, 2)] if w >= 5 else "named", p.x, p.y); _grave_buff(b); b.hp *= .3; b.max *= .3; G.bossMax = b.max
+			if "boss" in gv.perks: b.xp = int(b.xp * 1.5)
+			G.banner = {text = "웨이브 %d · %s" % [w, b.name], t = 3.0}; sfx.emit("roar")
+	else:
+		G.banner = {text = "웨이브 %d%s" % [w, " · 좀비 떼!" if gv.zombie else ""], t = 2.0}
 
 func upd_grave(dt: float) -> void:
 	var gv = G.get("grave")
-	if gv == null or gv.done or G.state != "play" or active_list().is_empty(): return
-	var m: Dictionary = GRAVE_MAPS[gv.map]
-	gv.t += dt
-	G.floor = clampi(1 + int(gv.t / 12.0), 1, 99)       # 시간이 갈수록 강한 몬스터(15분이면 75층 수준)
+	if gv == null or G.state != "play" or active_list().is_empty(): return
+	gv.tot += dt
+	# 자동 물약(퍽)
+	if P.get("autopot", false) and P.hp < P.maxhp * .3 and P.potCd <= 0 and P.pot.get("pothp", 0) > 0: use_pot("pothp")
 	var live := 0
 	for e in G.enemies:
 		if not e.dead: live += 1
-	gv.sp -= dt
-	if gv.sp <= 0:
-		gv.sp = max(.3, 1.5 - gv.t / 700.0) / m.rate
-		if live < 110:
-			for k in 1 + int(gv.t / 100.0):
-				var p = _grave_pos()
-				if p == null: break
-				var e := spawn_enemy(pick_type(), p.x, p.y); _grave_buff(e, m); e.xp = max(1, int(e.xp * .7))
-	gv.el -= dt
-	if gv.el <= 0:
-		gv.el = float(m.elite)
-		var p = _grave_pos()
-		if p != null:
-			var e := spawn_elite(pick_type(), p.x, p.y); _grave_buff(e, m)
-			G.banner = {text = e.name, t = 1.6}
-	if gv.bi < 3 and gv.t >= gv.boss[gv.bi]:
-		var p = _grave_pos(300, 360)
-		if p != null:
-			var b := spawn_floor_boss(["named", "sub", "tier"][gv.bi], p.x, p.y); _grave_buff(b, m); G.bossMax = b.max
-			G.banner = {text = "%d분 · %s 등장!" % [int(gv.boss[gv.bi] / 60), b.name], t = 3.0}; sfx.emit("roar")
-			gv.bi += 1
-	if gv.t >= GRAVE_WIN and gv.bi >= 3 and not _other_boss_alive(null):
-		gv.done = true; grave_save_rec(gv.map, gv.t, true)
-		for e in G.enemies:
-			if not e.dead: e.dead = true; smoke(e.x, e.y, 4)
-		G.banner = {text = "살아남았다!", t = 3.0}; sfx.emit("levelup")
-		get_tree().create_timer(2.5).timeout.connect(func(): game_over(true))
+	if gv.state == "break":
+		gv.t -= dt
+		if gv.t <= 0: _grave_next_wave()
+		return
+	# 진형 따라 무리 지어 등장
+	gv.spT -= dt
+	if gv.left > 0 and gv.spT <= 0 and live < 110:
+		gv.spT = max(.35, 1.1 - gv.wave * .02)
+		var grp: int = mini(gv.left, ri(4, 7))
+		var a: float = gv.ang
+		if gv.form == 1: a = rnd(0, TAU)
+		elif gv.form == 2: a = gv.ang + (PI if randf() < .5 else 0.0)
+		var t: String = "zombie" if gv.zombie else pick_type()
+		var c = _grave_pos(a)
+		if c != null:
+			for k in grp:
+				var off := Vector2(rnd(-40, 40), rnd(-30, 30))
+				var pp: Vector2 = c + off
+				if mg.hits(pp.x, pp.y, 14): pp = c
+				var e := spawn_enemy(t, pp.x, pp.y); _grave_buff(e); e.xp = max(1, int(e.xp * .8))
+			gv.left -= grp
+			# 엘리트도 가끔(납골당은 자주)
+			if randf() < (.12 if gv.map == 1 else .05) and gv.wave >= 3:
+				var ep = _grave_pos(a)
+				if ep != null: _grave_buff(spawn_elite(pick_type(), ep.x, ep.y))
+	if gv.left <= 0 and live == 0:
+		gv.state = "break"; gv.t = 4.0
+		G.banner = {text = "웨이브 %d 정리!" % gv.wave, t = 2.0}; sfx.emit("levelup")
+		gain_xp(int(4 + gv.wave * 2))
 
 # ================= 레벨업 선택지 =================
 func build_options() -> Array:
@@ -1843,7 +1954,7 @@ func next_floor() -> void:
 var end_win := false
 func game_over(win: bool) -> void:
 	end_win = win
-	if not win and G.get("grave") != null and not G.grave.done: grave_save_rec(G.grave.map, G.grave.t, false)
+	if G.get("grave") != null: grave_finish()
 	set_state("win" if win else "dead")
 	ui.emit("end")
 
