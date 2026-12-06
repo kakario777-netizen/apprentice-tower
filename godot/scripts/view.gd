@@ -58,7 +58,7 @@ static func dot_tex() -> Texture2D:
 static func w3(x: float, y: float, h := 0.0) -> Vector3: return Vector3(x * S, h, y * S)
 
 func _ready() -> void:
-	player = Actor.new(); add_child(player); player.setup("player", 46, "player_idle")
+	player = Actor.new(); add_child(player); player.setup_px("hero_apprentice", 40)
 	mm_add_glow = _mm(World.glow_tex(), true)
 	mm_add_dot = _mm(dot_tex(), true)
 	mm_mix_dot = _mm(dot_tex(), false)
@@ -321,8 +321,10 @@ func sync(dt: float) -> void:
 	# 마을 사람
 	for n in G.npcs:
 		if not npcs.has(n.id):
-			var a = Actor.new(); add_child(a); a.setup(n.get("spr", n.id), NPC_ART.get(n.id, ["", 46])[1], NPC_ART.get(n.id, [""])[0]); npcs[n.id] = a
-			if n.has("tint") and a.aid == "": a.spr.modulate = Color(n.tint).lerp(Color.WHITE, .45)
+			var a = Actor.new(); add_child(a); npcs[n.id] = a
+			if NPC_PX.has(n.id): a.setup_px(NPC_PX[n.id][0], NPC_PX[n.id][1])
+			else: a.setup(n.get("spr", n.id), NPC_ART.get(n.id, ["", 46])[1], NPC_ART.get(n.id, [""])[0])
+			if n.has("tint") and a.aid == "" and a.px == "": a.spr.modulate = Color(n.tint).lerp(Color.WHITE, .45)
 		var a: Actor = npcs[n.id]
 		a.position = w3(n.x, n.y + 13); a.face = atan2(P.y - n.y, P.x - n.x); a.at = G.time + n.x; a.tick(0)
 	# 적
@@ -330,7 +332,9 @@ func sync(dt: float) -> void:
 	for e in G.enemies:
 		live[e.id] = true
 		if not enemies.has(e.id):
-			var a = Actor.new(); add_child(a); a.setup(Game.spr_name(e), Game.enemy_h(e), Game.art_id(e)); enemies[e.id] = a
+			var a = Actor.new(); add_child(a); enemies[e.id] = a
+			if Actor.PX_MON.has(e.type) and not e.isBoss: a.setup_px(Actor.PX_MON[e.type], Game.enemy_h(e) * .9)
+			else: a.setup(Game.spr_name(e), Game.enemy_h(e), Game.art_id(e))
 			if e.get("elite", false) or e.get("cowq", false) or e.type == "rabbit_king":
 				# 유니크 몬스터·괴생물·토끼왕: 몸 주위로 제 색 빛
 				var ec := Color(e.get("tint", "#ffd76a"))
@@ -440,6 +444,7 @@ func sync(dt: float) -> void:
 
 # 스태프 끝: 시전하는 동안 스킬 색으로 반짝임
 const NPC_ART := {guide = ["npc_lumen_full", 48.0], shop = ["npc_mira_full", 45.0], smith = ["npc_kael_full", 51.0]}
+const NPC_PX := {guide = ["npc_lumen_cat", 26.0], shop = ["npc_shop_aunt", 40.0]}
 # 새 주인공 그림의 스태프 끝(칸 가운데 기준 x, 위에서 y — 절반 크기 px)
 const TIP_ART := {idle = [[-41, 96], [-32, 97], [31, 97], [36, 96]], cast = [[-49, 121], [-91, 117], [98, 120], [86, 120]]}
 
@@ -450,6 +455,12 @@ func _staff_tip(P, G, dt: float) -> void:
 	var vis := tip_a > .01 and tips.size() > 0
 	tip_glow.visible = vis; tip_core.visible = vis; tip_light.visible = vis
 	var pos: Vector3
+	if player.px != "":
+		# 새 픽셀 주인공: 지팡이 보석 = 32칸 기준 (25, 5)
+		var ap2: float = player.aps; var u: float = player.px_cell / 32.0
+		var sx: float = (25.0 - 16.0) * u * (-1.0 if player.spr.flip_h else 1.0)
+		pos = player.position + player.spr.position + Vector3(sx * ap2, (16.0 - 5.0) * u * ap2, .08)
+		_tip_fx(P, G, pos, vis); return
 	if player.aid != "":
 		var tt: Array = TIP_ART.get(player.sheet, TIP_ART.idle)[player.cell]
 		var ap: float = player.aps
