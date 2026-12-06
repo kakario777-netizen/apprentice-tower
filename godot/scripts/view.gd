@@ -13,6 +13,7 @@ var npcs := {}          # id → Actor
 var enemies := {}       # id → Actor
 var corpses := {}       # id → Actor
 var chests := {}        # id → Sprite3D
+var sevs := {}          # 스토리 이벤트(성소·갇힌 신입생) id → Node3D
 var drops := {}         # id → Node3D
 var stairs_node: Node3D
 var stairs_key := ""
@@ -146,7 +147,7 @@ func _anim_quad(name: String) -> MeshInstance3D:
 
 # ---------------- 맵이 바뀌었을 때 ----------------
 func rebuild() -> void:
-	for d in [npcs, enemies, corpses, chests, drops]:
+	for d in [npcs, enemies, corpses, chests, drops, sevs]:
 		for k in d.keys(): d[k].queue_free()
 		d.clear()
 	if stairs_node: stairs_node.queue_free()
@@ -404,6 +405,31 @@ func sync(dt: float) -> void:
 			var pul: float = .5 + .5 * sin(G.time * 3.0 + c.x)
 			(au.material_override as StandardMaterial3D).albedo_color = Color(1, .8, .35, .3 + .35 * pul)
 			if randf() < .05 and n.visible: G.fx.append({x = c.x + Game.rnd(-14, 14), y = c.y + Game.rnd(-6, 6), vx = 0.0, vy = -25.0, life = .7, max = .7, color = "#ffe08a", size = 1.6, h = .5})
+	# 스토리 이벤트: 성소(석상 + 빛), 갇힌 신입생(보라 사슬 빛)
+	for e in G.get("sev", []):
+		if e.k == "ambush": continue
+		if not sevs.has(e.id):
+			var n := Node3D.new(); n.position = w3(e.x, e.y); add_child(n); sevs[e.id] = n
+			var col: Color = Color(.55, 1, .75) if e.k == "heal" else (Color(.6, .8, 1) if e.k == "wis" else Color(.85, .5, 1))
+			if e.k == "rescue":
+				var a := Actor.new(); n.add_child(a); a.setup_px("hero_apprentice", 34); a.position = Vector3(0, 0, .3); a.spr.modulate = Color(.8, .85, 1); n.set_meta("act", a)
+			else:
+				n.add_child(Props3D.make("statue", 1.0, e.id))
+			var g := _glow(n, Color(col, .55), 2.2, Vector3(0, .6, .2)); g.name = "aura"
+			var L := _light(n, Vector3(0, 1.3, .5), col, 4.0, 1.2); L.name = "auraL"
+			n.set_meta("col", col)
+		var n2: Node3D = sevs[e.id]
+		n2.visible = mg.is_seen(e.x, e.y)
+		var act = n2.get_meta("act") if n2.has_meta("act") else null
+		if act: act.face = atan2(P.y - e.y, P.x - e.x); act.at = G.time; act.tick(0)
+		for nm in ["aura", "auraL"]:
+			var x = n2.get_node_or_null(nm)
+			if x and e.done: x.queue_free()
+		var au = n2.get_node_or_null("aura")
+		if au and not e.done:
+			var pul: float = .5 + .5 * sin(G.time * 2.5 + e.x)
+			(au.material_override as StandardMaterial3D).albedo_color = Color(n2.get_meta("col"), .3 + .4 * pul)
+		if e.done and e.k == "rescue" and act: act.visible = false
 	# 떨어진 물건
 	_sync_drops(G, P)
 	# 계단

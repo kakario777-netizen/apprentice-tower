@@ -70,8 +70,11 @@ func fresh_g(diff: String) -> Dictionary:
 		runSeed = randi() % 1000000, waypoints = [1], killsBy = {}, shop = [], stash = null, pull = null, townRet = null, cleared = [], fcache = {}, fcacheOrder = []}
 
 # 몬스터·드랍이 쓰는 '레벨 층': 단계마다 +100(나이트메어 1층 = 노말 101층 몬스터). 토끼 동산은 그 단계의 85층쯤
+func story() -> bool: return P != null and P.get("mode", "tower") == "rpg" and G.get("grave") == null
+func s_area() -> Dictionary: return D.story_area(G.floor) if story() else {}
 func lvf() -> int:
 	if G.floor == D.COW: return 85 + 100 * int(G.tier)
+	if story() and G.floor > 0: return D.story_ef(G.floor) + 100 * int(G.tier)
 	return G.floor + 100 * int(G.tier)
 
 func tier_name(t := -1) -> String: return D.TIERS[clampi(t if t >= 0 else int(G.tier), 0, 2)].name
@@ -280,7 +283,7 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 func clear_level() -> void:
 	G.corpses = []; G.anims = []; G.debris = []; G.chests = []; G.enemies = []; G.shots = []; G.eshots = []; G.zones = []; G.drops = []; G.fx = []
 	G.cleanDone = false
-	G.rings = []; G.bolts = []; G.texts = []; G.bossMax = 0.0; G.lights = []; G.cone = null; G.herds = []; G.redPortal = null
+	G.sev = []; G.rings = []; G.bolts = []; G.texts = []; G.bossMax = 0.0; G.lights = []; G.cone = null; G.herds = []; G.redPortal = null
 
 # ================= 맵 =================
 func go_town(first: bool) -> void:
@@ -329,6 +332,9 @@ func enter_tower(from := 0) -> void:
 	gen_floor(); ui.emit("buttons"); set_state("play"); save()
 
 func floor_name(f: int) -> String:
+	if story():
+		var a := D.story_area(f)
+		if not a.is_empty(): return "%s · %s" % [D.STORY_E1[a.ch].id, a.name]
 	var th: Dictionary = D.THEMES[D.theme(f)]
 	return "%d층 · %s" % [f, th.name] if f % 20 == 1 else "%d층" % f
 
@@ -338,7 +344,7 @@ func stash_floor() -> void:
 	var main_mg = mg; var en = G.enemies; var ch = G.chests; var dr = G.drops; var co = G.corpses
 	if G.stash != null:      # 테라스에 있었으면 본층 상태를 기억
 		main_mg = G.stash.mg; en = G.stash.enemies; ch = G.stash.chests; dr = G.stash.drops; co = G.stash.corpses
-	G.fcache[G.floor] = {mg = main_mg, enemies = en, chests = ch, drops = dr, corpses = co, portal = G.portal if G.stash == null else G.stash.portal}
+	G.fcache[G.floor] = {sev = G.get("sev", []) if G.stash == null else G.stash.get("sev", []), mg = main_mg, enemies = en, chests = ch, drops = dr, corpses = co, portal = G.portal if G.stash == null else G.stash.portal}
 	G.fcacheOrder.erase(G.floor); G.fcacheOrder.append(G.floor)
 	while G.fcacheOrder.size() > 8: G.fcache.erase(G.fcacheOrder.pop_front())
 
@@ -346,7 +352,7 @@ func restore_floor() -> bool:
 	if not G.fcache.has(G.floor): return false
 	var c: Dictionary = G.fcache[G.floor]
 	clear_level(); P.vx = 0.0; P.vy = 0.0; G.npcs = []; G.stash = null; G.pull = null
-	mg = c.mg; G.enemies = c.enemies; G.chests = c.chests; G.drops = c.drops; G.corpses = c.corpses; G.portal = c.portal
+	G.sev = c.get("sev", []); mg = c.mg; G.enemies = c.enemies; G.chests = c.chests; G.drops = c.drops; G.corpses = c.corpses; G.portal = c.portal
 	G.bossMax = 0.0
 	for e in G.enemies:
 		if e.isBoss and not e.dead: G.bossMax += e.max
@@ -361,8 +367,12 @@ func gen_floor() -> void:
 	if restore_floor(): return
 	clear_level(); P.vx = 0.0; P.vy = 0.0; G.npcs = []; G.portal = null; G.stash = null; G.pull = null
 	var kind := D.boss_kind(G.floor)
+	var sa := s_area()
+	if not sa.is_empty(): kind = sa.boss
 	seed(G.runSeed * 131 + G.floor * 7919 + int(G.tier) * 104729)
 	mg = MapGen.new()
+	if not sa.is_empty() and sa.kind == "F":
+		gen_field(sa); randomize(); _story_enter(sa); return
 	if G.floor == D.ROOF:
 		# 옥상: 탁 트인 하늘 아래 최종 보스
 		mg.gen_terrace(G.floor, true)
@@ -380,7 +390,8 @@ func gen_floor() -> void:
 			mg.open_boss_stairs(); G.banner = {text = floor_name(G.floor), t = 2.0}
 		else:
 			var b := spawn_floor_boss(kind, r.cx, (r.y + 5) * T)
-			G.banner = {text = "%d층 · %s" % [G.floor, b.name], t = 3.0}
+			if not sa.is_empty() and sa.bname != "": b.name = sa.bname
+			G.banner = {text = ("%s · %s" % [sa.name, b.name]) if not sa.is_empty() else ("%d층 · %s" % [G.floor, b.name]), t = 3.0}
 	else:
 		P.x = mg.start.x; P.y = mg.start.y
 		for i in range(1, mg.rooms.size()):
@@ -410,19 +421,151 @@ func gen_floor() -> void:
 			G.chests.append({x = cx, y = cy, open = false, t = 0.0, id = nid()})
 			mg.obst.append({x = cx, y = cy + 2, r = 16.0})         # 상자에 부딪힘
 		G.banner = {text = floor_name(G.floor), t = 2.2}
+		if not sa.is_empty(): _dungeon_events()
 	randomize()
 	# 10층마다 웨이포인트(11·21·31…층 시작 방): 열어 두면 마을 탑 문에서 바로 갈 수 있고, 마을로 돌아가는 문 역할도 한다
-	if G.floor % 10 == 1 and G.floor > 1:
+	if G.floor % 10 == 1 and G.floor > 1 and sa.is_empty():
 		if not G.floor in G.waypoints:
 			G.waypoints.append(G.floor); toast.emit("웨이포인트가 열렸어요 · 마을 탑 문에서 %d층으로 바로 올 수 있어요" % G.floor)
 		G.portal = {x = P.x - 70, y = P.y, resume = G.floor, way = true}
 		if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y)
 	level_changed = true
-	if P.get("mode", "tower") == "rpg" and G.floor > 0 and G.floor <= D.STORY_FLOORS * D.STORY_E1.size() and (G.floor - 1) % D.STORY_FLOORS == 0:
-		var ch: Dictionary = D.story_ch(G.floor)
+	if not sa.is_empty(): _story_enter(sa)
+
+# ================= 스토리 모드: 필드 · 이벤트 =================
+# 필드: 넓은 야외(토끼 동산과 같은 생성기). 몬스터 무리 여럿, 엘리트 야영지, 매복, 성소, 갇힌 학생, 숨은 상자. 맨 끝 빛나는 계단이 출구
+func gen_field(sa: Dictionary) -> void:
+	mg.gen_meadow()
+	# 들판 가운데 작은 벽 덩어리(검은 칸)는 메우고 그 자리에 덤불을 둔다
+	var W := MapGen.MW
+	for it in 2:
+		for j in range(2, MapGen.MH - 2):
+			for i in range(2, W - 2):
+				if mg.map[j * W + i] != 1: continue
+				var n := 0
+				for dv in MapGen.DIR8:
+					if mg.map[(j + dv.y) * W + i + dv.x] == 0: n += 1
+				if n >= 4:
+					mg.map[j * W + i] = 0; mg.open_cells.append(Vector2i(i, j))
+					if it == 0 and randf() < .5: mg.decor.append({kind = "prop", p = pick(["shrub1", "rock1", "fern1"]), pos = Vector2((i + .5) * T, (j + .5) * T), s = .9})
+	mg.build_flow(mg.start.x, mg.start.y)
+	P.x = mg.start.x; P.y = mg.start.y
+	# 출구: 출발점에서 걸어서 가장 먼 곳
+	var best := mg.start; var bd := -1
+	for c in mg.open_cells:
+		var d: int = mg.flow[c.y * MapGen.MW + c.x]
+		var p := Vector2((c.x + .5) * T, (c.y + .5) * T)
+		if d > bd and not mg.hits(p.x, p.y, 26):
+			bd = d; best = p
+	mg.stairs = {x = best.x, y = best.y, found = false, alcove = false}
+	var ch: int = sa.ch
+	var far_ok = func(p: Vector2) -> bool: return p.distance_to(best) > 120 and not mg.hits(p.x, p.y, 18)
+	# 몬스터 무리
+	var packs := 15 + ch
+	for h in packs:
+		var c: Vector2 = mg.far_cell(mg.start, 330.0)
+		if not far_ok.call(c): continue
+		var t := pick_type()
+		for k in ri(6, 10):
+			var off := Vector2(rnd(-70, 70), rnd(-50, 50))
+			var tt: String = t if randf() < .75 else pick_type()
+			if not mg.hits(c.x + off.x, c.y + off.y, D.MONSTERS[tt].r): spawn_enemy(tt, c.x + off.x, c.y + off.y)
+	# 엘리트 야영지: 엘리트 + 호위 + 상자
+	G.chests = []
+	for k in 2:
+		var c: Vector2 = mg.far_cell(mg.start, 600.0)
+		if not far_ok.call(c): continue
+		var t2 := pick_type()
+		spawn_elite(t2, c.x, c.y)
+		for j in 5:
+			var a := j * TAU / 5.0
+			spawn_enemy(t2, c.x + cos(a) * 60, c.y + sin(a) * 44)
+		_field_chest(c + Vector2(0, -40))
+	# 숨은 상자(외진 곳)
+	for k in 3:
+		var c: Vector2 = mg.far_cell(mg.start, 420.0)
+		if far_ok.call(c): _field_chest(c)
+	# 이벤트
+	G.sev = []
+	for k in 2: _add_ev("ambush", mg.far_cell(mg.start, 420.0))
+	_add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 300.0))
+	if randf() < .6: _add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 500.0))
+	_add_ev("rescue", mg.far_cell(mg.start, 500.0))
+	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
+
+func _field_chest(c: Vector2) -> void:
+	if mg.hits(c.x, c.y, 18) or hyp(c.x - mg.stairs.x, c.y - mg.stairs.y) < 80: return
+	G.chests.append({x = c.x, y = c.y, open = false, t = 0.0, id = nid()})
+	mg.obst.append({x = c.x, y = c.y + 2, r = 16.0})
+
+func _add_ev(k: String, p: Vector2) -> void:
+	if mg.hits(p.x, p.y, 20) or hyp(p.x - mg.start.x, p.y - mg.start.y) < 200: return
+	for e in G.sev:
+		if hyp(e.x - p.x, e.y - p.y) < 160: return
+	G.sev.append({k = k, x = p.x, y = p.y, done = false, id = nid()})
+	if k != "ambush": mg.obst.append({x = p.x, y = p.y - 6, r = 14.0})
+
+# 던전 층: 방 하나에 성소, 다른 방 하나에 매복이 있을 수 있음
+func _dungeon_events() -> void:
+	G.sev = []
+	if mg.rooms.size() < 3: return
+	var used := {}
+	if randf() < .45:
+		var r: Dictionary = mg.rooms[ri(1, mg.rooms.size() - 1)]; used[r] = true
+		_add_ev(pick(["heal", "wis"]), Vector2(r.cx, r.cy))
+	if randf() < .4:
+		var r2: Dictionary = mg.rooms[ri(1, mg.rooms.size() - 1)]
+		if not used.has(r2): _add_ev("ambush", Vector2(r2.cx, r2.cy))
+
+const EV_NAME := {heal = "회복의 성소", wis = "지혜의 성소", rescue = "갇힌 신입생"}
+func _story_events() -> void:
+	for e in G.get("sev", []):
+		if e.done: continue
+		var d := hyp(P.x - e.x, P.y - e.y)
+		match e.k:
+			"ambush":
+				if d < 110:
+					e.done = true
+					var n: int = 9 + lvf() / 3
+					for i in n:
+						var a := i * TAU / n + rnd(-.2, .2); var rr := rnd(150, 220)
+						var x: float = P.x + cos(a) * rr; var y: float = P.y + sin(a) * rr * .8
+						if mg.hits(x, y, 14): continue
+						var m := spawn_enemy(pick_type(), x, y); m.aggro = true
+					G.banner = {text = "매복이다!", t = 1.8}; G.shake = max(G.shake, 6.0); sfx.emit("boss")
+			"heal", "wis":
+				if d < 34:
+					e.done = true; sfx.emit("levelup")
+					if e.k == "heal":
+						P.hp = P.maxhp; P.mp = P.maxmp; toast.emit("회복의 성소 · 생명과 마나가 가득 찼어요")
+					else:
+						G.wisT = G.time + 90.0; toast.emit("지혜의 성소 · 90초 동안 경험치 +50%")
+					for i in 14: G.fx.append({x = e.x + rnd(-16, 16), y = e.y + rnd(-8, 8), vx = rnd(-20, 20), vy = rnd(-70, -30), life = 1.0, max = 1.0, color = "#9affc8" if e.k == "heal" else "#9fd0ff", size = 2.0, h = .6})
+			"rescue":
+				if d < 36:
+					e.done = true; sfx.emit("levelup")
+					toast.emit(pick(["신입생: 살았다…! 이거라도 받아 줘!", "신입생: 고마워! 안뜰에서 다시 보자!", "신입생: 지팡이를 잃어버렸어… 이것 좀 가져가!"]))
+					gain_xp(30 + lvf() * 12)
+					for i in ri(4, 7): G.drops.append({id = nid(), x = e.x + rnd(-30, 30), y = e.y + rnd(-18, 18), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2))), t = .5, vx = rnd(-80, 80), vy = rnd(-60, 60), h = 4.0, vh = rnd(100, 160)})
+					drop_item(e.x, e.y + 10, "", 2.0)
+
+# 장 첫 지역: 장 제목 · 루멘 한마디 · 웨이포인트(마을로 가는 문)
+func _story_enter(sa: Dictionary) -> void:
+	var ch: Dictionary = D.STORY_E1[sa.ch]
+	if sa.first:
 		G.banner = {text = "%s  %s" % [ch.id, ch.name], t = 3.2}
 		get_tree().create_timer(1.2).timeout.connect(func(): toast.emit("루멘 교수: " + ch.say))
+		if G.floor > 1:
+			if not G.floor in G.waypoints:
+				G.waypoints.append(G.floor)
+			G.portal = {x = P.x - 70, y = P.y, resume = G.floor, way = true}
+			if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
+	else:
+		G.banner = {text = floor_name(G.floor), t = 2.4}
+	if sa.kind == "F" and not G.talkSeen.has("field_tip"):
+		G.talkSeen["field_tip"] = true
+		get_tree().create_timer(4.5).timeout.connect(func(): toast.emit("넓은 필드예요 · 성소·갇힌 신입생·숨은 상자를 찾아보고, 빛나는 계단으로 다음 지역에 가요"))
 
 # ================= 토끼 동산(디아블로 카우 레벨) =================
 func enter_cow() -> void:
@@ -1249,7 +1392,7 @@ func hurt_player(d: float) -> void:
 		P.hp = 0.0; game_over(false)
 
 func gain_xp(n: float) -> void:
-	var v = int(round(n * diff_d().reward * (1 + P.st.get("xp", 0.0)))); P.xp += v
+	var v = int(round(n * diff_d().reward * (1 + P.st.get("xp", 0.0)) * (1.5 if G.get("wisT", 0.0) > G.time else 1.0))); P.xp += v
 	var up := false
 	if P.get("mode", "tower") == "rpg":
 		P.next = xp_story(P.lv)
@@ -2233,6 +2376,7 @@ func update(dt: float) -> void:
 				sfx.emit("stairs" if stair else "door")
 				G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x, ty = st.y - (58 if stair else 24), what = o[1], dur = 1.6 if stair else 1.0}
 				return
+	if G.floor > 0 and G.get("sev", []).size(): _story_events()
 	G.flowT -= dt
 	if G.flowT <= 0:
 		mg.build_flow(P.x, P.y); G.flowT = .25

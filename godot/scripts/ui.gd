@@ -926,16 +926,20 @@ func open_pause() -> void:
 func open_gate() -> void:
 	_no_title_grad(); _begin("gate", .7)
 	var G = game.G
-	box.add_child(h2("어디서부터 오를까요?" if int(G.tier) == 0 else "%s · 어디서부터 오를까요?" % game.tier_name()))
+	box.add_child(h2(("어디로 갈까요?" if game.story() else "어디서부터 오를까요?") if int(G.tier) == 0 else "%s · 어디서부터 오를까요?" % game.tier_name()))
 	box.add_child(hlead("열어 둔 웨이포인트 층으로 바로 갈 수 있어요."))
 	var items: Array = []
 	var go = func(f):
 		hide_all(); game.set_state("play"); game.enter_tower(f)
-	items.append(btn("이어서 · %d층" % G.resume, go.bind(G.resume)))
+	var st: bool = game.story()
+	var fn = func(f: int) -> String:
+		if st and not D.story_area(f).is_empty(): return "%s %s" % [D.STORY_E1[D.story_area(f).ch].id, D.story_area(f).name]
+		return "%d층" % f
+	items.append(btn("이어서 · %s" % fn.call(G.resume), go.bind(G.resume)))
 	var ws: Array = G.waypoints.duplicate(); ws.sort()
 	for f in ws:
 		if f == G.resume: continue
-		items.append(btn("%d층 웨이포인트" % f, go.bind(f), true))
+		items.append(btn("%s 웨이포인트" % fn.call(f), go.bind(f), true))
 	box.add_child(row(items))
 	if int(G.cowQ) == 1 and int(G.cowF) > 0:
 		# 괴생물이 나타난 층: 혼자 붉게 빛난다

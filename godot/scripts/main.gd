@@ -550,6 +550,14 @@ func _run_rpgshot() -> void:
 	for e in game.G.enemies.slice(0, 12): game.kill_enemy(e)
 	await _frames(20); await _snap("r5_story"); print("STORY enemies=", game.G.enemies.size(), " combo=", game.G.get("combo"), " spd=", game.P.speed)
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
+	ui.hide_all(); game.set_state("play"); game.stash_floor(); game.G.floor = 1; game.gen_floor(); await _frames(40); await _snap("r6_field")
+	print("FIELD areas=", D.story_n(), " enemies=", game.G.enemies.size(), " sev=", game.G.sev.size(), " chests=", game.G.chests.size(), " stairs=", game.mg.stairs)
+	for e in game.G.sev:
+		if e.k != "ambush":
+			game.P.x = e.x; game.P.y = e.y + 60; break
+	await _frames(30); await _snap("r7_event")
+	game.stash_floor(); game.G.floor = 10; game.gen_floor(); await _frames(30); await _snap("r8_boss")
+	print("BOSS area=", D.story_area(10), " bossMax=", game.G.bossMax, " lvf=", game.lvf())
 	get_tree().quit()
 
 func _run_uishot() -> void:
