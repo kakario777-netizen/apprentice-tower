@@ -205,8 +205,10 @@ func build_belt() -> void:
 		var n: int = game.P.pot.get(id, 0)
 		if id == "scroll" and (n == 0 or game.G.floor == 0): continue
 		var b = Control.new(); b.custom_minimum_size = Vector2(52, 52); b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var bg = TextureRect.new(); bg.texture = tx("ui_hud_belt_slot"); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg.size = Vector2(52, 52); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(bg)
+		# 칸 틀 대신 은은한 동그란 받침
+		var bg = Panel.new(); bg.size = Vector2(52, 52); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bs := StyleBoxFlat.new(); bs.bg_color = Color(0, 0, 0, .38); bs.set_corner_radius_all(26); bs.border_color = Color(.89, .69, .29, .35); bs.set_border_width_all(1); bs.anti_aliasing = true
+		bg.add_theme_stylebox_override("panel", bs); b.add_child(bg)
 		var t = TextureRect.new(); t.texture = load("res://ui/item_%s.png" % id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.position = Vector2(8, 8); t.size = Vector2(36, 36); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 		var l = Label.new(); l.text = str(n); l.add_theme_font_size_override("font_size", 15)
@@ -283,6 +285,18 @@ class HudDraw extends Control:
 	func font() -> Font: return Ui.body
 	func dfont() -> Font: return Ui.display
 
+	# 막대 채움: 어두운 바탕 + 위아래 명암 띠 + 윗쪽 광택. right=true 면 오른쪽(가운데 쪽)부터 참
+	func _bar(r: Rect2, f: float, right: bool, col: Color, bgc: Color) -> void:
+		draw_rect(r, Color(bgc, .85))
+		if f <= 0: return
+		var w: float = r.size.x * f
+		var x0: float = r.end.x - w if right else r.position.x
+		var h: float = r.size.y
+		draw_rect(Rect2(x0, r.position.y, w, h), col.darkened(.25))
+		draw_rect(Rect2(x0, r.position.y, w, h * .6), col)
+		draw_rect(Rect2(x0, r.position.y + h * .12, w, h * .22), col.lightened(.35))
+		draw_rect(Rect2(x0, r.end.y - h * .2, w, h * .2), col.darkened(.5))
+
 	func text(p: Vector2, t: String, sz: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER, f: Font = null, ol := 3, olc := Color(0, 0, 0, .85)) -> void:
 		var fo = f if f else font()
 		var w = fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
@@ -315,27 +329,32 @@ class HudDraw extends Control:
 		var showing: bool = G.state in ["play", "pause", "levelup", "talk", "first"]
 		if not showing: return
 		_world_labels(game, G, P)
-		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(185.0, vs.x * .22)
+		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(272.0, vs.x * .33)
 		var poison: bool = P.poisonT > 0
 		# 새 손그림 막대: 틀 450×48(절반 그림) 안 채움 자리 420×20 이 (15,14)
 		var kb: float = bw / 420.0; var fh: float = 48.0 * kb; var fy: float = Tp + 6 - fh / 2
 		var hx: float = cx - 20 - 450.0 * kb
+		# 막대 안쪽(틀 450×48 기준): 생명 x114~353, 마나 x100~330, y19~30 — 채움은 코드로 그려서 끝까지 꽉 차게
 		var hf: float = clamp(P.hp / max(1.0, float(P.maxhp)), 0, 1)
-		if hf > 0: draw_texture_rect_region(Hud.tx("ui_hud_hp_fill"), Rect2(hx + 15 * kb + 420 * kb * (1 - hf), fy + 14 * kb, 420 * kb * hf, 20 * kb), Rect2(420 * (1 - hf), 0, 420 * hf, 20), Color("#b8ff6a") if poison else Color.WHITE)
-		draw_texture_rect(Hud.tx("ui_hud_hp_frame"), Rect2(hx, fy, 450 * kb, fh), false)
+		var hin := Rect2(hx + 114 * kb, fy + 19 * kb, 240 * kb, 12 * kb)
+		_bar(hin, hf, true, Color("#b8ff6a") if poison else Color("#e0483e"), Color("#5a0e10"))
 		if P.ward > 0:
-			var wf: float = min(1.0, P.ward / P.maxhp); draw_rect(Rect2(hx + 15 * kb + 420 * kb * (1 - wf), fy + 14 * kb, 420 * kb * wf, 4 * kb), Color(.59, .76, 1, .85))
+			var wf: float = min(1.0, P.ward / P.maxhp); draw_rect(Rect2(hin.end.x - hin.size.x * wf, hin.position.y, hin.size.x * wf, 3 * kb), Color(.59, .76, 1, .85))
+		draw_texture_rect(Hud.tx("ui_hud_hp_frame"), Rect2(hx, fy, 450 * kb, fh), false)
 		var mx: float = cx + 20
 		var mf: float = clamp(P.mp / max(1.0, float(P.maxmp)), 0, 1)
-		if mf > 0: draw_texture_rect_region(Hud.tx("ui_hud_mp_fill"), Rect2(mx + 15 * kb, fy + 14 * kb, 420 * kb * mf, 20 * kb), Rect2(0, 0, 420 * mf, 20))
+		var min_ := Rect2(mx + 100 * kb, fy + 19 * kb, 231 * kb, 12 * kb)
+		_bar(min_, mf, false, Color("#4a7cff"), Color("#0c1a4a"))
 		draw_texture_rect(Hud.tx("ui_hud_mp_frame"), Rect2(mx, fy, 450 * kb, fh), false)
+		# 수치는 막대 안 오른쪽
+		var fs: int = 8
+		text(Vector2(hin.end.x - 4, hin.position.y + hin.size.y * .5 + 3), "%d/%d" % [ceili(P.hp), P.maxhp], fs, Color("#fff0f0"), HORIZONTAL_ALIGNMENT_RIGHT, null, 2)
+		text(Vector2(min_.end.x - 4, min_.position.y + min_.size.y * .5 + 3), "%d/%d" % [floori(P.mp), P.maxmp], fs, Color("#eef3ff"), HORIZONTAL_ALIGNMENT_RIGHT, null, 2)
 		var rr: float = 19.0
 		draw_texture_rect(Hud.tx("ui_hud_level_ring"), Rect2(cx - rr, Tp + 6 - rr, rr * 2, rr * 2), false)
 		var xf: float = clamp(float(P.xp) / P.next, 0, 1)
 		if xf > 0: draw_arc(Vector2(cx, Tp + 6), rr * .78, -PI / 2, -PI / 2 + TAU * xf, 32, Color("#ffd76a"), 2.2, true)
 		text(Vector2(cx, Tp + 10.5), str(P.lv), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
-		text(Vector2(hx - 4, Tp + 10), "%d/%d" % [ceili(P.hp), P.maxhp], 10, Color("#ffb0b0"), HORIZONTAL_ALIGNMENT_RIGHT)
-		text(Vector2(mx + 450 * kb + 4, Tp + 10), "%d/%d" % [floori(P.mp), P.maxmp], 10, Color("#b8ccff"), HORIZONTAL_ALIGNMENT_LEFT)
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
