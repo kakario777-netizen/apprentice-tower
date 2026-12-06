@@ -106,7 +106,8 @@ func recalc() -> void:
 		else: st[t] = st.get(t, 0.0) + m.v
 	if P.get("mode", "tower") == "rpg":
 		var sa: Dictionary = P.stat
-		st.dmg += .015 * sa.int; st.hp += 4 * sa.vit; st.mp += 3 * sa.ene; st.regen += .03 * sa.ene; st.cast += .008 * sa.dex; st.spd += .003 * sa.dex
+		st.dmg += .02 * sa.int; st.hp += 5 * sa.vit; st.mp += 4 * sa.ene; st.regen += .04 * sa.ene; st.cast += .01 * sa.dex; st.spd += .004 * sa.dex
+		st.dmg -= .35          # RPG 모드: 처음엔 약하게 시작해서 키우는 맛
 	for pk in P.get("perm", {}).keys(): st[pk] = st.get(pk, 0.0) + float(P.perm[pk])
 	if st.allsk > 0:
 		for el in D.PRIM_ORDER: bp[el] = bp.get(el, 0) + int(st.allsk)
@@ -125,6 +126,9 @@ func recalc() -> void:
 		P.esec[sd.id] = min(sd.max + 2, l + bc.get(sd.id, 0)) if l else 0
 	P.maxhp = int(round(50 + 15 * pv.get("vigor", 0) + 3 * (P.lv - 1) + st.hp))
 	P.maxmp = int(round(60 + 15 * pv.get("well", 0) + 2 * (P.lv - 1) + st.mp))
+	if P.get("mode", "tower") == "rpg":
+		P.maxhp = int(round(32 + 12 * pv.get("vigor", 0) + 2 * (P.lv - 1) + st.hp))
+		P.maxmp = int(round(30 + 12 * pv.get("well", 0) + 1 * (P.lv - 1) + st.mp))
 	P.hp = min(P.hp, P.maxhp); P.mp = min(P.mp, P.maxmp)
 	# 이동 속도 상한: 수련(가벼운 발) 최대치보다 10 빠른 정도까지만
 	P.speed = min(138 * (1 + .08 * 3) + 10, 138 * (1 + .08 * pv.get("swift", 0) + st.spd))
@@ -1226,11 +1230,11 @@ func gain_xp(n: float) -> void:
 	var up := false
 	if P.get("mode", "tower") == "rpg":
 		while P.xp >= P.next and P.lv < 99:
-			sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); lv_fx(); P.sp += 1; P.stp += 2; recalc()
+			sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); lv_fx(); P.sp += 1; P.stp += 1; recalc()
 			P.hp = min(P.maxhp, P.hp + P.maxhp * .2); P.mp = min(P.maxmp, P.mp + P.maxmp * .3); up = true
 		if up:
 			levelup_blast(); G.bagNew = true; ui.emit("buttons")
-			G.banner = {text = "레벨 %d · 스킬 +1 · 능력치 +2" % P.lv, t = 2.4}
+			G.banner = {text = "레벨 %d · 스킬 +1 · 능력치 +1" % P.lv, t = 2.4}
 		return
 	while P.xp >= P.next:
 		sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); G.pendingLv += 1; G.lvDelay = .45; lv_fx(); recalc()
@@ -1256,6 +1260,36 @@ func levelup_blast() -> void:
 
 # ================= RPG 모드: 스킬 트리(최대 20) · 능력치(레벨당 2) =================
 const RPG_MAX := 20
+# 스킬 트리(디아블로식): 계열마다 한 장. c=칸(0~2), r=줄(0~4), req=[선행 스킬, 필요한 단계]
+const RPG_ROW_LV := [1, 3, 6, 10, 14]
+const RPG_TREE := {
+	arcane = [
+		{k = "prim", id = "arcane", c = 1, r = 0}, {k = "sub", id = "multi", c = 0, r = 1, req = ["prim:arcane", 1]}, {k = "sub", id = "seek", c = 2, r = 1, req = ["prim:arcane", 3]},
+		{k = "sec", id = "blink", c = 1, r = 2, req = ["prim:arcane", 5]}, {k = "sub", id = "siphon", c = 0, r = 3, req = ["sub:multi", 3]}, {k = "pass", id = "focus", c = 2, r = 3, req = ["sub:seek", 3]},
+		{k = "sec", id = "stasis", c = 1, r = 4, req = ["sec:blink", 3]}, {k = "pass", id = "well", c = 2, r = 4, req = ["pass:focus", 3]}],
+	fire = [
+		{k = "prim", id = "fire", c = 1, r = 0}, {k = "sub", id = "blast", c = 0, r = 1, req = ["prim:fire", 1]}, {k = "sub", id = "embers", c = 2, r = 1, req = ["prim:fire", 3]},
+		{k = "sec", id = "nova", c = 1, r = 2, req = ["prim:fire", 5]}, {k = "sub", id = "burn", c = 0, r = 3, req = ["sub:blast", 3]}, {k = "pass", id = "might", c = 2, r = 3, req = ["sub:embers", 3]},
+		{k = "pass", id = "vigor", c = 1, r = 4, req = ["sec:nova", 3]}],
+	storm = [
+		{k = "prim", id = "storm", c = 1, r = 0}, {k = "sub", id = "chain", c = 0, r = 1, req = ["prim:storm", 1]}, {k = "sub", id = "shock", c = 2, r = 1, req = ["prim:storm", 3]},
+		{k = "sec", id = "purge", c = 1, r = 2, req = ["prim:storm", 5]}, {k = "sub", id = "reach", c = 0, r = 3, req = ["sub:chain", 3]}, {k = "pass", id = "quick", c = 2, r = 3, req = ["sub:shock", 3]},
+		{k = "sec", id = "ward", c = 1, r = 4, req = ["sec:purge", 3]}, {k = "pass", id = "swift", c = 2, r = 4, req = ["pass:quick", 3]}],
+	frost = [
+		{k = "prim", id = "frost", c = 1, r = 0}, {k = "sub", id = "widen", c = 0, r = 1, req = ["prim:frost", 1]}, {k = "sub", id = "gust", c = 2, r = 1, req = ["prim:frost", 3]},
+		{k = "sec", id = "freeze", c = 1, r = 2, req = ["prim:frost", 5]}, {k = "sub", id = "harden", c = 0, r = 3, req = ["sub:widen", 3]}, {k = "pass", id = "calm", c = 2, r = 3, req = ["sub:gust", 3]},
+		{k = "sec", id = "acid", c = 1, r = 4, req = ["sec:freeze", 3]}, {k = "pass", id = "thrift", c = 2, r = 4, req = ["pass:calm", 3]}],
+}
+func rpg_node(kind: String, id: String) -> Dictionary:
+	for t in RPG_TREE.keys():
+		for n in RPG_TREE[t]:
+			if n.k == kind and n.id == id: return n
+	return {}
+# 트리 한 장에 쓴 포인트
+func rpg_spent(tab: String) -> int:
+	var n := 0
+	for nd in RPG_TREE[tab]: n += rpg_lv(nd.k, nd.id)
+	return n
 # 스킬 종류별 정보: [이름, 최대 단계(원래 게임), 처음 배울 수 있는 레벨]
 func rpg_info(kind: String, id: String) -> Dictionary:
 	match kind:
@@ -1273,13 +1307,19 @@ func rpg_info(kind: String, id: String) -> Dictionary:
 func rpg_lv(kind: String, id: String) -> int: return int(P.rp.get(kind + ":" + id, 0))
 
 # 배울 수 없으면 이유, 배울 수 있으면 ""
+func rpg_need_lv(kind: String, id: String) -> int:
+	var nd := rpg_node(kind, id)
+	return int(RPG_ROW_LV[nd.get("r", 0)]) + rpg_lv(kind, id)
+
 func rpg_block(kind: String, id: String) -> String:
 	var l := rpg_lv(kind, id)
 	if l >= RPG_MAX: return "최고 단계"
-	var inf := rpg_info(kind, id)
-	var need: int = inf.base + l
+	var nd := rpg_node(kind, id)
+	if nd.has("req"):
+		var rq: Array = nd.req; var pk: PackedStringArray = String(rq[0]).split(":")
+		if rpg_lv(pk[0], pk[1]) < int(rq[1]): return "%s %d단계 먼저" % [rpg_info(pk[0], pk[1]).name, int(rq[1])]
+	var need := rpg_need_lv(kind, id)
 	if P.lv < need: return "레벨 %d 필요" % need
-	if kind == "sub" and rpg_lv("prim", inf.of) < 1: return "%s 먼저" % D.PRIMARIES[inf.of].name
 	if kind == "sec" and l == 0 and P.secOrder.size() >= D.secondary_slots(P.lv): return "보조 칸 부족"
 	if P.sp <= 0: return "포인트 없음"
 	return ""
@@ -2101,7 +2141,7 @@ func update(dt: float) -> void:
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.redPortal.x, ty = G.redPortal.y - 4, what = "cow", dur = 1.1}
 	for k in P.secCd.keys(): P.secCd[k] = max(0.0, P.secCd[k] - dt)
 	var stas = in_stasis(P)
-	P.mp = min(P.maxmp, P.mp + (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
+	P.mp = min(P.maxmp, P.mp + (.45 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
 	P.hp = min(P.maxhp, P.hp + (.4 + (4 if stas else 0)) * dt)
 	if P.poisonT > 0:
 		P.poisonT -= dt; P.hp = max(1.0, P.hp - P.poisonDps * dt)

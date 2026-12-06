@@ -524,12 +524,14 @@ func _fight(n: int) -> void:
 # RPG 모드 화면 확인(개발용): --samples=DIR --rpgshot
 func _run_rpgshot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
-	await _frames(10); ui.open_modes(); await _frames(4); await _snap("r0_modes")
+	await _frames(10)
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
-	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 24; P.sp = 30; P.stp = 9; game.recalc()
-	for i in 12: game.rpg_learn("prim", "fire")
+	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 12; P.sp = 14; P.stp = 5; game.recalc()
+	print("RPG start hp=", P.maxhp, " mp=", P.maxmp, " dmg=", game.attack_of("fire").dmg)
+	for i in 6: game.rpg_learn("prim", "fire")
 	for i in 3: game.rpg_learn("sub", "blast")
 	game.rpg_learn("sec", "nova"); hud.build_buttons(); await _frames(6)
+	ui.sk_tab = "fire"; ui.sk_sel = "sub:embers"
 	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
 	get_tree().quit()
