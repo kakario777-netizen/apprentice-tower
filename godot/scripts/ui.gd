@@ -463,8 +463,8 @@ func open_title() -> void:
 	_begin("start", 0.0, BoxContainer.ALIGNMENT_CENTER, true)
 	bg.color = Color(0, 0, 0, 0)
 	var grad = TextureRect.new(); grad.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var g = Gradient.new(); g.set_color(0, Color(.02, .016, .047, .85)); g.set_color(1, Color(.02, .016, .047, 0)); g.add_point(.36 / .62, Color(.02, .016, .047, .6))
-	var gt = GradientTexture2D.new(); gt.gradient = g; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(.62, 0); gt.width = 256; gt.height = 4
+	var g = Gradient.new(); g.set_color(0, Color(.02, .016, .047, .72)); g.set_color(1, Color(.02, .016, .047, .25))
+	var gt = GradientTexture2D.new(); gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(.5, .5); gt.fill_to = Vector2(1.0, .5); gt.width = 256; gt.height = 128
 	grad.texture = gt; grad.stretch_mode = TextureRect.STRETCH_SCALE; grad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_title_block())
 	var bgnode = root.get_node_or_null("tgrad")
@@ -473,39 +473,26 @@ func open_title() -> void:
 	else: bgnode.visible = true
 	_focus_first()
 
+# 타이틀: 게임 이름 + 게임 시작만. 오른쪽 아래에 버전·빌드
 func _title_block() -> Control:
-	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var e = label("마법학교 졸업 시험", 13, Color("#c9a3ff"), display); v.add_child(e)
-	var ver := "개발판"
-	if FileAccess.file_exists("res://version.txt"): ver = FileAccess.get_file_as_string("res://version.txt").strip_edges()
-	var vl = label("버전 %s" % ver, 12, Color(1, 1, 1, .55)); vl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	vl.position = uvs() - Vector2(110, 26); vl.name = "ver"
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 26); v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var ver := "개발판"; var bld := ""
+	if FileAccess.file_exists("res://version.txt"): ver = FileAccess.get_file_as_string("res://version.txt").strip_edges().trim_prefix("g")
+	if FileAccess.file_exists("res://build.txt"): bld = FileAccess.get_file_as_string("res://build.txt").strip_edges()
+	var vl = label("v%s%s" % [ver, (" · 빌드 " + bld) if bld != "" else ""], 11, Color(1, 1, 1, .45))
+	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; vl.custom_minimum_size.x = 300
+	vl.position = uvs() - Vector2(312, 22); vl.name = "ver"
 	var oldv = root.get_node_or_null("ver")
 	if oldv: oldv.queue_free()
 	root.add_child(vl)
-	var t = label("견습마법사의 탑", 52, Color("#f6cf72"), display)
+	var t = label("견습마법사의 탑", 56, Color("#f6cf72"), display); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_color_override("font_outline_color", Color("#2a1606")); t.add_theme_constant_override("outline_size", 6)
 	t.add_theme_color_override("font_shadow_color", Color(.94, .75, .35, .35)); t.add_theme_constant_override("shadow_outline_size", 18); t.add_theme_constant_override("shadow_offset_x", 0); t.add_theme_constant_override("shadow_offset_y", 0)
 	v.add_child(t)
-	var ld = hl("마법학교 졸업 시험은 단 하나. 흑마법사가 차지한 탑을 꼭대기까지 올라가 쓰러뜨리는 것.", 14, MUTED); ld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; ld.custom_minimum_size.x = 540
-	v.add_child(ld)
-	var li := Game.latest_slot()
-	var sv = Game.read_slot(li) if li >= 0 else null
-	var items: Array = []
-	if sv != null: items.append(btn("이어하기", func(): main.continue_game(li)))
-	var newf = func():
-		var fs := Game.free_slot()
-		if fs >= 0: open_new(fs)
-		else: open_slots(true)
-	items.append(btn("새로 시작", func(): open_modes(newf)))
-	if sv != null: items.append(btn("캐릭터 선택", func(): open_slots(false), true))
-	items.append(btn("샌드박스 (테스트용)", func(): main.sand_start(), true))
-	v.add_child(row(items, false))
-	if sv != null:
-		v.add_child(label("이어하기: %s" % _slot_line(sv), 12, MUTED))
-	v.add_child(hl("왼쪽을 끌어 이동 · 오른쪽을 눌러 조준·발사 · 컨트롤러도 연결하면 바로 쓸 수 있어요", 12, MUTED))
-	var cr = label("캐릭터·몬스터·아이템·마법 그림: Flare (Clint Bellanger 외, CC-BY-SA 3.0)를 가공해 사용 · 고도 엔진으로 제작", 11, MUTED); cr.modulate.a = .7
-	v.add_child(cr)
+	var go = btn("게임 시작", func(): open_modes()); go.custom_minimum_size = Vector2(240, 54); go.add_theme_font_size_override("font_size", 20)
+	var items: Array = [go]
+	if main.dev_desc: items.append(btn("샌드박스", func(): main.sand_start(), true))
+	v.add_child(row(items))
 	return v
 
 func _no_title_grad() -> void:
@@ -556,13 +543,15 @@ func _sbtn(t: String, fn: Callable, ghost: bool, fs := 14) -> Button:
 	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, _small(btn_box(ghost)))
 	return b
 
+var slot_mode := ""
 func open_slots(for_new: bool) -> void:
 	_no_title_grad(); _begin("slots")
-	box.add_child(h2("캐릭터 선택" if not for_new else "어느 칸에 새로 시작할까요?"))
+	box.add_child(h2("불러오기" if not for_new else "어느 칸에 새로 시작할까요?"))
 	box.add_child(hlead("캐릭터마다 따로 저장돼요. 화면을 끄거나 층을 오르거나 포탈을 타면 자동으로 저장됩니다."))
 	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 8); _center(col, 640)
 	for i in Game.SLOT_N:
 		var sv = Game.read_slot(i)
+		if not for_new and (sv == null or (slot_mode != "" and String(sv.P.get("mode", "tower")) != slot_mode)): continue
 		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 10, 14, 10)))
 		var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 10); p.add_child(h)
 		var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 2); h.add_child(nv)
@@ -593,53 +582,88 @@ func open_slots(for_new: bool) -> void:
 		col.add_child(p)
 	box.add_child(col)
 	var backf = func():
-		del_ask = -1; open_title()
+		del_ask = -1
+		if slot_mode != "": open_mode_menu(slot_mode)
+		else: open_title()
 	box.add_child(row([btn("돌아가기", backf, true)]))
 	_focus_first()
 
 # 모드 선택: 탑(지금 게임) · RPG(디아블로식, 준비 중) · 묘지(본야드식 뱀서, 준비 중)
-func open_modes(tower_f: Callable) -> void:
+const MODES := [
+	{id = "tower", name = "탑 모드", sub = "층을 올라가는 원작 방식", icon = "el_arcane"},
+	{id = "rpg", name = "RPG 모드", sub = "스킬 트리 · 능력치 · 파밍", icon = "el_fire"},
+	{id = "grave", name = "묘지 모드", sub = "끝없는 웨이브에서 살아남기", icon = "el_frost"},
+]
+func open_modes(_unused = null) -> void:
 	_no_title_grad(); _begin("modes")
-	box.add_child(h2("어떤 모드로 할까요?"))
-	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 10); _center(col, 760)
-	var info := [["탑 모드", "층을 올라가며 마법을 고르는 지금의 방식.\n레벨업마다 마법 3개 중 하나.", true],
-		["RPG 모드", "디아블로처럼 스킬 트리(최대 20단계)와\n능력치(레벨당 2)를 직접 찍어요. 레벨 99까지.", true],
-		["묘지 모드", "솔로몬의 본야드처럼 묘지에서 끝없이 몰려오는 웨이브를 버텨요.\n번 금화로 퍽·캐릭터를 사요.", true]]
-	for m in info:
-		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", _pnl(Vector4(14, 12, 14, 12)))
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v)
-		v.add_child(label(m[0], 20, GOLD if m[2] else MUTED, display))
-		var d = hl(m[1], 12, MUTED); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(200, 84); v.add_child(d)
-		var md: String = "rpg" if m[0] == "RPG 모드" else ("grave" if m[0] == "묘지 모드" else "tower")
-		if md == "grave": v.add_child(_sbtn("묘지로", func(): open_grave_lobby(tower_f), false))
-		elif m[2]: v.add_child(_sbtn("시작", func(): game.next_mode = md; tower_f.call(), false))
-		else: v.add_child(_sbtn("준비 중", func(): main.hud.show_toast("%s는 준비 중이에요" % m[0]), true))
-		col.add_child(p)
+	box.add_child(h2("모드 선택"))
+	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 14); col.alignment = BoxContainer.ALIGNMENT_CENTER; _center(col, 780)
+	for m in MODES:
+		var md: String = m.id
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(220, 170); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_stylebox_override("normal", panel_box()); b.add_theme_stylebox_override("hover", panel_box()); b.add_theme_stylebox_override("pressed", panel_box()); b.add_theme_stylebox_override("focus", focus_sb())
+		var v = VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 8); v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.set_anchors_preset(Control.PRESET_FULL_RECT); b.add_child(v)
+		var ic = TextureRect.new(); ic.texture = load("res://ui/%s.png" % m.icon); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.custom_minimum_size = Vector2(64, 64); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(ic)
+		var nl = label(m.name, 20, GOLD, display); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(nl)
+		var sl = label(m.sub, 12, INK); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sl)
+		b.pressed.connect(func():
+			main.snd.play("click")
+			if md == "grave": open_grave_lobby()
+			else: open_mode_menu(md))
+		col.add_child(b)
 	box.add_child(col)
 	box.add_child(row([btn("돌아가기", func(): open_title(), true)]))
 	_focus_first()
 
+# 모드를 고른 뒤: 새로 하기 · 불러오기
+func open_mode_menu(md: String) -> void:
+	_no_title_grad(); _begin("modemenu")
+	var nm := ""
+	for m in MODES:
+		if m.id == md: nm = m.name
+	box.add_child(h2(nm))
+	var has := false
+	for i in Game.SLOT_N:
+		var sv = Game.read_slot(i)
+		if sv != null and String(sv.P.get("mode", "tower")) == md: has = true
+	var newf = func():
+		game.next_mode = md
+		var fs := Game.free_slot()
+		if fs >= 0: open_new(fs)
+		else: slot_mode = md; open_slots(true)
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var nb = btn("새로 하기", newf); nb.custom_minimum_size = Vector2(260, 52); v.add_child(nb)
+	var lb = btn("불러오기", func():
+		slot_mode = md; open_slots(false)); lb.custom_minimum_size = Vector2(260, 52); lb.disabled = not has; v.add_child(lb)
+	var bb = btn("돌아가기", func(): open_modes(), true); bb.custom_minimum_size = Vector2(260, 46); v.add_child(bb)
+	box.add_child(v)
+	_focus_first()
+
 # 묘지 모드 준비 화면(본야드식): 묘지·난이도·캐릭터·퍽(이번 판)·강장제·퍽 칸
 var gsel := {map = 0, diff = 0, char = "sirmin", perks = []}
-func open_grave_lobby(back_f: Callable) -> void:
+func open_grave_lobby(_back_f = null) -> void:
 	_no_title_grad(); _begin("grave", .9, BoxContainer.ALIGNMENT_BEGIN)
 	var rec: Dictionary = Game.grave_rec()
 	if not gsel.char in rec.chars: gsel.char = "sirmin"
 	var cost := 0
 	for id in gsel.perks: cost += int(Game.grave_perk(id).price)
-	var top = HBoxContainer.new(); _center(top, 900)
-	var tl = label("묘지 모드", 24, GOLD, display); tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(tl)
-	top.add_child(label("묘지 금화 %d" % rec.gold, 17, Color("#ffd76a"), bold))
-	box.add_child(top)
-	var gp = PanelContainer.new(); gp.add_theme_stylebox_override("panel", _pnl()); _center(gp, 900); box.add_child(gp)
-	var body = VBoxContainer.new(); body.add_theme_constant_override("separation", 8); gp.add_child(body)
-	var sec = func(t: String) -> HFlowContainer:
-		body.add_child(label(t, 16, GOLD, display))
-		var f = HFlowContainer.new(); f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); body.add_child(f)
+	box.add_child(h2("묘지 모드"))
+	var gl = label("묘지 금화 %d" % rec.gold, 16, Color("#ffd76a"), bold); gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(gl)
+	# 두 칸: 왼쪽 = 어디서·누구로(묘지·난이도·캐릭터), 오른쪽 = 이번 판 준비(퍽·강장제)
+	var cols = HBoxContainer.new(); cols.add_theme_constant_override("separation", 12); _center(cols, 980); box.add_child(cols)
+	var mkcol = func() -> VBoxContainer:
+		var gp = PanelContainer.new(); gp.add_theme_stylebox_override("panel", _pnl()); gp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cols.add_child(gp)
+		var vb = VBoxContainer.new(); vb.add_theme_constant_override("separation", 8); gp.add_child(vb); return vb
+	var lcol: VBoxContainer = mkcol.call(); var rcol: VBoxContainer = mkcol.call()
+	var body: VBoxContainer = lcol
+	var sec = func(t: String, tgt: VBoxContainer) -> HFlowContainer:
+		var hl_ = label(t, 15, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tgt.add_child(hl_)
+		var f = HFlowContainer.new(); f.alignment = FlowContainer.ALIGNMENT_CENTER; f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); tgt.add_child(f)
 		return f
-	var re = func(): open_grave_lobby(back_f)
-	var fm: HFlowContainer = sec.call("묘지")
+	var re = func(): open_grave_lobby()
+	var fm: HFlowContainer = sec.call("묘지", lcol)
 	for i in Game.GRAVE_MAPS.size():
 		var open: bool = i < int(rec.open); var mi: int = i
 		var bw: int = int(rec.best.get("%d_%d" % [i, gsel.diff], 0))
@@ -648,15 +672,15 @@ func open_grave_lobby(back_f: Callable) -> void:
 			if open:
 				gsel.map = mi; _rerender_g(re)
 			else: main.hud.show_toast("앞 묘지에서 웨이브 %d까지 버티면 열려요" % Game.GRAVE_OPEN_WAVE), gsel.map == i, false)
-	var fd: HFlowContainer = sec.call("난이도")
+	var fd: HFlowContainer = sec.call("난이도", lcol)
 	for i in Game.GRAVE_DIFFS.size():
 		var di: int = i; var d: Dictionary = Game.GRAVE_DIFFS[i]
 		_chip(fd, "%s · 금화 ×%.1f" % [d.name, d.gold], func():
 			gsel.diff = di; _rerender_g(re), gsel.diff == i, false)
-	var fc: HFlowContainer = sec.call("캐릭터")
+	var fc: HFlowContainer = sec.call("캐릭터", lcol)
 	for ch in Game.GRAVE_CHARS:
 		var have: bool = ch.id in rec.chars; var cid: String = ch.id; var pr: int = ch.price
-		var b = _chip(fc, "%s %s%s" % [ch.title, ch.name, "" if have else " · %d" % pr], func():
+		var b = _chip(fc, "%s%s" % [ch.name, "" if have else " · %d" % pr], func():
 			if have:
 				gsel.char = cid; _rerender_g(re)
 			elif rec.gold >= pr:
@@ -665,8 +689,10 @@ func open_grave_lobby(back_f: Callable) -> void:
 			else: main.hud.show_toast("묘지 금화가 모자라요"), gsel.char == ch.id, false)
 		if not have: b.modulate = Color(.75, .75, .75)
 		b.tooltip_text = ch.desc
-	body.add_child(label(Game.grave_char(gsel.char).desc, 13, INK))
-	var fp: HFlowContainer = sec.call("퍽 (이번 판만 · %d/%d칸 · 합계 %d)" % [gsel.perks.size(), rec.slots, cost])
+	var gch: Dictionary = Game.grave_char(gsel.char)
+	var cdl = label("%s %s — %s" % [gch.title, gch.name, gch.desc], 13, INK); cdl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; body.add_child(cdl)
+	body = rcol
+	var fp: HFlowContainer = sec.call("퍽 (이번 판만 · %d/%d칸 · 합계 %d)" % [gsel.perks.size(), rec.slots, cost], rcol)
 	for pk in Game.GRAVE_PERKS:
 		var pid: String = pk.id; var on: bool = pid in gsel.perks
 		var b = _chip(fp, "%s %d" % [pk.name, pk.price], func():
@@ -688,7 +714,7 @@ func open_grave_lobby(back_f: Callable) -> void:
 			if rec.gold >= sp:
 				Game.grave_put("slots", int(rec.slots) + 1); Game.grave_put("gold", rec.gold - sp); _rerender_g(re)
 			else: main.hud.show_toast("묘지 금화가 모자라요"), true))
-	if extra.size(): body.add_child(row(extra, false))
+	if extra.size(): body.add_child(row(extra))
 	var pay: int = cost / 2 if gsel.get("tonic", false) else cost
 	var go = func():
 		if pay > rec.gold:
@@ -696,7 +722,7 @@ func open_grave_lobby(back_f: Callable) -> void:
 		Game.grave_put("gold", rec.gold - pay); Game.grave_put("last", gsel.perks.duplicate())
 		var sel: Dictionary = gsel.duplicate(true); gsel.perks = []; gsel.erase("tonic")
 		main.grave_start(sel)
-	box.add_child(row([btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go), btn("돌아가기", func(): open_title(), true)]))
+	box.add_child(row([btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go), btn("돌아가기", func(): open_modes(), true)]))
 	_focus_first()
 
 func _rerender_g(f: Callable) -> void:
@@ -933,7 +959,7 @@ func open_end() -> void:
 		var gv: Dictionary = G.grave; game.grave_finish()
 		box.add_child(h2("웨이브 %d에서 쓰러졌습니다" % gv.wave))
 		box.add_child(stats([["묘지", "%s · %s" % [Game.GRAVE_MAPS[gv.map].name, Game.GRAVE_DIFFS[gv.diff].name]], ["캐릭터", Game.grave_char(gv.char).name], ["레벨", P.lv], ["처치", G.kills], ["얻은 묘지 금화", gv.get("earned", 0)]]))
-		box.add_child(row([btn("묘지로 돌아가기", func(): main.to_title(false); open_grave_lobby(func(): pass)), btn("처음 화면으로", func(): main.to_title(false), true)]))
+		box.add_child(row([btn("묘지로 돌아가기", func(): main.to_title(false); open_grave_lobby()), btn("처음 화면으로", func(): main.to_title(false), true)]))
 		_focus_first(); return
 	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌습니다"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
@@ -1778,6 +1804,7 @@ func _tab_settings(body: Control) -> void:
 	var devf = func():
 		main.dev_desc = not main.dev_desc; main.save_settings(); open_tab("settings")
 	v.add_child(row([btn("개발자 모드 설명: %s" % ("켜짐" if main.dev_desc else "꺼짐"), devf, true)], false))
+	var crd = label("그림 일부: Flare (Clint Bellanger 외, CC-BY-SA 3.0)를 가공해 사용 · 고도 엔진으로 제작", 11, MUTED); crd.modulate.a = .7; v.add_child(crd)
 	v.add_child(label("소리", 17, GOLD, display))
 	for kind in [["배경음", "music"], ["효과음", "sfx"]]:
 		var cr: Array = []

@@ -524,7 +524,7 @@ func _fight(n: int) -> void:
 # RPG 모드 화면 확인(개발용): --samples=DIR --rpgshot
 func _run_rpgshot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
-	await _frames(10); ui.open_modes(func(): pass); await _frames(4); await _snap("r0_modes")
+	await _frames(10); ui.open_modes(); await _frames(4); await _snap("r0_modes")
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
 	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 24; P.sp = 30; P.stp = 9; game.recalc()
 	for i in 12: game.rpg_learn("prim", "fire")
@@ -537,8 +537,9 @@ func _run_rpgshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title")
-	ui.open_modes(func(): pass); await _frames(3); await _snap("u1_modes")
-	ui.open_grave_lobby(func(): pass); await _frames(3); await _snap("u2_grave")
+	ui.open_modes(); await _frames(3); await _snap("u1_modes")
+	ui.open_mode_menu("rpg"); await _frames(3); await _snap("u1b_menu")
+	ui.open_grave_lobby(); await _frames(3); await _snap("u2_grave")
 	ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); game.P.prim.fire = 3; game.P.active = "fire"; game.recalc(); hud.build_buttons(); await _frames(6)
 	ui.open_pause(); await _frames(3); await _snap("u3_pause")
 	ui.open_tab("settings"); await _frames(3); await _snap("u4_settings")
@@ -549,7 +550,7 @@ func _run_uishot() -> void:
 
 func _run_gravetest() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
-	await _frames(10); ui.open_grave_lobby(func(): pass); await _frames(4); await _snap("g0_lobby")
+	await _frames(10); ui.open_grave_lobby(); await _frames(4); await _snap("g0_lobby")
 	grave_start({map = 0, diff = 1, char = "lucre", perks = ["life", "ring", "sec"]}); game.G.sb = {god = true, mana = true, nocd = true, still = false}
 	for i in 300: await get_tree().process_frame
 	await _snap("g1_play"); print("GRAVE w=", game.G.grave.wave, " left=", game.G.grave.left, " st=", game.G.grave.state)

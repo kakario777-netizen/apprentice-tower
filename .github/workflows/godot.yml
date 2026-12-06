@@ -66,6 +66,7 @@ jobs:
       - name: 버전 적기
         run: |
           echo "g0.${{ github.run_number }}" > godot/version.txt
+          echo "$(TZ=Asia/Seoul date +%m%d.%H%M)" > godot/build.txt
           sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"0.${{ github.run_number }}\"/" godot/export_presets.cfg
           grep "version/" godot/export_presets.cfg
 
