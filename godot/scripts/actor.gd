@@ -37,6 +37,72 @@ var face := PI / 2     # 바라보는 방향(웹과 같음: x 오른쪽, y 아�
 var height_px := 46.0  # 웹 버전 drawF 의 H
 var pages: Array = []
 
+# ---- 새 픽셀 캐릭터(던그리드풍): 가로 4칸 시트(①기본 ②숨 ③마법·공격 ④맞음), 오른쪽을 봄(왼쪽은 뒤집음)
+const PX_MON := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat", imp = "boss_crow_king", archer = "mon_cheese_king"}
+var px := ""
+var px_front := false
+var px_cell := 0.0
+func setup_px(file: String, h_px: float, front := false) -> void:
+	px = file; px_front = front; height_px = h_px
+	var tex: Texture2D = load("res://art/px/%s.png" % file)
+	spr.texture = tex; spr.region_enabled = true; spr.centered = true
+	px_cell = tex.get_height()
+	# 실제 그림 키 ≈ 칸의 80% → 웹 키(height_px)에 맞춤
+	aps = height_px / (px_cell * .8) / 32.0 * World.STAND
+	spr.pixel_size = aps
+	spr.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.shaded = true
+	spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	add_child(spr)
+	var q = QuadMesh.new(); q.size = Vector2(1.1, .55) * (height_px / 46.0)
+	var sm = StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.albedo_texture = World.glow_tex(); sm.albedo_color = Color(0, 0, 0, .55)
+	shadow = MeshInstance3D.new(); shadow.mesh = q; shadow.material_override = sm
+	shadow.rotation_degrees.x = -90; shadow.position.y = .02
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shadow)
+	_apply()
+
+func _apply_px() -> void:
+	var c := 0
+	if anim == "die" or anim == "hit": c = 3
+	elif anim == "attack" or casting: c = 2
+	else: c = 1 if fmod(at, 1.0) > .5 else 0          # 숨쉬기 두 칸
+	var h: float = px_cell
+	spr.region_rect = Rect2(c * h, 0, h, h)
+	spr.flip_h = (not px_front) and cos(face) < -0.05
+	spr.pixel_size = aps
+	var foot: float = h - h / 16.0                       # 발바닥 = 칸 아래에서 2/32
+	spr.position = Vector3(0, (foot - h / 2.0) * aps, 0)
+	spr.rotation = Vector3.ZERO; spr.scale = Vector3.ONE
+	if anim == "die":
+		spr.rotation.z = (PI / 2.0) * (-1.0 if spr.flip_h else 1.0); spr.position.y = h * .18 * aps
+	elif anim == "run":
+		var ph := at * 10.0; var hop := absf(sin(ph))
+		spr.position.y += hop * .12 * height_px / 46.0
+		spr.rotation.z = sin(ph) * .08
+	_face_cam()
+
+# 원근 없이: 멀고 가까워도 화면 크기 고정, 위에서 내려다봐 납작해지는 것도 보정(뒤틀림 방지)
+# 판은 땅에 수직으로 세워 둠(뒤로 눕히면 의자·벽에 머리가 파묻힘)
+func _face_cam() -> void:
+	if not is_inside_tree(): return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null: return
+	var B: Basis = cam.global_basis.orthonormalized()
+	var gp: Vector3 = global_position
+	var fwd: Vector3 = -B.z
+	var depth: float = (gp - cam.global_position).dot(fwd)
+	var k: float = clampf(depth / 16.25, .3, 3.0)
+	var ce: float = clampf(sqrt(fwd.x * fwd.x + fwd.z * fwd.z), .5, 1.0)   # 내려다보는 각의 cos
+	var rz: float = spr.rotation.z
+	var up: float = spr.position.y
+	spr.global_basis = Basis.from_scale(Vector3(k, k / ce, k)) * Basis(Vector3(0, 0, 1), rz)
+	spr.global_position = gp + Vector3(0, up * k / ce, 0)
+
 func setup(name: String, h_px: float, art_name := "") -> void:
 	sname = name; height_px = h_px
 	if art_name != "" and (art().has(art_name) or art().has(art_name + "_down")):
@@ -153,7 +219,7 @@ func set_anim(a: String) -> void:
 		at = 0.0
 
 func anim_done() -> bool:
-	if aid != "": return at > .4
+	if aid != "" or px != "": return at > .4
 	var A: Dictionary = m.anims.get(anim, m.anims.get("stance", m.anims.values()[0]))
 	return A.type == "play_once" and at * 1000.0 >= A.dur
 
@@ -180,6 +246,7 @@ func tick(dt: float) -> void:
 	_apply()
 
 func _apply() -> void:
+	if px != "": _apply_px(); return
 	if aid != "": _apply_art(); return
 	if m.is_empty(): return
 	var A: Dictionary = m.anims.get(anim, m.anims.get("stance", m.anims.values()[0]))

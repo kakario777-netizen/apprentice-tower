@@ -482,10 +482,21 @@ func _test_hooks(dt: float) -> void:
 	if shot_path != "":
 		shot_frames += 1
 		var G = game.G
+		if shot_frames == 4 and shot_mode == "px" and G.state == "play":
+			var P = game.P
+			for i in 9:
+				var an: float = i / 9.0 * TAU
+				var t: String = ["zombie", "skel", "bat", "imp", "archer", "zombie", "skel", "bat", "bat"][i]
+				var ex: float = P.x + cos(an) * 150; var ey: float = P.y + sin(an) * 105
+				if not game.mg.hits(ex, ey, 10):
+					var e = game.spawn_enemy(t, ex, ey); e.spd = 0.0; e.cd = 99.0
+		if shot_frames == 40 and shot_mode == "town": game.go_town(false)
+		if shot_frames == 50 and shot_mode == "town":
+			game.P.x = game.G.npcs[0].x + 40; game.P.y = game.G.npcs[0].y + 20
 		if shot_frames == 5 and G.state == "play" and test_floor > 0:
 			# 싸우는 장면: 오른쪽 조준 버튼을 누르고 있는 것처럼
 			game.cast_sec("ward")
-		if shot_frames > 5 and shot_frames < 60 and G.state == "play" and test_floor > 0:
+		if shot_frames > 5 and shot_frames < 60 and G.state == "play" and test_floor > 0 and shot_mode != "px":
 			test_inp = {mx = .3, my = 0.0, firing = true, ang = 0.0}
 			var e = game.nearest_enemy(game.P.x, game.P.y, 420, true, null)
 			if e != null: test_inp.ang = atan2(e.y - game.P.y, e.x - game.P.x)
