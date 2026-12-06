@@ -332,8 +332,11 @@ class HudDraw extends Control:
 		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(272.0, vs.x * .33)
 		var poison: bool = P.poisonT > 0
 		# 새 손그림 막대: 틀 450×48(절반 그림) 안 채움 자리 420×20 이 (15,14)
-		var kb: float = bw / 420.0; var fh: float = 48.0 * kb; var fy: float = Tp + 6 - fh / 2
-		var hx: float = cx - 20 - 450.0 * kb
+		var rr: float = 19.0
+		var cy0: float = Tp + rr + 1          # 레벨 고리·막대의 가운데 높이(위가 잘리지 않게)
+		var kb: float = bw / 420.0; var fh: float = 48.0 * kb; var fy: float = cy0 - fh / 2
+		# 틀 그림 좌우 빈 곳(생명 79~371, 마나 85~365)을 빼고 레벨 고리에 바짝 붙임
+		var hx: float = cx - rr - 2 - 371.0 * kb
 		# 막대 안쪽(틀 450×48 기준): 생명 x114~353, 마나 x100~330, y19~30 — 채움은 코드로 그려서 끝까지 꽉 차게
 		var hf: float = clamp(P.hp / max(1.0, float(P.maxhp)), 0, 1)
 		var hin := Rect2(hx + 114 * kb, fy + 19 * kb, 240 * kb, 12 * kb)
@@ -341,20 +344,19 @@ class HudDraw extends Control:
 		if P.ward > 0:
 			var wf: float = min(1.0, P.ward / P.maxhp); draw_rect(Rect2(hin.end.x - hin.size.x * wf, hin.position.y, hin.size.x * wf, 3 * kb), Color(.59, .76, 1, .85))
 		draw_texture_rect(Hud.tx("ui_hud_hp_frame"), Rect2(hx, fy, 450 * kb, fh), false)
-		var mx: float = cx + 20
+		var mx: float = cx + rr + 2 - 85.0 * kb
 		var mf: float = clamp(P.mp / max(1.0, float(P.maxmp)), 0, 1)
 		var min_ := Rect2(mx + 100 * kb, fy + 19 * kb, 231 * kb, 12 * kb)
 		_bar(min_, mf, false, Color("#4a7cff"), Color("#0c1a4a"))
 		draw_texture_rect(Hud.tx("ui_hud_mp_frame"), Rect2(mx, fy, 450 * kb, fh), false)
 		# 수치는 막대 안 오른쪽
-		var fs: int = 8
-		text(Vector2(hin.end.x - 4, hin.position.y + hin.size.y * .5 + 3), "%d/%d" % [ceili(P.hp), P.maxhp], fs, Color("#fff0f0"), HORIZONTAL_ALIGNMENT_RIGHT, null, 2)
-		text(Vector2(min_.end.x - 4, min_.position.y + min_.size.y * .5 + 3), "%d/%d" % [floori(P.mp), P.maxmp], fs, Color("#eef3ff"), HORIZONTAL_ALIGNMENT_RIGHT, null, 2)
-		var rr: float = 19.0
-		draw_texture_rect(Hud.tx("ui_hud_level_ring"), Rect2(cx - rr, Tp + 6 - rr, rr * 2, rr * 2), false)
+		var fs: int = 10
+		text(Vector2(hin.end.x - 4, hin.position.y + hin.size.y * .5 + 3.5), "%d/%d" % [ceili(P.hp), P.maxhp], fs, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
+		text(Vector2(min_.end.x - 4, min_.position.y + min_.size.y * .5 + 3.5), "%d/%d" % [floori(P.mp), P.maxmp], fs, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
+		draw_texture_rect(Hud.tx("ui_hud_level_ring"), Rect2(cx - rr, cy0 - rr, rr * 2, rr * 2), false)
 		var xf: float = clamp(float(P.xp) / P.next, 0, 1)
-		if xf > 0: draw_arc(Vector2(cx, Tp + 6), rr * .78, -PI / 2, -PI / 2 + TAU * xf, 32, Color("#ffd76a"), 2.2, true)
-		text(Vector2(cx, Tp + 10.5), str(P.lv), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		if xf > 0: draw_arc(Vector2(cx, cy0), rr * .78, -PI / 2, -PI / 2 + TAU * xf, 32, Color("#ffd76a"), 2.2, true)
+		text(Vector2(cx, cy0 + 4.5), str(P.lv), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
@@ -369,7 +371,8 @@ class HudDraw extends Control:
 		var info = "%s · %s · 금화 %d%s" % [wh, game.act_name(), G.gold, " · 샌드박스" if G.sb != null else ""]
 		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
-		text(Vector2(cx, Tp + 34), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
+		var hasb: bool = G.enemies.any(func(e): return e.isBoss and not e.dead and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
+		text(Vector2(cx, fy + fh + (27 if hasb else 13)), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
 		if mm.visible:
@@ -392,13 +395,16 @@ class HudDraw extends Control:
 			var tot = 0.0; var sh = 0.0; var shm = 0.0
 			for e in bosses:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
-			# 틀 650×55(절반 그림), 채움 610×20 이 (20,30)·이름 자리 위쪽
-			var w: float = min(300.0, vs.x - 300); var bk: float = w / 610.0; var bx = (vs.x - 650 * bk) / 2; var by: float = Tp + 44
+			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
+			var bL: float = hx + 79 * kb; var bR: float = mx + 365 * kb
+			var br := Rect2(bL, fy + fh + 3, bR - bL, 9)
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
-			if f > 0: draw_texture_rect_region(Hud.tx("ui_hud_boss_fill"), Rect2(bx + 20 * bk, by + 30 * bk, 610 * bk * f, 20 * bk), Rect2(0, 0, 610 * f, 20))
-			draw_texture_rect(Hud.tx("ui_hud_boss_frame"), Rect2(bx, by, 650 * bk, 55 * bk), false)
-			if shm > 0: draw_rect(Rect2(bx + 20 * bk, by + 51 * bk, 610 * bk * sh / shm, 2), Color("#c9a3ff"))
-			text(Vector2(vs.x / 2, by + 20 * bk), bosses[0].name, 13, Color("#ffd0c0"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
+			draw_rect(br.grow(1.5), Color("#c9a24a"))
+			draw_rect(br.grow(.5), Color("#1a0a0c"))
+			_bar(br, f, false, Color("#c0283a"), Color("#2a0a10"))
+			if shm > 0: draw_rect(Rect2(br.position.x, br.end.y - 2, br.size.x * sh / shm, 2), Color("#c9a3ff"))
+			text(Vector2(br.position.x + 6, br.position.y + 8), bosses[0].name, 10, Color("#ffe0d0"), HORIZONTAL_ALIGNMENT_LEFT, dfont(), 4, Color(0, 0, 0, 1))
+			text(Vector2(br.end.x - 6, br.position.y + 8), "%d%%" % int(ceil(f * 100)), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
 		# 계단 방향
 		var st2 = game.mg.stairs
 		if st2 != null and st2.found and G.floor > 0:
