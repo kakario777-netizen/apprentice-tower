@@ -486,7 +486,7 @@ func _test_hooks(dt: float) -> void:
 			var P = game.P
 			for i in 9:
 				var an: float = i / 9.0 * TAU
-				var t: String = ["zombie", "skel", "bat"][i % 3]
+				var t: String = ["zombie", "skel", "bat", "imp", "archer", "zombie", "skel", "bat", "bat"][i]
 				var ex: float = P.x + cos(an) * 150; var ey: float = P.y + sin(an) * 105
 				if not game.mg.hits(ex, ey, 10):
 					var e = game.spawn_enemy(t, ex, ey); e.spd = 0.0; e.cd = 99.0

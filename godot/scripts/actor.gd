@@ -38,7 +38,7 @@ var height_px := 46.0  # 웹 버전 drawF 의 H
 var pages: Array = []
 
 # ---- 새 픽셀 캐릭터(던그리드풍): 가로 4칸 시트(①기본 ②숨 ③마법·공격 ④맞음), 오른쪽을 봄(왼쪽은 뒤집음)
-const PX_MON := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat"}
+const PX_MON := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat", imp = "boss_crow_king", archer = "mon_cheese_king"}
 var px := ""
 var px_front := false
 var px_cell := 0.0
