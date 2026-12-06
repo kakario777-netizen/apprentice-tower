@@ -877,6 +877,10 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 		mg.move(e, e.kbx * dt, e.kby * dt)
 		var kf: float = exp(-12.0 * dt); e.kbx *= kf; e.kby *= kf
 		if absf(e.kbx) + absf(e.kby) < 5: e.erase("kbx"); e.erase("kby")
+	if e.get("stunT", 0.0) > 0:
+		e.stunT -= dt; e.vx = 0.0; e.vy = 0.0
+		if int(e.stunT * 4) != int((e.stunT + dt) * 4) and randf() < .25: float_text(e.x, e.y - e.r - 10, "★", "#ffe49a")
+		return
 	if e.has("traits"): _elite_traits(e, dt)
 	if e.burnT > 0:
 		e.burnT -= dt
@@ -1243,7 +1247,7 @@ func gain_xp(n: float) -> void:
 
 # 레벨업 충격파(원작처럼): 주변 적 모두에게 한 번에 큰 피해 + 밀쳐내기
 func levelup_blast() -> void:
-	var R := 230.0; var dmg: float = (30 + 8 * P.lv + 5 * lvf()) * (1 + P.st.dmg)
+	var R := 230.0          # 레벨업 충격파: 피해 없이 밀쳐내고 3초 기절
 	sfx.emit("boom"); rumble.emit(200, .8); G.shake = .3
 	ring(P.x, P.y, 10, R, .55, "#ffe49a"); ring(P.x, P.y, 6, R * .7, .4, "#fff6d8"); ring(P.x, P.y, 20, R * 1.1, .7, "#e3b04b")
 	fx_anim("fx_blast", P.x, P.y + 10, 150, .6)
@@ -1254,32 +1258,39 @@ func levelup_blast() -> void:
 		if e.dead: continue
 		var d = hyp(e.x - P.x, e.y - P.y)
 		if d > R + e.r: continue
-		damage_enemy(e, dmg * (1.0 - .35 * d / R), {arcane = true})
-		if not e.isBoss and d > 1: mg.move(e, (e.x - P.x) / d * 46, (e.y - P.y) / d * 46)
+		e.flash = .15; e.aggro = true
+		if e.isBoss: e.stun = max(float(e.get("stun", 0.0)), 1.2)
+		else:
+			e.stunT = 3.0
+			var dd: float = max(1.0, d)
+			e.kbx = (e.x - P.x) / dd * 520.0; e.kby = (e.y - P.y) / dd * 520.0
 	G.eshots = G.eshots.filter(func(s_): return hyp(s_.x - P.x, s_.y - P.y) > R)
 
 # ================= RPG 모드: 스킬 트리(최대 20) · 능력치(레벨당 2) =================
 const RPG_MAX := 20
 # 스킬 트리(디아블로식): 계열마다 한 장. c=칸(0~2), r=줄(0~4), req=[선행 스킬, 필요한 단계]
-const RPG_ROW_LV := [1, 3, 6, 10, 14]
+const RPG_ROW_LV := [1, 3, 8]
 const RPG_TREE := {
 	arcane = [
 		{k = "prim", id = "arcane", c = 1, r = 0}, {k = "sub", id = "multi", c = 0, r = 1, req = ["prim:arcane", 1]}, {k = "sub", id = "seek", c = 2, r = 1, req = ["prim:arcane", 3]},
-		{k = "sec", id = "blink", c = 1, r = 2, req = ["prim:arcane", 5]}, {k = "sub", id = "siphon", c = 0, r = 3, req = ["sub:multi", 3]}, {k = "pass", id = "focus", c = 2, r = 3, req = ["sub:seek", 3]},
-		{k = "sec", id = "stasis", c = 1, r = 4, req = ["sec:blink", 3]}, {k = "pass", id = "well", c = 2, r = 4, req = ["pass:focus", 3]}],
+		{k = "sub", id = "siphon", c = 0, r = 2, req = ["sub:multi", 3]}, {k = "sec", id = "stasis", c = 2, r = 2, req = ["sub:seek", 3]}],
 	fire = [
 		{k = "prim", id = "fire", c = 1, r = 0}, {k = "sub", id = "blast", c = 0, r = 1, req = ["prim:fire", 1]}, {k = "sub", id = "embers", c = 2, r = 1, req = ["prim:fire", 3]},
-		{k = "sec", id = "nova", c = 1, r = 2, req = ["prim:fire", 5]}, {k = "sub", id = "burn", c = 0, r = 3, req = ["sub:blast", 3]}, {k = "pass", id = "might", c = 2, r = 3, req = ["sub:embers", 3]},
-		{k = "pass", id = "vigor", c = 1, r = 4, req = ["sec:nova", 3]}],
+		{k = "sub", id = "burn", c = 0, r = 2, req = ["sub:blast", 3]}, {k = "sec", id = "nova", c = 2, r = 2, req = ["sub:embers", 3]}],
 	storm = [
 		{k = "prim", id = "storm", c = 1, r = 0}, {k = "sub", id = "chain", c = 0, r = 1, req = ["prim:storm", 1]}, {k = "sub", id = "shock", c = 2, r = 1, req = ["prim:storm", 3]},
-		{k = "sec", id = "purge", c = 1, r = 2, req = ["prim:storm", 5]}, {k = "sub", id = "reach", c = 0, r = 3, req = ["sub:chain", 3]}, {k = "pass", id = "quick", c = 2, r = 3, req = ["sub:shock", 3]},
-		{k = "sec", id = "ward", c = 1, r = 4, req = ["sec:purge", 3]}, {k = "pass", id = "swift", c = 2, r = 4, req = ["pass:quick", 3]}],
+		{k = "sub", id = "reach", c = 0, r = 2, req = ["sub:chain", 3]}, {k = "sec", id = "purge", c = 2, r = 2, req = ["sub:shock", 3]}],
 	frost = [
 		{k = "prim", id = "frost", c = 1, r = 0}, {k = "sub", id = "widen", c = 0, r = 1, req = ["prim:frost", 1]}, {k = "sub", id = "gust", c = 2, r = 1, req = ["prim:frost", 3]},
-		{k = "sec", id = "freeze", c = 1, r = 2, req = ["prim:frost", 5]}, {k = "sub", id = "harden", c = 0, r = 3, req = ["sub:widen", 3]}, {k = "pass", id = "calm", c = 2, r = 3, req = ["sub:gust", 3]},
-		{k = "sec", id = "acid", c = 1, r = 4, req = ["sec:freeze", 3]}, {k = "pass", id = "thrift", c = 2, r = 4, req = ["pass:calm", 3]}],
+		{k = "sub", id = "harden", c = 0, r = 2, req = ["sub:widen", 3]}, {k = "sec", id = "freeze", c = 2, r = 2, req = ["sub:gust", 3]}],
+	# 공용: 트리 없이 캐릭터 레벨만 차면 열림(이동기·보호·수련)
+	common = [
+		{k = "sec", id = "blink", c = 0.0, r = 0, lv = 4}, {k = "sec", id = "ward", c = 1.0, r = 0, lv = 8}, {k = "sec", id = "acid", c = 2.0, r = 0, lv = 12},
+		{k = "pass", id = "vigor", c = 0.0, r = 1, lv = 2}, {k = "pass", id = "well", c = 0.67, r = 1, lv = 2}, {k = "pass", id = "calm", c = 1.33, r = 1, lv = 5}, {k = "pass", id = "quick", c = 2.0, r = 1, lv = 5},
+		{k = "pass", id = "thrift", c = 0.0, r = 2, lv = 9}, {k = "pass", id = "focus", c = 0.67, r = 2, lv = 9}, {k = "pass", id = "might", c = 1.33, r = 2, lv = 13}, {k = "pass", id = "swift", c = 2.0, r = 2, lv = 13}],
 }
+const RPG_FUSE_LV := 20          # 융합: 이 레벨 + 두 주 마법 각 8단계
+const RPG_FUSE_PRIM := 8
 func rpg_node(kind: String, id: String) -> Dictionary:
 	for t in RPG_TREE.keys():
 		for n in RPG_TREE[t]:
@@ -1309,6 +1320,7 @@ func rpg_lv(kind: String, id: String) -> int: return int(P.rp.get(kind + ":" + i
 # 배울 수 없으면 이유, 배울 수 있으면 ""
 func rpg_need_lv(kind: String, id: String) -> int:
 	var nd := rpg_node(kind, id)
+	if nd.has("lv"): return int(nd.lv) + rpg_lv(kind, id)
 	return int(RPG_ROW_LV[nd.get("r", 0)]) + rpg_lv(kind, id)
 
 func rpg_block(kind: String, id: String) -> String:
@@ -1333,19 +1345,18 @@ func rpg_learn(kind: String, id: String) -> bool:
 	recalc(); ui.emit("buttons"); sfx.emit("ok"); save()
 	return true
 
-# 융합: 두 주 마법이 10단계 이상이고 레벨 18부터
+# 융합: 두 주 마법을 하나의 공격으로 합친다(하나만 고를 수 있음). 조건 = 레벨 + 두 주 마법 단계
+func rpg_fuse_state(key: String) -> Dictionary:
+	var ab: PackedStringArray = key.split("+")
+	var la := rpg_lv("prim", ab[0]); var lb := rpg_lv("prim", ab[1])
+	return {a = ab[0], b = ab[1], la = la, lb = lb, ok = P.fusion == null and P.lv >= RPG_FUSE_LV and la >= RPG_FUSE_PRIM and lb >= RPG_FUSE_PRIM and P.sp > 0}
+
 func rpg_fusions() -> Array:
-	var out: Array = []
-	if P.fusion != null or P.lv < 18: return out
-	var ok: Array = D.PRIM_ORDER.filter(func(k): return rpg_lv("prim", k) >= 10)
-	for i in ok.size():
-		for j in range(i + 1, ok.size()):
-			var pair = [ok[i], ok[j]]; pair.sort(); out.append("%s+%s" % pair)
-	return out
+	return D.FUSIONS.keys().filter(func(k): return rpg_fuse_state(k).ok)
 
 func rpg_fuse(key: String) -> void:
-	if P.sp <= 0 or not key in rpg_fusions(): return
-	P.sp -= 1; P.fusion = key; P.active = key; recalc(); ui.emit("buttons"); sfx.emit("ok"); save()
+	if not rpg_fuse_state(key).ok: return
+	P.sp -= 1; P.fusion = key; P.active = key; recalc(); ui.emit("buttons"); sfx.emit("levelup"); save()
 
 func rpg_stat(k: String) -> void:
 	if P.stp <= 0: return

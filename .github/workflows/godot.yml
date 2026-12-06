@@ -137,8 +137,8 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           if ! gh release view godot-latest >/dev/null 2>&1; then
-            gh release create godot-latest --title "견습마법사의 탑" --notes "항상 최신판" --prerelease --latest=false
+            gh release create godot-latest --title "견습마법사" --notes "항상 최신판" --prerelease --latest=false
           fi
           gh release upload godot-latest apprentice-tower-godot.apk --clobber
-          gh release edit godot-latest --title "견습마법사의 탑 v0.${{ github.run_number }}" --notes "v0.${{ github.run_number }}
+          gh release edit godot-latest --title "견습마법사 v0.${{ github.run_number }}" --notes "v0.${{ github.run_number }}
           $MSG"

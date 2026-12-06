@@ -485,7 +485,7 @@ func _title_block() -> Control:
 	var oldv = root.get_node_or_null("ver")
 	if oldv: oldv.queue_free()
 	root.add_child(vl)
-	var t = label("견습마법사의 탑", 56, Color("#f6cf72"), display); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var t = label("견습마법사", 60, Color("#f6cf72"), display); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_color_override("font_outline_color", Color("#2a1606")); t.add_theme_constant_override("outline_size", 6)
 	t.add_theme_color_override("font_shadow_color", Color(.94, .75, .35, .35)); t.add_theme_constant_override("shadow_outline_size", 18); t.add_theme_constant_override("shadow_offset_x", 0); t.add_theme_constant_override("shadow_offset_y", 0)
 	v.add_child(t)
@@ -917,7 +917,7 @@ func open_pause() -> void:
 		hide_all(); game.set_state("play"); open_map()
 	var its: Array = [btn("가방", bagf, true), btn("설정", setf, true)]
 	if G.floor > 0: its.append(btn("지도", mapf, true))
-	its.append_array([btn("샌드박스", func(): open_sand(), true), btn("처음 화면으로", func(): main.to_title(), true)])
+	its.append(btn("처음 화면으로", func(): main.to_title(), true))
 	box.add_child(row(its))
 	if main.hud.pad_on: box.add_child(hlead("START 계속하기 · SELECT 가방 · L3 지도 · B 닫기"))
 	_focus_first()
@@ -1715,10 +1715,10 @@ func _tab_magic(body: Control) -> void:
 var sk_tab := "fire"
 var sk_sel := ""
 const SK_CW := 118.0
-const SK_CH := 74.0
+const SK_CH := 92.0
 func _tab_skills(body: Control) -> void:
 	var P = game.P
-	if not Game.RPG_TREE.has(sk_tab): sk_tab = "fire"
+	if not Game.RPG_TREE.has(sk_tab) and sk_tab != "fusion": sk_tab = "fire"
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); body.add_child(v)
 	# 계열 탭 + 남은 포인트
 	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 6); v.add_child(top)
@@ -1726,6 +1726,8 @@ func _tab_skills(body: Control) -> void:
 		var tt: String = t
 		_chip(top, "%s %d" % [D.PRIMARIES[t].name, game.rpg_spent(t)], func():
 			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
+	_chip(top, "공용 %d" % game.rpg_spent("common"), func():
+		sk_tab = "common"; sk_sel = ""; _rerender("magic"), sk_tab == "common", false)
 	_chip(top, "융합", func():
 		sk_tab = "fusion"; _rerender("magic"), sk_tab == "fusion", false)
 	var sp_ = Control.new(); sp_.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp_)
@@ -1736,8 +1738,8 @@ func _tab_skills(body: Control) -> void:
 	if sk_sel == "": sk_sel = "%s:%s" % [nodes[0].k, nodes[0].id]
 	var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h)
 	# ---- 트리(선 + 노드)
-	var tree = Control.new(); tree.custom_minimum_size = Vector2(SK_CW * 3, SK_CH * 5); h.add_child(tree)
-	var ctr = func(n: Dictionary) -> Vector2: return Vector2((n.c + .5) * SK_CW, n.r * SK_CH + 26)
+	var tree = Control.new(); tree.custom_minimum_size = Vector2(SK_CW * 3, SK_CH * 3 - 10); h.add_child(tree)
+	var ctr = func(n: Dictionary) -> Vector2: return Vector2((n.c + .5) * SK_CW, n.r * (SK_CH - (12 if sk_tab == "common" else 0)) + 26)
 	tree.draw.connect(func():
 		for n in nodes:
 			if not n.has("req"): continue
@@ -1775,7 +1777,9 @@ func _tab_skills(body: Control) -> void:
 			if sk_sel == key and game.rpg_learn(kind, id): pass      # 고른 스킬을 한 번 더 누르면 배움
 			sk_sel = key; _rerender("magic"))
 		tree.add_child(b)
-		var nl = label(inf.name, 11, INK if l > 0 or can else MUTED); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var ntx: String = inf.name
+		if n.has("lv") and l == 0 and game.P.lv < int(n.lv): ntx = "Lv %d" % int(n.lv)      # 공용: 열리는 레벨
+		var nl = label(ntx, 11, INK if l > 0 or can else MUTED); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.position = ctr.call(n) + Vector2(-SK_CW * .5, 27); nl.custom_minimum_size = Vector2(SK_CW, 14); nl.clip_text = true; tree.add_child(nl)
 	# ---- 고른 스킬 정보
 	var sp: PackedStringArray = sk_sel.split(":")
@@ -1799,23 +1803,33 @@ func _tab_skills(body: Control) -> void:
 		_rerender("magic"))
 	lb.disabled = swhy != ""; lb.custom_minimum_size.y = 44; lb.set_meta("key", "sklearn"); dv.add_child(lb)
 
+# 융합 탭: 여섯 가지를 모두 보여 주고, 조건(레벨·두 주 마법 단계)을 채운 것만 고를 수 있음
 func _skill_fusion(v: VBoxContainer) -> void:
 	var P = game.P
-	var fu: Array = game.rpg_fusions()
-	var pn = PanelContainer.new(); pn.add_theme_stylebox_override("panel", _pnl()); v.add_child(pn)
-	var dv = VBoxContainer.new(); dv.add_theme_constant_override("separation", 8); pn.add_child(dv)
-	if P.fusion != null:
-		var l1 = label("융합: %s" % D.FUSIONS[P.fusion].name, 17, GOLD, display); l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; dv.add_child(l1)
-	elif fu.size():
-		var l2 = label("융합 마법 하나를 고르세요 (1포인트)", 15, GOLD, display); l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; dv.add_child(l2)
-		var items: Array = []
-		for key in fu:
-			var kk: String = key
-			items.append(btn(D.FUSIONS[kk].name, func():
-				game.rpg_fuse(kk); _rerender("magic"), true))
-		dv.add_child(row(items))
-	else:
-		var l3 = label("레벨 18 · 주 마법 두 개 10단계", 14, MUTED); l3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; dv.add_child(l3)
+	var hd = label("융합 — 두 주 마법을 하나로 합친 공격 (하나만 선택)" if P.fusion == null else "융합 완료: %s" % D.FUSIONS[P.fusion].name, 14, GOLD, display)
+	hd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(hd)
+	var g = GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); v.add_child(g)
+	for key in D.FUSIONS.keys():
+		var kk: String = key; var f: Dictionary = D.FUSIONS[kk]; var st: Dictionary = game.rpg_fuse_state(kk)
+		var mine: bool = P.fusion == kk
+		var pn = PanelContainer.new(); pn.add_theme_stylebox_override("panel", _pnl(Vector4(10, 8, 10, 8))); pn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if P.fusion != null and not mine: pn.modulate = Color(.55, .55, .6)
+		var dv = VBoxContainer.new(); dv.add_theme_constant_override("separation", 4); pn.add_child(dv)
+		var hh = HBoxContainer.new(); hh.add_theme_constant_override("separation", 8); dv.add_child(hh)
+		var ic = TextureRect.new(); ic.texture = load(icon_path({t = "fusion", a = st.a, b = st.b})); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; ic.custom_minimum_size = Vector2(44, 44); hh.add_child(ic)
+		var nl = label(f.name, 15, GOLD if (st.ok or mine) else INK, display); nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hh.add_child(nl)
+		# 조건 체크
+		for rq in [[D.PRIMARIES[st.a].name, st.la], [D.PRIMARIES[st.b].name, st.lb]]:
+			var okq: bool = int(rq[1]) >= Game.RPG_FUSE_PRIM
+			dv.add_child(label("%s %s %d/%d" % ["✔" if okq else "·", rq[0], mini(int(rq[1]), Game.RPG_FUSE_PRIM), Game.RPG_FUSE_PRIM], 12, Color("#8fe08a") if okq else MUTED))
+		var okl: bool = P.lv >= Game.RPG_FUSE_LV
+		dv.add_child(label("%s 레벨 %d/%d" % ["✔" if okl else "·", mini(P.lv, Game.RPG_FUSE_LV), Game.RPG_FUSE_LV], 12, Color("#8fe08a") if okl else MUTED))
+		if mine: dv.add_child(label("사용 중", 13, GOLD, bold))
+		elif P.fusion == null:
+			var fb = _sbtn("융합하기" if st.ok else "조건 부족", func():
+				game.rpg_fuse(kk); _rerender("magic"), false, 13)
+			fb.disabled = not st.ok; fb.add_theme_stylebox_override("disabled", _small(btn_box(false, -.3))); dv.add_child(fb)
+		g.add_child(pn)
 
 # 다시 그려도 보던 자리(스크롤) 유지
 func _rerender(id: String) -> void:
@@ -1864,6 +1878,8 @@ func _tab_settings(body: Control) -> void:
 	var devf = func():
 		main.dev_desc = not main.dev_desc; main.save_settings(); open_tab("settings")
 	v.add_child(row([btn("개발자 모드 설명: %s" % ("켜짐" if main.dev_desc else "꺼짐"), devf, true)], false))
+	v.add_child(label("테스트", 17, GOLD, display))
+	v.add_child(row([btn("샌드박스 열기", func(): open_sand(), true)], false))
 	var crd = label("그림 일부: Flare (Clint Bellanger 외, CC-BY-SA 3.0)를 가공해 사용 · 고도 엔진으로 제작", 11, MUTED); crd.modulate.a = .7; v.add_child(crd)
 	v.add_child(label("소리", 17, GOLD, display))
 	for kind in [["배경음", "music"], ["효과음", "sfx"]]:

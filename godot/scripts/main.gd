@@ -533,6 +533,8 @@ func _run_rpgshot() -> void:
 	game.rpg_learn("sec", "nova"); hud.build_buttons(); await _frames(6)
 	ui.sk_tab = "fire"; ui.sk_sel = "sub:embers"
 	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
+	ui.sk_tab = "common"; ui.sk_sel = ""; ui.open_tab("magic"); await _frames(4); await _snap("r3_common")
+	ui.sk_tab = "fusion"; ui.open_tab("magic"); await _frames(4); await _snap("r4_fusion")
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
 	get_tree().quit()
 
