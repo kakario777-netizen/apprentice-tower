@@ -83,7 +83,7 @@ const FUSIONS := {
 static func secondary_slots(lv: int) -> int: return 3 if lv >= 12 else 2
 
 const SECONDARIES := [
-	{id = "blink", name = "순간이동", lv = 2, desc = "가 본 곳 중 적에게서 가장 먼 곳으로 즉시 이동한다.", max = 1, cd = 5},
+	{id = "blink", name = "점멸", lv = 2, desc = "바라보는 방향으로 짧게 순간 이동한다. 포위를 빠져나갈 때.", max = 1, cd = 2.5},
 	{id = "ward", name = "마력 보호막", lv = 2, desc = "피해를 대신 받아주는 막을 두른다.", max = 5, cd = 14},
 	{id = "stasis", name = "시간의 원", lv = 3, desc = "원 안의 적은 느려지고, 나는 생명과 마나가 빠르게 찬다.", max = 5, cd = 20},
 	{id = "freeze", name = "순간 빙결", lv = 3, desc = "주변 적을 잠시 통째로 얼린다.", max = 5, cd = 16},
@@ -97,7 +97,7 @@ static func sec(id: String) -> Dictionary:
 	return {}
 static func sec_mana(id: String, l: float) -> float:
 	match id:
-		"blink": return 10
+		"blink": return 6
 		"ward": return 40
 		"stasis": return 30
 		"freeze": return 25 + 4 * l
@@ -363,3 +363,22 @@ const TALK := {
 
 static func col(hex: String, a := 1.0) -> Color:
 	var c = Color(hex); c.a = a; return c
+
+# ================= 스토리 모드: 에피소드 1 「지각생」 =================
+# 장마다 2층씩(1-1 = 1~2층 … 1-10 = 19~20층). goal = 화면 왼쪽 위 목표, say = 장 시작 때 루멘 교수 한마디
+const STORY_FLOORS := 2
+const STORY_E1 := [
+	{id = "1-1", name = "늦잠", goal = "대강당으로 가자", say = "자네, 지각이군. …덕분에 살았네. 나는 루멘 교수일세. 지금은 고양이지만."},
+	{id = "1-2", name = "내 방은 어디에", goal = "기숙사를 정리하고 지팡이를 찾자", say = "맨손으로는 무리야. 입학 선물 지팡이가 자네 사물함에 있을 걸세."},
+	{id = "1-3", name = "매점이 털렸다", goal = "창고에 갇힌 매점 아주머니를 구하자", say = "매점 쪽에서 비명이 들리는군. 외상값 받으러 가는 건 아닐세."},
+	{id = "1-4", name = "조용히 해 주세요", goal = "도서관 꼭대기에서 은 열쇠를 찾자", say = "사서 선생님이 은 열쇠를 갖고 있지. 도서관에선 조용히 싸우게."},
+	{id = "1-5", name = "폭발 주의", goal = "연금술 조교를 구하고 구리 열쇠를 받자", say = "실습실에서 초록 연기가 나는군. 숨 참는 법은 배웠나?"},
+	{id = "1-6", name = "온실을 지켜라", goal = "정령나무를 지키며 단서를 얻자", say = "늙은 정령나무는 학교에서 일어난 일을 다 본다네. 살아 있다면 말이지."},
+	{id = "1-7", name = "열두 시 종", goal = "시계탑 꼭대기에서 종의 추를 찾자", say = "까마귀들이 반짝이는 걸 물어 갔다는군. 종의 추도 반짝이지."},
+	{id = "1-8", name = "발자국", goal = "수석 조교의 발자국을 따라가자", say = "이 발자국… 수석 조교일세. 금 열쇠를 가진 친구지."},
+	{id = "1-9", name = "세 개의 자물쇠", goal = "봉인실 문을 지키는 석상들을 쓰러뜨리자", say = "석상 셋이 서로를 되살린다네. 한꺼번에 쓰러뜨려야 해."},
+	{id = "1-10", name = "깨우는 종", goal = "종을 울려 학교를 깨우자", say = "종 앞에 누가 서 있군. …눈이 보라색이야. 조심하게."},
+]
+static func story_ch(fl: int) -> Dictionary:
+	if fl <= 0: return {}
+	return STORY_E1[clampi((fl - 1) / STORY_FLOORS, 0, STORY_E1.size() - 1)]

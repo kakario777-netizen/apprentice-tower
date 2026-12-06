@@ -340,6 +340,10 @@ class HudDraw extends Control:
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
 		if int(G.get("tier", 0)) > 0: wh = "%s %s" % [game.tier_name(), wh]
+		if game.P.get("mode", "tower") == "rpg" and G.floor > 0:
+			var ch: Dictionary = D.story_ch(G.floor)
+			wh = "%s %s · %s · %d층" % [ch.id, ch.name, ch.goal, G.floor]
+			if int(G.get("combo", 0)) >= 3: wh += " · %d연속" % G.combo
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave
 			wh = "%s · 웨이브 %d · 처치 %d · 금화 %d" % [game.GRAVE_MAPS[gv.map].name, gv.wave, G.kills, G.gold]

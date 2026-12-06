@@ -507,7 +507,7 @@ func _slot_line(sv: Dictionary) -> String:
 		if d.id == sv.diff: dn = d.name
 	var fl := int(sv.get("floor", 0))
 	var wh: String = ("%d층" % fl if fl < D.ROOF else "옥상") if fl > 0 else "마을 (다음 %d층)" % int(sv.resume)
-	if String(sv.P.get("mode", "tower")) == "rpg": dn = "RPG · " + dn
+	if String(sv.P.get("mode", "tower")) == "rpg": dn = "스토리 · " + dn
 	return "%s · %s · Lv %d · %s · 금화 %d" % [String(sv.P.get("name", "견습생")), dn, int(sv.P.lv), wh, int(sv.gold)]
 
 # ================= 단계 고르기(이어하기) =================
@@ -591,7 +591,7 @@ func open_slots(for_new: bool) -> void:
 # 모드 선택: 탑(지금 게임) · RPG(디아블로식, 준비 중) · 묘지(본야드식 뱀서, 준비 중)
 const MODES := [
 	{id = "tower", name = "탑 모드", sub = "층을 올라가는 원작 방식", icon = "el_arcane"},
-	{id = "rpg", name = "RPG 모드", sub = "스킬 트리 · 능력치 · 파밍", icon = "el_fire"},
+	{id = "rpg", name = "스토리 모드", sub = "에피소드 1 「지각생」", icon = "el_fire"},
 	{id = "grave", name = "묘지 모드", sub = "끝없는 웨이브에서 살아남기", icon = "el_frost"},
 ]
 func open_modes(_unused = null) -> void:

@@ -535,6 +535,9 @@ func _run_rpgshot() -> void:
 	ui.open_tab("magic"); await _frames(4); await _snap("r1_skills")
 	ui.sk_tab = "common"; ui.sk_sel = ""; ui.open_tab("magic"); await _frames(4); await _snap("r3_common")
 	ui.sk_tab = "fusion"; ui.open_tab("magic"); await _frames(4); await _snap("r4_fusion")
+	ui.hide_all(); game.set_state("play"); game.G.floor = 6; game.gen_floor(); await _frames(30)
+	for e in game.G.enemies.slice(0, 12): game.kill_enemy(e)
+	await _frames(20); await _snap("r5_story"); print("STORY enemies=", game.G.enemies.size(), " combo=", game.G.get("combo"), " spd=", game.P.speed)
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
 	get_tree().quit()
 

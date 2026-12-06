@@ -132,6 +132,9 @@ func recalc() -> void:
 	P.hp = min(P.hp, P.maxhp); P.mp = min(P.mp, P.maxmp)
 	# 이동 속도 상한: 수련(가벼운 발) 최대치보다 10 빠른 정도까지만
 	P.speed = min(138 * (1 + .08 * 3) + 10, 138 * (1 + .08 * pv.get("swift", 0) + st.spd))
+	if P.get("mode", "tower") == "rpg" and G != null:
+		var cb: float = float(G.get("comboB", 0.0))
+		P.speed *= 1.17 * (1 + cb); P.st.cast += .15 + cb
 
 func set_state(s: String) -> void:
 	G.state = s
@@ -375,6 +378,7 @@ func gen_floor() -> void:
 		for i in range(1, mg.rooms.size()):
 			var r: Dictionary = mg.rooms[i]
 			var n: int = min(14, int(round(r.w * r.h / 24.0)) + G.floor / 3)
+			if P.get("mode", "tower") == "rpg": n = min(20, int(n * 1.7))      # 스토리: 무리 지어 많이
 			var pcx: float = r.x + rnd(2, r.w - 2); var pcy: float = r.y + rnd(2, r.h - 2)
 			for k in n:
 				var t = pick_type(); var pack = randf() < .6
@@ -407,6 +411,10 @@ func gen_floor() -> void:
 		if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y)
 	level_changed = true
+	if P.get("mode", "tower") == "rpg" and G.floor > 0 and G.floor <= D.STORY_FLOORS * D.STORY_E1.size() and (G.floor - 1) % D.STORY_FLOORS == 0:
+		var ch: Dictionary = D.story_ch(G.floor)
+		G.banner = {text = "%s  %s" % [ch.id, ch.name], t = 3.2}
+		get_tree().create_timer(1.2).timeout.connect(func(): toast.emit("루멘 교수: " + ch.say))
 
 # ================= 토끼 동산(디아블로 카우 레벨) =================
 func enter_cow() -> void:
@@ -609,6 +617,8 @@ func spawn_enemy(type: String, x: float, y: float, scale := 1.0) -> Dictionary:
 		slowT = 0.0, frozenT = 0.0, fearT = 0.0, burnT = 0.0, burnDps = 0.0, aggro = false, flash = 0.0, wob = randf() * TAU, side = 1 if randf() < .5 else -1,
 		dead = false, isBoss = false, boss = "", atkT = 0.0, hitT = 0.0, at = 0.0, anim = "stance"}
 	if type == "mage": e.orb = "ice" if randf() < .5 else "poison"
+	if P.get("mode", "tower") == "rpg" and scale <= 1.5:      # 스토리: 일반 몹은 한두 방에(쓸어버리는 맛)
+		e.hp *= .55; e.max *= .55
 	G.enemies.append(e); return e
 
 func spawn_boss(bd: Dictionary, x: float, y: float, hp_override := 0.0, r := 0.0) -> Dictionary:
@@ -708,6 +718,13 @@ func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
 	e.dead = true; G.kills += 1
 	sfx.emit("roar" if (e.isBoss or e.get("elite", false)) else "die")
+	if P.get("mode", "tower") == "rpg":
+		P.mp = min(P.maxmp, P.mp + 1)
+		G.combo = int(G.get("combo", 0)) + 1; G.comboT = 3.0
+		var cb: float = .3 if G.combo >= 50 else (.2 if G.combo >= 25 else (.1 if G.combo >= 10 else 0.0))
+		if cb != float(G.get("comboB", 0.0)):
+			G.comboB = cb; recalc()
+			if cb > 0: G.banner = {text = "%d 연속 처치! 속도 +%d%%" % [G.combo, int(cb * 100)], t = 1.4}
 	# 타격감: 처치 순간 멈춤·흔들림
 	if e.isBoss: G.hitstop = .16; G.shake = max(G.shake, .4)
 	elif e.get("elite", false): G.hitstop = .09; G.shake = max(G.shake, .22)
@@ -1166,21 +1183,15 @@ func cast_sec(id: String) -> void:
 	var pw: float = 1 + .08 * P.lv
 	match id:
 		"blink":
-			var live: Array = G.enemies.filter(func(e): return not e.dead)
-			var best = null; var bs = -1.0
-			for r in mg.rooms:
-				if not r.seen: continue
-				for k in 6:
-					var x: float = (r.x + rnd(1.5, r.w - 1.5)) * T if k else r.cx
-					var y: float = (r.y + rnd(1.5, r.h - 1.5)) * T if k else r.cy
-					if mg.hits(x, y, P.r): continue
-					var md = 900.0
-					for e in live: md = min(md, hyp(e.x - x, e.y - y))
-					if hyp(x - P.x, y - P.y) < 120: md *= .4
-					if md > bs:
-						bs = md; best = Vector2(x, y)
-			if best != null:
-				burst(P.x, P.y, "#c39bff", 20, 160, .4, 3); P.x = best.x; P.y = best.y; burst(P.x, P.y, "#c39bff", 20, 160, .4, 3); mg.build_flow(P.x, P.y)
+			# 점멸: 바라보는 방향으로 짧게. 벽에 막히면 그 앞까지
+			var dist: float = 150.0
+			var tx: float = P.x; var ty: float = P.y
+			for k in range(15, 0, -1):
+				var nx: float = P.x + cos(P.face) * dist * k / 15.0; var ny: float = P.y + sin(P.face) * dist * k / 15.0
+				if not mg.hits(nx, ny, P.r):
+					tx = nx; ty = ny; break
+			burst(P.x, P.y, "#c39bff", 14, 140, .3, 3); P.x = tx; P.y = ty; burst(P.x, P.y, "#c39bff", 14, 140, .3, 3)
+			P.inv = max(float(P.get("inv", 0.0)), .25); mg.build_flow(P.x, P.y)
 		"ward":
 			P.ward = D.sec_amt(l); ring(P.x, P.y, P.r, P.r + 20, .35, "#7fb2ff")
 		"stasis":
@@ -2136,6 +2147,11 @@ func update(dt: float) -> void:
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.portal.x, ty = G.portal.y - 4, what = "portal", dur = 1.1}
 	upd_terrace_event(dt)
 	upd_grave(dt)
+	if G.get("comboT", 0.0) > 0:
+		G.comboT -= dt
+		if G.comboT <= 0:
+			G.combo = 0
+			if float(G.get("comboB", 0.0)) > 0: G.comboB = 0.0; recalc()
 	for hd in G.herds:
 		if hd.aggro: continue
 		hd.t -= dt
