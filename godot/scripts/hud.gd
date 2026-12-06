@@ -404,7 +404,7 @@ class HudDraw extends Control:
 			_bar(br, f, false, Color("#c0283a"), Color("#2a0a10"))
 			if shm > 0: draw_rect(Rect2(br.position.x, br.end.y - 2, br.size.x * sh / shm, 2), Color("#c9a3ff"))
 			text(Vector2(br.position.x + 6, br.position.y + 8), bosses[0].name, 10, Color("#ffe0d0"), HORIZONTAL_ALIGNMENT_LEFT, dfont(), 4, Color(0, 0, 0, 1))
-			text(Vector2(br.end.x - 6, br.position.y + 8), "%d%%" % int(ceil(f * 100)), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
+			text(Vector2(br.end.x - 6, br.position.y + 8), ("100%" if f >= 1.0 else "%.2f%%" % (ceil(f * 10000) / 100.0)), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
 		# 계단 방향
 		var st2 = game.mg.stairs
 		if st2 != null and st2.found and G.floor > 0:
