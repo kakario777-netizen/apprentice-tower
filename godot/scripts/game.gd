@@ -44,6 +44,12 @@ func nid() -> int:
 
 # ================= 상태 =================
 static func xp_need(l: int) -> int: return int(round(25 * pow(l, 1.75) + 15))
+# 스토리 모드: 디아블로식 느린 성장(누적 경험치 ≈ 세제곱, 50레벨부터는 1레벨마다 7%씩 더 무거워짐)
+# 목표: 1장(2층) ≈ 6레벨, 에피소드1 끝 ≈ 18레벨, 에피소드4 끝 ≈ 45레벨, 99는 거의 못 찍음
+static func xp_story(l: int) -> int:
+	var n := 14.0 * (3.0 * l * l + 3.0 * l + 1.0)
+	if l > 50: n *= pow(1.07, l - 50)
+	return int(round(n))
 
 func fresh_p() -> Dictionary:
 	var p = {x = 0.0, y = 0.0, r = 11.0, hp = 50.0, maxhp = 50, mp = 60.0, maxmp = 60, lv = 1, xp = 0, next = xp_need(1),
@@ -145,6 +151,7 @@ func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
 	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; recalc()
+	if P.mode == "rpg": P.next = xp_story(1)
 	go_town(true)
 
 func save() -> void:
@@ -229,6 +236,7 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 	G = fresh_g(sv.diff); P = fresh_p()
 	for k in sv.P.keys(): P[k] = sv.P[k]
 	P.lv = int(P.lv); P.xp = int(P.xp); P.next = int(P.next)
+	if P.get("mode", "tower") == "rpg": P.next = xp_story(P.lv)
 	for k in ["prim", "subs", "sec", "pass", "pot"]: _fix_ints(P[k])
 	var eq = {amulet = null, weapon = null, cloak = null, gloves = null, ring1 = null, ring2 = null, belt = null, boots = null}
 	for k in P.eq.keys(): eq[k] = P.eq[k]
@@ -1244,8 +1252,9 @@ func gain_xp(n: float) -> void:
 	var v = int(round(n * diff_d().reward * (1 + P.st.get("xp", 0.0)))); P.xp += v
 	var up := false
 	if P.get("mode", "tower") == "rpg":
+		P.next = xp_story(P.lv)
 		while P.xp >= P.next and P.lv < 99:
-			sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_need(P.lv); lv_fx(); P.sp += 1; P.stp += 1; recalc()
+			sfx.emit("levelup"); P.xp -= P.next; P.lv += 1; P.next = xp_story(P.lv); lv_fx(); P.sp += 1; P.stp += 1; recalc()
 			P.hp = min(P.maxhp, P.hp + P.maxhp * .2); P.mp = min(P.maxmp, P.mp + P.maxmp * .3); up = true
 		if up:
 			levelup_blast(); G.bagNew = true; ui.emit("buttons")
