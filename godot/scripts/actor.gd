@@ -84,6 +84,24 @@ func _apply_px() -> void:
 		var ph := at * 10.0; var hop := absf(sin(ph))
 		spr.position.y += hop * .12 * height_px / 46.0
 		spr.rotation.z = sin(ph) * .08
+	_face_cam()
+
+# 원근 없이: 멀고 가까워도 화면 크기 고정, 위에서 내려다봐 납작해지는 것도 보정(뒤틀림 방지)
+# 판은 땅에 수직으로 세워 둠(뒤로 눕히면 의자·벽에 머리가 파묻힘)
+func _face_cam() -> void:
+	if not is_inside_tree(): return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null: return
+	var B: Basis = cam.global_basis.orthonormalized()
+	var gp: Vector3 = global_position
+	var fwd: Vector3 = -B.z
+	var depth: float = (gp - cam.global_position).dot(fwd)
+	var k: float = clampf(depth / 16.25, .3, 3.0)
+	var ce: float = clampf(sqrt(fwd.x * fwd.x + fwd.z * fwd.z), .5, 1.0)   # 내려다보는 각의 cos
+	var rz: float = spr.rotation.z
+	var up: float = spr.position.y
+	spr.global_basis = Basis.from_scale(Vector3(k, k / ce, k)) * Basis(Vector3(0, 0, 1), rz)
+	spr.global_position = gp + Vector3(0, up * k / ce, 0)
 
 func setup(name: String, h_px: float, art_name := "") -> void:
 	sname = name; height_px = h_px
