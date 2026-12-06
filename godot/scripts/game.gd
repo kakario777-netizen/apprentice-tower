@@ -382,7 +382,7 @@ func gen_floor() -> void:
 		G.banner = {text = "탑의 옥상 · %s" % fb.name, t = 3.4}
 		randomize(); mg.build_flow(P.x, P.y); level_changed = true
 		return
-	mg.gen_floor(G.floor, kind != "", kind == "" and G.floor >= 2 and randf() < .4)
+	mg.gen_floor(G.floor, kind != "", kind == "" and G.floor >= 2 and randf() < .4 and sa.is_empty(), not sa.is_empty())
 	if kind != "":
 		var r: Dictionary = mg.rooms[0]
 		P.x = mg.start.x; P.y = mg.start.y
@@ -397,7 +397,15 @@ func gen_floor() -> void:
 		for i in range(1, mg.rooms.size()):
 			var r: Dictionary = mg.rooms[i]
 			var n: int = min(14, int(round(r.w * r.h / 24.0)) + G.floor / 3)
-			if P.get("mode", "tower") == "rpg": n = min(20, int(n * 1.7))      # 스토리: 무리 지어 많이
+			if not sa.is_empty():
+				# 스토리: 방마다 작은 무리 1~3개를 흩어 놓음(한 덩어리로 뭉치지 않게)
+				for g in ri(1, 3):
+					var gx: float = r.x + rnd(2, r.w - 2); var gy: float = r.y + rnd(2, r.h - 2)
+					var t0 := pick_type()
+					for k in ri(2, 5):
+						var ex0: float = clampf_(gx + rnd(-2.5, 2.5), r.x + 1, r.x + r.w - 1) * T; var ey0: float = clampf_(gy + rnd(-2, 2), r.y + 1, r.y + r.h - 1) * T
+						if not mg.hits(ex0, ey0, D.MONSTERS[t0].r) and not mg.no_spawn(ex0, ey0): spawn_enemy(t0, ex0, ey0)
+				continue
 			var pcx: float = r.x + rnd(2, r.w - 2); var pcy: float = r.y + rnd(2, r.h - 2)
 			for k in n:
 				var t = pick_type(); var pack = randf() < .6
@@ -436,62 +444,59 @@ func gen_floor() -> void:
 # ================= 스토리 모드: 필드 · 이벤트 =================
 # 필드: 넓은 야외(토끼 동산과 같은 생성기). 몬스터 무리 여럿, 엘리트 야영지, 매복, 성소, 갇힌 학생, 숨은 상자. 맨 끝 빛나는 계단이 출구
 func gen_field(sa: Dictionary) -> void:
-	mg.gen_meadow()
-	# 들판 가운데 작은 벽 덩어리(검은 칸)는 메우고 그 자리에 덤불을 둔다
-	var W := MapGen.MW
-	for it in 2:
-		for j in range(2, MapGen.MH - 2):
-			for i in range(2, W - 2):
-				if mg.map[j * W + i] != 1: continue
-				var n := 0
-				for dv in MapGen.DIR8:
-					if mg.map[(j + dv.y) * W + i + dv.x] == 0: n += 1
-				if n >= 4:
-					mg.map[j * W + i] = 0; mg.open_cells.append(Vector2i(i, j))
-					if it == 0 and randf() < .5: mg.decor.append({kind = "prop", p = pick(["shrub1", "rock1", "fern1"]), pos = Vector2((i + .5) * T, (j + .5) * T), s = .9})
+	mg.gen_wild(ri(170, 210), ri(105, 130))
+	var W: int = mg.MW
 	mg.build_flow(mg.start.x, mg.start.y)
 	P.x = mg.start.x; P.y = mg.start.y
 	# 출구: 출발점에서 걸어서 가장 먼 곳
 	var best := mg.start; var bd := -1
 	for c in mg.open_cells:
-		var d: int = mg.flow[c.y * MapGen.MW + c.x]
+		var d: int = mg.flow[c.y * W + c.x]
 		var p := Vector2((c.x + .5) * T, (c.y + .5) * T)
 		if d > bd and not mg.hits(p.x, p.y, 26):
 			bd = d; best = p
 	mg.stairs = {x = best.x, y = best.y, found = false, alcove = false}
-	var ch: int = sa.ch
-	var far_ok = func(p: Vector2) -> bool: return p.distance_to(best) > 120 and not mg.hits(p.x, p.y, 18)
-	# 몬스터 무리
-	var packs := 15 + ch
-	for h in packs:
-		var c: Vector2 = mg.far_cell(mg.start, 330.0)
-		if not far_ok.call(c): continue
+	# 몬스터: 디아블로처럼 넓게 흩어진 작은 무리(2~5)와 혼자 다니는 놈들. 무리끼리는 떨어뜨림
+	var centers: Array = []
+	var want: int = int(mg.open_cells.size() / 95)
+	var tries := 0
+	while centers.size() < want and tries < want * 12:
+		tries += 1
+		var c0: Vector2i = mg.open_cells[randi() % mg.open_cells.size()]
+		var c := Vector2((c0.x + .5) * T, (c0.y + .5) * T)
+		if c.distance_to(mg.start) < 360 or mg.hits(c.x, c.y, 18): continue
+		var ok := true
+		for o in centers:
+			if c.distance_to(o) < 230: ok = false; break
+		if not ok: continue
+		centers.append(c)
 		var t := pick_type()
-		for k in ri(6, 10):
-			var off := Vector2(rnd(-70, 70), rnd(-50, 50))
-			var tt: String = t if randf() < .75 else pick_type()
-			if not mg.hits(c.x + off.x, c.y + off.y, D.MONSTERS[tt].r): spawn_enemy(tt, c.x + off.x, c.y + off.y)
-	# 엘리트 야영지: 엘리트 + 호위 + 상자
+		var cnt: int = 1 if randf() < .25 else ri(2, 5)
+		for k in cnt:
+			var a := rnd(0, TAU); var rr := rnd(0, 34 + cnt * 12)
+			var x: float = c.x + cos(a) * rr; var y: float = c.y + sin(a) * rr * .8
+			var tt: String = t if randf() < .8 else pick_type()
+			if not mg.hits(x, y, D.MONSTERS[tt].r): spawn_enemy(tt, x, y)
+	# 엘리트 무리: 샛길 끝 공터나 먼 곳 2~3곳(엘리트 + 호위 + 상자)
 	G.chests = []
-	for k in 2:
-		var c: Vector2 = mg.far_cell(mg.start, 600.0)
-		if not far_ok.call(c): continue
+	var spots: Array = mg.wild_ends.duplicate(); spots.shuffle()
+	for k in ri(2, 3):
+		var c: Vector2 = spots.pop_back() if spots.size() else mg.far_cell(mg.start, 900.0)
+		if mg.hits(c.x, c.y, 18) or c.distance_to(best) < 150: continue
 		var t2 := pick_type()
 		spawn_elite(t2, c.x, c.y)
-		for j in 5:
-			var a := j * TAU / 5.0
-			spawn_enemy(t2, c.x + cos(a) * 60, c.y + sin(a) * 44)
+		for j in 4:
+			var a := j * TAU / 4.0 + rnd(-.3, .3)
+			spawn_enemy(t2, c.x + cos(a) * rnd(50, 80), c.y + sin(a) * rnd(40, 60))
 		_field_chest(c + Vector2(0, -40))
-	# 숨은 상자(외진 곳)
-	for k in 3:
-		var c: Vector2 = mg.far_cell(mg.start, 420.0)
-		if far_ok.call(c): _field_chest(c)
-	# 이벤트
+	# 남은 샛길 끝은 숨은 상자, 그리고 먼 곳 몇 개
+	for c in spots: _field_chest(c)
+	for k in 2: _field_chest(mg.far_cell(mg.start, 700.0))
+	# 이벤트(넓으니 더 많이)
 	G.sev = []
-	for k in 2: _add_ev("ambush", mg.far_cell(mg.start, 420.0))
-	_add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 300.0))
-	if randf() < .6: _add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 500.0))
-	_add_ev("rescue", mg.far_cell(mg.start, 500.0))
+	for k in ri(3, 4): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
+	for k in ri(2, 3): _add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 400.0))
+	for k in ri(1, 2): _add_ev("rescue", mg.far_cell(mg.start, 700.0))
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
 
 func _field_chest(c: Vector2) -> void:
@@ -1649,7 +1654,7 @@ func _grave_pos(a: float, dmin := 400.0, dmax := 470.0):
 	for i in 12:
 		var aa := a + rnd(-.35, .35); var d := rnd(dmin, dmax)
 		var x: float = P.x + cos(aa) * d; var y: float = P.y + sin(aa) * d * .8
-		if x > 40 and y > 40 and x < MapGen.MW * T - 40 and y < MapGen.MH * T - 40 and not mg.hits(x, y, 16): return Vector2(x, y)
+		if x > 40 and y > 40 and x < mg.MW * T - 40 and y < mg.MH * T - 40 and not mg.hits(x, y, 16): return Vector2(x, y)
 		a = rnd(0, TAU)
 	return null
 

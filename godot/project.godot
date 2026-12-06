@@ -41,3 +41,10 @@ texture={
 
 [gui]
 theme/custom_font="res://font_d/DSerif-Medium.ttf"
+
+[shader_globals]
+
+map_size={
+"type": "vec2",
+"value": Vector2(82, 62)
+}

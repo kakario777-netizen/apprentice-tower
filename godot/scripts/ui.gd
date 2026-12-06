@@ -1926,11 +1926,11 @@ class MapView extends Control:
 		var game: Game = ui.game; var mg := game.mg
 		var vs := get_viewport_rect().size
 		draw_rect(Rect2(Vector2(), vs), Color(.02, .015, .04, .93))
-		var k: float = min((vs.x - 40) / MapGen.MW, (vs.y - 70) / MapGen.MH)
-		var o := Vector2((vs.x - MapGen.MW * k) / 2, 50 + (vs.y - 70 - MapGen.MH * k) / 2)
-		for j in MapGen.MH:
-			for i in MapGen.MW:
-				var kk := j * MapGen.MW + i
+		var k: float = min((vs.x - 40) / mg.MW, (vs.y - 70) / mg.MH)
+		var o := Vector2((vs.x - mg.MW * k) / 2, 50 + (vs.y - 70 - mg.MH * k) / 2)
+		for j in mg.MH:
+			for i in mg.MW:
+				var kk := j * mg.MW + i
 				if not mg.seen[kk]: continue
 				var c := Color8(96, 82, 118) if mg.map[kk] == 0 else Color8(40, 32, 52)
 				draw_rect(Rect2(o + Vector2(i, j) * k, Vector2(k + .5, k + .5)), c)

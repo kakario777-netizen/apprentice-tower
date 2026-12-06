@@ -50,7 +50,7 @@ func _ready() -> void:
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.stretch_mode = TextureRect.STRETCH_SCALE; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mini.modulate.a = .85
 	root.add_child(mini)
-	mini_img = Image.create(MapGen.MW, MapGen.MH, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
+	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
 	# 일시정지 버튼(두 줄)
 	pause_b.custom_minimum_size = Vector2(40, 40); pause_b.size = Vector2(40, 40); pause_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pause_b.draw.connect(func(): pause_b.draw_texture_rect(tx("ui_hud_btn_pause"), Rect2(0, 0, 40, 40), false))
@@ -131,18 +131,20 @@ func _process(dt: float) -> void:
 		_upd_cooldowns()
 	var mw: float = min(120.0, vs.x * .15)
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
-	mini.position = Vector2(vs.x - ins.r - 22 - mw, ins.t + 14); mini.size = Vector2(mw, mw * MapGen.MH / MapGen.MW)
+	mini.position = Vector2(vs.x - ins.r - 22 - mw, ins.t + 14); mini.size = Vector2(mw, mw * game.mg.MH / game.mg.MW) if game.mg != null else Vector2(mw, mw * 62 / 82)
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
 
 func _upd_minimap() -> void:
 	var mg = game.mg
-	for k in MapGen.MW * MapGen.MH:
+	if mini_img.get_width() != mg.MW or mini_img.get_height() != mg.MH:
+		mini_img = Image.create(mg.MW, mg.MH, false, Image.FORMAT_RGBA8); mini_tex.set_image(mini_img)
+	for k in mg.MW * mg.MH:
 		var c = Color(0, 0, 0, 0)
 		if mg.seen[k]: c = Color8(78, 66, 96, 235) if mg.map[k] == 0 else Color8(30, 24, 38, 235)
-		mini_img.set_pixel(k % MapGen.MW, k / MapGen.MW, c)
+		mini_img.set_pixel(k % mg.MW, k / mg.MW, c)
 	mini_tex.update(mini_img)
-	World.set_fog(mg.fog_bytes())
+	World.set_fog(mg.fog_bytes(), mg.MW, mg.MH)
 	main.world.update_fog()
 	mg.dirty = false
 
@@ -380,7 +382,7 @@ class HudDraw extends Control:
 			var fk: float = mm.size.y / 150.0
 			var fo: Vector2 = mm.position - Vector2(10 * fk + (240 * fk - mm.size.x) / 2, 10 * fk)
 			draw_rect(Rect2(fo + Vector2(10, 10) * fk, Vector2(240, 150) * fk), Color(.024, .016, .04, .75))
-			var k: float = mm.size.x / (MapGen.MW * 32.0)
+			var k: float = mm.size.x / (game.mg.MW * 32.0)
 			var st = game.mg.stairs
 			if st != null and st.found: draw_rect(Rect2(mm.position + Vector2(st.x * k - 2.5, st.y * k - 2.5), Vector2(5, 5)), Color("#ffd76a"))
 			if G.portal != null: draw_rect(Rect2(mm.position + Vector2(G.portal.x * k - 2, G.portal.y * k - 2), Vector2(4, 4)), Color("#7fb2ff"))

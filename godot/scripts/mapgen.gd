@@ -4,8 +4,8 @@ class_name MapGen
 extends RefCounted
 
 const T := 32.0
-const MW := 82
-const MH := 62
+var MW := 82
+var MH := 62
 const DIR4 := [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]
 const DIR8 := [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1), Vector2i(1,1), Vector2i(1,-1), Vector2i(-1,1), Vector2i(-1,-1)]
 
@@ -75,7 +75,7 @@ func _reset() -> void:
 	map = PackedByteArray(); map.resize(MW * MH); map.fill(1)
 	seen = PackedByteArray(); seen.resize(MW * MH); seen.fill(0)
 	flow = PackedInt32Array(); flow.resize(MW * MH); flow.fill(-1)
-	rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; stairs = null; boss_room = false
+	groves = {}; rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; stairs = null; boss_room = false
 	terrace = false; door = null; alcoves = []; down = null; sidedoors = []; nospawn = []
 	dirty = true
 
@@ -302,6 +302,8 @@ func gen_town() -> void:
 # ---------------- 토끼 동산(디아블로 카우 레벨) ----------------
 # 크기는 늘 같고 모양만 매번 다름: 여러 갈래로 뻗은 너른 풀밭 + 군데군데 나무 섬. 둘레는 숲.
 var open_cells: Array = []
+var wild_ends: Array = []        # 필드 샛길 끝 공터(px)
+var groves := {}                 # 필드 안 작은 숲 덩어리 칸(나무를 빽빽이)
 func gen_meadow() -> void:
 	_reset(); floor_no = 150
 	var B := 4
@@ -383,6 +385,115 @@ func gen_meadow() -> void:
 		if not hits(p.x, p.y, 20): torches.append({pos = p, wall = false, lamp = true}); obst.append({x = p.x, y = p.y, r = 12.0})
 	build_flow(start.x, start.y)
 
+# ---------------- 스토리 필드: 디아블로식 넓은 야외 ----------------
+# 가로로 길게 구불구불 이어지는 큰 길 + 옆으로 뻗은 샛길과 공터. 둘레는 들쭉날쭉(정사각형 아님)
+func gen_wild(w := 190, h := 120) -> void:
+	MW = w; MH = h
+	_reset(); floor_no = 150
+	var B := 4
+	var dig = func(cx: float, cy: float, r: float) -> void:
+		for jj in range(int(cy - r) - 1, int(cy + r) + 2):
+			for ii in range(int(cx - r) - 1, int(cx + r) + 2):
+				if ii <= B or jj <= B or ii >= MW - B - 1 or jj >= MH - B - 1: continue
+				if Vector2(ii - cx, jj - cy).length() < r: map[jj * MW + ii] = 0
+	# 큰 길: 왼쪽에서 오른쪽으로 가며 위아래로 크게 뱀처럼 굽이친다(맵 전체를 쓰게)
+	var pts: Array = []
+	var cols := ri(5, 7)
+	for k in cols + 1:
+		var x: float = lerp(B + 9.0, MW - B - 10.0, float(k) / cols) + rnd(-4, 4)
+		var top: bool = k % 2 == 0
+		var y: float = rnd(B + 9, MH * .38) if top else rnd(MH * .62, MH - B - 10)
+		if k == 0 or k == cols: y = rnd(MH * .3, MH * .7)
+		pts.append(Vector2(clampf(x, B + 9, MW - B - 10), y))
+	var line: Array = []
+	for k in cols:
+		var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
+		var mid: Vector2 = (a + b) / 2 + Vector2(rnd(-12, 12), rnd(-8, 8))
+		var n := int(a.distance_to(b) * 1.2)
+		for t in n:
+			var f := float(t) / n
+			var p: Vector2 = a.lerp(mid, f).lerp(mid.lerp(b, f), f)      # 부드러운 곡선
+			line.append(p)
+			var r := 3.0 + 2.6 * (.5 + .5 * sin(p.x * .13 + p.y * .09)) + rnd(0, .8)
+			dig.call(p.x, p.y, r)
+	# 길가 넓은 공터
+	for k in ri(6, 9):
+		var p: Vector2 = line[randi() % line.size()]
+		dig.call(p.x + rnd(-5, 5), p.y + rnd(-5, 5), rnd(6, 10))
+	# 샛길: 길에서 옆으로 뻗어 막다른 공터(보물·이벤트 자리)
+	var ends: Array = []
+	for k in ri(5, 8):
+		var p: Vector2 = line[ri(int(line.size() * .1), int(line.size() * .9))]
+		var dir := Vector2(rnd(-.5, .5), pick([-1.0, 1.0])).normalized()
+		var L := rnd(16, 34); var q := p
+		for t in int(L):
+			q += dir; dir = dir.rotated(rnd(-.25, .25))
+			q.x = clampf(q.x, B + 8, MW - B - 9); q.y = clampf(q.y, B + 8, MH - B - 9)
+			dig.call(q.x, q.y, rnd(2.6, 4.2))
+		dig.call(q.x, q.y, rnd(6, 9)); ends.append(q)
+	# 둘레 다듬기
+	for it in 1:
+		var nm := map.duplicate()
+		for j in range(1, MH - 1):
+			for i in range(1, MW - 1):
+				var n := 0
+				for dv in DIR8:
+					if at(i + dv.x, j + dv.y) == 1: n += 1
+				if map[j * MW + i] == 1 and n <= 3: nm[j * MW + i] = 0
+				elif map[j * MW + i] == 0 and n >= 6: nm[j * MW + i] = 1
+		map = nm
+	# 넓은 곳 안의 작은 숲·바위 덩어리(장애물) — 둘레가 다 트인 곳에만
+	groves = {}
+	for k in ri(30, 45):
+		var p: Vector2 = line[randi() % line.size()] + Vector2(rnd(-7, 7), rnd(-7, 7))
+		var ci := int(p.x); var cj := int(p.y); var gw := ri(2, 3); var gh := ri(2, 3)
+		var ok := true
+		for dj in range(-2, gh + 2):
+			for di in range(-2, gw + 2):
+				if at(ci + di, cj + dj) != 0: ok = false
+		if not ok or Vector2(ci - pts[0].x, cj - pts[0].y).length() < 8: continue
+		for dj in gh:
+			for di in gw:
+				map[(cj + dj) * MW + ci + di] = 1; groves[(cj + dj) * MW + ci + di] = true
+	var st := Vector2i(int(pts[0].x), int(pts[0].y))
+	if map[st.y * MW + st.x] == 1:
+		for j in MH:
+			for i in MW:
+				if map[j * MW + i] == 0 and absi(i - st.x) + absi(j - st.y) < 12: st = Vector2i(i, j)
+	var reach := PackedByteArray(); reach.resize(MW * MH); reach.fill(0)
+	var q2: Array = [st]; reach[st.y * MW + st.x] = 1
+	while q2.size():
+		var c: Vector2i = q2.pop_back()
+		for dv in DIR4:
+			var n2: Vector2i = c + dv
+			if at(n2.x, n2.y) == 0 and reach[n2.y * MW + n2.x] == 0:
+				reach[n2.y * MW + n2.x] = 1; q2.append(n2)
+	open_cells = []
+	var mnx := MW; var mny := MH; var mxx := 0; var mxy := 0
+	for j in MH:
+		for i in MW:
+			if map[j * MW + i] == 0 and reach[j * MW + i] == 0: map[j * MW + i] = 1
+			elif map[j * MW + i] == 0:
+				open_cells.append(Vector2i(i, j)); mnx = min(mnx, i); mny = min(mny, j); mxx = max(mxx, i); mxy = max(mxy, j)
+	rooms.append(_room(mnx, mny, mxx - mnx + 1, mxy - mny + 1, true))
+	start = Vector2((st.x + .5) * T, (st.y + .5) * T)
+	var path := PackedByteArray(); path.resize(MW * MH); path.fill(0)
+	town = {x0 = 7, y0 = 7, w = MW - 14, h = MH - 14, path = path, cx = st.x, cy = st.y, meadow = true}
+	wild_ends = []
+	for e in ends:
+		if at(int(e.x), int(e.y)) == 0: wild_ends.append(Vector2((e.x + .5) * T, (e.y + .5) * T))
+	const PL := ["flower1", "flower2", "fern1", "leaf1", "grass1", "grass3", "rock1", "shrub1", "flower1", "grass1"]
+	for k in int(open_cells.size() / 28):
+		var c: Vector2i = open_cells[randi() % open_cells.size()]
+		var p := Vector2((c.x + rnd(.1, .9)) * T, (c.y + rnd(.1, .9)) * T)
+		if p.distance_to(start) < 90: continue
+		decor.append({kind = "prop", p = pick(PL), pos = p, s = .8})
+	for k in int(open_cells.size() / 500):
+		var c: Vector2i = open_cells[randi() % open_cells.size()]
+		var p := Vector2((c.x + .5) * T, (c.y + .5) * T)
+		if not hits(p.x, p.y, 20): torches.append({pos = p, wall = false, lamp = true}); obst.append({x = p.x, y = p.y, r = 12.0})
+	build_flow(start.x, start.y)
+
 func far_cell(from: Vector2, min_d: float) -> Vector2:
 	for k in 200:
 		var c: Vector2i = open_cells[randi() % open_cells.size()]
@@ -392,7 +503,9 @@ func far_cell(from: Vector2, min_d: float) -> Vector2:
 	return Vector2((c2.x + .5) * T, (c2.y + .5) * T)
 
 # ---------------- 탑의 층(몬스터·상자는 game.gd 에서) ----------------
-func gen_floor(fl: int, boss: bool, want_door := false) -> void:
+func gen_floor(fl: int, boss: bool, want_door := false, big := false) -> void:
+	if big and not boss:
+		MW = 124; MH = 86
 	_reset(); floor_no = fl
 	if boss:
 		boss_room = true
@@ -408,7 +521,7 @@ func gen_floor(fl: int, boss: bool, want_door := false) -> void:
 		if down != null:
 			down.found = true; start = Vector2(down.x, down.y + 52)
 	else:
-		var cols = 4; var rows = 3; var cw = (MW - 2) / cols; var ch = (MH - 2) / rows
+		var cols = 6 if big else 4; var rows = 4 if big else 3; var cw = (MW - 2) / cols; var ch = (MH - 2) / rows
 		var cells: Array = []
 		for gy in rows:
 			for gx in cols:
@@ -434,7 +547,7 @@ func gen_floor(fl: int, boss: bool, want_door := false) -> void:
 						sn[n.id] = true
 						q.append(n)
 			return sn.size() == onl.size()
-		for k in 2:
+		for k in (ri(6, 9) if big else 2):     # 큰 던전은 칸을 많이 비워 모양을 들쭉날쭉하게
 			var c = pick(cells.filter(func(cc): return cc.on))
 			c.on = false
 			if not connected.call(): c.on = true

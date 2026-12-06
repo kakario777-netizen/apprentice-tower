@@ -156,7 +156,7 @@ func _on_ui(what: String) -> void:
 
 func _rebuild_level() -> void:
 	game.level_changed = false
-	World.set_fog(game.mg.fog_bytes())
+	World.set_fog(game.mg.fog_bytes(), game.mg.MW, game.mg.MH)
 	var th: Dictionary = D.THEMES[D.theme(max(1, game.G.floor))]
 	World.TINT = th.tint if game.G.floor > 0 and not game.mg.terrace and game.mg.town == null else Color.WHITE
 	World.TORCH = th.torch if game.G.floor > 0 else Color(1, .6, .3)
@@ -551,12 +551,22 @@ func _run_rpgshot() -> void:
 	await _frames(20); await _snap("r5_story"); print("STORY enemies=", game.G.enemies.size(), " combo=", game.G.get("combo"), " spd=", game.P.speed)
 	ui.open_tab("stats"); await _frames(4); await _snap("r2_stats")
 	ui.hide_all(); game.set_state("play"); game.stash_floor(); game.G.floor = 1; game.gen_floor(); await _frames(40); await _snap("r6_field")
+	var mi := Image.create(game.mg.MW, game.mg.MH, false, Image.FORMAT_RGB8)
+	for j in game.mg.MH:
+		for i in game.mg.MW: mi.set_pixel(i, j, Color(.3, .5, .3) if game.mg.map[j * game.mg.MW + i] == 0 else Color(.05, .05, .08))
+	for e in game.G.enemies: mi.set_pixel(clampi(int(e.x / 32), 0, game.mg.MW - 1), clampi(int(e.y / 32), 0, game.mg.MH - 1), Color(1, .2, .2))
+	mi.resize(game.mg.MW * 4, game.mg.MH * 4, Image.INTERPOLATE_NEAREST); mi.save_png(samples_dir + "/r6_map.png")
 	print("FIELD areas=", D.story_n(), " enemies=", game.G.enemies.size(), " sev=", game.G.sev.size(), " chests=", game.G.chests.size(), " stairs=", game.mg.stairs)
 	for e in game.G.sev:
 		if e.k != "ambush":
 			game.P.x = e.x; game.P.y = e.y + 60; break
 	await _frames(30); await _snap("r7_event")
 	game.stash_floor(); game.G.floor = 10; game.gen_floor(); await _frames(30); await _snap("r8_boss")
+	var mj := Image.create(game.mg.MW, game.mg.MH, false, Image.FORMAT_RGB8)
+	for j in game.mg.MH:
+		for i in game.mg.MW: mj.set_pixel(i, j, Color(.5, .45, .6) if game.mg.map[j * game.mg.MW + i] == 0 else Color(.05, .05, .08))
+	for e in game.G.enemies: mj.set_pixel(clampi(int(e.x / 32), 0, game.mg.MW - 1), clampi(int(e.y / 32), 0, game.mg.MH - 1), Color(1, .2, .2))
+	mj.resize(game.mg.MW * 4, game.mg.MH * 4, Image.INTERPOLATE_NEAREST); mj.save_png(samples_dir + "/r8_map.png")
 	print("BOSS area=", D.story_area(10), " bossMax=", game.G.bossMax, " lvf=", game.lvf())
 	get_tree().quit()
 

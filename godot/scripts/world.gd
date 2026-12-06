@@ -34,13 +34,14 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D fog : filter_linear;
+global uniform vec2 map_size;
 uniform vec3 tint = vec3(1.0);
 uniform float bump = 1.6;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec4 c = texture(tex, UV);
-	float f = texture(fog, wp.xz / vec2(82.0, 62.0)).r;
+	float f = texture(fog, wp.xz / map_size).r;
 	// 질감의 밝기를 높이로 보고 요철을 만든다(돌 틈·이음매가 빛을 받아 도드라짐)
 	float h = dot(c.rgb, vec3(.3, .59, .11));
 	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
@@ -77,6 +78,7 @@ uniform sampler2D albedo_t : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D normal_t : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rough_t : filter_linear_mipmap, repeat_enable;
 uniform sampler2D fog : filter_linear;
+global uniform vec2 map_size;
 uniform vec3 tint = vec3(1.0);
 uniform float scale = .4;
 uniform float nstr = 1.3;
@@ -88,7 +90,7 @@ void fragment() {
 	vec2 uv = abs(wn.y) > .5 ? wp.xz : (abs(wn.x) > .5 ? vec2(wp.z, -wp.y) : vec2(wp.x, -wp.y));
 	uv *= scale;
 	vec3 c = texture(albedo_t, uv).rgb;
-	float f = texture(fog, wp.xz / vec2(82.0, 62.0)).r;
+	float f = texture(fog, wp.xz / map_size).r;
 	// 노멀맵: 화면 미분으로 접선 공간을 만들어 적용
 	vec3 tn = texture(normal_t, uv).rgb * 2.0 - 1.0; tn.xy *= nstr;
 	vec3 N = NORMAL;
@@ -128,6 +130,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fog : filter_linear;
+global uniform vec2 map_size;
 uniform vec3 tint = vec3(1.0);
 uniform float scale = .25;
 uniform float hrep = 0.0;
@@ -141,7 +144,7 @@ void fragment() {
 	if (hrep <= 0.0) uv = wp.xz * scale;
 	else uv = vec2((abs(wn.z) > .5 ? wp.x : wp.z) / urep, clamp(1.0 - wp.y / hrep, .002, .998));
 	vec4 c = texture(tex, uv);
-	float f = texture(fog, wp.xz / vec2(82.0, 62.0)).r;
+	float f = texture(fog, wp.xz / map_size).r;
 	float h = dot(c.rgb, vec3(.3, .59, .11));
 	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
 	vec3 r1 = cross(dpy, NORMAL); vec3 r2 = cross(NORMAL, dpx);
@@ -168,10 +171,14 @@ static func art_tile(kind: String) -> String:
 static var FLOOR_PBR := ""   # 층 분위기마다 바닥·벽 사진 질감
 static var WALL_PBR := ""
 
-static func set_fog(bytes: PackedByteArray) -> void:
-	var img = Image.create_from_data(MapGen.MW, MapGen.MH, false, Image.FORMAT_L8, bytes)
+static func set_fog(bytes: PackedByteArray, w := 82, h := 62) -> void:
+	if bytes.size() != w * h:
+		bytes = PackedByteArray(); bytes.resize(w * h); bytes.fill(0)
+	var img = Image.create_from_data(w, h, false, Image.FORMAT_L8, bytes)
 	if fog_tex == null: fog_tex = ImageTexture.create_from_image(img)
+	elif fog_tex.get_width() != w or fog_tex.get_height() != h: fog_tex.set_image(img)
 	else: fog_tex.update(img)
+	RenderingServer.global_shader_parameter_set("map_size", Vector2(w, h))
 
 var mg: MapGen
 var lights: Array = []   # {light, base, ph}
@@ -255,26 +262,26 @@ func _build_ground() -> void:
 	for r in mg.rooms:
 		if r.get("wood", false):
 			for j in range(r.y, r.y + r.h):
-				for i in range(r.x, r.x + r.w): wood[j * MapGen.MW + i] = true
-	for cy in range(0, MapGen.MH, CHUNK):
-		for cx in range(0, MapGen.MW, CHUNK):
+				for i in range(r.x, r.x + r.w): wood[j * mg.MW + i] = true
+	for cy in range(0, mg.MH, CHUNK):
+		for cx in range(0, mg.MW, CHUNK):
 			var sf = SurfaceTool.new(); sf.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var sp = SurfaceTool.new(); sp.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var sp2 = SurfaceTool.new(); sp2.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var nf = 0; var np = 0; var nf2 = 0
 			var sw2 = SurfaceTool.new(); sw2.begin(Mesh.PRIMITIVE_TRIANGLES); var nw = 0
-			for j in range(cy, min(cy + CHUNK, MapGen.MH)):
-				for i in range(cx, min(cx + CHUNK, MapGen.MW)):
+			for j in range(cy, min(cy + CHUNK, mg.MH)):
+				for i in range(cx, min(cx + CHUNK, mg.MW)):
 					var h = MapGen.hash2(i, j)
 					if mg.at(i, j) == 0:
 						if town != null:
-							var on_path: bool = town.path[j * MapGen.MW + i] == 1
+							var on_path: bool = town.path[j * mg.MW + i] == 1
 							if on_path:
 								_quad_floor(sp, i, j, _uv(h % 10, 16), _ao(i, j)); np += 1
 							else:
 								_quad_floor(sf, i, j, _uv(h % 16, 16), _ao(i, j)); nf += 1
 						elif _stair_tile(i, j): continue
-						elif wood.has(j * MapGen.MW + i):
+						elif wood.has(j * mg.MW + i):
 							_quad_floor(sw2, i, j, _uv(h % 8, 16), _ao(i, j)); nw += 1
 						elif mg.terrace:
 							_quad_floor(sf, i, j, _uv(h % 10, 10), _ao(i, j)); nf += 1
@@ -285,6 +292,8 @@ func _build_ground() -> void:
 							_quad_floor(sf, i, j, uvq, _ao(i, j)); nf += 1
 						else:
 							_quad_floor(sf, i, j, _uv(((i + j) & 1) * 8 + h % 8, 16), _ao(i, j)); nf += 1
+					elif town != null and mg.groves.has(j * mg.MW + i):
+						_quad_floor(sf, i, j, _uv(h % 16, 16), _ao(i, j)); nf += 1
 					elif town != null:
 						# 마을 바깥 숲 바닥(조금 어둡게)
 						_quad_floor(sp2, i, j, _uv(h % 16, 16), [.62, .62, .62, .62]); nf2 += 1
@@ -329,14 +338,14 @@ func _build_walls() -> void:
 		mw = amat(art_tile("wall_front"), .25, WALLZ, WALLZ * 2.0)
 		mlow = amat(art_tile("wall_low"), .25, LOWZ, LOWZ * 4.0)
 		mt = amat(art_tile("wall_top"), .5)
-	for cy in range(0, MapGen.MH, CHUNK):
-		for cx in range(0, MapGen.MW, CHUNK):
+	for cy in range(0, mg.MH, CHUNK):
+		for cx in range(0, mg.MW, CHUNK):
 			var sw = SurfaceTool.new(); sw.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var swl = SurfaceTool.new(); swl.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var stt = SurfaceTool.new(); stt.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var n = 0; var nl = 0
-			for j in range(cy, min(cy + CHUNK, MapGen.MH)):
-				for i in range(cx, min(cx + CHUNK, MapGen.MW)):
+			for j in range(cy, min(cy + CHUNK, mg.MH)):
+				for i in range(cx, min(cx + CHUNK, mg.MW)):
 					var w = mg.wall_bits(i, j)
 					if w < 0: continue
 					n += 1
@@ -366,7 +375,9 @@ func _build_forest() -> void:
 			if mg.gate != null and absf((i + .5) * 32 - mg.gate.x) < 230 and j * 32 - mg.gate.y > -110 and j * 32 - mg.gate.y < 140: continue
 			var h = MapGen.hash2(i, j); var edge = mg.wall_bits(i, j) >= 0
 			# 진짜 나무 모델은 크고 무거우니 둘레에 듬성듬성(가장자리는 한 칸 걸러, 안쪽은 더 드물게)
-			if t.get("meadow", false):
+			if mg.groves.has(j * mg.MW + i):
+				pass                                           # 필드 안 숲 덩어리: 칸마다 나무
+			elif t.get("meadow", false):
 				if not edge or (i + j) % 3 != 0: continue      # 토끼 동산은 넓으니 가장자리만 듬성듬성
 			elif edge and (i + j) % 2 == 1: continue
 			if not edge and not (i % 3 == 0 and j % 2 == 0 and h % 2 == 0): continue
