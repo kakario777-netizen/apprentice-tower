@@ -877,6 +877,7 @@ func spawn_enemy(type: String, x: float, y: float, scale := 1.0) -> Dictionary:
 	if type == "mage": e.orb = "ice" if randf() < .5 else "poison"
 	if P.get("mode", "tower") == "rpg" and scale <= 1.5:      # 스토리: 일반 몹은 한두 방에(쓸어버리는 맛)
 		e.hp *= .55; e.max *= .55
+		e.dmg *= (1 + .07 * (lf - 1)) / (1 + .1 * (lf - 1))     # 스토리: 뒤로 갈수록 몹 공격력이 덜 가파르게(자동 플레이에서 후반 사망 많음)
 	G.enemies.append(e); return e
 
 func spawn_boss(bd: Dictionary, x: float, y: float, hp_override := 0.0, r := 0.0) -> Dictionary:
@@ -1282,7 +1283,7 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 		match e.d.get("onhit", ""):
 			"poison":
 				P.poisonT = 4.0; P.poisonDps = max(P.poisonDps, e.dmg * .4)
-			"slow": P.slowT = 1.2
+			"slow": P.slowT = .7
 
 func in_stasis(o: Dictionary) -> bool:
 	for z in G.zones:
