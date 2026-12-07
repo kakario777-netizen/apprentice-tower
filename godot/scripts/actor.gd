@@ -54,6 +54,9 @@ func setup_px(file: String, h_px: float, front := false) -> void:
 	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	spr.shaded = true
 	spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if px_n == 1:                       # 고해상도 SD 한 장(A 방식): 부드럽게 줄이고 동작은 코드로
+		aps = height_px / (px_cell * .9) / 32.0 * World.STAND
+		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(spr)
 	var q = QuadMesh.new(); q.size = Vector2(1.1, .55) * (height_px / 46.0)
 	var sm = StandardMaterial3D.new()
@@ -66,7 +69,47 @@ func setup_px(file: String, h_px: float, front := false) -> void:
 	add_child(shadow)
 	_apply()
 
+var hd_s := Vector2.ONE
+# A 방식: 한 장 그림을 숨쉬기·출렁임·기울기·찌그러짐으로 움직임
+func _apply_hd() -> void:
+	var h: float = px_cell
+	spr.region_rect = Rect2(0, 0, h, h)
+	spr.flip_h = (not px_front) and cos(face) < -0.05
+	var dir: float = -1.0 if spr.flip_h else 1.0
+	var sx := 1.0; var sy := 1.0; var rz := 0.0; var lift := 0.0
+	spr.modulate = Color.WHITE
+	match anim:
+		"run":
+			var ph := at * 11.0
+			lift = absf(sin(ph)) * .10 * height_px / 46.0
+			sy = 1.0 - .05 * absf(cos(ph)); sx = 1.0 + .03 * absf(cos(ph)); rz = -dir * .07 + sin(ph) * .04
+		"attack":
+			var t: float = clampf(at / .3, 0, 1)
+			var k2: float = sin(t * PI)
+			rz = -dir * .16 * k2; sx = 1.0 + .08 * k2; sy = 1.0 - .04 * k2
+		"hit":
+			var t2: float = clampf(at / .25, 0, 1)
+			var k3: float = 1.0 - t2
+			sx = 1.0 + .14 * k3; sy = 1.0 - .12 * k3; rz = dir * .12 * k3
+			spr.modulate = Color(1, 1 - .5 * k3, 1 - .5 * k3)
+		"die":
+			var t3: float = clampf(at / .5, 0, 1)
+			rz = dir * PI / 2.0 * t3; sy = 1.0 - .1 * t3
+			spr.modulate = Color(1, 1, 1, 1.0 - .35 * t3)
+		_:
+			var b2 := sin(at * 3.2)
+			sy = 1.0 + .025 * b2; sx = 1.0 - .012 * b2
+			if casting: rz = -dir * .1; sx *= 1.04
+	hd_s = Vector2(sx, sy)
+	var foot: float = h * .95
+	spr.pixel_size = aps
+	spr.rotation = Vector3(0, 0, rz); spr.scale = Vector3.ONE
+	spr.position = Vector3(0, (foot - h / 2.0) * aps * sy + lift, 0)
+	if anim == "die": spr.position.y = lerpf(spr.position.y, h * .2 * aps, clampf(at / .5, 0, 1))
+	_face_cam()
+
 func _apply_px() -> void:
+	if px_n == 1: _apply_hd(); return
 	var c := 0
 	if anim == "die": c = 4 if px_n >= 5 else 3
 	elif anim == "hit": c = 3
@@ -103,7 +146,7 @@ func _face_cam() -> void:
 	var ce: float = clampf(sqrt(fwd.x * fwd.x + fwd.z * fwd.z), .5, 1.0)   # 내려다보는 각의 cos
 	var rz: float = spr.rotation.z
 	var up: float = spr.position.y
-	spr.global_basis = Basis.from_scale(Vector3(k, k / ce, k)) * Basis(Vector3(0, 0, 1), rz)
+	spr.global_basis = Basis.from_scale(Vector3(k, k / ce, k)) * Basis(Vector3(0, 0, 1), rz) * Basis.from_scale(Vector3(hd_s.x, hd_s.y, 1))
 	spr.global_position = gp + Vector3(0, up * k / ce, 0)
 
 func setup(name: String, h_px: float, art_name := "") -> void:
