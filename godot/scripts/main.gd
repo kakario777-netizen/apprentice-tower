@@ -1094,6 +1094,7 @@ func _run_bosstest() -> void:
 # 봇이 스토리 모드를 처음부터 진행: 가까운 적을 쏘고, 미션 물건·사람을 챙기고, 계단으로 간다.
 # 지역마다 걸린 시간·처치 수·레벨·죽은 횟수·보스 잡는 시간을 출력한다(배속, 화면 없음)
 var _sim_goal := Vector2.ZERO
+var _sim_side := 1.0
 var _sim_dist := PackedInt32Array()
 func _sim_bfs(goal: Vector2) -> void:
 	var mg = game.mg; var W: int = mg.MW; var H: int = mg.MH
@@ -1132,6 +1133,11 @@ func _run_simtest() -> void:
 	var G = game.G; var P = game.P
 	if P.active == null:
 		P.rp["prim:fire"] = 1; P.active = "fire"; game.recalc(); hud.build_buttons()
+	while sim_start > 1 and P.lv < 2 + sim_start * 12 / 39: game.gain_xp(50.0 * P.lv * P.lv)
+	G.pendingLv = 0
+	while P.sp > 0:
+		if not (game.rpg_learn("prim", "fire") or game.rpg_learn("sub", "blast") or game.rpg_learn("sec", "nova")): break
+	while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
 	G.floor = sim_start; game.gen_floor()
 	var dt := 1.0 / 20.0
 	var total := 0.0; var area_t := 0.0; var area_k: int = G.kills; var deaths := 0; var cur: int = G.floor
@@ -1162,7 +1168,12 @@ func _run_simtest() -> void:
 		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
 		var mv := _sim_dir(P)
 		game.mg.down = null; game.mg.door = null        # 봇은 되돌아가는 계단·문은 안 씀
-		if game.mg.stairs == null and goal.distance_to(Vector2(P.x, P.y)) < 260: mv = Vector2.ZERO   # 보스와는 거리 두고 쏨
+		var bd: float = goal.distance_to(Vector2(P.x, P.y))
+		if game.mg.stairs == null and bd < 300:      # 보스와는 거리 두고 옆으로 돌며 쏨
+			var away: Vector2 = (Vector2(P.x, P.y) - goal).normalized() if bd > 1 else Vector2.RIGHT
+			var side := away.rotated(PI / 2 * _sim_side)
+			mv = (away * (1.0 if bd < 200 else 0.0) + side).normalized()
+			if game.mg.hits(P.x + mv.x * 30, P.y + mv.y * 30, 10): _sim_side = -_sim_side
 		elif goal.distance_to(Vector2(P.x, P.y)) < 90: mv = (goal + Vector2(0, 6) - Vector2(P.x, P.y)).normalized()
 		game.inp.firing = false
 		if game.mg.stairs == null and goal != Vector2(P.x, P.y) and goal.distance_to(Vector2(P.x, P.y)) < 380 and (near == null or nd > 140):
@@ -1186,14 +1197,16 @@ func _run_simtest() -> void:
 				if e.isBoss and e.aggro: boss_t = 0.0; break
 		if boss_t >= 0: boss_t += dt
 		if G.state != "play" or P.hp <= 0:
-			deaths += 1; P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
+			if P.hp <= 0 or G.state == "dead": deaths += 1
+			P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
 		if area_t > sim_limit:
-			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10)); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
+			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10), " boss=", G.enemies.filter(func(e): return e.isBoss).map(func(e): return "%d/%d" % [int(e.hp), int(e.max)])); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
 		if G.floor != cur:
 			var a = D.story_area(cur)
 			if boss_t >= 0: boss_res = " 보스%.0f초" % boss_t
 			var ln := "%2d %-14s %5.0f초 처치%4d Lv%2d 죽음%d%s" % [cur, a.get("name", "?"), area_t, G.kills - area_k, P.lv, deaths, boss_res]
 			print("SIM ", ln); lines.append(ln)
+			if G.floor < cur: break                    # 마지막 지역 끝(처음으로 돌아감)
 			cur = G.floor; area_t = 0.0; area_k = G.kills; boss_t = -1.0; boss_res = ""; _sim_dist = PackedInt32Array()
 	var sum := "총 %.1f분 · Lv%d · 죽음 %d · 처치 %d" % [total / 60.0, P.lv, deaths, G.kills]
 	print("SIM DONE ", sum)

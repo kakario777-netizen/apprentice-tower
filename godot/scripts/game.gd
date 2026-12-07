@@ -7,6 +7,7 @@ signal ui(what: String)        # "buttons" "belt" "bag" "levelup" "end" "state" 
 signal rumble(ms: int, strength: float)
 const GOLD_RATE := .1   # 떨어지는 금화 양(예전의 1/10)
 const STORY_BOSS_HP := .3   # 스토리 모드 보스 체력(탑 기준의 30%) — 깃헙 자동 플레이 테스트로 조정
+const STORY_BOSS_K := {hp = .18, dmg = .7}
 const BOSS_HP := 35.0   # 층 보스 체력 배수(20배 → 아직 약하다는 의견으로 35배. 비전탄 다중 시전 약화와 합치면 체감 4~5배)
 const COW_HP := 20.0    # 토끼 동산 쪽(괴생물·토끼왕)은 그대로
 signal sfx(name: String)        # 효과음
@@ -392,6 +393,9 @@ func gen_floor() -> void:
 		else:
 			var b := spawn_floor_boss(kind, r.cx, (r.y + 5) * T)
 			if not sa.is_empty() and sa.bname != "": b.name = sa.bname
+			if not sa.is_empty():       # 스토리 보스: 체력·공격력·속도 완화(자동 플레이 테스트 기준), 걸어서 따돌릴 수 있게
+				G.bossMax -= b.max * (1.0 - STORY_BOSS_K.hp); b.hp *= STORY_BOSS_K.hp; b.max *= STORY_BOSS_K.hp
+				b.dmg *= STORY_BOSS_K.dmg; b.spd = min(b.spd, P.speed * .8)
 			if sa.get("bname", "") in ["식인 꽃 여왕", "문지기 석상"]: b.spd = 0.0     # 고정형 보스
 			if BOSS_SUM.has(sa.get("bname", "")): b.sum = BOSS_SUM[sa.bname].duplicate(); b.sumT = 6.0
 			G.banner = {text = ("%s · %s" % [sa.name, b.name]) if not sa.is_empty() else ("%d층 · %s" % [G.floor, b.name]), t = 3.0}
