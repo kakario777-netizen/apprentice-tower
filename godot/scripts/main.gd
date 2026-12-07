@@ -1167,7 +1167,7 @@ func _run_simtest() -> void:
 		repath -= dt
 		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
 		var mv := _sim_dir(P)
-		game.mg.down = null; game.mg.door = null        # 봇은 되돌아가는 계단·문은 안 씀
+		game.mg.down = null; game.mg.door = null; G.portal = null        # 봇은 되돌아가는 계단·문은 안 씀
 		var bd: float = goal.distance_to(Vector2(P.x, P.y))
 		if game.mg.stairs == null and bd < 300:      # 보스와는 거리 두고 옆으로 돌며 쏨
 			var away: Vector2 = (Vector2(P.x, P.y) - goal).normalized() if bd > 1 else Vector2.RIGHT
