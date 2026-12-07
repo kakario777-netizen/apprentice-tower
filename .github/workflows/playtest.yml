@@ -1,0 +1,53 @@
+name: 자동 플레이 테스트
+
+# 봇이 스토리 모드를 처음부터 끝까지 배속으로 진행해 보고(화면 없음),
+# 지역마다 걸린 시간·레벨·죽은 횟수·보스 잡는 시간을 요약에 남긴다.
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: '몇 번째 지역까지(에피소드1 = 39)'
+        default: '39'
+  push:
+    branches: [main]
+    paths:
+      - 'godot/scripts/**'
+      - '.github/workflows/playtest.yml'
+
+concurrency:
+  group: playtest
+  cancel-in-progress: true
+
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: 고도 엔진 캐시
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-4.5.1-stable
+      - name: 고도 엔진 받기
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          curl -sSLo editor.zip https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+      - name: 자동 플레이
+        run: |
+          cd ~/godot-dl && unzip -oq editor.zip && chmod +x Godot_v4.5.1-stable_linux.x86_64
+          cd $GITHUB_WORKSPACE/godot
+          ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import > /dev/null 2>&1 || true
+          AREAS="${{ github.event.inputs.areas }}"; [ -z "$AREAS" ] && AREAS=39
+          timeout 140m stdbuf -oL ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --headless --path . -- --simtest --areas=$AREAS 2>&1 | tee sim.log | grep -E "^SIM|SCRIPT ERROR" || true
+          F=$(find ~/.local/share/godot -name simtest.md | head -1)
+          if [ -n "$F" ]; then cat "$F" >> $GITHUB_STEP_SUMMARY; else echo "결과 파일 없음(중간에 멈춤)" >> $GITHUB_STEP_SUMMARY; fi
+          echo '### 오류' >> $GITHUB_STEP_SUMMARY
+          grep -A2 "SCRIPT ERROR" sim.log | sort | uniq -c | sort -rn | head -20 | sed 's/^/    /' >> $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-log
+          path: godot/sim.log

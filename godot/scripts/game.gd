@@ -6,6 +6,7 @@ signal toast(msg: String)
 signal ui(what: String)        # "buttons" "belt" "bag" "levelup" "end" "state" "talk"
 signal rumble(ms: int, strength: float)
 const GOLD_RATE := .1   # 떨어지는 금화 양(예전의 1/10)
+const STORY_BOSS_HP := .3   # 스토리 모드 보스 체력(탑 기준의 30%) — 깃헙 자동 플레이 테스트로 조정
 const BOSS_HP := 35.0   # 층 보스 체력 배수(20배 → 아직 약하다는 의견으로 35배. 비전탄 다중 시전 약화와 합치면 체감 4~5배)
 const COW_HP := 20.0    # 토끼 동산 쪽(괴생물·토끼왕)은 그대로
 signal sfx(name: String)        # 효과음
@@ -283,7 +284,7 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 func clear_level() -> void:
 	G.corpses = []; G.anims = []; G.debris = []; G.chests = []; G.enemies = []; G.shots = []; G.eshots = []; G.zones = []; G.drops = []; G.fx = []
 	G.cleanDone = false
-	G.sev = []; G.rings = []; G.bolts = []; G.texts = []; G.bossMax = 0.0; G.lights = []; G.cone = null; G.herds = []; G.redPortal = null
+	G.sev = []; G.mis = null; G.rings = []; G.bolts = []; G.texts = []; G.bossMax = 0.0; G.lights = []; G.cone = null; G.herds = []; G.redPortal = null
 
 # ================= 맵 =================
 func go_town(first: bool) -> void:
@@ -344,7 +345,7 @@ func stash_floor() -> void:
 	var main_mg = mg; var en = G.enemies; var ch = G.chests; var dr = G.drops; var co = G.corpses
 	if G.stash != null:      # 테라스에 있었으면 본층 상태를 기억
 		main_mg = G.stash.mg; en = G.stash.enemies; ch = G.stash.chests; dr = G.stash.drops; co = G.stash.corpses
-	G.fcache[G.floor] = {sev = G.get("sev", []) if G.stash == null else G.stash.get("sev", []), mg = main_mg, enemies = en, chests = ch, drops = dr, corpses = co, portal = G.portal if G.stash == null else G.stash.portal}
+	G.fcache[G.floor] = {mis = G.get("mis") if G.stash == null else G.stash.get("mis"), sev = G.get("sev", []) if G.stash == null else G.stash.get("sev", []), mg = main_mg, enemies = en, chests = ch, drops = dr, corpses = co, portal = G.portal if G.stash == null else G.stash.portal}
 	G.fcacheOrder.erase(G.floor); G.fcacheOrder.append(G.floor)
 	while G.fcacheOrder.size() > 8: G.fcache.erase(G.fcacheOrder.pop_front())
 
@@ -352,7 +353,7 @@ func restore_floor() -> bool:
 	if not G.fcache.has(G.floor): return false
 	var c: Dictionary = G.fcache[G.floor]
 	clear_level(); P.vx = 0.0; P.vy = 0.0; G.npcs = []; G.stash = null; G.pull = null
-	G.sev = c.get("sev", []); mg = c.mg; G.enemies = c.enemies; G.chests = c.chests; G.drops = c.drops; G.corpses = c.corpses; G.portal = c.portal
+	G.sev = c.get("sev", []); G.mis = c.get("mis"); mg = c.mg; G.enemies = c.enemies; G.chests = c.chests; G.drops = c.drops; G.corpses = c.corpses; G.portal = c.portal
 	G.bossMax = 0.0
 	for e in G.enemies:
 		if e.isBoss and not e.dead: G.bossMax += e.max
@@ -392,6 +393,7 @@ func gen_floor() -> void:
 			var b := spawn_floor_boss(kind, r.cx, (r.y + 5) * T)
 			if not sa.is_empty() and sa.bname != "": b.name = sa.bname
 			if sa.get("bname", "") in ["식인 꽃 여왕", "문지기 석상"]: b.spd = 0.0     # 고정형 보스
+			if BOSS_SUM.has(sa.get("bname", "")): b.sum = BOSS_SUM[sa.bname].duplicate(); b.sumT = 6.0
 			G.banner = {text = ("%s · %s" % [sa.name, b.name]) if not sa.is_empty() else ("%d층 · %s" % [G.floor, b.name]), t = 3.0}
 	else:
 		P.x = mg.start.x; P.y = mg.start.y
@@ -459,7 +461,7 @@ func gen_field(sa: Dictionary) -> void:
 	mg.stairs = {x = best.x, y = best.y, found = false, alcove = false}
 	# 몬스터: 디아블로처럼 넓게 흩어진 작은 무리(2~5)와 혼자 다니는 놈들. 무리끼리는 떨어뜨림
 	var centers: Array = []
-	var want: int = int(mg.open_cells.size() / 95)
+	var want: int = int(mg.open_cells.size() / 95 * clampf(.5 + .1 * sa.ch, .5, 1.0))   # 초반 장은 조금 덜 빽빽하게
 	var tries := 0
 	while centers.size() < want and tries < want * 12:
 		tries += 1
@@ -493,6 +495,15 @@ func gen_field(sa: Dictionary) -> void:
 	# 남은 샛길 끝은 숨은 상자, 그리고 먼 곳 몇 개
 	for c in spots: _field_chest(c)
 	for k in 2: _field_chest(mg.far_cell(mg.start, 700.0))
+	# 보물 도깨비: 금빛 박쥐가 도망다님(잡으면 금화·아이템 잔뜩)
+	if randf() < .7:
+		var tc: Vector2 = mg.far_cell(mg.start, 600.0)
+		if not mg.hits(tc.x, tc.y, 14):
+			var tg := spawn_enemy("bat", tc.x, tc.y); tg.treasure = true; tg.fearT = 1e9; tg.hp *= 4.0; tg.max *= 4.0; tg.spd *= 1.25
+			tg.name = "보물 도깨비"; tg.d = tg.d.duplicate(); tg.d.tint = "#ffd24a"
+	# 숨은 상자 하나는 저주 상자
+	for c in G.chests:
+		if not c.has("elite_spot") and randf() < .35: c.cursed = true; break
 	# 이벤트(넓으니 더 많이)
 	G.sev = []
 	for k in ri(3, 4): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
@@ -533,7 +544,7 @@ func _story_events() -> void:
 			"ambush":
 				if d < 110:
 					e.done = true
-					var n: int = 9 + lvf() / 3
+					var n: int = 6 + lvf() / 2
 					for i in n:
 						var a := i * TAU / n + rnd(-.2, .2); var rr := rnd(150, 220)
 						var x: float = P.x + cos(a) * rr; var y: float = P.y + sin(a) * rr * .8
@@ -548,6 +559,17 @@ func _story_events() -> void:
 					else:
 						G.wisT = G.time + 90.0; toast.emit("지혜의 성소 · 90초 동안 경험치 +50%")
 					for i in 14: G.fx.append({x = e.x + rnd(-16, 16), y = e.y + rnd(-8, 8), vx = rnd(-20, 20), vy = rnd(-70, -30), life = 1.0, max = 1.0, color = "#9affc8" if e.k == "heal" else "#9fd0ff", size = 2.0, h = .6})
+			"qitem":
+				if d < 30 and G.get("mis") != null:
+					e.done = true; sfx.emit("chest"); G.mis.got += 1
+					toast.emit("%s 획득! (%d/%d)" % [G.mis.get("item", "물건"), G.mis.got, G.mis.n])
+					if G.mis.k == "escape" and G.mis.got >= G.mis.n:
+						G.mis.tEnd = G.time + float(G.mis.t); G.banner = {text = "탈출! %d초" % int(G.mis.t), t = 2.0}; G.shake = max(G.shake, 5.0)
+					elif G.mis.got >= G.mis.n and G.mis.k != "escape": _mis_done()
+			"qnpc":
+				if d < 40 and not e.follow:
+					e.follow = true; sfx.emit("levelup")
+					toast.emit("%s: 살았다! 따라갈게, 계단까지 부탁해!" % G.mis.get("who", "신입생"))
 			"rescue":
 				if d < 36:
 					e.done = true; sfx.emit("levelup")
@@ -556,9 +578,82 @@ func _story_events() -> void:
 					for i in ri(4, 7): G.drops.append({id = nid(), x = e.x + rnd(-30, 30), y = e.y + rnd(-18, 18), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2))), t = .5, vx = rnd(-80, 80), vy = rnd(-60, 60), h = 4.0, vh = rnd(100, 160)})
 					drop_item(e.x, e.y + 10, "", 2.0)
 
+# ---------------- 지역 미션 ----------------
+func _mis_setup(sa: Dictionary) -> void:
+	G.mis = null
+	if not D.STORY_MIS.has(sa.name) or G.get("fcleared", {}).has(G.floor): return
+	var m: Dictionary = D.STORY_MIS[sa.name].duplicate()
+	m.got = 0; m.done = false; m.tEnd = -1.0
+	if not m.has("n"): m.n = 1
+	if G.get("sev") == null: G.sev = []
+	var spots: Array = []
+	if mg.rooms.size() > 2:
+		var rs: Array = mg.rooms.slice(1); rs.shuffle()
+		rs.sort_custom(func(a, b): return hyp(a.cx - P.x, a.cy - P.y) > hyp(b.cx - P.x, b.cy - P.y))
+		for r in rs: spots.append(Vector2(r.cx, r.cy))
+	if mg.open_cells.size():
+		for k in 12: spots.append(mg.far_cell(mg.start, 700.0))
+	if spots.is_empty(): spots.append(Vector2(mg.stairs.x, mg.stairs.y + 60))
+	match m.k:
+		"find", "collect", "escape":
+			for i in m.n:
+				var p: Vector2 = spots[min(i * 2, spots.size() - 1)] if m.n > 1 else spots[0]
+				G.sev.append({k = "qitem", x = p.x, y = p.y, done = false, id = nid()})
+		"rescue":
+			var p2: Vector2 = spots[0]
+			G.sev.append({k = "qnpc", x = p2.x, y = p2.y, done = false, id = nid(), px = m.px, follow = false})
+	G.mis = m
+	get_tree().create_timer(2.6).timeout.connect(func(): toast.emit("목표: " + m.txt))
+
+func _mis_done() -> void:
+	if G.mis == null or G.mis.done: return
+	G.mis.done = true; G.mis.tEnd = -1.0
+	if G.get("fcleared") == null: G.fcleared = {}
+	G.fcleared[G.floor] = true
+	G.banner = {text = "목표 완료!", t = 2.0}; sfx.emit("levelup"); gain_xp(40 + lvf() * 15)
+
+func mis_text() -> String:
+	if G.get("mis") == null: return ""
+	var m: Dictionary = G.mis
+	if m.done: return "목표 완료 · 계단으로"
+	match m.k:
+		"hunt": return "%s %d/%d" % [m.txt, m.got, m.n]
+		"collect": return "%s %d/%d" % [m.txt, m.got, m.n]
+		"escape":
+			if m.tEnd > 0: return "탈출! 남은 시간 %d초" % max(0, int(ceil(m.tEnd - G.time)))
+	return m.txt
+
+func mis_blocks_stairs() -> bool:
+	if G.get("mis") == null: return false
+	var m: Dictionary = G.mis
+	if m.k == "rescue" and not m.done:
+		for e in G.sev:
+			if e.k == "qnpc" and e.follow and hyp(e.x - P.x, e.y - P.y) < 110: _mis_done(); return false
+	if m.k == "escape" and m.got >= m.n: _mis_done(); return false
+	return not m.done
+
+func _mis_tick(dt: float) -> void:
+	if G.get("mis") == null: return
+	var m: Dictionary = G.mis
+	if m.k == "escape" and m.tEnd > 0 and not m.done and G.time > m.tEnd and fmod(G.time, 1.0) < dt:
+		hurt_player(P.maxhp * .08); toast.emit("독가스가 차올라요! 어서 계단으로!")
+	for e in G.sev:
+		if e.k == "qnpc" and e.follow and not e.done:
+			var dx: float = P.x - e.x; var dy: float = P.y - e.y; var d := hyp(dx, dy)
+			if d > 46:
+				var v: float = min(d - 40, 190.0 * dt * (2.0 if d > 260 else 1.0))
+				var nx: float = e.x + dx / d * v; var ny: float = e.y + dy / d * v
+				if not mg.hits(nx, ny, 8): e.x = nx; e.y = ny; e.mv = G.time
+				elif d > 400: e.x = P.x - dx / d * 40; e.y = P.y - dy / d * 40
+
 # 장 첫 지역: 장 제목 · 루멘 한마디 · 웨이포인트(마을로 가는 문)
 func _story_enter(sa: Dictionary) -> void:
 	var ch: Dictionary = D.STORY_E1[sa.ch]
+	_mis_setup(sa)
+	if sa.first and sa.ch > 0 and not G.get("finSeen", {}).has(sa.ch - 1):
+		if G.get("finSeen") == null: G.finSeen = {}
+		G.finSeen[sa.ch - 1] = true
+		toast.emit("%s 완료 · 루멘 교수: %s" % [D.STORY_E1[sa.ch - 1].id, D.STORY_E1[sa.ch - 1].fin])
 	if sa.first:
 		G.banner = {text = "%s  %s" % [ch.id, ch.name], t = 3.2}
 		get_tree().create_timer(1.2).timeout.connect(func(): toast.emit("루멘 교수: " + ch.say))
@@ -664,7 +759,8 @@ func spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
 		var t := pick_type()
 		var e := spawn_enemy(t, x, y, 9.0)
 		e.isBoss = true; e.named = true; e.split = false; e.name = "%s %s" % [pick(NAMED_PRE), D.MONSTERS[t].name]
-		e.hp *= BOSS_HP; e.max *= BOSS_HP
+		var shp: float = BOSS_HP * (STORY_BOSS_HP * 2.0 if story() else 1.0)
+		e.hp *= shp; e.max *= shp
 		e.r *= 1.35; e.dmg *= 1.8; e.xp *= 12; e.aggro = true; e.t1 = 3.0; e.spd *= 1.15
 		boss_setup(e, "melee" if D.MONSTERS[t].atk == "melee" else "ranged", 1.0 + f / 100.0)
 		G.bossMax += e.max
@@ -679,7 +775,7 @@ func spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
 	var lf: int = lvf()
 	var hm: float = (1 + .25 * (lf - 1)) / (1 + .25 * (base_f - 1)) * (1.5 if kind == "tier" else 1.0)
 	var dm: float = (1 + .1 * (lf - 1)) / (1 + .1 * (base_f - 1))
-	var b := spawn_boss(bd, x, y, bd.hp * diff_d().hp * hm * BOSS_HP)
+	var b := spawn_boss(bd, x, y, bd.hp * diff_d().hp * hm * BOSS_HP * (STORY_BOSS_HP if story() else 1.0))
 	b.split = false; b.dmg *= dm; b.shield *= hm; b.shieldMax *= hm
 	b.xp = int(120 * (1 + .3 * (lf - 5) / 5.0))
 	if kind == "tier": b.name = "%s · 계층 수호자" % bd.name
@@ -890,6 +986,13 @@ func smoke(x: float, y: float, n: int, c := "#2a2430") -> void:
 func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
 	e.dead = true; G.kills += 1
+	if G.get("mis") != null and G.mis.k == "hunt" and not G.mis.done:
+		G.mis.got += 1
+		if G.mis.got >= G.mis.n: _mis_done()
+	if e.get("treasure", false):
+		toast.emit("보물 도깨비를 잡았다!"); sfx.emit("chest")
+		for i in 14: G.drops.append({id = nid(), x = e.x + rnd(-30, 30), y = e.y + rnd(-18, 18), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2.5))), t = .5, vx = rnd(-120, 120), vy = rnd(-80, 80), h = 4.0, vh = rnd(100, 200)})
+		drop_item(e.x, e.y, "", 3.0); drop_item(e.x + 20, e.y, "", 3.0)
 	sfx.emit("roar" if (e.isBoss or e.get("elite", false)) else "die")
 	if P.get("mode", "tower") == "rpg":
 		P.mp = min(P.maxmp, P.mp + 1)
@@ -1061,7 +1164,19 @@ func boss_ai(e: Dictionary, dt: float, d: float) -> void:
 				if not mg.hits(nx, ny, e.r) and hyp(nx - P.x, ny - P.y) > 200:
 					burst(e.x, e.y, "#8a4be0", 16, 140, .4, 3); e.x = nx; e.y = ny; burst(nx, ny, "#8a4be0", 16, 140, .4, 3); break
 
+# 스토리 보스마다 졸개 부르기: [종류, 마리, 간격(초)]
+const BOSS_SUM := {"베개 유령": ["zombie", 2, 10.0], "치즈 대왕": ["imp", 4, 9.0], "책 골렘": ["bat", 3, 10.0], "식인 꽃 여왕": ["shade", 2, 7.0],
+	"까마귀 왕": ["bat", 3, 8.0], "문지기 석상": ["skel", 2, 9.0], "수석 조교": ["mage", 2, 12.0]}
 func upd_enemy(e: Dictionary, dt: float) -> void:
+	if e.has("sum") and not e.dead and e.aggro:
+		e.sumT -= dt
+		if e.sumT <= 0:
+			e.sumT = e.sum[2]
+			for i in e.sum[1]:
+				var a := rnd(0, TAU); var x: float = e.x + cos(a) * 70; var y: float = e.y + sin(a) * 50
+				if not mg.hits(x, y, 12):
+					var m := spawn_enemy(e.sum[0], x, y); m.aggro = true; m.xp = int(m.xp * .3)
+			ring(e.x, e.y, 10, 90, .5, "#c9a0ff")
 	e.flash = max(0.0, e.flash - dt); e.wob += dt * 6; e.atkCd -= dt
 	if e.has("kbx"):
 		mg.move(e, e.kbx * dt, e.kby * dt)
@@ -2031,6 +2146,13 @@ func buy(id: String) -> void:
 # ================= 층 이동 / 종료 =================
 func open_chest(c: Dictionary) -> void:
 	c.open = true; sfx.emit("chest"); ring(c.x, c.y, 4, 34, .35, "#ffd76a"); burst(c.x, c.y - 6, "#ffd76a", 18, 140, .5, 2.5)
+	if c.get("cursed", false):
+		G.banner = {text = "저주받은 상자다!", t = 1.8}; G.shake = max(G.shake, 6.0)
+		var n: int = 10 + lvf() / 2
+		for i in n:
+			var a := i * TAU / n; var x: float = c.x + cos(a) * rnd(120, 180); var y: float = c.y + sin(a) * rnd(90, 140)
+			if not mg.hits(x, y, 14): var m := spawn_enemy(pick_type(), x, y); m.aggro = true
+		drop_item(c.x, c.y, "", 2.5)
 	# 금화: 한두 닢부터 우르르까지 들쭉날쭉(대부분 조금, 가끔 많이)
 	var rr := randf(); var n: int = ri(1, 2) if rr < .45 else (ri(3, 5) if rr < .8 else (ri(6, 10) if rr < .95 else ri(12, 18)))
 	if randf() < .15: n = 0
@@ -2393,12 +2515,15 @@ func update(dt: float) -> void:
 					return
 				continue
 			var near: bool = hyp(P.x - st.x, P.y - st.y) < (44 if st.get("alcove", false) else 20) and P.y >= st.y - 4
+			if near and o[1] == "stairs" and mis_blocks_stairs():
+				if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
+				continue
 			if near and (st.get("alcove", false) or o[1] == "stairs"):
 				var stair: bool = o[1] == "stairs" or o[1] == "down"
 				sfx.emit("stairs" if stair else "door")
 				G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x, ty = st.y - (58 if stair else 24), what = o[1], dur = 1.6 if stair else 1.0}
 				return
-	if G.floor > 0 and G.get("sev", []).size(): _story_events()
+	if G.floor > 0 and G.get("sev", []).size(): _story_events(); _mis_tick(dt)
 	G.flowT -= dt
 	if G.flowT <= 0:
 		mg.build_flow(P.x, P.y); G.flowT = .25

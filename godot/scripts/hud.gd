@@ -365,7 +365,7 @@ class HudDraw extends Control:
 		if int(G.get("tier", 0)) > 0: wh = "%s %s" % [game.tier_name(), wh]
 		if game.P.get("mode", "tower") == "rpg" and G.floor > 0:
 			var ch: Dictionary = D.story_ch(G.floor)
-			wh = "%s %s · %s · %s" % [ch.id, ch.name, D.story_area(G.floor).get("name", "%d층" % G.floor), ch.goal]
+			wh = "%s %s · %s · %s" % [ch.id, ch.name, D.story_area(G.floor).get("name", "%d층" % G.floor), game.mis_text() if game.mis_text() != "" else ch.goal]
 			if int(G.get("combo", 0)) >= 3: wh += " · %d연속" % G.combo
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave

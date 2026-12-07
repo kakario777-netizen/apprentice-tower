@@ -39,6 +39,8 @@ var test_floor := 0
 var test_inp = null
 var samples_dir := ""
 var rpgshot := false
+var simtest := false
+var sim_areas := 39
 var gravetest := false
 var uishot := false
 var lvtest := false
@@ -83,6 +85,8 @@ func _ready() -> void:
 		elif a == "--padtest": padtest = true
 		elif a == "--movetest": movetest = true
 		elif a == "--rpgshot": rpgshot = true
+		elif a == "--simtest": simtest = true
+		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a == "--gravetest": gravetest = true
 		elif a == "--uishot": uishot = true
 		elif a == "--bosstest": bosstest = true
@@ -107,6 +111,7 @@ func _ready() -> void:
 	_title_scene()
 	ui.open_title()
 	if test_floor > 0 or shot_mode != "": _test_setup()
+	if simtest: _run_simtest(); return
 	if rpgshot: _run_rpgshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
@@ -409,6 +414,7 @@ var tscale := 1.0
 func slow_resume() -> void: tscale = min(tscale, .15)
 
 func _process(dt: float) -> void:
+	if simtest: return
 	dt = min(dt, .05)
 	var st = _pad_frame()
 	var G = game.G
@@ -1078,3 +1084,105 @@ func _run_bosstest() -> void:
 		test_inp = null; G.sb.still = true
 		print("BOSS f%d after fight hp=%d/%d" % [f, int(b.hp), int(b.max)])
 	print("BOSSTEST done"); get_tree().quit()
+
+
+# ================= 자동 플레이 테스트(깃헙에서 돌림): --simtest [--areas=N] =================
+# 봇이 스토리 모드를 처음부터 진행: 가까운 적을 쏘고, 미션 물건·사람을 챙기고, 계단으로 간다.
+# 지역마다 걸린 시간·처치 수·레벨·죽은 횟수·보스 잡는 시간을 출력한다(배속, 화면 없음)
+var _sim_goal := Vector2.ZERO
+var _sim_dist := PackedInt32Array()
+func _sim_bfs(goal: Vector2) -> void:
+	var mg = game.mg; var W: int = mg.MW; var H: int = mg.MH
+	_sim_dist = PackedInt32Array(); _sim_dist.resize(W * H); _sim_dist.fill(-1)
+	var gi := Vector2i(int(goal.x / 32), int(goal.y / 32))
+	gi.x = clampi(gi.x, 0, W - 1); gi.y = clampi(gi.y, 0, H - 1)
+	var q: Array = [gi]; _sim_dist[gi.y * W + gi.x] = 0; var h := 0
+	while h < q.size():
+		var c: Vector2i = q[h]; h += 1
+		for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + dv
+			if n.x < 0 or n.y < 0 or n.x >= W or n.y >= H: continue
+			if mg.map[n.y * W + n.x] != 0 or _sim_dist[n.y * W + n.x] >= 0: continue
+			_sim_dist[n.y * W + n.x] = _sim_dist[c.y * W + c.x] + 1; q.append(n)
+	_sim_goal = goal
+
+func _sim_dir(P) -> Vector2:
+	var mg = game.mg; var W: int = mg.MW
+	var ci := Vector2i(int(P.x / 32), int(P.y / 32))
+	if _sim_dist.size() != W * mg.MH: return Vector2.ZERO
+	var best := ci; var bd: int = _sim_dist[ci.y * W + ci.x] if _sim_dist[ci.y * W + ci.x] >= 0 else 1 << 30
+	for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var n: Vector2i = ci + dv
+		if n.x < 0 or n.y < 0 or n.x >= W or n.y >= mg.MH: continue
+		var d: int = _sim_dist[n.y * W + n.x]
+		if d >= 0 and d < bd: bd = d; best = n
+	var tgt := Vector2((best.x + .5) * 32, (best.y + .5) * 32)
+	if best == ci: tgt = _sim_goal
+	return (tgt - Vector2(P.x, P.y)).normalized()
+
+func _run_simtest() -> void:
+	await get_tree().process_frame
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); game.set_state("play")
+	var G = game.G; var P = game.P
+	if P.active == null:
+		P.rp["prim:fire"] = 1; P.active = "fire"; game.recalc(); hud.build_buttons()
+	G.floor = 1; game.gen_floor()
+	var dt := 1.0 / 20.0
+	var total := 0.0; var area_t := 0.0; var area_k: int = G.kills; var deaths := 0; var cur: int = G.floor
+	var boss_t := -1.0; var boss_res := ""
+	var repath := 0.0; var stuck := 0.0; var lastp := Vector2(P.x, P.y)
+	var lines: Array = []
+	print("SIM start lv=", P.lv, " hp=", P.maxhp, " spd=", P.speed, " pull=", G.pull, " pos=", P.x, ",", P.y, " st=", game.mg.stairs, " state=", G.state)
+	while G.floor <= sim_areas and total < 3600.0 * 6:
+		# 레벨 포인트 자동 배분
+		while P.sp > 0:
+			if not (game.rpg_learn("prim", "fire") or game.rpg_learn("sub", "blast") or game.rpg_learn("sec", "nova")): break
+		while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
+		# 목표 정하기: 가까운 적 → 미션 대상 → 계단
+		var near = null; var nd: float = 1e9
+		for e in G.enemies:
+			if e.dead or e.get("treasure", false) and not e.aggro: continue
+			var d: float = Game.hyp(e.x - P.x, e.y - P.y)
+			if d < nd: nd = d; near = e
+		var goal := Vector2(game.mg.stairs.x, game.mg.stairs.y)
+		if G.get("mis") != null and not G.mis.done:
+			for e in G.sev:
+				if (e.k == "qitem" and not e.done) or (e.k == "qnpc" and not e.follow): goal = Vector2(e.x, e.y); break
+		repath -= dt
+		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
+		var mv := _sim_dir(P)
+		game.inp.firing = false
+		if near != null and nd < 360:
+			game.inp.firing = true; game.inp.ang = atan2(near.y - P.y, near.x - P.x)
+			if nd < 120: mv = -Vector2(near.x - P.x, near.y - P.y).normalized() * .7 + mv * .3
+			elif nd < 300: mv *= .25
+		# 막히면 옆으로
+		stuck += dt
+		if stuck > 2.0:
+			if Vector2(P.x, P.y).distance_to(lastp) < 20: mv = mv.rotated(randf_range(-1.5, 1.5)); repath = 0
+			stuck = 0.0; lastp = Vector2(P.x, P.y)
+		game.inp.mx = mv.x; game.inp.my = mv.y
+		if P.hp < P.maxhp * .35 and P.potCd <= 0: game.use_pot("pothp")
+		if G.pendingLv > 0: G.pendingLv = 0
+		game.update(dt)
+		total += dt; area_t += dt
+		if fmod(total, 60.0) < dt: print("SIM .. %d분 지역%d 처치%d Lv%d 적%d 계단까지%.0f %s" % [int(total / 60), G.floor, G.kills, P.lv, G.enemies.size(), Vector2(P.x, P.y).distance_to(Vector2(game.mg.stairs.x, game.mg.stairs.y)), game.mis_text()])
+		if G.bossMax > 0 and boss_t < 0:
+			for e in G.enemies:
+				if e.isBoss and e.aggro: boss_t = 0.0; break
+		if boss_t >= 0: boss_t += dt
+		if G.state != "play" or P.hp <= 0:
+			deaths += 1; P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
+		if area_t > 1500.0:
+			print("SIM stuck at area ", G.floor, " — 건너뜀"); game.next_floor()
+		if G.floor != cur:
+			var a = D.story_area(cur)
+			if boss_t >= 0: boss_res = " 보스%.0f초" % boss_t
+			var ln := "%2d %-14s %5.0f초 처치%4d Lv%2d 죽음%d%s" % [cur, a.get("name", "?"), area_t, G.kills - area_k, P.lv, deaths, boss_res]
+			print("SIM ", ln); lines.append(ln)
+			cur = G.floor; area_t = 0.0; area_k = G.kills; boss_t = -1.0; boss_res = ""; _sim_dist = PackedInt32Array()
+	var sum := "총 %.1f분 · Lv%d · 죽음 %d · 처치 %d" % [total / 60.0, P.lv, deaths, G.kills]
+	print("SIM DONE ", sum)
+	var f := FileAccess.open("user://simtest.md", FileAccess.WRITE)
+	if f: f.store_string("## 자동 플레이 결과\n\n" + sum + "\n\n```\n" + "\n".join(lines) + "\n```\n"); f.close()
+	get_tree().quit()
