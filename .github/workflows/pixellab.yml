@@ -1,0 +1,41 @@
+name: 픽셀랩 그림 뽑기
+on:
+  push:
+    branches: [main]
+    paths: ['pixellab/job.txt', '.github/workflows/pixellab.yml']
+  workflow_dispatch:
+concurrency: { group: pixellab, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 확인(잔액·API 형식)
+        env: { T: '${{ secrets.PIXELLAB_TOKEN }}' }
+        run: |
+          [ -n "$T" ] && echo "토큰 있음" || { echo "토큰 없음"; exit 1; }
+          curl -s -H "Authorization: Bearer $T" https://api.pixellab.ai/v2/balance; echo
+          curl -s https://api.pixellab.ai/v2/openapi.json -o api.json
+          python3 - <<'P'
+          import json
+          a=json.load(open('api.json'))
+          want=['/create-character-v3','/create-character-with-4-directions','/animate-character','/characters/animations','/background-jobs/{job_id}','/characters/{character_id}','/characters/{character_id}/spritesheet']
+          S=a.get('components',{}).get('schemas',{})
+          def res(x,d=0):
+              if isinstance(x,dict):
+                  if '$ref' in x and d<4:
+                      n=x['$ref'].split('/')[-1]; return {n:res(S.get(n,{}),d+1)}
+                  return {k:res(v,d) for k,v in x.items() if k not in ('examples',)}
+              if isinstance(x,list): return [res(v,d) for v in x]
+              return x
+          for p in want:
+              v=a['paths'].get(p)
+              if not v: print('없음',p); continue
+              for m,o in v.items():
+                  print('=====',m.upper(),p)
+                  b=o.get('requestBody',{}).get('content',{}).get('application/json',{}).get('schema')
+                  if b: print('BODY',json.dumps(res(b),ensure_ascii=False)[:6000])
+                  r=o.get('responses',{}).get('200',{}).get('content',{}).get('application/json',{}).get('schema')
+                  if r: print('RESP',json.dumps(res(r),ensure_ascii=False)[:2500])
+          P
