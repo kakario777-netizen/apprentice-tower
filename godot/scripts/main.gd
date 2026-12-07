@@ -42,7 +42,7 @@ var rpgshot := false
 var simtest := false
 var sim_areas := 39
 var sim_start := 1
-var sim_limit := 900.0
+var sim_limit := 1500.0
 var gravetest := false
 var uishot := false
 var lvtest := false
@@ -1127,6 +1127,20 @@ func _sim_dir(P) -> Vector2:
 	if best == ci: tgt = _sim_goal
 	return (tgt - Vector2(P.x, P.y)).normalized()
 
+# 봇: 가방의 장비 중 더 좋은 것(값 기준)을 착용하고, 나머지는 팔아 금화로
+func _sim_gear() -> void:
+	var P = game.P
+	var i: int = P.bag.size() - 1
+	while i >= 0:
+		var it = P.bag[i]
+		var sl: String = String(it.get("slot", ""))
+		if sl == "ring": sl = "ring1" if P.eq.get("ring1") == null or (P.eq.get("ring2") != null and game.item_value(P.eq.ring1) <= game.item_value(P.eq.ring2)) else "ring2"
+		if P.eq.has(sl) and (P.eq[sl] == null or game.item_value(it) > game.item_value(P.eq[sl])):
+			game.equip(i, sl)
+		i -= 1
+	for it in P.bag: game.G.gold += game.item_value(it)
+	P.bag.clear()
+
 func _run_simtest() -> void:
 	await get_tree().process_frame
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); game.set_state("play")
@@ -1189,6 +1203,7 @@ func _run_simtest() -> void:
 		game.inp.mx = mv.x; game.inp.my = mv.y
 		if P.hp < P.maxhp * .35 and P.potCd <= 0: game.use_pot("pothp")
 		if G.pendingLv > 0: G.pendingLv = 0
+		if P.bag.size() > 0 and fmod(total, 5.0) < dt: _sim_gear()
 		game.update(dt)
 		total += dt; area_t += dt
 		if fmod(total, 60.0) < dt: print("SIM .. %d분 지역%d 처치%d Lv%d 적%d 계단까지%.0f %s" % [int(total / 60), G.floor, G.kills, P.lv, G.enemies.size(), Vector2(P.x, P.y).distance_to(goal), game.mis_text()])
@@ -1198,7 +1213,7 @@ func _run_simtest() -> void:
 		if boss_t >= 0: boss_t += dt
 		if G.state != "play" or P.hp <= 0:
 			if P.hp <= 0 or G.state == "dead":
-				deaths += 1; P.x = game.mg.start.x; P.y = game.mg.start.y; repath = 0   # 실제처럼 입구에서 다시 시작
+				deaths += 1
 			P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
 		if area_t > sim_limit:
 			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10), " boss=", G.enemies.filter(func(e): return e.isBoss).map(func(e): return "%d/%d" % [int(e.hp), int(e.max)])); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
