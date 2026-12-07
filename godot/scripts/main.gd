@@ -1096,6 +1096,7 @@ func _run_bosstest() -> void:
 var _sim_goal := Vector2.ZERO
 var _sim_side := 1.0
 var _sim_dist := PackedInt32Array()
+var _sim_loose := false
 func _sim_bfs(goal: Vector2) -> void:
 	var mg = game.mg; var W: int = mg.MW; var H: int = mg.MH
 	_sim_dist = PackedInt32Array(); _sim_dist.resize(W * H); _sim_dist.fill(-1)
@@ -1108,7 +1109,7 @@ func _sim_bfs(goal: Vector2) -> void:
 			var n: Vector2i = c + dv
 			if n.x < 0 or n.y < 0 or n.x >= W or n.y >= H: continue
 			if mg.map[n.y * W + n.x] != 0 or _sim_dist[n.y * W + n.x] >= 0: continue
-			if mg.hits((n.x + .5) * 32, (n.y + .5) * 32, 9) and n.distance_to(gi) > 1.5: continue   # 가구·기둥도 피해 감
+			if not _sim_loose and mg.hits((n.x + .5) * 32, (n.y + .5) * 32, 9) and n.distance_to(gi) > 1.5: continue   # 가구·기둥도 피해 감
 			_sim_dist[n.y * W + n.x] = _sim_dist[c.y * W + c.x] + 1; q.append(n)
 	_sim_goal = goal
 
@@ -1185,8 +1186,16 @@ func _run_simtest() -> void:
 		if G.get("mis") != null and not G.mis.done:
 			for e in G.sev:
 				if (e.k == "qitem" and not e.done) or (e.k == "qnpc" and not e.follow): goal = Vector2(e.x, e.y); break
+			if G.mis.k == "hunt":
+				var hd := 1e9
+				for e in G.enemies:
+					if not e.dead and Game.hyp(e.x - P.x, e.y - P.y) < hd: hd = Game.hyp(e.x - P.x, e.y - P.y); goal = Vector2(e.x, e.y)
 		repath -= dt
 		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
+		var pc: int = int(P.y / 32) * game.mg.MW + int(P.x / 32)
+		if _sim_dist.size() == game.mg.MW * game.mg.MH and pc >= 0 and pc < _sim_dist.size() and _sim_dist[pc] < 0 and not _sim_loose:
+			_sim_loose = true; _sim_bfs(goal)        # 가구 때문에 길이 끊겼으면 가구 무시하고 다시
+		elif _sim_loose and fmod(total, 10.0) < dt: _sim_loose = false
 		var mv := _sim_dir(P)
 		game.mg.down = null; game.mg.door = null; G.portal = null        # 봇은 되돌아가는 계단·문은 안 씀
 		var bd: float = goal.distance_to(Vector2(P.x, P.y))

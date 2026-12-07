@@ -649,7 +649,24 @@ func _mis_tick(dt: float) -> void:
 				var v: float = min(d - 40, 190.0 * dt * (2.0 if d > 260 else 1.0))
 				var nx: float = e.x + dx / d * v; var ny: float = e.y + dy / d * v
 				if not mg.hits(nx, ny, 8): e.x = nx; e.y = ny; e.mv = G.time
-				elif d > 400: e.x = P.x - dx / d * 40; e.y = P.y - dy / d * 40
+				elif d > 400 or (d > 90 and G.time - float(e.get("mv", G.time)) > 1.5):   # 벽·가구에 걸리면 곧 뒤로 따라붙음
+					var bx: float = P.x - dx / d * 40; var by: float = P.y - dy / d * 40
+					if mg.hits(bx, by, 8): bx = P.x; by = P.y
+					e.x = bx; e.y = by; e.mv = G.time
+	# 사냥 미션: 남은 몹이 모자라면 먼 곳에서 무리가 새로 나타남
+	if m.k == "hunt" and not m.done and G.time > float(m.get("spT", 0.0)):
+		m.spT = G.time + 8.0
+		var alive := 0
+		for o in G.enemies:
+			if not o.dead: alive += 1
+		var need: int = int(m.n) - int(m.got)
+		if alive < need + 3:
+			var c: Vector2 = mg.reach_snap(Vector2(P.x, P.y), Vector2(P.x + rnd(-700, 700), P.y + rnd(-500, 500)))
+			if c.distance_to(Vector2(P.x, P.y)) > 260:
+				var t := pick_type()
+				for i in min(need + 3 - alive, 6):
+					var x: float = c.x + rnd(-40, 40); var y: float = c.y + rnd(-30, 30)
+					if not mg.hits(x, y, 10): spawn_enemy(t, x, y)
 
 # 장 첫 지역: 장 제목 · 루멘 한마디 · 웨이포인트(마을로 가는 문)
 func _story_enter(sa: Dictionary) -> void:
