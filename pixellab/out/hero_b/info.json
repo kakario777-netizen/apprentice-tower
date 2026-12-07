@@ -1,0 +1,38 @@
+{
+ "id": "e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45",
+ "name": "A 14-year-old apprentice witch girl, orange bob ha...",
+ "state_name": "Idle",
+ "prompt": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face. Slightly older look, cape, confident pose.",
+ "size": {
+  "width": 68,
+  "height": 68
+ },
+ "directions": 4,
+ "created_at": "2026-12-07T20:39:17.730362+00:00",
+ "updated_at": "2026-12-07T20:39:50.637534+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45/rotations/south.png?t=1796675990",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45/rotations/west.png?t=1796675990",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45/rotations/east.png?t=1796675990",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45/rotations/north.png?t=1796675990",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color black outline",
+  "shading": "basic shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "03205ee7-c594-4f99-98fc-01798f88467a",
+ "skeletons": null,
+ "animations": []
+}
