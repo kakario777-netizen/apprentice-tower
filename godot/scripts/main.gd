@@ -1097,6 +1097,7 @@ var _sim_goal := Vector2.ZERO
 var _sim_side := 1.0
 var _sim_dist := PackedInt32Array()
 var _sim_loose := false
+var _sim_mp_log: Array = []
 var _sim_best := 1e9
 var _sim_prog := 0.0
 var _sim_wand := Vector2.ZERO
@@ -1229,6 +1230,8 @@ func _run_simtest() -> void:
 			stuck = 0.0; lastp = Vector2(P.x, P.y)
 		game.inp.mx = mv.x; game.inp.my = mv.y
 		if P.hp < P.maxhp * .35 and P.potCd <= 0: game.use_pot("pothp")
+		elif P.mp < P.maxmp * .15 and P.potCd <= 0 and P.pot.get("potmp", 0) > 0: game.use_pot("potmp")
+		if fmod(total, 30.0) < dt: _sim_mp_log.append(int(100 * P.mp / max(1, P.maxmp)))
 		if G.pendingLv > 0: G.pendingLv = 0
 		if P.bag.size() > 0 and fmod(total, 5.0) < dt: _sim_gear()
 		game.update(dt)
@@ -1244,7 +1247,7 @@ func _run_simtest() -> void:
 				if sim_start > 1: print("SIM death near ", near.type if near != null else "-", " d=", int(nd), " n160=", G.enemies.filter(func(e): return not e.dead and Game.hyp(e.x - P.x, e.y - P.y) < 160).map(func(e): return e.type + ("*" if e.get("elite", false) else "")))
 			P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
 		if area_t > sim_limit:
-			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10), " pull=", G.pull, " sev=", G.get("sev", []).filter(func(e): return e.k.begins_with("q")).map(func(e): return [e.k, int(e.x), int(e.y), e.done, e.get("follow", null)]), " boss=", G.enemies.filter(func(e): return e.isBoss).map(func(e): return "%d/%d" % [int(e.hp), int(e.max)])); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
+			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10), " pull=", G.pull, " sev=", G.get("sev", []).filter(func(e): return e.k.begins_with("q")).map(func(e): return [e.k, int(e.x), int(e.y), e.done, e.get("follow", null)]), " mp=", int(P.mp), "/", P.maxmp, " pots=", P.pot, " near=", (["%s hp%d/%d ag%s" % [near.type, int(near.hp), int(near.max), near.aggro]] if near != null else []), " boss=", G.enemies.filter(func(e): return e.isBoss).map(func(e): return "%d/%d" % [int(e.hp), int(e.max)])); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
 		if G.floor != cur:
 			var a = D.story_area(cur)
 			if boss_t >= 0: boss_res = " 보스%.0f초" % boss_t
