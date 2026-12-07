@@ -1151,11 +1151,12 @@ func _run_simtest() -> void:
 		repath -= dt
 		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
 		var mv := _sim_dir(P)
+		game.mg.down = null; game.mg.door = null        # 봇은 되돌아가는 계단·문은 안 씀
+		if goal.distance_to(Vector2(P.x, P.y)) < 90: mv = (goal + Vector2(0, 6) - Vector2(P.x, P.y)).normalized()
 		game.inp.firing = false
 		if near != null and nd < 360:
 			game.inp.firing = true; game.inp.ang = atan2(near.y - P.y, near.x - P.x)
 			if nd < 120: mv = -Vector2(near.x - P.x, near.y - P.y).normalized() * .7 + mv * .3
-			elif nd < 300: mv *= .25
 		# 막히면 옆으로
 		stuck += dt
 		if stuck > 2.0:
@@ -1173,8 +1174,8 @@ func _run_simtest() -> void:
 		if boss_t >= 0: boss_t += dt
 		if G.state != "play" or P.hp <= 0:
 			deaths += 1; P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
-		if area_t > 1500.0:
-			print("SIM stuck at area ", G.floor, " — 건너뜀"); game.next_floor()
+		if area_t > 900.0:
+			print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(Vector2(game.mg.stairs.x, game.mg.stairs.y)), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
 		if G.floor != cur:
 			var a = D.story_area(cur)
 			if boss_t >= 0: boss_res = " 보스%.0f초" % boss_t
