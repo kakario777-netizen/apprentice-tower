@@ -1097,6 +1097,10 @@ var _sim_goal := Vector2.ZERO
 var _sim_side := 1.0
 var _sim_dist := PackedInt32Array()
 var _sim_loose := false
+var _sim_best := 1e9
+var _sim_prog := 0.0
+var _sim_wand := Vector2.ZERO
+var _sim_wandT := 0.0
 func _sim_bfs(goal: Vector2) -> void:
 	var mg = game.mg; var W: int = mg.MW; var H: int = mg.MH
 	_sim_dist = PackedInt32Array(); _sim_dist.resize(W * H); _sim_dist.fill(-1)
@@ -1197,6 +1201,13 @@ func _run_simtest() -> void:
 			_sim_loose = true; _sim_bfs(goal)        # 가구 때문에 길이 끊겼으면 가구 무시하고 다시
 		elif _sim_loose and fmod(total, 10.0) < dt: _sim_loose = false
 		var mv := _sim_dir(P)
+		# 오래 계단 쪽으로 가까워지지 않으면 잠깐 아무 방향으로 돌아다님(몹·가구에 막힌 길 우회)
+		var dnow: float = Vector2(P.x, P.y).distance_to(goal)
+		if dnow < _sim_best - 64: _sim_best = dnow; _sim_prog = total
+		elif total - _sim_prog > 45.0:
+			_sim_wand = Vector2.RIGHT.rotated(randf() * TAU); _sim_wandT = total + 5.0; _sim_prog = total; _sim_best = 1e9; _sim_loose = false
+		if total < _sim_wandT: mv = _sim_wand
+		if game.mg.hits(P.x + _sim_wand.x * 24, P.y + _sim_wand.y * 24, 10) and total < _sim_wandT: _sim_wand = _sim_wand.rotated(randf_range(1.0, 2.5))
 		game.mg.down = null; game.mg.door = null; G.portal = null        # 봇은 되돌아가는 계단·문은 안 씀
 		var bd: float = goal.distance_to(Vector2(P.x, P.y))
 		if game.mg.stairs == null and bd < 300:      # 보스와는 거리 두고 옆으로 돌며 쏨
@@ -1240,7 +1251,7 @@ func _run_simtest() -> void:
 			var ln := "%2d %-14s %5.0f초 처치%4d Lv%2d 죽음%d%s" % [cur, a.get("name", "?"), area_t, G.kills - area_k, P.lv, deaths, boss_res]
 			print("SIM ", ln); lines.append(ln)
 			if G.floor < cur: break                    # 마지막 지역 끝(처음으로 돌아감)
-			cur = G.floor; area_t = 0.0; area_k = G.kills; boss_t = -1.0; boss_res = ""; _sim_dist = PackedInt32Array()
+			cur = G.floor; _sim_best = 1e9; _sim_prog = total; area_t = 0.0; area_k = G.kills; boss_t = -1.0; boss_res = ""; _sim_dist = PackedInt32Array()
 	var sum := "총 %.1f분 · Lv%d · 죽음 %d · 처치 %d" % [total / 60.0, P.lv, deaths, G.kills]
 	print("SIM DONE ", sum)
 	var f := FileAccess.open("user://simtest.md", FileAccess.WRITE)
