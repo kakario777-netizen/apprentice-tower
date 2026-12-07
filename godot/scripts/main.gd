@@ -1197,7 +1197,8 @@ func _run_simtest() -> void:
 				if e.isBoss and e.aggro: boss_t = 0.0; break
 		if boss_t >= 0: boss_t += dt
 		if G.state != "play" or P.hp <= 0:
-			if P.hp <= 0 or G.state == "dead": deaths += 1
+			if P.hp <= 0 or G.state == "dead":
+				deaths += 1; P.x = game.mg.start.x; P.y = game.mg.start.y; repath = 0   # 실제처럼 입구에서 다시 시작
 			P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
 		if area_t > sim_limit:
 			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10), " boss=", G.enemies.filter(func(e): return e.isBoss).map(func(e): return "%d/%d" % [int(e.hp), int(e.max)])); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
