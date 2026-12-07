@@ -494,6 +494,17 @@ func gen_wild(w := 190, h := 120) -> void:
 		if not hits(p.x, p.y, 20): torches.append({pos = p, wall = false, lamp = true}); obst.append({x = p.x, y = p.y, r = 12.0})
 	build_flow(start.x, start.y)
 
+# from 에서 걸어서 닿는 칸 중 p 에 가장 가까운 빈 자리(미션 물건·사람이 벽 속에 박히지 않게)
+func reach_snap(from: Vector2, p: Vector2) -> Vector2:
+	build_flow(from.x, from.y)
+	var best := p; var bd := 1e12
+	for k in MW * MH:
+		if flow[k] < 0: continue
+		var q := Vector2((k % MW + .5) * T, (k / MW + .5) * T)
+		var d := q.distance_squared_to(p)
+		if d < bd and not hits(q.x, q.y, 28): bd = d; best = q
+	return best
+
 func far_cell(from: Vector2, min_d: float) -> Vector2:
 	for k in 200:
 		var c: Vector2i = open_cells[randi() % open_cells.size()]

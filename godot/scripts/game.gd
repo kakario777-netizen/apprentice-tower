@@ -474,7 +474,7 @@ func gen_field(sa: Dictionary) -> void:
 		if not ok: continue
 		centers.append(c)
 		var t := pick_type()
-		var cnt: int = 1 if randf() < .25 else ri(2, 5)
+		var cnt: int = 1 if randf() < .25 else ri(2, 4 if sa.ch < 2 else 5)
 		for k in cnt:
 			var a := rnd(0, TAU); var rr := rnd(0, 34 + cnt * 12)
 			var x: float = c.x + cos(a) * rr; var y: float = c.y + sin(a) * rr * .8
@@ -483,7 +483,7 @@ func gen_field(sa: Dictionary) -> void:
 	# 엘리트 무리: 샛길 끝 공터나 먼 곳 2~3곳(엘리트 + 호위 + 상자)
 	G.chests = []
 	var spots: Array = mg.wild_ends.duplicate(); spots.shuffle()
-	for k in ri(2, 3):
+	for k in (1 if sa.ch == 0 else ri(2, 3)):
 		var c: Vector2 = spots.pop_back() if spots.size() else mg.far_cell(mg.start, 900.0)
 		if mg.hits(c.x, c.y, 18) or c.distance_to(best) < 150: continue
 		var t2 := pick_type()
@@ -506,7 +506,7 @@ func gen_field(sa: Dictionary) -> void:
 		if not c.has("elite_spot") and randf() < .35: c.cursed = true; break
 	# 이벤트(넓으니 더 많이)
 	G.sev = []
-	for k in ri(3, 4): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
+	for k in (2 if sa.ch == 0 else ri(3, 4)): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
 	for k in ri(2, 3): _add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 400.0))
 	for k in ri(1, 2): _add_ev("rescue", mg.far_cell(mg.start, 700.0))
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
@@ -544,7 +544,7 @@ func _story_events() -> void:
 			"ambush":
 				if d < 110:
 					e.done = true
-					var n: int = 6 + lvf() / 2
+					var n: int = (4 if lvf() < 4 else 6) + lvf() / 2
 					for i in n:
 						var a := i * TAU / n + rnd(-.2, .2); var rr := rnd(150, 220)
 						var x: float = P.x + cos(a) * rr; var y: float = P.y + sin(a) * rr * .8
@@ -560,7 +560,7 @@ func _story_events() -> void:
 						G.wisT = G.time + 90.0; toast.emit("지혜의 성소 · 90초 동안 경험치 +50%")
 					for i in 14: G.fx.append({x = e.x + rnd(-16, 16), y = e.y + rnd(-8, 8), vx = rnd(-20, 20), vy = rnd(-70, -30), life = 1.0, max = 1.0, color = "#9affc8" if e.k == "heal" else "#9fd0ff", size = 2.0, h = .6})
 			"qitem":
-				if d < 30 and G.get("mis") != null:
+				if d < 46 and G.get("mis") != null:
 					e.done = true; sfx.emit("chest"); G.mis.got += 1
 					toast.emit("%s 획득! (%d/%d)" % [G.mis.get("item", "물건"), G.mis.got, G.mis.n])
 					if G.mis.k == "escape" and G.mis.got >= G.mis.n:
@@ -594,6 +594,7 @@ func _mis_setup(sa: Dictionary) -> void:
 	if mg.open_cells.size():
 		for k in 12: spots.append(mg.far_cell(mg.start, 700.0))
 	if spots.is_empty(): spots.append(Vector2(mg.stairs.x, mg.stairs.y + 60))
+	for i in spots.size(): spots[i] = mg.reach_snap(mg.start, spots[i])
 	match m.k:
 		"find", "collect", "escape":
 			for i in m.n:
@@ -1172,10 +1173,13 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 		e.sumT -= dt
 		if e.sumT <= 0:
 			e.sumT = e.sum[2]
-			for i in e.sum[1]:
+			var alive := 0
+			for o in G.enemies:
+				if o.get("summoned", false) and not o.dead: alive += 1
+			for i in (e.sum[1] if alive < e.sum[1] * 2 else 0):         # 쫄은 최대 두 번 분량까지만 쌓임
 				var a := rnd(0, TAU); var x: float = e.x + cos(a) * 70; var y: float = e.y + sin(a) * 50
 				if not mg.hits(x, y, 12):
-					var m := spawn_enemy(e.sum[0], x, y); m.aggro = true; m.xp = int(m.xp * .3)
+					var m := spawn_enemy(e.sum[0], x, y); m.aggro = true; m.xp = int(m.xp * .3); m.summoned = true
 			ring(e.x, e.y, 10, 90, .5, "#c9a0ff")
 	e.flash = max(0.0, e.flash - dt); e.wob += dt * 6; e.atkCd -= dt
 	if e.has("kbx"):

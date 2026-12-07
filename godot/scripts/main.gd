@@ -41,6 +41,8 @@ var samples_dir := ""
 var rpgshot := false
 var simtest := false
 var sim_areas := 39
+var sim_start := 1
+var sim_limit := 900.0
 var gravetest := false
 var uishot := false
 var lvtest := false
@@ -87,6 +89,8 @@ func _ready() -> void:
 		elif a == "--rpgshot": rpgshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
+		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
+		elif a.begins_with("--start="): sim_start = int(a.substr(8))
 		elif a == "--gravetest": gravetest = true
 		elif a == "--uishot": uishot = true
 		elif a == "--bosstest": bosstest = true
@@ -1103,6 +1107,7 @@ func _sim_bfs(goal: Vector2) -> void:
 			var n: Vector2i = c + dv
 			if n.x < 0 or n.y < 0 or n.x >= W or n.y >= H: continue
 			if mg.map[n.y * W + n.x] != 0 or _sim_dist[n.y * W + n.x] >= 0: continue
+			if mg.hits((n.x + .5) * 32, (n.y + .5) * 32, 9) and n.distance_to(gi) > 1.5: continue   # 가구·기둥도 피해 감
 			_sim_dist[n.y * W + n.x] = _sim_dist[c.y * W + c.x] + 1; q.append(n)
 	_sim_goal = goal
 
@@ -1115,6 +1120,7 @@ func _sim_dir(P) -> Vector2:
 		var n: Vector2i = ci + dv
 		if n.x < 0 or n.y < 0 or n.x >= W or n.y >= mg.MH: continue
 		var d: int = _sim_dist[n.y * W + n.x]
+		if dv.x != 0 and dv.y != 0 and (_sim_dist[ci.y * W + n.x] < 0 or _sim_dist[n.y * W + ci.x] < 0): continue   # 모서리 깎지 않기
 		if d >= 0 and d < bd: bd = d; best = n
 	var tgt := Vector2((best.x + .5) * 32, (best.y + .5) * 32)
 	if best == ci: tgt = _sim_goal
@@ -1126,7 +1132,7 @@ func _run_simtest() -> void:
 	var G = game.G; var P = game.P
 	if P.active == null:
 		P.rp["prim:fire"] = 1; P.active = "fire"; game.recalc(); hud.build_buttons()
-	G.floor = 1; game.gen_floor()
+	G.floor = sim_start; game.gen_floor()
 	var dt := 1.0 / 20.0
 	var total := 0.0; var area_t := 0.0; var area_k: int = G.kills; var deaths := 0; var cur: int = G.floor
 	var boss_t := -1.0; var boss_res := ""
@@ -1144,7 +1150,11 @@ func _run_simtest() -> void:
 			if e.dead or e.get("treasure", false) and not e.aggro: continue
 			var d: float = Game.hyp(e.x - P.x, e.y - P.y)
 			if d < nd: nd = d; near = e
-		var goal := Vector2(game.mg.stairs.x, game.mg.stairs.y)
+		var goal := Vector2(P.x, P.y)
+		if game.mg.stairs != null: goal = Vector2(game.mg.stairs.x, game.mg.stairs.y)
+		else:
+			for e in G.enemies:
+				if e.isBoss and not e.dead: goal = Vector2(e.x, e.y); break
 		if G.get("mis") != null and not G.mis.done:
 			for e in G.sev:
 				if (e.k == "qitem" and not e.done) or (e.k == "qnpc" and not e.follow): goal = Vector2(e.x, e.y); break
@@ -1152,9 +1162,12 @@ func _run_simtest() -> void:
 		if repath <= 0 or goal.distance_to(_sim_goal) > 40: _sim_bfs(goal); repath = 2.0
 		var mv := _sim_dir(P)
 		game.mg.down = null; game.mg.door = null        # 봇은 되돌아가는 계단·문은 안 씀
-		if goal.distance_to(Vector2(P.x, P.y)) < 90: mv = (goal + Vector2(0, 6) - Vector2(P.x, P.y)).normalized()
+		if game.mg.stairs == null and goal.distance_to(Vector2(P.x, P.y)) < 260: mv = Vector2.ZERO   # 보스와는 거리 두고 쏨
+		elif goal.distance_to(Vector2(P.x, P.y)) < 90: mv = (goal + Vector2(0, 6) - Vector2(P.x, P.y)).normalized()
 		game.inp.firing = false
-		if near != null and nd < 360:
+		if game.mg.stairs == null and goal != Vector2(P.x, P.y) and goal.distance_to(Vector2(P.x, P.y)) < 380 and (near == null or nd > 140):
+			game.inp.firing = true; game.inp.ang = atan2(goal.y - P.y, goal.x - P.x)
+		elif near != null and nd < 360:
 			game.inp.firing = true; game.inp.ang = atan2(near.y - P.y, near.x - P.x)
 			if nd < 120: mv = -Vector2(near.x - P.x, near.y - P.y).normalized() * .7 + mv * .3
 		# 막히면 옆으로
@@ -1167,15 +1180,15 @@ func _run_simtest() -> void:
 		if G.pendingLv > 0: G.pendingLv = 0
 		game.update(dt)
 		total += dt; area_t += dt
-		if fmod(total, 60.0) < dt: print("SIM .. %d분 지역%d 처치%d Lv%d 적%d 계단까지%.0f %s" % [int(total / 60), G.floor, G.kills, P.lv, G.enemies.size(), Vector2(P.x, P.y).distance_to(Vector2(game.mg.stairs.x, game.mg.stairs.y)), game.mis_text()])
-		if G.bossMax > 0 and boss_t < 0:
+		if fmod(total, 60.0) < dt: print("SIM .. %d분 지역%d 처치%d Lv%d 적%d 계단까지%.0f %s" % [int(total / 60), G.floor, G.kills, P.lv, G.enemies.size(), Vector2(P.x, P.y).distance_to(goal), game.mis_text()])
+		if G.bossMax > 0 and boss_t < 0 and D.story_area(G.floor).get("kind", "") == "B":
 			for e in G.enemies:
 				if e.isBoss and e.aggro: boss_t = 0.0; break
 		if boss_t >= 0: boss_t += dt
 		if G.state != "play" or P.hp <= 0:
 			deaths += 1; P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play")
-		if area_t > 900.0:
-			print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(Vector2(game.mg.stairs.x, game.mg.stairs.y)), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
+		if area_t > sim_limit:
+			print("SIM stuck dbg P=", Vector2(P.x, P.y), " goal=", goal, " dP=", _sim_dist[int(P.y / 32) * game.mg.MW + int(P.x / 32)] if _sim_dist.size() else -9, " hits=", game.mg.hits(P.x, P.y, 10)); print("SIM stuck at area ", G.floor, " 계단까지 ", Vector2(P.x, P.y).distance_to(goal), " ", game.mis_text(), " — 건너뜀"); G.mis = null; game.next_floor()
 		if G.floor != cur:
 			var a = D.story_area(cur)
 			if boss_t >= 0: boss_res = " 보스%.0f초" % boss_t
