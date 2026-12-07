@@ -6,7 +6,7 @@ if not T: sys.exit("토큰 없음")
 
 def req(method, path, body=None, auth=True):
     url = path if path.startswith("http") else API + path
-    h = {"Content-Type": "application/json"}
+    h = {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36", "Accept": "*/*"}
     if auth and url.startswith(API): h["Authorization"] = "Bearer " + T
     r = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers=h, method=method)
     try:
@@ -43,15 +43,15 @@ job = json.load(open(sys.argv[1])); root = sys.argv[2]
 print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
-    print("==", t["name"], t["path"])
-    r = req("POST", t["path"], t["body"])
+    print("==", t["name"], t.get("path", "fetch"))
+    r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
     if not r: continue
-    print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
+    if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
     jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job")
-    cid = r.get("character_id") or t["body"].get("character_id")
+    cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid:
         c = req("GET", f"/characters/{cid}")
         if c:

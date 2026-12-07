@@ -2,6 +2,20 @@
  "tasks": [
   {
    "name": "hero_a",
+   "fetch": "93430676-f80d-4b6d-b3f9-a6e9c331a046"
+  },
+  {
+   "name": "hero_b",
+   "fetch": "e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45"
+  },
+  {
+   "name": "hero_c",
+   "fetch": "97a6239f-0918-4ce1-b19a-81af2a4a0879"
+  }
+ ],
+ "made": [
+  {
+   "name": "hero_a",
    "path": "/create-character-with-4-directions",
    "body": {
     "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face.",
