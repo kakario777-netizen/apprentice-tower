@@ -37,16 +37,16 @@ var face := PI / 2     # 바라보는 방향(웹과 같음: x 오른쪽, y 아�
 var height_px := 46.0  # 웹 버전 drawF 의 H
 var pages: Array = []
 
-# ---- 새 픽셀 캐릭터(던그리드풍): 가로 4칸 시트(①기본 ②숨 ③마법·공격 ④맞음), 오른쪽을 봄(왼쪽은 뒤집음)
-const PX_MON := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat", imp = "boss_crow_king", archer = "mon_cheese_king"}
+# ---- 새 픽셀 캐릭터: 가로 5칸 시트(①기본 ②숨 ③마법·공격 ④맞음 ⑤쓰러짐/기쁨), 4칸 시트도 됨, 오른쪽을 봄(왼쪽은 뒤집음)
 var px := ""
 var px_front := false
 var px_cell := 0.0
+var px_n := 4
 func setup_px(file: String, h_px: float, front := false) -> void:
 	px = file; px_front = front; height_px = h_px
 	var tex: Texture2D = load("res://art/px/%s.png" % file)
 	spr.texture = tex; spr.region_enabled = true; spr.centered = true
-	px_cell = tex.get_height()
+	px_cell = tex.get_height(); px_n = int(round(tex.get_width() / px_cell))
 	# 실제 그림 키 ≈ 칸의 80% → 웹 키(height_px)에 맞춤
 	aps = height_px / (px_cell * .8) / 32.0 * World.STAND
 	spr.pixel_size = aps
@@ -68,7 +68,8 @@ func setup_px(file: String, h_px: float, front := false) -> void:
 
 func _apply_px() -> void:
 	var c := 0
-	if anim == "die" or anim == "hit": c = 3
+	if anim == "die": c = 4 if px_n >= 5 else 3
+	elif anim == "hit": c = 3
 	elif anim == "attack" or casting: c = 2
 	else: c = 1 if fmod(at, 1.0) > .5 else 0          # 숨쉬기 두 칸
 	var h: float = px_cell
@@ -78,7 +79,9 @@ func _apply_px() -> void:
 	var foot: float = h - h / 16.0                       # 발바닥 = 칸 아래에서 2/32
 	spr.position = Vector3(0, (foot - h / 2.0) * aps, 0)
 	spr.rotation = Vector3.ZERO; spr.scale = Vector3.ONE
-	if anim == "die":
+	if anim == "die" and px_n >= 5:
+		pass                                             # 쓰러진 그림이 따로 있음
+	elif anim == "die":
 		spr.rotation.z = (PI / 2.0) * (-1.0 if spr.flip_h else 1.0); spr.position.y = h * .18 * aps
 	elif anim == "run":
 		var ph := at * 10.0; var hop := absf(sin(ph))

@@ -561,7 +561,7 @@ func _run_rpgshot() -> void:
 		if e.k != "ambush":
 			game.P.x = e.x; game.P.y = e.y + 60; break
 	await _frames(30); await _snap("r7_event")
-	game.stash_floor(); game.G.floor = 10; game.gen_floor(); await _frames(30); await _snap("r8_boss")
+	game.stash_floor(); game.G.floor = 11; game.gen_floor(); await _frames(30); await _snap("r8_boss")
 	var mj := Image.create(game.mg.MW, game.mg.MH, false, Image.FORMAT_RGB8)
 	for j in game.mg.MH:
 		for i in game.mg.MW: mj.set_pixel(i, j, Color(.5, .45, .6) if game.mg.map[j * game.mg.MW + i] == 0 else Color(.05, .05, .08))

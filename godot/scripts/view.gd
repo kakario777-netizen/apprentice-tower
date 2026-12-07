@@ -334,7 +334,10 @@ func sync(dt: float) -> void:
 		live[e.id] = true
 		if not enemies.has(e.id):
 			var a = Actor.new(); add_child(a); enemies[e.id] = a
-			if Actor.PX_MON.has(e.type) and not e.isBoss: a.setup_px(Actor.PX_MON[e.type], Game.enemy_h(e) * .9)
+			var pxi: Array = Game.px_of(e)
+			if pxi.size():
+				a.setup_px(pxi[0], pxi[1], pxi[2])
+				if e.d.get("tint", "") != "": a.spr.modulate = Color(e.d.tint).lerp(Color.WHITE, .4)   # 변종은 같은 그림에 색만
 			else: a.setup(Game.spr_name(e), Game.enemy_h(e), Game.art_id(e))
 			if e.get("elite", false) or e.get("cowq", false) or e.type == "rabbit_king":
 				# 유니크 몬스터·괴생물·토끼왕: 몸 주위로 제 색 빛
@@ -368,13 +371,17 @@ func sync(dt: float) -> void:
 	for c in G.corpses:
 		live[c.id] = true
 		if not corpses.has(c.id):
-			var a = Actor.new(); add_child(a); a.setup(c.name, c.H, c.get("art", "")); a.face = c.ang; a.set_anim("die"); corpses[c.id] = a
+			var a = Actor.new(); add_child(a)
+			if c.get("px", []).size(): a.setup_px(c.px[0], c.px[1], c.px[2])
+			else: a.setup(c.name, c.H, c.get("art", ""))
+			a.face = c.ang; a.set_anim("die"); corpses[c.id] = a
 			a.position = w3(c.x, c.y)
 		var a: Actor = corpses[c.id]
 		a.visible = mg.is_seen(c.x, c.y)
 		a.at = c.t; a.tick(0)
 		var al: float = max(0.0, 1 - (c.t - 6) / 3) if c.t > 6 else 1.0
-		a.spr.modulate = Color(1, 1, 1, al); a.shadow.visible = c.t < 1.0
+		var tc: Color = Color(c.tint).lerp(Color.WHITE, .4) if c.get("tint", "") != "" and a.px != "" else Color.WHITE
+		a.spr.modulate = Color(tc, al); a.shadow.visible = c.t < 1.0
 	for k in corpses.keys():
 		if not live.has(k):
 			corpses[k].queue_free(); corpses.erase(k)

@@ -391,6 +391,7 @@ func gen_floor() -> void:
 		else:
 			var b := spawn_floor_boss(kind, r.cx, (r.y + 5) * T)
 			if not sa.is_empty() and sa.bname != "": b.name = sa.bname
+			if sa.get("bname", "") in ["식인 꽃 여왕", "문지기 석상"]: b.spd = 0.0     # 고정형 보스
 			G.banner = {text = ("%s · %s" % [sa.name, b.name]) if not sa.is_empty() else ("%d층 · %s" % [G.floor, b.name]), t = 3.0}
 	else:
 		P.x = mg.start.x; P.y = mg.start.y
@@ -803,6 +804,22 @@ static func art_id(e: Dictionary) -> String:
 		return ART_B.get(e.boss, "")
 	return ART_T.get(e.type, "")
 
+# 새 픽셀 그림(art/px): [파일, 키(px), 정면 여부]. 없으면 []
+const PX_TYPE := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat", imp = "mon_lab_rat", archer = "mon_ink_spirit",
+	mage = "mon_cursed_senior", shade = "mon_mandrake", demon = "mon_salamander",
+	goblin = "mon_paper_bat", fire_ant = "mon_lab_rat", antlion = "mon_mandrake", antlion_small = "mon_mandrake", wyvern_fire = "mon_salamander", lich = "mon_cursed_senior"}
+const PX_BOSS := {"베개 유령": ["boss_pillow_ghost", false], "치즈 대왕": ["mon_cheese_king", false], "책 골렘": ["boss_book_golem", false],
+	"식인 꽃 여왕": ["boss_flower_queen", true], "까마귀 왕": ["boss_crow_king", false], "문지기 석상": ["boss_gate_statue", true],
+	"수석 조교": ["boss_head_ta", true], "흑마법사 벨로르": ["boss_dark_wizard", false]}
+static func px_of(e: Dictionary) -> Array:
+	if e.get("isBoss", false) or e.get("named", false):
+		if PX_BOSS.has(e.name): return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
+		if e.get("isBoss", false) and e.get("boss", "") == "warlock": return ["boss_dark_wizard", 78.0, false]
+		if e.get("isBoss", false): return []
+	var f: String = PX_TYPE.get(e.type, PX_TYPE.get(e.d.get("spr", ""), ""))
+	if f == "": return []
+	return [f, enemy_h(e) * .9, false]
+
 static func enemy_h(e: Dictionary) -> float:
 	if e.boss == "flesh": return e.r * 1.9
 	var base: float = float(e.d.get("h", D.SPRH.get(e.type, 46))) if not (e.isBoss and e.boss != "") else float(D.SPRH.get(e.boss, 46))
@@ -891,7 +908,7 @@ func kill_enemy(e: Dictionary) -> void:
 	var nm = spr_name(e)
 	var corpse = false
 	if Actor.art().has(art_id(e) + "_down") or (Actor.meta().has(nm) and Actor.meta()[nm].anims.has("die")):
-		G.corpses.append({id = nid(), name = nm, art = art_id(e), x = e.x, y = e.y, ang = atan2(P.y - e.y, P.x - e.x), t = 0.0, H = enemy_h(e)})
+		G.corpses.append({id = nid(), px = px_of(e), tint = e.d.get("tint", ""), name = nm, art = art_id(e), x = e.x, y = e.y, ang = atan2(P.y - e.y, P.x - e.x), t = 0.0, H = enemy_h(e)})
 		if G.corpses.size() > 40: G.corpses.pop_front()
 		corpse = true
 	if corpse:
