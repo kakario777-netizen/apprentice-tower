@@ -138,8 +138,8 @@ func recalc() -> void:
 	P.maxhp = int(round(50 + 15 * pv.get("vigor", 0) + 3 * (P.lv - 1) + st.hp))
 	P.maxmp = int(round(60 + 15 * pv.get("well", 0) + 2 * (P.lv - 1) + st.mp))
 	if P.get("mode", "tower") == "rpg":
-		P.maxhp = int(round(32 + 12 * pv.get("vigor", 0) + 2 * (P.lv - 1) + st.hp))
-		P.maxmp = int(round(30 + 12 * pv.get("well", 0) + 1 * (P.lv - 1) + st.mp))
+		P.maxhp = int(round(32 + 12 * pv.get("vigor", 0) + 4 * (P.lv - 1) + st.hp))   # 레벨당 생명 +4(자동 플레이에서 중반 이후 사망이 잦아서)
+		P.maxmp = int(round(30 + 12 * pv.get("well", 0) + 2 * (P.lv - 1) + st.mp))
 	P.hp = min(P.hp, P.maxhp); P.mp = min(P.mp, P.maxmp)
 	# 이동 속도 상한: 수련(가벼운 발) 최대치보다 10 빠른 정도까지만
 	P.speed = min(138 * (1 + .08 * 3) + 10, 138 * (1 + .08 * pv.get("swift", 0) + st.spd))
