@@ -1,0 +1,61 @@
+{
+ "tasks": [
+  {
+   "name": "hero_a",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "view": "low top-down",
+    "proportions": {
+     "type": "preset",
+     "name": "chibi"
+    },
+    "outline": "single color black outline",
+    "shading": "medium shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "hero_b",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face. Slightly older look, cape, confident pose.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "view": "low top-down",
+    "proportions": {
+     "type": "preset",
+     "name": "stylized"
+    },
+    "outline": "single color black outline",
+    "shading": "basic shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "hero_c",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face. Big head cute style, round eyes, bright colors.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "view": "low top-down",
+    "proportions": {
+     "type": "preset",
+     "name": "cartoon"
+    },
+    "outline": "selective outline",
+    "shading": "medium shading",
+    "detail": "medium detail"
+   }
+  }
+ ]
+}
