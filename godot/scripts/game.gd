@@ -931,7 +931,10 @@ const PX_TYPE := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_
 # 8방향 PixelLab 몬스터(있으면 우선)
 const PX8_TYPE := {skel = "mon_skel", zombie = "mon_zombie", archer = "mon_archer", bat = "mon_goblin", goblin = "mon_goblin",
 	imp = "mon_fireant", fire_ant = "mon_fireant", mage = "mon_skelmage", shade = "mon_antlion", antlion = "mon_antlion", antlion_small = "mon_antlion",
-	demon = "mon_wyvern", wyvern_fire = "mon_wyvern", lich = "mon_lich", lich_adept = "mon_lich", rabbit = "mon_rabbit", rabbit_king = "mon_rabbitking"}
+	demon = "mon_wyvern", wyvern_fire = "mon_wyvern", skel_knight = "mon_skelknight", ice_mage = "mon_icemage", plague = "mon_plague", ice_ant = "mon_iceant", goblin_chief = "mon_goblinchief", fire_archer = "mon_firearcher", ice_wyvern = "mon_icewyvern", dune_lord = "mon_dunelord",
+	lich = "mon_lich", lich_adept = "mon_lich", rabbit = "mon_rabbit", rabbit_king = "mon_rabbitking"}
+const PX8_OWN := ["mon_skelknight", "mon_icemage", "mon_plague", "mon_iceant", "mon_goblinchief", "mon_firearcher", "mon_icewyvern", "mon_dunelord"]
+const PX8_NAMED := {boss_pillow_ghost = "mon_pillowghost", mon_cheese_king = "mon_cheeseking", boss_book_golem = "mon_bookgolem", boss_flower_queen = "mon_flowerqueen", boss_crow_king = "mon_crowking", boss_gate_statue = "mon_gatestatue", boss_head_ta = "mon_headta"}
 const PX8_BOSS := {golem = "mon_minotaur", flesh = "mon_antqueen", warlock = "mon_velor"}
 const PX_BOSS := {"베개 유령": ["boss_pillow_ghost", false], "치즈 대왕": ["mon_cheese_king", false], "책 골렘": ["boss_book_golem", false],
 	"식인 꽃 여왕": ["boss_flower_queen", true], "까마귀 왕": ["boss_crow_king", false], "문지기 석상": ["boss_gate_statue", true],
@@ -942,7 +945,10 @@ static func px_of(e: Dictionary) -> Array:
 	elif e.isBoss and e.boss != "": b8 = "mon_final" if e.get("pk", "") == "final" else String(PX8_BOSS.get(e.boss, ""))
 	if b8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % b8): return [b8, (enemy_h(e) * 1.1) if not e.isBoss else (64.0 if e.boss == "warlock" and e.get("pk", "") != "final" else 84.0), false, true]
 	if e.get("isBoss", false) or e.get("named", false):
-		if PX_BOSS.has(e.name): return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
+		if PX_BOSS.has(e.name):
+			var n8: String = PX8_NAMED.get(PX_BOSS[e.name][0], "")
+			if n8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % n8): return [n8, 80.0, false, true]
+			return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
 		if e.get("isBoss", false) and e.get("boss", "") == "warlock": return ["boss_dark_wizard", 78.0, false]
 		if e.get("isBoss", false): return []
 	var f8: String = PX8_TYPE.get(e.type, PX8_TYPE.get(e.d.get("spr", ""), ""))

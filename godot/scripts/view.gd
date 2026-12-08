@@ -358,7 +358,7 @@ func sync(dt: float) -> void:
 		if e.d.has("hidden"):
 			var dp = Game.hyp(P.x - e.x, P.y - e.y)
 			alpha = 1.0 if dp < 110 else (.35 if dp < 170 else .06)
-		var c = Color(e.tint).lerp(Color.WHITE, .25) * 1.15 if e.get("elite", false) else (Color(e.d.tint) if e.d.has("tint") and a.aid == "" else Color.WHITE)
+		var c = Color(e.tint).lerp(Color.WHITE, .25) * 1.15 if e.get("elite", false) else (Color(e.d.tint) if e.d.has("tint") and a.aid == "" and not (a.px8 in Game.PX8_OWN) else Color.WHITE)
 		if e.flash > 0: c = Color(2.4, 2.4, 2.4)
 		elif e.frozenT > 0: c = Color(.62, .86, 1.35)
 		elif e.shield > 0: c = Color(.85, .9, 1.2)
@@ -384,7 +384,7 @@ func sync(dt: float) -> void:
 		a.visible = mg.is_seen(c.x, c.y)
 		a.at = c.t; a.tick(0)
 		var al: float = max(0.0, 1 - (c.t - 6) / 3) if c.t > 6 else 1.0
-		var tc: Color = Color(c.tint).lerp(Color.WHITE, .4) if c.get("tint", "") != "" and (a.px != "" or a.px8 != "") else Color.WHITE
+		var tc: Color = Color(c.tint).lerp(Color.WHITE, .4) if c.get("tint", "") != "" and (a.px != "" or a.px8 != "") and not (a.px8 in Game.PX8_OWN) else Color.WHITE
 		a.spr.modulate = Color(tc, al); a.shadow.visible = c.t < 1.0
 	for k in corpses.keys():
 		if not live.has(k):
