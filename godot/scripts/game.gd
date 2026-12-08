@@ -928,6 +928,10 @@ static func art_id(e: Dictionary) -> String:
 const PX_TYPE := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paper_bat", imp = "mon_lab_rat", archer = "mon_ink_spirit",
 	mage = "mon_cursed_senior", shade = "mon_mandrake", demon = "mon_salamander",
 	goblin = "mon_paper_bat", fire_ant = "mon_lab_rat", antlion = "mon_mandrake", antlion_small = "mon_mandrake", wyvern_fire = "mon_salamander", lich = "mon_cursed_senior"}
+# 8방향 PixelLab 몬스터(있으면 우선)
+const PX8_TYPE := {skel = "mon_skel", zombie = "mon_zombie", archer = "mon_archer", bat = "mon_goblin", goblin = "mon_goblin",
+	imp = "mon_fireant", fire_ant = "mon_fireant", mage = "mon_skelmage", shade = "mon_antlion", antlion = "mon_antlion", antlion_small = "mon_antlion",
+	demon = "mon_wyvern", wyvern_fire = "mon_wyvern"}
 const PX_BOSS := {"베개 유령": ["boss_pillow_ghost", false], "치즈 대왕": ["mon_cheese_king", false], "책 골렘": ["boss_book_golem", false],
 	"식인 꽃 여왕": ["boss_flower_queen", true], "까마귀 왕": ["boss_crow_king", false], "문지기 석상": ["boss_gate_statue", true],
 	"수석 조교": ["boss_head_ta", true], "흑마법사 벨로르": ["boss_dark_wizard", false]}
@@ -936,6 +940,8 @@ static func px_of(e: Dictionary) -> Array:
 		if PX_BOSS.has(e.name): return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
 		if e.get("isBoss", false) and e.get("boss", "") == "warlock": return ["boss_dark_wizard", 78.0, false]
 		if e.get("isBoss", false): return []
+	var f8: String = PX8_TYPE.get(e.type, PX8_TYPE.get(e.d.get("spr", ""), ""))
+	if f8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % f8): return [f8, enemy_h(e) * .9, false, true]
 	var f: String = PX_TYPE.get(e.type, PX_TYPE.get(e.d.get("spr", ""), ""))
 	if f == "": return []
 	return [f, enemy_h(e) * .9, false]
