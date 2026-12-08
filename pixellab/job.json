@@ -1,60 +1,15 @@
 {
  "tasks": [
   {
-   "name": "girl_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "girl_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "boy_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "boy_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "m_skel",
+   "name": "girl8",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton soldier with a rusty sword and small round shield, glowing red eye sockets",
+    "description": "chibi anime apprentice wizard girl in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
+    "reference_image": {
+     "type": "base64",
+     "base64": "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",
+     "format": "png"
+    },
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -64,36 +19,15 @@
    }
   },
   {
-   "name": "m_goblin",
+   "name": "boy8",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged brown tunic, holding a wooden club, mischievous grin",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
+    "description": "chibi anime apprentice wizard boy in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
+    "reference_image": {
+     "type": "base64",
+     "base64": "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",
+     "format": "png"
     },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m_fireant",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. giant fire ant, glossy red-orange body with glowing ember spots, big mandibles, six legs",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m_skelmage",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton sorcerer in a tattered dark-blue robe and hood, holding a bone staff with a pale blue magic orb",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -312,6 +246,34 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton sorcerer in a tattered dark-blue robe and hood, holding a bone staff with a pale blue magic orb",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "girl8",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime apprentice wizard girl in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
+    "reference_image": "이전 정면 그림",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "boy8",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime apprentice wizard boy in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
+    "reference_image": "이전 정면 그림",
     "n_directions": 8,
     "image_size": {
      "width": 64,
