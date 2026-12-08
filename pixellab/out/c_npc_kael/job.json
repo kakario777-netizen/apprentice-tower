@@ -3,21 +3,21 @@
   "type": "generations",
   "generations": 2.0
  },
- "id": "c9b36bbd-97f1-4024-bb1d-a763fed5bbb0",
+ "id": "2d1fe7e8-1c0c-4f10-b3c1-51ebbbae500d",
  "status": "completed",
- "created_at": "2026-12-08T18:15:51.771800+00:00",
+ "created_at": "2026-12-08T20:23:38.829717+00:00",
  "last_response": {
   "status": "completed",
-  "character_id": "d1619643-e3ac-4cbf-9f2a-2bec719475e8",
+  "character_id": "255b0461-585d-420f-aed8-2c4b2cb79df9",
   "storage_urls": {
-   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/east.png",
-   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/west.png",
-   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/north.png",
-   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/south.png",
-   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/north-east.png",
-   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/north-west.png",
-   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/south-east.png",
-   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d1619643-e3ac-4cbf-9f2a-2bec719475e8/rotations/south-west.png"
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/255b0461-585d-420f-aed8-2c4b2cb79df9/rotations/south-west.png"
   },
   "billing_usage": {
    "type": "generations",
@@ -27,6 +27,6 @@
   "directions_type": "8-directions",
   "generation_mode": "pixen_v3",
   "directions_count": 8,
-  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer"
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer in his right hand"
  }
 }
