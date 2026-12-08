@@ -1,0 +1,51 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "91a711a4-5207-441f-8154-db206c1b85fb",
+ "status": "completed",
+ "created_at": "2026-12-08T05:47:38.103983+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_frost_hit",
+  "files": {
+   "fx-frost-hit.gif": "https://api.pixellab.ai/mcp/pixel-tools/9adf17df-8be7-4096-a8d0-fa6f78951071/fx-frost-hit.gif",
+   "fx-frost-hit.png": "https://api.pixellab.ai/mcp/pixel-tools/9adf17df-8be7-4096-a8d0-fa6f78951071/fx-frost-hit.png",
+   "fx-frost-hit.json": "https://api.pixellab.ai/mcp/pixel-tools/9adf17df-8be7-4096-a8d0-fa6f78951071/fx-frost-hit.json"
+  },
+  "parts": [
+   "ice_shatter",
+   "rest"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64, 6-frame one-shot frost impact: a bright cyan flash opens, a ring of ice shards bursts outward, and snowflake sparkles scatter and fade by the last frame. The ice colour and the shard amount are adjustable on the page; the shards are small, so bump their size if you want the crystals to read more clearly at 1x.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=e7ba6cfc-a027-450b-bd2a-ecaa2795a991",
+  "effect_id": "e7ba6cfc-a027-450b-bd2a-ecaa2795a991",
+  "gif_exact": true,
+  "result_id": "9adf17df-8be7-4096-a8d0-fa6f78951071",
+  "conversation": "rp4TsNrPEondc_C92LMlQw.f3e10ff541b4a89ab66a8cccacf97fe4decb60d522b54d782531837db3f79616",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "a5fee1e2-6774-452f-8308-08e03f13214c",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

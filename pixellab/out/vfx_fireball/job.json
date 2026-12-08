@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "2530e13b-e0b3-441a-bec9-6d83217ccfa3",
+ "status": "completed",
+ "created_at": "2026-12-08T05:46:39.691896+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_fireball",
+  "files": {
+   "fx-fireball.gif": "https://api.pixellab.ai/mcp/pixel-tools/5b86f3c9-4f0f-4240-8105-cb75a397ef56/fx-fireball.gif",
+   "fx-fireball.png": "https://api.pixellab.ai/mcp/pixel-tools/5b86f3c9-4f0f-4240-8105-cb75a397ef56/fx-fireball.png",
+   "fx-fireball.json": "https://api.pixellab.ai/mcp/pixel-tools/5b86f3c9-4f0f-4240-8105-cb75a397ef56/fx-fireball.json"
+  },
+  "parts": [
+   "fire_bolt"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 looping fireball, 6 frames at 12 fps, flying right: an orange-yellow flaming head with a flickering fire tail and a few drifting embers, centred on the canvas on a transparent background. The fire colours and tail length can be tuned with the fire_bolt colour, amount, speed and length sliders.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=6b991258-b6d5-4e68-963a-388c8da04145",
+  "effect_id": "6b991258-b6d5-4e68-963a-388c8da04145",
+  "gif_exact": true,
+  "result_id": "5b86f3c9-4f0f-4240-8105-cb75a397ef56",
+  "conversation": "WoolmIy68mc6hgCxHxNiNA.4ecc342e3c30b75b0da62ddb449b88a0c4b1707ddc7a6620360a500c3d24d626",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "deea41de-50a1-40dd-9f58-7a323b12d40d",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

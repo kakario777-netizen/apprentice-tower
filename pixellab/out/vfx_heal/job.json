@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "5d1456fe-8fb4-483e-bc2c-e0359a9557ed",
+ "status": "completed",
+ "created_at": "2026-12-08T05:50:38.216615+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_heal",
+  "files": {
+   "fx-heal.gif": "https://api.pixellab.ai/mcp/pixel-tools/c2936d92-e751-4f78-bd35-bd72d6c23a57/fx-heal.gif",
+   "fx-heal.png": "https://api.pixellab.ai/mcp/pixel-tools/c2936d92-e751-4f78-bd35-bd72d6c23a57/fx-heal.png",
+   "fx-heal.json": "https://api.pixellab.ai/mcp/pixel-tools/c2936d92-e751-4f78-bd35-bd72d6c23a57/fx-heal.json"
+  },
+  "parts": [
+   "heal_plus"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 44,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "A healing effect on a 64x64 canvas, 8 frames at 12 fps, playing once without looping: a soft green glow blooms at the centre, then green plus signs and sparkle motes rise and fade out. The light layers in it only act on a character sprite, so they have no visible effect here; the colour and amount sliders tune the green and how many plus signs appear.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=3fa8fb80-b104-4d64-bbdf-04b0f47f3184",
+  "effect_id": "3fa8fb80-b104-4d64-bbdf-04b0f47f3184",
+  "gif_exact": true,
+  "result_id": "c2936d92-e751-4f78-bd35-bd72d6c23a57",
+  "conversation": "wfaJ0cEj4hpVX_uf-O8l0w.61102bf5a28608cc4301026fa1d6b9f8c6879878336b62117b6f003e48b37223",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "a6b1c85b-0cbd-4dda-ad42-04e7628db3cf",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

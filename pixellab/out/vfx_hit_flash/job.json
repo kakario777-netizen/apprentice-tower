@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "1a7ba299-b461-402e-ad82-2a208c148844",
+ "status": "completed",
+ "created_at": "2026-12-08T05:49:17.195487+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_hit_flash",
+  "files": {
+   "fx-hit-flash.gif": "https://api.pixellab.ai/mcp/pixel-tools/445c6bb8-2ce5-41b0-a127-d370914bac51/fx-hit-flash.gif",
+   "fx-hit-flash.png": "https://api.pixellab.ai/mcp/pixel-tools/445c6bb8-2ce5-41b0-a127-d370914bac51/fx-hit-flash.png",
+   "fx-hit-flash.json": "https://api.pixellab.ai/mcp/pixel-tools/445c6bb8-2ce5-41b0-a127-d370914bac51/fx-hit-flash.json"
+  },
+  "parts": [
+   "hit_star"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 4,
+  "message": "A 64x64, 4-frame, one-shot melee hit spark: a small four-point star flash with a white-hot core, fading into a few flying specks. The rim is orange-gold, so it reads as a hit more than pure white-yellow; if you want it paler, try the colour slider. Size and colour sliders are on the page.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=ce4b337f-df15-4bc7-8ef2-148cf818f0de",
+  "effect_id": "ce4b337f-df15-4bc7-8ef2-148cf818f0de",
+  "gif_exact": true,
+  "result_id": "445c6bb8-2ce5-41b0-a127-d370914bac51",
+  "conversation": "HQsVmn4SocDb-L1x6wQBMw.e2537ca568cefb883203df3ae51fe5f263274322dd5b101376f0a07ff7b19051",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "e109a550-63d1-4508-829d-7ef0c4c30882",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

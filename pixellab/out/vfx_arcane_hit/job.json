@@ -1,0 +1,51 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "f1c504c5-44a5-4ce5-95c4-6d1c1643376f",
+ "status": "completed",
+ "created_at": "2026-12-08T05:46:20.100361+00:00",
+ "last_response": {
+  "fps": 16,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_arcane_hit",
+  "files": {
+   "fx-arcane-hit.gif": "https://api.pixellab.ai/mcp/pixel-tools/f4f446a1-e45d-4df2-8d7e-ae7235cd7a86/fx-arcane-hit.gif",
+   "fx-arcane-hit.png": "https://api.pixellab.ai/mcp/pixel-tools/f4f446a1-e45d-4df2-8d7e-ae7235cd7a86/fx-arcane-hit.png",
+   "fx-arcane-hit.json": "https://api.pixellab.ai/mcp/pixel-tools/f4f446a1-e45d-4df2-8d7e-ae7235cd7a86/fx-arcane-hit.json"
+  },
+  "parts": [
+   "flash",
+   "sparks"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 arcane impact burst, 6 frames, not looping: a violet-pink flash at the centre that pops into a ring with spiky rays, while sparks fly out and fade by the last frame. Try the size and spark speed sliders to tune it against your sprite. The sixth frame is empty, which works as the fade-out.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=05c2f7d9-86c4-4ff9-918d-c1dfc5259194",
+  "effect_id": "05c2f7d9-86c4-4ff9-918d-c1dfc5259194",
+  "gif_exact": true,
+  "result_id": "f4f446a1-e45d-4df2-8d7e-ae7235cd7a86",
+  "conversation": "HvTgXh9gna1ganp6H3PC9Q.b224f507772fc2255d242456bdc3c7363fc949d95b31de6a3f55c6ac67b97d21",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "c724d3e3-e85b-46d4-b047-901bf91fd4b8",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

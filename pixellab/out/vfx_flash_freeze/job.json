@@ -1,0 +1,52 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "25b9cb83-9380-4573-882c-bc1becb40a4d",
+ "status": "completed",
+ "created_at": "2026-12-08T05:47:59.299031+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_flash_freeze",
+  "files": {
+   "fx-flash-freeze.gif": "https://api.pixellab.ai/mcp/pixel-tools/2034223a-bcf3-4697-afaa-0a4bcfd86f82/fx-flash-freeze.gif",
+   "fx-flash-freeze.png": "https://api.pixellab.ai/mcp/pixel-tools/2034223a-bcf3-4697-afaa-0a4bcfd86f82/fx-flash-freeze.png",
+   "fx-flash-freeze.json": "https://api.pixellab.ai/mcp/pixel-tools/2034223a-bcf3-4697-afaa-0a4bcfd86f82/fx-flash-freeze.json"
+  },
+  "parts": [
+   "rest",
+   "crystals",
+   "shatter"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 40,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "A 64x64, 8-frame one-shot (not looping) flash freeze nova: a white-cyan flash and a ground ring expand, eight ice crystal spikes rise in a circle, then shatter into chunks and sparkle out. Try the crystal count and height on the spike layers, and the ring size, to tune it; the particle shards are kept small so they stay inside the canvas.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=998c3fe7-cfb7-4906-974b-b0e2fff6f8b8",
+  "effect_id": "998c3fe7-cfb7-4906-974b-b0e2fff6f8b8",
+  "gif_exact": true,
+  "result_id": "2034223a-bcf3-4697-afaa-0a4bcfd86f82",
+  "conversation": "t8PomQASCLNJh74UDyQ06A.4f175876d8b195173a53dc0ba09922302a890f01429b7c1c8d2a5697934cb0f5",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "f983faf9-6559-4c19-8128-3a3354ffe44a",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

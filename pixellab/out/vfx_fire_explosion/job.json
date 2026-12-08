@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "fca34a6c-14d0-41f8-afe5-5dfa6c6b37d3",
+ "status": "completed",
+ "created_at": "2026-12-08T05:46:59.188430+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_fire_explosion",
+  "files": {
+   "fx-fire-explosion.gif": "https://api.pixellab.ai/mcp/pixel-tools/2057159e-94e5-46c2-aaa3-15d1a4d48f2f/fx-fire-explosion.gif",
+   "fx-fire-explosion.png": "https://api.pixellab.ai/mcp/pixel-tools/2057159e-94e5-46c2-aaa3-15d1a4d48f2f/fx-fire-explosion.png",
+   "fx-fire-explosion.json": "https://api.pixellab.ai/mcp/pixel-tools/2057159e-94e5-46c2-aaa3-15d1a4d48f2f/fx-fire-explosion.json"
+  },
+  "parts": [
+   "cartoon_boom"
+  ],
+  "anchor": {
+   "x": 17,
+   "y": 20,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "A fire explosion for a 64x64 canvas, 8 frames, one-shot: a small white-hot flash that swells into an orange fireball, then breaks into grey smoke puffs and fades out by the last frame. It spans about 26 px at its biggest. Try the Size control to make it larger or smaller, and the Smoke and Throw sliders to change how much smoke it leaves and how far the fire spreads.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=7d335899-5452-4ba0-b9f5-2aafdf85c764",
+  "effect_id": "7d335899-5452-4ba0-b9f5-2aafdf85c764",
+  "gif_exact": true,
+  "result_id": "2057159e-94e5-46c2-aaa3-15d1a4d48f2f",
+  "conversation": "bcO9U36avgWxYtTNBBKipQ.555667583f01e9d2715c4abd22c23d805d32bb021f6cd2541ed586db51db0163",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "a0fd6979-3478-4a0b-9895-896c9c9304c2",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

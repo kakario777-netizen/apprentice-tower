@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "b315b405-a0a2-4331-9d3a-e055d9a07539",
+ "status": "completed",
+ "created_at": "2026-12-08T05:51:28.646662+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_e_iceorb",
+  "files": {
+   "fx-e-iceorb.gif": "https://api.pixellab.ai/mcp/pixel-tools/0804dfb1-76bc-4893-a79c-0604637f3d64/fx-e-iceorb.gif",
+   "fx-e-iceorb.png": "https://api.pixellab.ai/mcp/pixel-tools/0804dfb1-76bc-4893-a79c-0604637f3d64/fx-e-iceorb.png",
+   "fx-e-iceorb.json": "https://api.pixellab.ai/mcp/pixel-tools/0804dfb1-76bc-4893-a79c-0604637f3d64/fx-e-iceorb.json"
+  },
+  "parts": [
+   "magic_orb"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 looping enemy orb: a glowing blue-white sphere with a swirl of light and sparks, flying right with a blue tail trailing behind it. It runs 6 frames at 10 fps and the last frame flows back into the first. Try the colour and length sliders to tune the tail, or the size to make the orb bigger or smaller.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=b81b815e-ab2d-4c66-83cf-6da4ab4a5c45",
+  "effect_id": "b81b815e-ab2d-4c66-83cf-6da4ab4a5c45",
+  "gif_exact": true,
+  "result_id": "0804dfb1-76bc-4893-a79c-0604637f3d64",
+  "conversation": "21HA7_gLHJwqrJenAeT_LA.44616f04abf5b3b103075a3dd9265004d66bc28f7b62b6e3dde6e58e684dd37c",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "049d7ced-9a8f-4a96-9b20-e6dd518197eb",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

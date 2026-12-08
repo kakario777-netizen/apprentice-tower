@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "4c7016af-87a8-4f80-985d-5feaccf69275",
+ "status": "completed",
+ "created_at": "2026-12-08T05:46:00.341205+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_arcane_bolt",
+  "files": {
+   "fx-arcane-bolt.gif": "https://api.pixellab.ai/mcp/pixel-tools/e6e9fe47-077e-4ab0-991b-ce8e03dab2b7/fx-arcane-bolt.gif",
+   "fx-arcane-bolt.png": "https://api.pixellab.ai/mcp/pixel-tools/e6e9fe47-077e-4ab0-991b-ce8e03dab2b7/fx-arcane-bolt.png",
+   "fx-arcane-bolt.json": "https://api.pixellab.ai/mcp/pixel-tools/e6e9fe47-077e-4ab0-991b-ce8e03dab2b7/fx-arcane-bolt.json"
+  },
+  "parts": [
+   "magic_orb"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A violet-pink arcane magic missile flying right on a 64x64 transparent canvas: a bright orb with a sparkling trailing tail, looping seamlessly over 6 frames at 12 fps. Try the trail length slider for a shorter or longer tail, and the amount slider for more or fewer sparkles.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=cb93e6ca-e7c2-42a0-b3d6-5319bdf4442c",
+  "effect_id": "cb93e6ca-e7c2-42a0-b3d6-5319bdf4442c",
+  "gif_exact": true,
+  "result_id": "e6e9fe47-077e-4ab0-991b-ce8e03dab2b7",
+  "conversation": "lfEMHpfzjS5cGy6Y7Pgz3Q.b19c5f4cbc894a91878a0ec14348bf94accb8f639d81a55f424f18c9af80b91c",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "4c2f50dc-0f91-4898-8d1f-88b199f3a2dd",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}
