@@ -452,8 +452,13 @@ func sync(dt: float) -> void:
 			var n := Node3D.new(); n.position = w3(e.x, e.y); add_child(n); sevs[e.id] = n
 			var col: Color = Color(.55, 1, .75) if e.k == "heal" else (Color(.6, .8, 1) if e.k == "wis" else (Color(1, .82, .35) if e.k == "qitem" else Color(.85, .5, 1)))
 			if e.k == "rescue" or e.k == "qnpc":
-				var a := Actor.new(); n.add_child(a); a.setup_px(e.get("px", "hero_apprentice"), 36 if e.get("px", "") != "npc_shop_aunt" else 40); a.position = Vector3(0, 0, .3)
-				if e.get("px", "hero_apprentice") == "hero_apprentice": a.spr.modulate = Color(.8, .85, 1)
+				var a := Actor.new(); n.add_child(a)
+				var epx: String = e.get("px", "hero_apprentice")
+				if epx in ["hero_apprentice", ""] and ResourceLoader.exists("res://art/px8/npc_freshman.png"): a.setup_px8("npc_freshman", 36)   # 새 픽셀 신입생(묶임 → 환호)
+				else:
+					a.setup_px(epx, 36 if epx != "npc_shop_aunt" else 40)
+					if epx == "hero_apprentice": a.spr.modulate = Color(.8, .85, 1)
+				a.position = Vector3(0, 0, .3)
 				n.set_meta("act", a)
 			elif e.k == "qitem":
 				pass
@@ -466,7 +471,14 @@ func sync(dt: float) -> void:
 		n2.visible = mg.is_seen(e.x, e.y) and not (e.k == "qitem" and e.done)
 		if e.k == "qnpc": n2.position = w3(e.x, e.y)
 		var act = n2.get_meta("act") if n2.has_meta("act") else null
-		if act: act.face = atan2(P.y - e.y, P.x - e.x); act.at = G.time; act.tick(0)
+		if act:
+			act.face = atan2(P.y - e.y, P.x - e.x); act.at = G.time
+			if act.px8 != "":
+				act.face = PI / 2                     # 묶인 모습·환호는 정면(남쪽)
+				var freed: bool = e.done or e.get("follow", false)
+				if not freed: act.set_anim("hit"); act.at = fmod(G.time, .35)   # 묶여서 버둥(반복)
+				elif e.k == "rescue": act.set_anim("attack"); act.at = fmod(G.time - float(e.get("doneT", G.time)), .45)   # 환호(반복)
+			act.tick(0)
 		for nm in ["aura", "auraL"]:
 			var x = n2.get_node_or_null(nm)
 			if x and e.done: x.queue_free()
@@ -474,7 +486,9 @@ func sync(dt: float) -> void:
 		if au and not e.done:
 			var pul: float = .5 + .5 * sin(G.time * 2.5 + e.x)
 			(au.material_override as StandardMaterial3D).albedo_color = Color(n2.get_meta("col"), .3 + .4 * pul)
-		if e.done and e.k == "rescue" and act: act.visible = false
+		if e.done and e.k == "rescue" and act:
+			if not e.has("doneT"): e.doneT = G.time
+			act.visible = G.time - float(e.doneT) < 1.8      # 잠깐 환호하고 사라짐
 		if e.k == "qnpc" and act and e.follow: act.face = atan2(P.y - e.y, P.x - e.x); act.set_anim("run" if G.time - float(e.get("mv", -9.0)) < .2 else "idle")
 	# 떨어진 물건
 	_sync_drops(G, P)
