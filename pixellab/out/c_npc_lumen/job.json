@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "e3105787-d4cf-48f9-9e59-c40ef69d8c87",
+ "status": "completed",
+ "created_at": "2026-12-08T18:11:10.971065+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "bee6e701-5f2a-48c0-845f-c81d3ba119eb",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bee6e701-5f2a-48c0-845f-c81d3ba119eb/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "cute chibi anime pixel art character, 2 heads tall",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Lumen: a wise grey cat standing on two legs, round golden glasses, small dark blue wizard hat, long navy professor robe with golden trim, holding a thick old book"
+ }
+}

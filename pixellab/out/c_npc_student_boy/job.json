@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "35b88ba0-7a16-4143-b0aa-ecba03b314e5",
+ "status": "completed",
+ "created_at": "2026-12-08T18:17:37.456188+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "e95e7198-b937-43d2-b079-f71aefee5330",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e95e7198-b937-43d2-b079-f71aefee5330/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "cute chibi anime pixel art character, 2 heads tall",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. magic school student boy Tobi: messy blond hair, oversized blue school robe, small satchel bag, freckles"
+ }
+}
