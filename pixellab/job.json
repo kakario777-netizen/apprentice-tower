@@ -17,7 +17,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skel_walk",
@@ -36,7 +37,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skel_attack",
@@ -56,7 +58,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skel_hit",
@@ -76,7 +79,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skel_die",
@@ -96,7 +100,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_zombie_idle",
@@ -115,7 +120,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_zombie_walk",
@@ -134,7 +140,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_zombie_attack",
@@ -154,7 +161,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_zombie_hit",
@@ -174,7 +182,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_zombie_die",
@@ -194,7 +203,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_archer_idle",
@@ -213,7 +223,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_archer_walk",
@@ -232,7 +243,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_archer_attack",
@@ -252,7 +264,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_archer_hit",
@@ -272,7 +285,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_archer_die",
@@ -292,7 +306,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_goblin_idle",
@@ -311,7 +326,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_goblin_walk",
@@ -330,7 +346,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_goblin_attack",
@@ -350,7 +367,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_goblin_hit",
@@ -370,7 +388,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_goblin_die",
@@ -390,7 +409,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_fireant_idle",
@@ -409,7 +429,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_fireant_walk",
@@ -428,7 +449,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_fireant_attack",
@@ -448,7 +470,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_fireant_hit",
@@ -468,7 +491,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_fireant_die",
@@ -488,7 +512,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_skelmage_idle",
@@ -507,7 +532,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skelmage_walk",
@@ -526,7 +552,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skelmage_attack",
@@ -546,7 +573,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skelmage_hit",
@@ -566,7 +594,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_skelmage_die",
@@ -586,7 +615,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_antlion_idle",
@@ -605,7 +635,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_antlion_walk",
@@ -624,7 +655,8 @@
      "south-west"
     ],
     "template_action": "walking"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_antlion_attack",
@@ -644,7 +676,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_antlion_hit",
@@ -664,7 +697,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_antlion_die",
@@ -684,7 +718,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   },
   {
    "name": "mon_wyvern_idle",
@@ -703,7 +738,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_wyvern_walk",
@@ -723,7 +759,8 @@
     ],
     "action_description": "flying in place, flapping wings",
     "animation_name": "walk"
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_wyvern_attack",
@@ -743,7 +780,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_wyvern_hit",
@@ -763,7 +801,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": false
   },
   {
    "name": "mon_wyvern_die",
@@ -783,7 +822,8 @@
      "west",
      "south-west"
     ]
-   }
+   },
+   "save": true
   }
  ],
  "made": [

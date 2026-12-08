@@ -14,7 +14,10 @@ def req(method, path, body=None, auth=True):
             d = f.read()
             return json.loads(d) if f.headers.get_content_type() == "application/json" else d
     except urllib.error.HTTPError as e:
-        print("HTTP", e.code, method, path, e.read()[:800].decode(errors="replace")); return None
+        msg = e.read()[:800].decode(errors="replace")
+        print("HTTP", e.code, method, path, msg)
+        if e.code == 429: return {"_429": msg}
+        return None
 
 def wait(job):
     for _ in range(400):
@@ -39,6 +42,27 @@ def save(obj, out, pre=""):
             open(f"{out}/{pre}.png", "wb").write(d); return 1
     return n
 
+import re
+def animate_chunked(b):
+    # 동시 작업 칸이 모자라면 방향을 나눠서 같은 동작 묶음에 추가
+    left = list(b["directions"]); gid = None; last = None
+    while left:
+        n = len(left)
+        for _ in range(60):
+            body = dict(b, directions=left[:n])
+            if gid: body["animation_group_id"] = gid
+            r = req("POST", "/animate-character", body)
+            if r and "_429" in r:
+                m = re.search(r"Available: (\d+)", r["_429"]); a = int(m.group(1)) if m else 0
+                if a > 0 and a < n: n = a; continue
+                time.sleep(20); continue
+            break
+        if not r or "_429" in r: print("포기", left); break
+        gid = r.get("animation_group_id") or gid; last = r
+        for jb in r.get("background_job_ids", []): wait(jb)
+        left = left[n:]
+    return {"character_id": b["character_id"], **({} if last is None else {k: v for k, v in last.items() if k != "background_job_ids"})}
+
 job = json.load(open(sys.argv[1])); root = sys.argv[2]; ids = {}
 print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
@@ -46,16 +70,19 @@ for t in job["tasks"]:
     print("==", t["name"], t.get("path", "fetch"))
     b = t.get("body", {})
     if str(b.get("character_id", "")).startswith("@"): b["character_id"] = ids.get(b["character_id"][1:], "")
-    r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
+    if t.get("path") == "/animate-character" and len(b.get("directions", [])) > 1:
+        r = animate_chunked(b); jobs_done = True
+    else:
+        r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"]); jobs_done = False
     if not r: continue
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
-    jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
+    jobs = [] if jobs_done else r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job")
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
-    if cid:
+    if cid and (t.get("save", True)):
         c = req("GET", f"/characters/{cid}")
         if c:
             json.dump({k: v for k, v in c.items()}, open(f"{out}/info.json", "w"), ensure_ascii=False, indent=1)
