@@ -1,15 +1,139 @@
 {
  "tasks": [
   {
-   "name": "schema_fx",
-   "schema": [
-    "/vfx",
-    "/vfx/effects",
-    "/animate-with-text-v3",
-    "/create-image-pixflux",
-    "/create-1-direction-object",
-    "/objects/{object_id}/animations"
-   ]
+   "name": "vfx_arcane_bolt",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). A magic missile projectile flying to the RIGHT: bright violet-pink arcane orb with a short sparkling trail, seamless loop, 6 frames.",
+    "artist": "lite",
+    "name": "fx_arcane_bolt"
+   }
+  },
+  {
+   "name": "vfx_arcane_hit",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Arcane impact burst: violet-pink magic sparks and a ring that pops outward and fades, 6 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_arcane_hit"
+   }
+  },
+  {
+   "name": "vfx_fireball",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). A fireball projectile flying to the RIGHT: orange-yellow flaming ball with a flickering fire tail behind it, seamless loop, 6 frames.",
+    "artist": "lite",
+    "name": "fx_fireball"
+   }
+  },
+  {
+   "name": "vfx_fire_explosion",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Fire explosion: orange fireball blast with smoke puffs that expands and fades, 8 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_fire_explosion"
+   }
+  },
+  {
+   "name": "vfx_fusion_frosthoming",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An ice shard projectile flying to the RIGHT: pale cyan crystal spike with a frosty mist trail and tiny snowflakes, seamless loop, 6 frames.",
+    "artist": "lite",
+    "name": "fx_fusion_frosthoming"
+   }
+  },
+  {
+   "name": "vfx_frost_hit",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Frost impact: cyan ice crystals burst outward with snowflake sparkles, then fade, 6 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_frost_hit"
+   }
+  },
+  {
+   "name": "vfx_flash_freeze",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Flash freeze nova: a ring of jagged ice crystals bursts out of the ground in a circle and shatters, cyan and white, 8 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_flash_freeze"
+   }
+  },
+  {
+   "name": "vfx_lightning_hit",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Lightning strike: a bright yellow-white lightning bolt strikes down from above with electric sparks on impact, 6 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_lightning_hit"
+   }
+  },
+  {
+   "name": "vfx_hit_flash",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Generic melee hit spark: small white-yellow star-shaped impact flash with a few sparks, 4 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_hit_flash"
+   }
+  },
+  {
+   "name": "vfx_crit",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Critical hit: big red-orange slash cross with sparks and a bright flash, 6 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_crit"
+   }
+  },
+  {
+   "name": "vfx_levelup",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Level up: golden light pillar rising from the ground with sparkling stars and a glowing ring, 8 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_levelup"
+   }
+  },
+  {
+   "name": "vfx_heal",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Healing: soft green glowing particles and little plus signs rising upward, 8 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_heal"
+   }
+  },
+  {
+   "name": "vfx_e_fireball",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An enemy fire breath fireball flying to the RIGHT: red-orange blazing ball with a fire tail, seamless loop, 6 frames.",
+    "artist": "lite",
+    "name": "fx_e_fireball"
+   }
+  },
+  {
+   "name": "vfx_e_iceorb",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An enemy magic orb projectile flying to the RIGHT: glowing blue-white sphere with swirling light, seamless loop, 6 frames.",
+    "artist": "lite",
+    "name": "fx_e_iceorb"
+   }
+  },
+  {
+   "name": "vfx_death_smoke",
+   "path": "/vfx",
+   "body": {
+    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Monster death poof: grey-purple smoke cloud puffs out and dissolves, 6 frames, not looping.",
+    "artist": "lite",
+    "name": "fx_death_smoke"
+   }
   }
  ],
  "made": [

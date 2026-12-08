@@ -87,11 +87,13 @@ for t in job["tasks"]:
     else:
         r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"]); jobs_done = False
     if not r: continue
+    if not t.get("fetch"): json.dump(r, open(f"{out}/resp.json", "w"), ensure_ascii=False, indent=1)
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
     jobs = [] if jobs_done else r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
-        if j: save(j.get("last_response"), out, "job")
+        if j: save(j.get("last_response"), out, "job"); json.dump(j, open(f"{out}/job.json", "w"), ensure_ascii=False, indent=1)
+    if not jobs and not r.get("character_id"): print("저장", save(r, out, "r"))
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
     if cid and (t.get("save", True)):
