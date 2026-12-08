@@ -1,108 +1,830 @@
 {
  "tasks": [
   {
-   "name": "b_minotaur",
-   "path": "/create-character-v3",
+   "name": "mon_minotaur_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. graveyard keeper minotaur: brown bull head with curved horns, iron nose ring, dark leather armor with skull belt, holding a huge stone axe, glowing yellow eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "view": "low top-down"
-   }
+    "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
   },
   {
-   "name": "b_antqueen",
-   "path": "/create-character-v3",
+   "name": "mon_minotaur_walk",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. queen antlion: giant pinkish-brown insect with a round armored abdomen, big sharp pincer jaws, six legs, small golden crown on its head, glowing red eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "view": "low top-down"
-   }
+    "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
   },
   {
-   "name": "b_velor",
-   "path": "/create-character-v3",
+   "name": "mon_minotaur_attack",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. dark wizard Velor: tall pointed dark purple hood covering a shadowy face with glowing violet eyes, long tattered black and purple robe, holding a staff topped with a glowing purple crystal",
-    "n_directions": 8,
-    "image_size": {
-     "width": 80,
-     "height": 80
-    },
-    "view": "low top-down"
-   }
+    "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "raises the huge stone axe overhead and slams it down hard onto the ground. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
   },
   {
-   "name": "b_final",
-   "path": "/create-character-v3",
+   "name": "mon_minotaur_hit",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. final boss arch-sorcerer: shadowy hooded face with glowing violet eyes, crown of purple flames, black and gold ornate robe, floating slightly, purple magic crystals orbiting around",
-    "n_directions": 8,
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "view": "low top-down"
-   }
+    "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
   },
   {
-   "name": "m_lich",
-   "path": "/create-character-v3",
+   "name": "mon_minotaur_die",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. lich apprentice: a single grinning skull head in a purple hooded robe, glowing green eyes, holding a floating green spellbook",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
+    "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
   },
   {
-   "name": "m_rabbit",
-   "path": "/create-character-v3",
+   "name": "mon_antqueen_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. fluffy cream-colored rabbit warrior standing on two legs, long ears, red scarf, tiny wooden dagger, angry cute eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
+    "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
   },
   {
-   "name": "m_rabbitking",
-   "path": "/create-character-v3",
+   "name": "mon_antqueen_walk",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. rabbit king: big fluffy white rabbit standing on two legs, golden crown between long ears, red royal cape with white fur trim, golden scepter",
-    "n_directions": 8,
-    "image_size": {
-     "width": 80,
-     "height": 80
-    },
-    "view": "low top-down"
-   }
+    "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
   },
   {
-   "name": "m_guardian",
-   "path": "/create-character-v3",
+   "name": "mon_antqueen_attack",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. tower guardian: hooded dark green robe, shadowy face with glowing green eyes, holding a staff topped with a purple crystal, floating stone runes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "view": "low top-down"
-   }
+    "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "lunges forward and snaps its big pincer jaws. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_antqueen_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_antqueen_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_velor_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_velor_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_velor_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "raises the crystal staff and casts a purple magic blast forward. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_velor_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_velor_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_final_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_final_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "floating in place, robe swaying",
+    "animation_name": "walk"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_final_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "spreads both arms and unleashes a burst of purple dark magic, crown flames flaring. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_final_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_final_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_lich_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_lich_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_lich_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "holds up the green spellbook and fires a glowing green skull forward. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_lich_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_lich_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_rabbit_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbit_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbit_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "hops forward and stabs with the tiny wooden dagger. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbit_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbit_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_rabbitking_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbitking_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbitking_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "swings the golden scepter forward in a royal strike. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbitking_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_rabbitking_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "mon_guardian_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_guardian_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "floating in place, robe swaying",
+    "animation_name": "walk"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_guardian_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "raises the crystal staff and casts a purple magic orb forward. keep the character's colors unchanged",
+    "animation_name": "attack"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_guardian_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_guardian_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die"
+   },
+   "save": true
   }
  ],
  "made": [
@@ -1517,6 +2239,18 @@
     ]
    }
   },
-  "monsters anim done"
+  "monsters anim done",
+  {
+   "bosses8": {
+    "b_minotaur": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+    "b_antqueen": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+    "b_velor": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+    "b_final": "275187f9-f287-47c4-857c-3ad187359196",
+    "m_lich": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
+    "m_rabbit": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
+    "m_rabbitking": "2706612c-e908-42a6-816a-08786fd5be3d",
+    "m_guardian": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd"
+   }
+  }
  ]
 }
