@@ -41,6 +41,7 @@ var samples_dir := ""
 var rpgshot := false
 var fieldshot := false
 var decorshot := false
+var graveshot := false
 var simtest := false
 var sim_areas := 39
 var sim_start := 1
@@ -91,6 +92,7 @@ func _ready() -> void:
 		elif a == "--rpgshot": rpgshot = true
 		elif a == "--fieldshot": fieldshot = true
 		elif a == "--decorshot": decorshot = true
+		elif a == "--graveshot": graveshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
@@ -123,6 +125,7 @@ func _ready() -> void:
 	if rpgshot: _run_rpgshot(); return
 	if fieldshot: _run_fieldshot(); return
 	if decorshot: _run_decorshot(); return
+	if graveshot: _run_graveshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
@@ -651,6 +654,24 @@ func _run_uishot() -> void:
 	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); await _frames(40); await _snap("u12_hud")
 	ui.open_map(); await _frames(4); await _snap("u13_map")
 	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end")
+	get_tree().quit()
+
+# 묘지(본야드) 모드 여기저기(개발용): --samples=DIR --graveshot
+func _run_graveshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10)
+	for mp in [0, 1, 2]:
+		grave_start({map = mp, diff = 1, char = "lucre", perks = []}); game.G.sb = {god = true, mana = true, nocd = true, still = false}
+		await _frames(60)
+		var P = game.P; var mg = game.mg; var n := 0
+		for fy in [.25, .5, .75]:
+			for fx in [.25, .5, .75]:
+				var x: float = mg.MW * 32 * fx; var y: float = mg.MH * 32 * fy
+				if mg.hits(x, y, 12): continue
+				P.x = x; P.y = y; game.G.pendingLv = 0; ui.hide_all(); game.set_state("play")
+				await _frames(30); await _snap("gr%d_%02d" % [mp, n]); n += 1
+		for i in 600: await get_tree().process_frame
+		game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(5); await _snap("gr%d_fight" % mp)
 	get_tree().quit()
 
 func _run_gravetest() -> void:
