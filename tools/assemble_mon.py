@@ -5,7 +5,7 @@ MIR = {'east':'west','west':'east','south-east':'south-west','south-west':'south
 def name(a):
     t = a.get('animation_type') or ''; n = a.get('display_name')
     if n == 'attack': return 'cast'
-    if n in ('walk','hit','die'): return n
+    if n in ('walk','hit','die','tied','cheer'): return n
     if 'idle' in t: return 'idle'
     if 'walk' in t: return 'walk'
 for k in sys.argv[1:]:

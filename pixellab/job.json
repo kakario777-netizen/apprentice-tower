@@ -1,24 +1,10 @@
 {
  "tasks": [
   {
-   "name": "c_npc_lumen",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Lumen: a wise grey cat standing on two legs, round golden glasses, small dark blue wizard hat, long navy professor robe with golden trim, holding a thick old book",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
    "name": "c_npc_mira",
    "path": "/create-character-v3",
    "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. merchant Mira: friendly chubby woman with curly red hair, orange bandana, green apron dress, rosy cheeks, cheerful smile",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. merchant Mira: friendly chubby woman with curly red hair, orange bandana, green apron dress, rosy cheeks, cheerful smile, empty hands",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -32,63 +18,7 @@
    "name": "c_npc_kael",
    "path": "/create-character-v3",
    "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_student_boy",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. magic school student boy Tobi: messy blond hair, oversized blue school robe, small satchel bag, freckles",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_student_girl",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. magic school student girl Lina: black twin-tail hair, purple school robe with ribbon, round glasses, holding a small notebook",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_librarian",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. old librarian grandma Orna: grey hair bun, small round spectacles, long brown shawl, holding a stack of books",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_gardener",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. gardener Bram: stout bearded man with a straw hat, green overalls, holding a watering can",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer in his right hand",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -102,33 +32,13 @@
    "name": "c_npc_freshman",
    "path": "/create-character-v3",
    "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. freshman student: short brown hair, simple grey school robe, nervous cute face",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. freshman student: short brown hair, simple grey school robe, nervous cute face, empty hands",
     "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
     },
     "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "mon_npc_lumen_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_lumen",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
    },
    "save": true
   },
@@ -169,166 +79,6 @@
      "south-west"
     ],
     "template_action": "idle breathing"
-   },
-   "save": true
-  },
-  {
-   "name": "npc_student_boy_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_student_boy",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": false
-  },
-  {
-   "name": "mon_npc_student_boy_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_student_boy",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   },
-   "save": true
-  },
-  {
-   "name": "npc_student_girl_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_student_girl",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": false
-  },
-  {
-   "name": "mon_npc_student_girl_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_student_girl",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   },
-   "save": true
-  },
-  {
-   "name": "npc_librarian_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_librarian",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": false
-  },
-  {
-   "name": "mon_npc_librarian_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_librarian",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   },
-   "save": true
-  },
-  {
-   "name": "npc_gardener_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_gardener",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": false
-  },
-  {
-   "name": "mon_npc_gardener_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_gardener",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
    },
    "save": true
   },
@@ -381,7 +131,7 @@
     "directions": [
      "south"
     ],
-    "action_description": "sitting on the ground tied up with rope around the body, struggling and looking scared",
+    "action_description": "kneeling on the ground with thick brown rope wrapped around the body and arms, wriggling and crying for help",
     "animation_name": "tied"
    },
    "save": false
@@ -395,7 +145,7 @@
     "directions": [
      "south"
     ],
-    "action_description": "jumping happily with both arms raised, cheering with relief",
+    "action_description": "jumping happily with both arms raised high, cheering with relief",
     "animation_name": "cheer"
    },
    "save": true
