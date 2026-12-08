@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "d1e23886-810f-431b-8ad9-3545e01f5d34",
+ "status": "completed",
+ "created_at": "2026-12-08T18:02:46.688743+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_e_skull",
+  "files": {
+   "fx-e-skull.gif": "https://api.pixellab.ai/mcp/pixel-tools/8568116b-a2ff-4e46-9b79-eb5127ebd284/fx-e-skull.gif",
+   "fx-e-skull.png": "https://api.pixellab.ai/mcp/pixel-tools/8568116b-a2ff-4e46-9b79-eb5127ebd284/fx-e-skull.png",
+   "fx-e-skull.json": "https://api.pixellab.ai/mcp/pixel-tools/8568116b-a2ff-4e46-9b79-eb5127ebd284/fx-e-skull.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A small white grinning skull with glowing purple eyes, wrapped in purple ghost flame, with a flickering flame tail and wisps trailing to the left so it reads as flying right. It loops seamlessly over 6 frames on a 64x64 canvas. Try the Flame size and Trail density sliders if you want more or less fire.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=87d8c587-a481-4fac-b378-be45b84bc4d9",
+  "effect_id": "87d8c587-a481-4fac-b378-be45b84bc4d9",
+  "gif_exact": true,
+  "result_id": "8568116b-a2ff-4e46-9b79-eb5127ebd284",
+  "conversation": "XLcU7VZbbxz_JW-V3m_vCA.2509ad058e0a8fe80248ec4e548a2ee7d09b5e667ff3ccb728508c463dc5eb2e",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "f2784f2b-39c4-4fbb-b2aa-a4005682063f",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "38153e85-89c1-465d-b9b4-95f7c4cfbea1",
+ "status": "completed",
+ "created_at": "2026-12-08T18:05:25.157326+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_z_warn",
+  "files": {
+   "fx-z-warn.gif": "https://api.pixellab.ai/mcp/pixel-tools/965bea02-8176-4bfb-8b5b-f7f8127d5579/fx-z-warn.gif",
+   "fx-z-warn.png": "https://api.pixellab.ai/mcp/pixel-tools/965bea02-8176-4bfb-8b5b-f7f8127d5579/fx-z-warn.png",
+   "fx-z-warn.json": "https://api.pixellab.ai/mcp/pixel-tools/965bea02-8176-4bfb-8b5b-f7f8127d5579/fx-z-warn.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A seamless 6-frame loop on a 64x64 canvas: a red glowing danger circle on the ground, a bright rim, a soft red pool inside, and an inner ring that swells and shrinks each loop. It is flattened for a low top-down view. To tune it, change the inner ring's size wave (the pulse) or the pool's intensity to make the glow stronger or softer.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=2835d451-1da4-4a70-b30b-8d229dd9faa0",
+  "effect_id": "2835d451-1da4-4a70-b30b-8d229dd9faa0",
+  "gif_exact": true,
+  "result_id": "965bea02-8176-4bfb-8b5b-f7f8127d5579",
+  "conversation": "8RTWZJ80L7Vm4V6biwhreg.0ef1f780a539f24dfc2fb87e482519b6d578be0b484c41fa0bd924ed54ef0d40",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "df6e88de-ff36-4611-8bde-b8c62b5f32cc",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

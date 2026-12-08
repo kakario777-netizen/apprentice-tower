@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "eaf07aaa-f2b4-494f-ae1f-ac6b9faa4514",
+ "status": "completed",
+ "created_at": "2026-12-08T18:01:44.382339+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_fusion_ballbolt",
+  "files": {
+   "fx-fusion-ballbolt.gif": "https://api.pixellab.ai/mcp/pixel-tools/70c93866-eb6a-4980-bb20-66240f652571/fx-fusion-ballbolt.gif",
+   "fx-fusion-ballbolt.png": "https://api.pixellab.ai/mcp/pixel-tools/70c93866-eb6a-4980-bb20-66240f652571/fx-fusion-ballbolt.png",
+   "fx-fusion-ballbolt.json": "https://api.pixellab.ai/mcp/pixel-tools/70c93866-eb6a-4980-bb20-66240f652571/fx-fusion-ballbolt.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 ball lightning loop, 6 frames at 12 fps: a purple-to-cyan electric core with spinning crackle rays, two jagged lightning arcs that re-strike each frame, and orbiting sparks. It is centred, so in your game move it along the path to fly it right. Try the Crackle slider for how much spiking shows, Size for the ball, and Sparks for the orbiting count.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=ac1ed2b2-3050-436d-9547-1d005910f591",
+  "effect_id": "ac1ed2b2-3050-436d-9547-1d005910f591",
+  "gif_exact": true,
+  "result_id": "70c93866-eb6a-4980-bb20-66240f652571",
+  "conversation": "JatblMLyLO1kaqTx6dLH7A.86a428c748dfff4399cbbffb40511df717ff5c97000c30f1b3058e7137a5a436",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "232a6f6b-cbb3-45dd-bb0b-ad359c6d245a",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

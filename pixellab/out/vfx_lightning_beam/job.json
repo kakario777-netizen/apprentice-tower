@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "09e62451-9374-4de7-9d90-981aac299dbc",
+ "status": "completed",
+ "created_at": "2026-12-08T18:03:36.699527+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_lightning_beam",
+  "files": {
+   "fx-lightning-beam.gif": "https://api.pixellab.ai/mcp/pixel-tools/6f2f16a9-d957-4f03-ac85-c9336b4dcf2f/fx-lightning-beam.gif",
+   "fx-lightning-beam.png": "https://api.pixellab.ai/mcp/pixel-tools/6f2f16a9-d957-4f03-ac85-c9336b4dcf2f/fx-lightning-beam.png",
+   "fx-lightning-beam.json": "https://api.pixellab.ai/mcp/pixel-tools/6f2f16a9-d957-4f03-ac85-c9336b4dcf2f/fx-lightning-beam.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 4,
+  "message": "A 64x64, 4-frame looping horizontal lightning arc that runs edge to edge, with a white-cyan core, small branches, and a faint cyan glow. The jagged shape re-rolls on each frame, so it crackles. The bolt touching both canvas edges is intentional, since you asked for the full width; if your game needs a margin, the canvas can be widened.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=74b6c68d-8a21-4f3e-98e4-da5b2ae51824",
+  "effect_id": "74b6c68d-8a21-4f3e-98e4-da5b2ae51824",
+  "gif_exact": true,
+  "result_id": "6f2f16a9-d957-4f03-ac85-c9336b4dcf2f",
+  "conversation": "RKVN1pIsXQVj3M1Sm2FcNA.2d55caa838279f2c5f28485fd53af1077e6df84113a19bb598e7f2bce3021b9b",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "0e0d1056-f931-480a-90c6-f8f49c8db565",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

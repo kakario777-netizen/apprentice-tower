@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "049482c2-ec72-43ca-802a-f8a87071e168",
+ "status": "completed",
+ "created_at": "2026-12-08T18:07:24.863598+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_teleport",
+  "files": {
+   "fx-teleport.gif": "https://api.pixellab.ai/mcp/pixel-tools/7c2a8b63-3f0d-48e9-905a-e0c7da811fb8/fx-teleport.gif",
+   "fx-teleport.png": "https://api.pixellab.ai/mcp/pixel-tools/7c2a8b63-3f0d-48e9-905a-e0c7da811fb8/fx-teleport.png",
+   "fx-teleport.json": "https://api.pixellab.ai/mcp/pixel-tools/7c2a8b63-3f0d-48e9-905a-e0c7da811fb8/fx-teleport.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 36,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "A violet swirl on the ground spins in, shrinks to a bright point, then bursts into a ring with white sparkles, 8 frames, one-shot, about 0.67 s on a 64x64 canvas. The swirl's size and the sparkle count and speed are the knobs to try.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=0666c24a-6710-4ff1-8793-d1cc8a4218ff",
+  "effect_id": "0666c24a-6710-4ff1-8793-d1cc8a4218ff",
+  "gif_exact": true,
+  "result_id": "7c2a8b63-3f0d-48e9-905a-e0c7da811fb8",
+  "conversation": "hRL9KCnUgjvBYJSqe1eMLg.f4157d4cfacdc43b910a885e8b6b54205888d830bd95d1cab384536504aeaafc",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "3d2cf475-71e4-4164-8d3b-75d5ea218cc5",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

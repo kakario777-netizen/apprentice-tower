@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "d56f4076-7e81-4aff-937a-bd2bc4740c81",
+ "status": "completed",
+ "created_at": "2026-12-08T18:03:17.287269+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_e_spit",
+  "files": {
+   "fx-e-spit.gif": "https://api.pixellab.ai/mcp/pixel-tools/b088d6f7-1cae-4afb-9c89-79235f49e545/fx-e-spit.gif",
+   "fx-e-spit.png": "https://api.pixellab.ai/mcp/pixel-tools/b088d6f7-1cae-4afb-9c89-79235f49e545/fx-e-spit.png",
+   "fx-e-spit.json": "https://api.pixellab.ai/mcp/pixel-tools/b088d6f7-1cae-4afb-9c89-79235f49e545/fx-e-spit.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 4,
+  "message": "An acid spit glob in yellow-green (dark olive edge, bright lime core) with a splatter trail of droplets streaming back to the left, so it reads as flying right. It is a 4-frame seamless loop on a 64x64 transparent canvas, with the glob wobbling slightly in size. Try the glob's size and the trail's count and speed to adjust it.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=778c0187-59ad-434d-8bc4-d72cb77d5ffb",
+  "effect_id": "778c0187-59ad-434d-8bc4-d72cb77d5ffb",
+  "gif_exact": true,
+  "result_id": "b088d6f7-1cae-4afb-9c89-79235f49e545",
+  "conversation": "m053yFaX4tAdPgZ6XqEU9Q.a1e15861a0cbdef600e0e1390d2f63cb8f4509e69421e9c28400fc60c156cf23",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "f9285ab4-1964-43d4-95fe-ddb3af5bd997",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

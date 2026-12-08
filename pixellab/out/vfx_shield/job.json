@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "3ef8f1ca-7468-4ce5-9294-6d4c9baaa074",
+ "status": "completed",
+ "created_at": "2026-12-08T18:06:09.419617+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_shield",
+  "files": {
+   "fx-shield.gif": "https://api.pixellab.ai/mcp/pixel-tools/eba1afeb-b4c8-4fd6-9720-3d52de5e1c1b/fx-shield.gif",
+   "fx-shield.png": "https://api.pixellab.ai/mcp/pixel-tools/eba1afeb-b4c8-4fd6-9720-3d52de5e1c1b/fx-shield.png",
+   "fx-shield.json": "https://api.pixellab.ai/mcp/pixel-tools/eba1afeb-b4c8-4fd6-9720-3d52de5e1c1b/fx-shield.json"
+  },
+  "parts": [
+   "hex_bubble"
+  ],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "Here's a 64x64 magic shield bubble: a see-through violet hexagon-cell sphere with a bright rim, shimmering over an 8-frame seamless loop at 12 fps. It sits centred so it can go over a chibi sprite; the sphere nearly fills the canvas, so shrink it with the size slider if your sprite needs more margin. Try the see-through slider for more or less transparency, the colour control for a bluer or more violet tint, and the speed control for a faster shimmer.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=7ee70a25-8418-460b-b79b-f9d18584dc7e",
+  "effect_id": "7ee70a25-8418-460b-b79b-f9d18584dc7e",
+  "gif_exact": true,
+  "result_id": "eba1afeb-b4c8-4fd6-9720-3d52de5e1c1b",
+  "conversation": "1JZqlDYSC1BAvUfXhTlhgA.10f6545c8d5d13d71af5129cfdb50d621f7c2998717523116281bd462a289d72",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "566fc569-3c43-4df1-979c-45635dfe5dea",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

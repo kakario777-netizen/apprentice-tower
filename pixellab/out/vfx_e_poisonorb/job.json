@@ -1,0 +1,51 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.1626244166666668
+ },
+ "id": "ae80c005-6e58-49f8-86f9-fa88a21a2e89",
+ "status": "completed",
+ "created_at": "2026-12-08T18:02:10.597537+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_e_poisonorb",
+  "files": {
+   "fx-e-poisonorb.gif": "https://api.pixellab.ai/mcp/pixel-tools/649087ed-5ade-4bfb-917c-21bc6cc30c23/fx-e-poisonorb.gif",
+   "fx-e-poisonorb.png": "https://api.pixellab.ai/mcp/pixel-tools/649087ed-5ade-4bfb-917c-21bc6cc30c23/fx-e-poisonorb.png",
+   "fx-e-poisonorb.json": "https://api.pixellab.ai/mcp/pixel-tools/649087ed-5ade-4bfb-917c-21bc6cc30c23/fx-e-poisonorb.json"
+  },
+  "parts": [
+   "magic_orb",
+   "rest"
+  ],
+  "anchor": {
+   "x": 42,
+   "y": 23,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 37,
+   "w": 60
+  },
+  "frames": 6,
+  "message": "A toxic green poison orb with a bright core and bubbling halo, flying right, with a streaming trail and small drips falling off its tail. It's a 6-frame seamless loop at 10 fps. The canvas is trimmed to the effect (about 60x37) so nothing is cut off; the orb size and drip count are the main sliders to tweak.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=d1b6f3ed-36d6-40d5-b8fc-72dc60c6c369",
+  "effect_id": "d1b6f3ed-36d6-40d5-b8fc-72dc60c6c369",
+  "gif_exact": true,
+  "result_id": "649087ed-5ade-4bfb-917c-21bc6cc30c23",
+  "conversation": "8_QALKT0ye45aIOUTEZTFA.d39d0cb98192bb7e1e8c2c9943c793baaf53b36c188e38aea4c915e7edca8d9b",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.1626244166666668
+  },
+  "generation_id": "e3bcc88a-d47b-4dd0-a06f-8057c5d8e978",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

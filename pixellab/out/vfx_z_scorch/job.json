@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "a76419db-66e7-461d-99a3-0084706d9713",
+ "status": "completed",
+ "created_at": "2026-12-08T18:05:05.570354+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": false,
+  "name": "fx_z_scorch",
+  "files": {
+   "fx-z-scorch.gif": "https://api.pixellab.ai/mcp/pixel-tools/60fc3893-e8b9-4311-8920-b8bf8ffc23f2/fx-z-scorch.gif",
+   "fx-z-scorch.png": "https://api.pixellab.ai/mcp/pixel-tools/60fc3893-e8b9-4311-8920-b8bf8ffc23f2/fx-z-scorch.png",
+   "fx-z-scorch.json": "https://api.pixellab.ai/mcp/pixel-tools/60fc3893-e8b9-4311-8920-b8bf8ffc23f2/fx-z-scorch.json"
+  },
+  "parts": [
+   "scorch_mark"
+  ],
+  "anchor": {
+   "x": 23,
+   "y": 11,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 one-shot over six frames: a black charred patch on the ground with glowing orange cracks that flare and then fade out, leaving the dark scorch behind. The fade is set on the smouldering layer and the cinders; try the Heat or Colour sliders to make the cracks brighter or cooler.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=fa6ef704-8f01-4c74-bb54-800c2fdcd462",
+  "effect_id": "fa6ef704-8f01-4c74-bb54-800c2fdcd462",
+  "gif_exact": true,
+  "result_id": "60fc3893-e8b9-4311-8920-b8bf8ffc23f2",
+  "conversation": "ITar_t-BqCeolUWCBmoaEw.89bdb3d3ae60d52a14f6617f12b66260db78a542e76e09ec1cddb0bae49c3546",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "e8a6f834-7db5-4883-b622-64efb3d1b2ad",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

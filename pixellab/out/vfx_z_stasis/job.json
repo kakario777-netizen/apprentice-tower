@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "85ee7b8d-a77f-41fe-8807-386ce7503fdc",
+ "status": "completed",
+ "created_at": "2026-12-08T18:04:46.232159+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_z_stasis",
+  "files": {
+   "fx-z-stasis.gif": "https://api.pixellab.ai/mcp/pixel-tools/6779bbe0-1ad6-4c8a-9a86-a47255f90903/fx-z-stasis.gif",
+   "fx-z-stasis.png": "https://api.pixellab.ai/mcp/pixel-tools/6779bbe0-1ad6-4c8a-9a86-a47255f90903/fx-z-stasis.png",
+   "fx-z-stasis.json": "https://api.pixellab.ai/mcp/pixel-tools/6779bbe0-1ad6-4c8a-9a86-a47255f90903/fx-z-stasis.json"
+  },
+  "parts": [
+   "rune_circle"
+  ],
+  "anchor": {
+   "x": 33,
+   "y": 15,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 8,
+  "message": "Here's a pale blue time-stop rune circle on a 64x64 canvas: concentric rings, a hexagram, a rune band and drifting motes, drawn as a flattened ground circle for a low top-down view. It loops seamlessly over 8 frames at 10 fps, so the runes turn slowly. Sliders to try: Spin for rotation speed, Motes for the sparkle count, Rune count, Halo for the glow, and Colour for the palette. At this small size the individual runes are only faintly legible; a bit more size or fewer rings would make the clock-like detail read more clearly.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=87264f7b-4376-43ea-a974-58c21cfda364",
+  "effect_id": "87264f7b-4376-43ea-a974-58c21cfda364",
+  "gif_exact": true,
+  "result_id": "6779bbe0-1ad6-4c8a-9a86-a47255f90903",
+  "conversation": "SCGC_vIhXwh0yHB1aq5abw.6857062a0e80b5d4e97d40938b534a6e74eb489f9a615ae24789a87f434d4e28",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "618a7240-451c-4f6d-a159-b9cd34d2fdb4",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

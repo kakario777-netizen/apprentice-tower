@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "cbcf4bc0-5f28-4736-9514-36f7b6b38c91",
+ "status": "completed",
+ "created_at": "2026-12-08T18:06:35.142090+00:00",
+ "last_response": {
+  "fps": 10,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_cast_glow",
+  "files": {
+   "fx-cast-glow.gif": "https://api.pixellab.ai/mcp/pixel-tools/dfb6d451-3b8d-4d3a-aab8-251af12dfefc/fx-cast-glow.gif",
+   "fx-cast-glow.png": "https://api.pixellab.ai/mcp/pixel-tools/dfb6d451-3b8d-4d3a-aab8-251af12dfefc/fx-cast-glow.png",
+   "fx-cast-glow.json": "https://api.pixellab.ai/mcp/pixel-tools/dfb6d451-3b8d-4d3a-aab8-251af12dfefc/fx-cast-glow.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64, 6-frame seamless loop at 10 fps: a small violet four-point sparkle with a soft glow that breathes in and out, four tiny dots orbiting flat around it (in front and behind), and a few twinkling specks around the edges. It's drawn on a transparent background with a low top-down tilt. Try the glow and ray length sliders for size, or ask for more orbiting particles or a brighter core.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=2bffbcf7-57c4-48b3-b8a1-18cb3a99acf8",
+  "effect_id": "2bffbcf7-57c4-48b3-b8a1-18cb3a99acf8",
+  "gif_exact": true,
+  "result_id": "dfb6d451-3b8d-4d3a-aab8-251af12dfefc",
+  "conversation": "wt85lkqfDIU7TplPAbc4XA.90435bd6d670f7ff4195dfe1055e33b3d960cd0ae5d561d97eb2d6a5d5be2070",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "351a67b5-afbc-4760-afdb-242f39ab29bb",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

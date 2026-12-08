@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "0116f8f6-6037-45c4-89d3-89517c1249fa",
+ "status": "completed",
+ "created_at": "2026-12-08T18:05:44.578416+00:00",
+ "last_response": {
+  "fps": 8,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_z_pool",
+  "files": {
+   "fx-z-pool.gif": "https://api.pixellab.ai/mcp/pixel-tools/ff7cd30f-8d9b-488c-8767-fcdfec3c77db/fx-z-pool.gif",
+   "fx-z-pool.png": "https://api.pixellab.ai/mcp/pixel-tools/ff7cd30f-8d9b-488c-8767-fcdfec3c77db/fx-z-pool.png",
+   "fx-z-pool.json": "https://api.pixellab.ai/mcp/pixel-tools/ff7cd30f-8d9b-488c-8767-fcdfec3c77db/fx-z-pool.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "A 64x64 top-down poison pool: a dark green oval with a lighter centre, a few bubbles rising off the surface and popping into small specks, and faint glints, looping seamlessly over 6 frames at 8 fps. Try the bubble count and pool colour sliders to adjust how busy and how bright it is.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=62ec746b-7acf-4d9d-9ddb-930e145393ea",
+  "effect_id": "62ec746b-7acf-4d9d-9ddb-930e145393ea",
+  "gif_exact": true,
+  "result_id": "ff7cd30f-8d9b-488c-8767-fcdfec3c77db",
+  "conversation": "bccvjZUQ3AF_o5wZHeDr7A.09f850296d460c8437637f764ccc4172d5709a0ca0dcba9a6a39583226d318b1",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "ff0c4c21-3385-4cab-829f-96fa0de9a11a",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

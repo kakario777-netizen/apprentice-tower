@@ -1,0 +1,48 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.0
+ },
+ "id": "a9b3f296-e11b-476e-bd44-0706c79018e8",
+ "status": "completed",
+ "created_at": "2026-12-08T18:03:56.127990+00:00",
+ "last_response": {
+  "fps": 8,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_z_ember",
+  "files": {
+   "fx-z-ember.gif": "https://api.pixellab.ai/mcp/pixel-tools/48608f0c-adc2-4e51-a10d-8bb096dcabe0/fx-z-ember.gif",
+   "fx-z-ember.png": "https://api.pixellab.ai/mcp/pixel-tools/48608f0c-adc2-4e51-a10d-8bb096dcabe0/fx-z-ember.png",
+   "fx-z-ember.json": "https://api.pixellab.ai/mcp/pixel-tools/48608f0c-adc2-4e51-a10d-8bb096dcabe0/fx-z-ember.json"
+  },
+  "parts": [],
+  "anchor": {
+   "x": 32,
+   "y": 32,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 64,
+   "w": 64
+  },
+  "frames": 6,
+  "message": "Three small flickering orange flames stand on the ground with a few glowing coals blinking beside them and a couple of embers drifting up, on a 64x64 canvas, 6 frames at 8 fps, looping seamlessly. To adjust, try the flame sizes (the flame layers' width and height) for smaller flames, or the coal and ember counts.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=e33e4bd6-875b-40a7-bb66-11053318a32d",
+  "effect_id": "e33e4bd6-875b-40a7-bb66-11053318a32d",
+  "gif_exact": true,
+  "result_id": "48608f0c-adc2-4e51-a10d-8bb096dcabe0",
+  "conversation": "re-5Zw7faH0t5B4AY4PDGw.3a47efbbed28e4233131f169e5cf0c3dfb4b28c43bb2299ed214f63c94a0b8d8",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.0
+  },
+  "generation_id": "d3be4fc6-ac36-4c5e-bf1f-b2841010f227",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}

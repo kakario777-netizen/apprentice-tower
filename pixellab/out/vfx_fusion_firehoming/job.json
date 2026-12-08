@@ -1,0 +1,51 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 1.3003240624999999
+ },
+ "id": "128077b8-16ad-41b2-969d-7d64e053147d",
+ "status": "completed",
+ "created_at": "2026-12-08T18:01:08.136351+00:00",
+ "last_response": {
+  "fps": 12,
+  "kind": "new",
+  "loop": true,
+  "name": "fx_fusion_firehoming",
+  "files": {
+   "fx-fusion-firehoming.gif": "https://api.pixellab.ai/mcp/pixel-tools/863bc041-1203-485b-899d-45f16ae64c42/fx-fusion-firehoming.gif",
+   "fx-fusion-firehoming.png": "https://api.pixellab.ai/mcp/pixel-tools/863bc041-1203-485b-899d-45f16ae64c42/fx-fusion-firehoming.png",
+   "fx-fusion-firehoming.json": "https://api.pixellab.ai/mcp/pixel-tools/863bc041-1203-485b-899d-45f16ae64c42/fx-fusion-firehoming.json"
+  },
+  "parts": [
+   "magic_orb",
+   "fire_bolt"
+  ],
+  "anchor": {
+   "x": 158,
+   "y": 100,
+   "kind": "origin"
+  },
+  "artist": "lite",
+  "canvas": {
+   "h": 27,
+   "w": 60
+  },
+  "frames": 8,
+  "message": "A looping homing projectile: a violet arcane orb on the right, wrapped in orange flame tongues streaming back to the left with sparkles drifting off. It is 8 frames at 12 fps, not the 6 you asked for, and the canvas is 60x27 rather than 64x64, since the effect is sized to its content. The orb and flame sliders are in the page controls if you want the flames longer, shorter or a different colour.",
+  "edit_url": "https://pixellab.ai/create-vfx?effect=f33c1f9a-9aaf-41f6-a49b-070a31cbb81b",
+  "effect_id": "f33c1f9a-9aaf-41f6-a49b-070a31cbb81b",
+  "gif_exact": true,
+  "result_id": "863bc041-1203-485b-899d-45f16ae64c42",
+  "conversation": "_JBGdAwoBa_-2DIEycuxmg.a725ff8ac6a3bd503c2f2d346b4efaa56b5d6e2dbdf913725836e5f4175e59e9",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 1.3003240624999999
+  },
+  "generation_id": "e355a407-64a7-4a16-a605-0a416cc817db",
+  "billing_charged": true,
+  "generation_mode": "vfx",
+  "pixel_tools_image": true,
+  "quoted_generations": 1
+ }
+}
