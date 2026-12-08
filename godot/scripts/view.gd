@@ -508,7 +508,8 @@ func _staff_tip(P, G, dt: float) -> void:
 	if player.px8 != "":
 		# 8방향 주인공: 지팡이 끝 ≈ 바라보는 쪽 옆, 머리 높이
 		var fx: float = cos(P.face); var fy: float = sin(P.face)
-		pos = player.position + Vector3(fx * .32, (float(player.p8.hgt) * .78) * player.aps, fy * .2 + .08)
+		# 지팡이는 왼손: 바라보는 방향의 왼쪽 옆, 보석 높이는 키의 약 70%
+		pos = player.position + Vector3(fx * .2 + fy * .34, (float(player.p8.hgt) * .7) * player.aps, fy * .2 - fx * .34)
 		_tip_fx(P, G, pos, vis); return
 	if player.px != "":
 		# 새 픽셀 주인공: 지팡이 보석 = 32칸 기준 (25, 5)

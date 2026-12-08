@@ -194,7 +194,7 @@ func _face_cam() -> void:
 	var gp: Vector3 = global_position
 	var fwd: Vector3 = -B.z
 	var depth: float = (gp - cam.global_position).dot(fwd)
-	var k: float = clampf(depth / 16.25, .3, 3.0)
+	var k: float = 1.0 if cam.projection == Camera3D.PROJECTION_ORTHOGONAL else clampf(depth / 16.25, .3, 3.0)
 	var ce: float = clampf(sqrt(fwd.x * fwd.x + fwd.z * fwd.z), .5, 1.0)   # 내려다보는 각의 cos
 	var rz: float = spr.rotation.z
 	var up: float = spr.position.y

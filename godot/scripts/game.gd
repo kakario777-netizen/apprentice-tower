@@ -163,14 +163,20 @@ func new_game(diff: String, slot_i := -1) -> void:
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "hero"]: pd[k] = P.get(k, "girl")
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp"]:
+		if P.has(k): pd[k] = P[k]
+	pd.hero = P.get("hero", "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
 	G.tiers[str(G.tier)] = tier_snap()
-	var f = FileAccess.open(slot_path(slot), FileAccess.WRITE)
+	# 임시 파일에 다 쓴 뒤 바꿔치기: 쓰는 도중 앱이 꺼져도 저장이 반쯤 깨지지 않게
+	var tmp := slot_path(slot) + ".tmp"
+	var f = FileAccess.open(tmp, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({v = 3, diff = G.diff, gold = G.gold, kills = G.kills, resume = G.resume, talkSeen = G.talkSeen, P = pd, floor = G.floor, runSeed = G.runSeed, waypoints = G.waypoints, killsBy = G.killsBy, retFloor = ret, cleared = G.cleared,
 			tier = G.tier, tierMax = G.tierMax, tiers = G.tiers, cowQ = G.cowQ, cowF = G.cowF, at = Time.get_unix_time_from_system()}))
-		f.close(); saved.emit()
+		f.close()
+		if FileAccess.file_exists(slot_path(slot)): DirAccess.remove_absolute(slot_path(slot))
+		DirAccess.rename_absolute(tmp, slot_path(slot)); saved.emit()
 
 static func migrate_old() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(slot_path(0)):
@@ -240,7 +246,9 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
 	G = fresh_g(sv.diff); P = fresh_p()
-	for k in sv.P.keys(): P[k] = sv.P[k]
+	for k in sv.P.keys():
+		if k != "hero" and typeof(sv.P[k]) == TYPE_STRING and sv.P[k] == "girl" and typeof(P.get(k)) != TYPE_STRING: continue   # v0.72~0.81 저장 버그로 들어간 값
+		P[k] = sv.P[k]
 	P.lv = int(P.lv); P.xp = int(P.xp); P.next = int(P.next)
 	if P.get("mode", "tower") == "rpg": P.next = xp_story(P.lv)
 	for k in ["prim", "subs", "sec", "pass", "pot"]: _fix_ints(P[k])
@@ -1311,12 +1319,19 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 			if d < 40 and e.atkCd > .3: goal = Vector2(e.x - dx, e.y - dy)
 	var gx: float = goal.x - e.x; var gy: float = goal.y - e.y; var gl = hyp(gx, gy)
 	var tvx = 0.0; var tvy = 0.0
-	if gl > 1 and not (e.d.atk == "melee" and d < e.r + P.r):
+	if gl > 1 and not (e.d.atk == "melee" and d < e.r + P.r + 6):
 		tvx = gx / gl * sp; tvy = gy / gl * sp
 	var ka = 1.0 - exp(-(3.0 if e.isBoss else 4.5) * dt)
 	e.vx += (tvx - e.vx) * ka; e.vy += (tvy - e.vy) * ka; mg.move(e, e.vx * dt, e.vy * dt)
-	if d < e.r + P.r + 4 and e.atkCd <= 0 and e.fearT <= 0:
-		hurt_player(e.dmg); e.atkCd = 1.0; e.atkT = anim_dur(spr_name(e), "attack")
+	# 근접 공격: 붙기 직전(조금 떨어진 거리)에서 휘두르기 시작 → 잠깐 뒤 닿을 거리면 맞음
+	if e.get("windT", 0.0) > 0:
+		e.windT -= dt
+		if e.windT <= 0 and d < e.r + P.r + 20 and e.fearT <= 0: _melee_hit(e)
+	elif d < e.r + P.r + 26 and e.atkCd <= 0 and e.fearT <= 0:
+		e.windT = .22; e.atkCd = 1.0; e.atkT = anim_dur(spr_name(e), "attack")
+
+func _melee_hit(e: Dictionary) -> void:
+		hurt_player(e.dmg)
 		match e.d.get("onhit", ""):
 			"poison":
 				P.poisonT = 4.0; P.poisonDps = max(P.poisonDps, e.dmg * .4)
@@ -1383,7 +1398,8 @@ func fire(dt: float, ang: float) -> void:
 		var sdm: Array = [a.dmg[0] * mk, a.dmg[1] * mk]
 		for i in n:
 			var an = ang + (i - (n - 1) / 2.0) * .2
-			G.shots.append({id = nid(), x = P.x + cos(an) * 14, y = P.y + sin(an) * 14, vx = cos(an) * a.speed, vy = sin(an) * a.speed, speed = a.speed,
+			# 지팡이(왼손) 끝에서 나간다: 앞으로 7, 왼쪽으로 11
+			G.shots.append({id = nid(), x = P.x + cos(an) * 7 + sin(ang) * 11, y = P.y + sin(an) * 7 - cos(ang) * 11, vx = cos(an) * a.speed, vy = sin(an) * a.speed, speed = a.speed,
 				dmg = sdm, r = a.r, life = 1.6, homing = a.homing, els = a.els, color = a.color, seek = P.es.get("seek", 0) if a.els.has("arcane") else 0, hitSet = {}})
 		return
 	var cost: float = a.manaps * dt

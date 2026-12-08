@@ -106,6 +106,8 @@ func _ready() -> void:
 	world = World.new(); add_child(world)
 	view = View.new(); view.game = game; view.world = world; add_child(view)
 	cam.fov = CAM_FOV; cam.near = .5; cam.far = 90.0; add_child(cam)
+	# 직교 카메라: 납작한 그림(건물·나무)이 좌우로 움직일 때 비틀려 종이처럼 보이지 않고, 멀리(위) 있는 것도 크기가 같다(2D 쿼터뷰 게임 방식)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = 2.0 * CAM_DIST * tan(deg_to_rad(CAM_FOV / 2.0))
 	env.environment = Environment.new(); add_child(env)
 	moon.rotation_degrees = Vector3(-55, 30, 0); add_child(moon)
 	plight = OmniLight3D.new(); plight.omni_range = 10.0; plight.light_energy = 1.1; plight.light_color = Color(1, .92, .85); add_child(plight)
