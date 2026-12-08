@@ -17,7 +17,7 @@ def req(method, path, body=None, auth=True):
         print("HTTP", e.code, method, path, e.read()[:800].decode(errors="replace")); return None
 
 def wait(job):
-    for _ in range(180):
+    for _ in range(400):
         j = req("GET", f"/background-jobs/{job}")
         st = (j or {}).get("status")
         if st not in ("processing", "pending", "queued", None): return j
@@ -39,11 +39,13 @@ def save(obj, out, pre=""):
             open(f"{out}/{pre}.png", "wb").write(d); return 1
     return n
 
-job = json.load(open(sys.argv[1])); root = sys.argv[2]
+job = json.load(open(sys.argv[1])); root = sys.argv[2]; ids = {}
 print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
+    b = t.get("body", {})
+    if str(b.get("character_id", "")).startswith("@"): b["character_id"] = ids.get(b["character_id"][1:], "")
     r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
     if not r: continue
     if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
@@ -52,6 +54,7 @@ for t in job["tasks"]:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job")
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
+    if cid: ids[t["name"]] = cid
     if cid:
         c = req("GET", f"/characters/{cid}")
         if c:
