@@ -68,6 +68,18 @@ print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
+    if t.get("schema"):
+        o = req("GET", API + "/openapi.json", auth=False)
+        if isinstance(o, bytes): o = json.loads(o)
+        def rs(x, d=0):
+            if d > 6: return x
+            if isinstance(x, dict):
+                if "$ref" in x: return rs(o["components"]["schemas"][x["$ref"].split("/")[-1]], d + 1)
+                return {k: rs(v, d + 1) for k, v in x.items()}
+            if isinstance(x, list): return [rs(v, d + 1) for v in x]
+            return x
+        json.dump({k: rs(o["paths"].get(k)) for k in t["schema"]}, open(f"{out}/schema.json", "w"), ensure_ascii=False, indent=1)
+        continue
     b = t.get("body", {})
     if str(b.get("character_id", "")).startswith("@"): b["character_id"] = ids.get(b["character_id"][1:], "")
     if t.get("path") == "/animate-character" and len(b.get("directions", [])) > 1:
