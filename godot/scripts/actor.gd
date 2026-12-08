@@ -69,6 +69,58 @@ func setup_px(file: String, h_px: float, front := false) -> void:
 	add_child(shadow)
 	_apply()
 
+# ---- 8방향 픽셀 주인공(PixelLab): 줄 = 동작×8방향(동·남동·남·남서·서·북서·북·북동), 칸 = 장면
+var px8 := ""
+var p8: Dictionary = {}
+func setup_px8(file: String, h_px: float) -> void:
+	var f = FileAccess.open("res://art/px8/%s.json" % file, FileAccess.READ)
+	if f == null: setup_px("hero_apprentice", h_px); return
+	p8 = JSON.parse_string(f.get_as_text())
+	px8 = file; px = ""; height_px = h_px
+	spr.texture = load("res://art/px8/%s.png" % file); spr.region_enabled = true; spr.centered = true
+	px_cell = float(p8.cell)
+	aps = height_px / float(p8.hgt) / 32.0 * World.STAND
+	spr.pixel_size = aps
+	spr.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.shaded = true
+	spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if spr.get_parent() == null: add_child(spr)
+	if shadow == null:
+		var q = QuadMesh.new(); q.size = Vector2(1.1, .55) * (height_px / 46.0)
+		var sm = StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.albedo_texture = World.glow_tex(); sm.albedo_color = Color(0, 0, 0, .55)
+		shadow = MeshInstance3D.new(); shadow.mesh = q; shadow.material_override = sm
+		shadow.rotation_degrees.x = -90; shadow.position.y = .02
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(shadow)
+	hd_s = Vector2.ONE
+	_apply()
+
+func dir8() -> int:
+	return posmod(int(round(fposmod(face, TAU) / (PI / 4.0))), 8)
+
+func _apply_px8() -> void:
+	var nm := "idle"; var dur := 1.2; var loop := true
+	if anim == "die": nm = "die"; dur = .8; loop = false
+	elif anim == "hit": nm = "hit"; dur = .35; loop = false
+	elif anim == "attack" or casting: nm = "cast"; dur = .45; loop = casting and anim != "attack"
+	elif anim == "run": nm = "walk"; dur = .8
+	var A: Dictionary = p8.anims[nm]
+	var d := dir8()
+	var n: int = int(A.n[d])
+	var t: float = at / dur
+	var k: int = (int(t * n) % n) if loop else mini(n - 1, int(t * n))
+	var c: float = px_cell
+	spr.region_rect = Rect2(k * c, (int(A.row) + d) * c, c, c)
+	spr.flip_h = false
+	spr.pixel_size = aps
+	spr.position = Vector3(0, (float(p8.foot) - c / 2.0) * aps, 0)
+	spr.rotation = Vector3.ZERO; spr.scale = Vector3.ONE
+	_face_cam()
+
 var hd_s := Vector2.ONE
 # A 방식: 한 장 그림을 숨쉬기·출렁임·기울기·찌그러짐으로 움직임
 func _apply_hd() -> void:
@@ -265,7 +317,7 @@ func set_anim(a: String) -> void:
 		at = 0.0
 
 func anim_done() -> bool:
-	if aid != "" or px != "": return at > .4
+	if aid != "" or px != "" or px8 != "": return at > .4
 	var A: Dictionary = m.anims.get(anim, m.anims.get("stance", m.anims.values()[0]))
 	return A.type == "play_once" and at * 1000.0 >= A.dur
 
@@ -292,6 +344,7 @@ func tick(dt: float) -> void:
 	_apply()
 
 func _apply() -> void:
+	if px8 != "": _apply_px8(); return
 	if px != "": _apply_px(); return
 	if aid != "": _apply_art(); return
 	if m.is_empty(): return

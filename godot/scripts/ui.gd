@@ -634,6 +634,11 @@ func open_mode_menu(md: String) -> void:
 		if fs >= 0: open_new(fs)
 		else: slot_mode = md; open_slots(true)
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var hb: Button
+	hb = btn("주인공: " + ("여자" if game.next_hero == "girl" else "남자"), func():
+		game.next_hero = "boy" if game.next_hero == "girl" else "girl"
+		hb.text = "주인공: " + ("여자" if game.next_hero == "girl" else "남자"))
+	hb.custom_minimum_size = Vector2(260, 46); v.add_child(hb)
 	var nb = btn("새로 하기", newf); nb.custom_minimum_size = Vector2(260, 52); v.add_child(nb)
 	var lb = btn("불러오기", func():
 		slot_mode = md; open_slots(false)); lb.custom_minimum_size = Vector2(260, 52); lb.disabled = not has; v.add_child(lb)

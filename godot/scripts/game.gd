@@ -56,7 +56,7 @@ static func xp_story(l: int) -> int:
 func fresh_p() -> Dictionary:
 	var p = {x = 0.0, y = 0.0, r = 11.0, hp = 50.0, maxhp = 50, mp = 60.0, maxmp = 60, lv = 1, xp = 0, next = xp_need(1),
 		prim = {arcane = 0, fire = 0, storm = 0, frost = 0}, subs = {}, sec = {}, secOrder = [], fusion = null, active = null,
-		pot = {pothp = 2, potmp = 1, scroll = 1}, potCd = 0.0, bag = [], bagMax = D.BAG_START, stones = 0, potMax = 5, name = "견습생", eq = {amulet = null, weapon = null, cloak = null, gloves = null, ring1 = null, ring2 = null, belt = null, boots = null},
+		pot = {pothp = 2, potmp = 1, scroll = 1}, potCd = 0.0, hero = "girl", bag = [], bagMax = D.BAG_START, stones = 0, potMax = 5, name = "견습생", eq = {amulet = null, weapon = null, cloak = null, gloves = null, ring1 = null, ring2 = null, belt = null, boots = null},
 		st = {}, ep = {}, es = {}, esec = {}, bonus = {prim = {}, sub = {}, sec = {}},
 		vx = 0.0, vy = 0.0, cdShot = 0.0, ward = 0.0, hardenT = 0.0, inv = 0.0, slowT = 0.0, poisonT = 0.0, poisonDps = 0.0, face = -PI / 2,
 		secCd = {}, speed = 150.0, firing = false, walk = 0.0, hitT = 0.0, at = 0.0, anim = "stance", tip = null,
@@ -152,17 +152,18 @@ func set_state(s: String) -> void:
 	ui.emit("state")
 
 var next_mode := "tower"
+var next_hero := "girl"   # 새로 하기 때 고른 주인공(girl/boy)
 func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
-	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; recalc()
+	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; P.hero = next_hero; recalc()
 	if P.mode == "rpg": P.next = xp_story(1)
 	go_town(true)
 
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp"]: pd[k] = P[k]
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "hero"]: pd[k] = P.get(k, "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
 	G.tiers[str(G.tier)] = tier_snap()
 	var f = FileAccess.open(slot_path(slot), FileAccess.WRITE)

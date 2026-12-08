@@ -59,7 +59,7 @@ static func dot_tex() -> Texture2D:
 static func w3(x: float, y: float, h := 0.0) -> Vector3: return Vector3(x * S, h, y * S)
 
 func _ready() -> void:
-	player = Actor.new(); add_child(player); player.setup_px("hero_apprentice", 40)
+	player = Actor.new(); add_child(player); player.setup_px8("hero_girl", 40)
 	mm_add_glow = _mm(World.glow_tex(), true)
 	mm_add_dot = _mm(dot_tex(), true)
 	mm_mix_dot = _mm(dot_tex(), false)
@@ -310,6 +310,8 @@ func sync(dt: float) -> void:
 		var fr: float = clamp((G.pull.ty + 58 - P.y) / 58.0, 0.0, 1.0)
 		if G.pull.what in ["stairs", "down"]: player.position.y = fr * World.WALLZ * .95 * (1.0 if G.pull.what == "stairs" else -1.0)
 	player.spr.no_depth_test = climbing
+	var hid: String = "hero_" + String(P.get("hero", "girl"))
+	if player.px8 != hid: player.setup_px8(hid, 40)
 	player.face = P.face
 	player.set_anim(P.anim); player.at = P.at
 	player.casting = P.firing and P.active != null and G.floor > 0 and G.state == "play"
@@ -494,6 +496,11 @@ func _staff_tip(P, G, dt: float) -> void:
 	var vis := tip_a > .01 and tips.size() > 0
 	tip_glow.visible = vis; tip_core.visible = vis; tip_light.visible = vis
 	var pos: Vector3
+	if player.px8 != "":
+		# 8방향 주인공: 지팡이 끝 ≈ 바라보는 쪽 옆, 머리 높이
+		var fx: float = cos(P.face); var fy: float = sin(P.face)
+		pos = player.position + Vector3(fx * .32, (float(player.p8.hgt) * .78) * player.aps, fy * .2 + .08)
+		_tip_fx(P, G, pos, vis); return
 	if player.px != "":
 		# 새 픽셀 주인공: 지팡이 보석 = 32칸 기준 (25, 5)
 		var ap2: float = player.aps; var u: float = player.px_cell / 32.0
