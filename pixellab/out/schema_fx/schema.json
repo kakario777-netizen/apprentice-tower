@@ -1,0 +1,1485 @@
+{
+ "/vfx": {
+  "post": {
+   "tags": [
+    "VFX"
+   ],
+   "summary": "Create VFX",
+   "description": "Our effects artist makes an animated pixel art effect from your\ndescription: explosions, slashes, auras, spells, fire, smoke, lightning, hits, pickups.\n\nThe same artist as the website's VFX creator. It builds the effect from parts, renders\nit and checks its own work, around your sprite when you send one. The effect is saved\nto your My effects, so you can open it on the website (`edit_url`) and tweak it with\nsliders, or change it here with `effect_id`.\n\n**Using an AI agent? We recommend the MCP** ([pixellab.ai/mcp](https://pixellab.ai/mcp)):\nthere your agent is the artist. `vfx_workbench` builds, renders and saves the effect with\nyour agent's own model, free for subscribers, and your agent sees every frame.\n\n### Result\nPoll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (usually 30-90 s).\nWhen `status` is `completed`, `last_response` has:\n- `files`: download links (no auth needed): `<name>.gif`, the spritesheet `<name>.png`\n  + `<name>.json` (frames, durations, `pivot` and `meta.anchor`: where the effect's\n  anchor is), `<name>-game.zip` with `game_pack`, and `<name>-normals.png` when a light\n  made your sprite's normal map\n- `effect_id`, `name`, `edit_url`, `message` (what the artist made)\n- `canvas` {w, h}, `frames`, `fps`, `loop`, `anchor` {kind, x, y}, `parts`\n- `conversation`: pass it back with `effect_id` to change this effect at the change price\n\n### Cost\nQuoted when you submit (`quoted_generations`) and charged only when the effect is\ndelivered: the quote, or more when the effect took much longer (the overrun past 25% of\nthe quote), never more than 2x the quote.\n\n| | lite | pro |\n|---|---|---|\n| new effect, no sprite or up to 128 px | 1 | 6 (8 with a sprite) |\n| change (with `conversation`) | 1 | 4 |\n| sprite up to 256 px | 3 (change 2) | 14 (change 5) |\n| sprite up to 512 px | 5 (change 2) | 28 (change 8) |\n\nAn animated sprite adds a little per frame. A longer `prompt` costs pro more: from 400\ncharacters its quote is 1.25x, from 1,000 characters 1.5x, rounded up (a new effect with\nno sprite: 6, then 8, then 9). Changing a bigger effect costs pro more too: 3 more for\nevery 16 layers past 8, rounded up with the rest (a 24-layer effect's change: 7). From\n700 characters lite's quote is 2x (a new effect with no sprite: 2); the effect's size\nnever changes it.\n\n### Sprites\nPNG or GIF, up to 512x512 per frame, up to 32 frames. Never rescale pixel art to fit:\ncrop it or pad it.",
+   "operationId": "create_vfx_vfx_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 8000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "The effect in plain words, as you would ask an effects artist: what it is, its colours, how it moves, how long. With `effect_id`, what to change."
+        },
+        "sprite": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional: your character or object, base64 PNG or GIF, up to 512x512 per frame. The effect is made around it (a hit lands on it, an aura wraps it, a light shades it). An animation is a GIF or a horizontal strip of `sprite_frames` frames."
+        },
+        "sprite_frames": {
+         "type": "integer",
+         "maximum": 32.0,
+         "minimum": 1.0,
+         "title": "Sprite Frames",
+         "description": "How many equal frames the sprite's PNG strip holds (1-32). Leave at 1 for a GIF: its own frames are used.",
+         "default": 1
+        },
+        "sprite_fps": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "maximum": 60.0,
+           "minimum": 1.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Sprite Fps",
+         "description": "How fast the sprite's animation plays. Default: a GIF's own timing, else 12."
+        },
+        "artist": {
+         "type": "string",
+         "enum": [
+          "lite",
+          "pro"
+         ],
+         "title": "Artist",
+         "description": "lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost).",
+         "default": "lite"
+        },
+        "effect_id": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "uuid"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Effect Id",
+         "description": "Change one of your saved effects (a previous result's `effect_id`, or one from the website's My effects). It is saved over in place and keeps its own sprite."
+        },
+        "conversation": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Conversation",
+         "description": "The `conversation` of the previous result, with its `effect_id`: the change is then priced as a change, not a new effect."
+        },
+        "name": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 80
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Name",
+         "description": "The effect's name in My effects and in the file names. Default: the artist's or the description's first words."
+        },
+        "game_pack": {
+         "type": "boolean",
+         "title": "Game Pack",
+         "description": "Also make the game pack ZIP: one spritesheet per piece (the whole effect, behind and in front of the sprite, each part) + manifest.json with where each goes. Adds a few seconds.",
+         "default": false
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "VfxRequest",
+       "example": {
+        "artist": "lite",
+        "description": "a blue lightning strike that hits the ground and leaves sparks"
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID to poll"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         },
+         "quoted_generations": {
+          "type": "integer",
+          "title": "Quoted Generations",
+          "description": "What this effect costs, charged only when it is delivered"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "quoted_generations"
+        ],
+        "title": "VfxResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "A request to change (the detail says what)"
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    },
+    "503": {
+     "description": "The renderer is busy; retry in a few seconds"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/vfx/effects": {
+  "get": {
+   "tags": [
+    "VFX"
+   ],
+   "summary": "List saved effects",
+   "description": "Your My effects: every effect `POST /v2/vfx`, the MCP `vfx_workbench`\nor the website saved, newest-saved first, a page at a time. For the next page pass the\nlast effect's `updated_at` and `id` as `cursor_updated_at` and `cursor_id`.\n\nChange one with `POST /v2/vfx` and its `effect_id`, or open its `edit_url`. Free.",
+   "operationId": "list_vfx_effects_vfx_effects_get",
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "description": "Effects per page",
+      "default": 24,
+      "title": "Limit"
+     },
+     "description": "Effects per page"
+    },
+    {
+     "name": "cursor_updated_at",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The previous page's last `updated_at`, exactly as given",
+      "title": "Cursor Updated At"
+     },
+     "description": "The previous page's last `updated_at`, exactly as given"
+    },
+    {
+     "name": "cursor_id",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The previous page's last `id`",
+      "title": "Cursor Id"
+     },
+     "description": "The previous page's last `id`"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "effects": {
+          "items": {
+           "$ref": "#/components/schemas/VfxEffectSummary"
+          },
+          "type": "array",
+          "title": "Effects",
+          "description": "Newest-saved first; fewer than `limit` = the last page"
+         }
+        },
+        "type": "object",
+        "required": [
+         "effects"
+        ],
+        "title": "VfxEffectsResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Cursor given halfway or not ISO 8601"
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "detail": {
+          "items": {
+           "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+         }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "/animate-with-text-v3": {
+  "post": {
+   "tags": [
+    "Animate"
+   ],
+   "summary": "Animate with text (v3)",
+   "description": "Generate an animation from a reference frame and a text action description.\n\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto retrieve results when generation completes.\n\n**How it works:**\n1. Submit the first frame and action description; receive a `background_job_id` immediately.\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 2-5 seconds.\n3. When `status` is `completed`, the generated frames are available at `last_response.images`.\n\n**Size Limits:**\n- Maximum image dimension: 256x256 pixels\n- Total pixel budget: width × height × frame_count ≤ 524,288\n\n**Frame Count Guidelines:**\n- 4 frames: Simple loops (idle, breathing)\n- 8 frames: Standard animations (walk, run)\n- 16 frames: Complex animations (attack combos)\n\nTypical generation time: 30-180 seconds.\n\nUsing the Python client:\n```python\nimport pixellab, time\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\njob = client.animate_with_text_v3(\n    first_frame=first_frame_image,\n    action=\"walking forward\",\n    frame_count=8,\n)\n\nwhile True:\n    result = client.get_background_job(job.background_job_id)\n    if result.status == \"completed\":\n        images = [img.pil_image() for img in result.last_response[\"images\"]]\n        break\n    if result.status == \"failed\":\n        raise RuntimeError(result.last_response[\"detail\"])\n    time.sleep(2)\n```",
+   "operationId": "animate_with_text_v3_animate_with_text_v3_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "first_frame": {
+         "$ref": "#/components/schemas/Base64Image",
+         "description": "First frame to animate (PNG/JPEG base64, max 256x256 pixels)"
+        },
+        "last_frame": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional last frame to guide the animation endpoint (PNG/JPEG base64, max 256x256 pixels)"
+        },
+        "action": {
+         "type": "string",
+         "maxLength": 1000,
+         "minLength": 1,
+         "title": "Action",
+         "description": "Action description (e.g., 'walking', 'jumping', 'attacking')"
+        },
+        "frame_count": {
+         "type": "integer",
+         "maximum": 16.0,
+         "minimum": 4.0,
+         "title": "Frame Count",
+         "description": "Number of animation frames (4-16, must be even)",
+         "default": 8
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation (0 for random)",
+         "default": 0
+        },
+        "no_background": {
+         "anyOf": [
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "No Background",
+         "description": "Remove background from generated frames"
+        },
+        "drift_threshold": {
+         "anyOf": [
+          {
+           "type": "number",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Drift Threshold",
+         "description": "Color de-flicker sensitivity. Frames whose foreground drifts from the first frame beyond this are corrected toward it; 0 corrects every frame, higher values correct fewer. Omit for the default."
+        },
+        "enhance_prompt": {
+         "type": "boolean",
+         "title": "Enhance Prompt",
+         "description": "If true, automatically expand `action` into a richer motion description before generating — equivalent to calling /v2/enhance-animation-v3-prompt with these frames first. Uses `first_frame` (and `last_frame` for interpolation) to ground the description. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
+         "default": false
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "first_frame",
+        "action"
+       ],
+       "title": "AnimateWithTextV3Request",
+       "description": "Request model for animate with text v3 endpoint",
+       "example": {
+        "action": "walking forward",
+        "first_frame": {
+         "base64": "data:image/png;base64,..."
+        },
+        "frame_count": 8,
+        "no_background": true,
+        "seed": 42
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Background job accepted",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for polling generation progress"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Current job status (processing, completed, failed)",
+          "default": "processing"
+         },
+         "enhanced_prompt": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Enhanced Prompt",
+          "description": "The expanded motion description used for generation. Populated when enhance_prompt=true AND the enhancement succeeded. Null with enhance_prompt=true means the enhancer was unavailable and your `action` was used verbatim — the animation still generates, and `enhance_usage` is null because you were not charged for it."
+         },
+         "enhance_usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Cost of the prompt enhancement, separate from generation usage. Populated when enhance_prompt=true AND the enhancement succeeded; null means it was skipped and not charged."
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id"
+        ],
+        "title": "AnimateWithTextV3Response",
+        "description": "Background job response. Poll GET /v2/background-jobs/{id} for results.",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "status": "processing"
+        }
+       },
+       "example": {
+        "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "processing"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent background jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-image-pixflux": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (pixflux)",
+   "description": "Creates a pixel art image based on the provided parameters. Called \"Create image (new)\" in the plugin.\n\nSupported image size: \n- Minimum area 32x32 and maximum area 400x400  \n\nSupported features:\n- Init image\n- Forced palette\n- Transparent background\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_pixflux(\n    description=\"cute dragon\",\n    image_size=dict(width=128, height=128),\n)\nresponse.image.pil_image()\n```",
+   "operationId": "generate_image_pixflux_create_image_pixflux_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "title": "Description",
+         "description": "Text description of the image to generate"
+        },
+        "negative_description": {
+         "type": "string",
+         "title": "Negative Description",
+         "description": "(Deprecated)",
+         "default": ""
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_pixflux__ImageSize"
+        },
+        "text_guidance_scale": {
+         "type": "number",
+         "maximum": 20.0,
+         "minimum": 1.0,
+         "title": "Text Guidance Scale",
+         "description": "How closely to follow the text description",
+         "default": 8
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Outline"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Outline style reference (weakly guiding)"
+        },
+        "shading": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Shading"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Shading style reference (weakly guiding)"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Detail"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Detail style reference (weakly guiding)"
+        },
+        "view": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CameraView"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Camera view angle (weakly guiding)"
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Direction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Subject direction (weakly guiding)"
+        },
+        "isometric": {
+         "type": "boolean",
+         "title": "Isometric",
+         "description": "Generate in isometric view (weakly guiding)",
+         "default": false
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Remove the background. It comes back transparent at any canvas size. Rarely, above 200x200 of AREA (40,000px), a cut-out that comes out near-empty or blank falls back to the flat generated background (no transparent pixels), charged the same: key it out client-side by flood-filling the corner colour to alpha.",
+         "default": false
+        },
+        "background_removal_task": {
+         "type": "string",
+         "enum": [
+          "remove_simple_background",
+          "remove_complex_background"
+         ],
+         "title": "Background Removal Task",
+         "description": "Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better",
+         "default": "remove_simple_background"
+        },
+        "init_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Initial image to start from"
+        },
+        "init_image_strength": {
+         "type": "integer",
+         "maximum": 999.0,
+         "minimum": 1.0,
+         "title": "Init Image Strength",
+         "description": "Strength of the initial image influence",
+         "default": 300
+        },
+        "color_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Forced color palette, image containing colors used for palette"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed decides the starting noise"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImagePixfluxRequest",
+       "description": "Request model for pixflux image generation endpoint",
+       "example": {
+        "description": "cute dragon",
+        "image_size": {
+         "height": 128,
+         "width": 128
+        },
+        "no_background": true
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Successfully generated image",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "image": {
+          "$ref": "#/components/schemas/Base64Image"
+         }
+        },
+        "type": "object",
+        "required": [
+         "image"
+        ],
+        "title": "CreateImagePixfluxResponse"
+       },
+       "example": {
+        "image": {
+         "type": "base64",
+         "base64": "data:image/png;base64,..."
+        },
+        "usage": {
+         "type": "usd",
+         "usd": 0.01
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    },
+    "529": {
+     "description": "Rate limit exceeded"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-1-direction-object": {
+  "post": {
+   "tags": [
+    "Object Creation"
+   ],
+   "summary": "Create a 1-direction object",
+   "description": "Queues a 1-direction object generation job. Returns immediately with a `background_job_id` and `object_id`. Poll [GET /v2/objects/{object_id}](#api-1/tag/object-management/GET/objects/{object_id}) for status.\n\nObject generation uses the Pro Tools and costs **10–25 generations** per call on a subscription (depending on the resulting image size).\n\nProduces one or more single-direction object(s). When `size` results in more than one candidate (see the `size` parameter), the object enters `review` status and you must pick which candidates to keep via [POST /v2/objects/{object_id}/select-frames](#api-1/tag/objects/POST/objects/{object_id}/select-frames) (or discard via [POST /v2/objects/{object_id}/dismiss-review](#api-1/tag/objects/POST/objects/{object_id}/dismiss-review)). A single candidate is kept automatically.\n\nFor an 8-direction object, use [POST /v2/create-8-direction-object](#api-1/tag/objects/POST/create-8-direction-object). To create a state/variant of an existing object, use [POST /v2/objects/{object_id}/states](#api-1/tag/objects/POST/objects/{object_id}/states). To create an object placed in a specific map, use [POST /v2/map-objects](#api-1/tag/map-objects/POST/map-objects).",
+   "operationId": "create_1_direction_object_create_1_direction_object_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description"
+        },
+        "size": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "maximum": 256.0,
+           "minimum": 16.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Size",
+         "description": "Square image size in pixels (16-256). Defaults to 64 when omitted. Cannot be set together with `style_images` — when style_images are provided, the largest style image determines the output size. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep."
+        },
+        "view": {
+         "type": "string",
+         "enum": [
+          "top-down",
+          "sidescroller"
+         ],
+         "title": "View",
+         "description": "View.",
+         "default": "top-down"
+        },
+        "style_images": {
+         "items": {
+          "$ref": "#/components/schemas/StyleReferenceImage"
+         },
+         "type": "array",
+         "title": "Style Images",
+         "description": "Style reference images, PNG/JPEG base64 (max 256x256 px each). The output size is derived from the largest of these images and determines the max count: ≤85 → 8, ≤170 → 4, else → 1. When empty, a default style is used based on `view`."
+        },
+        "item_descriptions": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Item Descriptions",
+         "description": "Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed."
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every object is one of them; max_colors (2-64) caps the colours of every object."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "Create1DirectionObjectRequest",
+       "description": "Request to create a 1-direction object.",
+       "example": {
+        "description": "forest mushroom",
+        "style_images": [
+         {
+          "base64": "data:image/png;base64,..."
+         }
+        ],
+        "view": "top-down"
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Object generation queued",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id"
+         },
+         "object_id": {
+          "type": "string",
+          "title": "Object Id"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "default": "queued"
+         },
+         "n_frames": {
+          "type": "integer",
+          "title": "N Frames",
+          "description": "Number of candidate frames produced (derived from `size`)."
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "object_id",
+         "n_frames"
+        ],
+        "title": "Create1DirectionObjectResponse",
+        "description": "Response model for 1-direction object creation."
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient generations or credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Concurrent job limit reached"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/objects/{object_id}/animations": {
+  "post": {
+   "tags": [
+    "Object Creation"
+   ],
+   "summary": "Add an animation to an existing object",
+   "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` with all eight directions to animate each from its own text.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
+   "operationId": "animate_object_objects__object_id__animations_post",
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "object_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Object Id"
+     }
+    }
+   ],
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "mode": {
+         "type": "string",
+         "enum": [
+          "pro",
+          "v3",
+          "pixminimax"
+         ],
+         "title": "Mode",
+         "description": "Which animation mode to use. Prefer `'v3'` (default) — it usually produces higher quality results than `'pro'`, and is cheaper. Use `'pro'` only when its different stylistic output is specifically needed.\n\n`'pixminimax'` (beta, every tier): animates on PixMiniMax — longer clips, any multiple of 4 frames from 4 to 40, at any canvas up to 256x256. Priced by canvas and frames per direction (64x64 at 4/8/16/40 frames = 1/1/2/6 generations), ~1-7 min per direction. Takes the same custom start/end frames, `keep_first_frame`, `direction_prompts` and `enhance_prompt` as `'v3'`.\n\nAn animation stays on the engine it was made with: to add directions to a `'v3'` or `'pixminimax'` animation (`animation_group_id`), pass the same mode.\n\n**Cost warning**: when generating on a subscription, `'pro'` mode costs 10-25 generations per direction (80-200 for a full 8-direction animation).",
+         "default": "v3"
+        },
+        "animation_description": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000,
+           "minLength": 1
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Animation Description",
+         "description": "Describe the animation, e.g. 'walking cheerfully'. Required when creating a new animation; can be omitted when adding directions to an existing animation via animation_group_id (the existing description is inherited)."
+        },
+        "directions": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string",
+            "enum": [
+             "south",
+             "south-west",
+             "west",
+             "north-west",
+             "north",
+             "north-east",
+             "east",
+             "south-east"
+            ]
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Directions",
+         "description": "Which directions to animate.\n\n- **Do not pass `directions` for 1-direction objects.** They always animate the single internal direction; passing this returns 400.\n- For 8-direction objects:\n  - **New animation**: omit `directions` to animate all 8 cardinals.\n  - **Extending an existing animation** (via `animation_group_id`): omit `directions` to fill in only the cardinals not yet generated. You usually don't need to compute the missing set yourself — pass `animation_group_id` alone and the server figures it out.\n  - If you do pass it explicitly, values must be a subset of the 8 cardinals."
+        },
+        "animation_group_id": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "uuid"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Animation Group Id",
+         "description": "Mostly only relevant for 8-direction objects: pass the animation_group_id of an existing animation on this object to add more directions to it. Omit to create a new animation; the new animation_group_id is returned so subsequent calls can extend it."
+        },
+        "display_name": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Display Name",
+         "description": "Optional name for the animation, shown in the UI and used when exporting."
+        },
+        "frame_count": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Frame Count",
+         "description": "Frames per direction. Each direction in an animation is independent — you do not need to match `frame_count` across directions when extending an existing animation. Just omit it and the per-mode default is used.\n\n- `mode='v3'`: any even number 4-16 (default 8). Heads-up: v3 stores the input reference frame alongside the generated ones (unless `keep_first_frame=false`), so `frame_count=8` results in **9** frames stored (and reported by `get_object`). When extending a v3 animation whose stored `frame_count` is 9, just omit this field — the default still produces a matching 9-frame output.\n- `mode='pixminimax'`: a multiple of 4 from 4 to 40 (default 8). Stores the reference frame too, like v3.\n- `mode='pro'`: depends on object canvas (longest side):\n  - canvas ≤ 64px → 16 frames (only)\n  - canvas ≤ 128px → 4, 9, or 16 frames\n  - canvas ≤ 170px → 9 frames (only)\n  - canvas larger than 170px → pro not supported (use `mode='v3'`)\n  - default: smallest available count for the canvas size"
+        },
+        "replace_existing": {
+         "type": "boolean",
+         "title": "Replace Existing",
+         "description": "Set true to regenerate a direction that has already been animated in this animation. Without this, attempting to re-animate the same direction returns 409.",
+         "default": false
+        },
+        "custom_start_frame": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional custom starting pose for the animation (`mode='v3'` or `'pixminimax'`). When omitted, the object's idle frame for the chosen direction is used as the start. When provided, the image's dimensions become the canvas for the animation (subject to v3's 256x256 maximum).\n\n**Requires exactly one direction.**\n- 8-direction objects: the caller must specify which direction the animation is for. The eight options are south, south-west, west, north-west, north, north-east, east, south-east. Pass that one direction as `directions=[<that direction>]`. For AI agents calling this endpoint: ASK the user which direction they want; do not pick one yourself or default to south.\n- 1-direction objects: do not pass `directions` at all; the single internal direction is auto-resolved.\n\nNot compatible with `mode='pro'`."
+        },
+        "end_frame": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional target pose to interpolate toward (`mode='v3'` or `'pixminimax'`). Providing this enables **interpolation mode**: the model animates between the start frame (idle or `custom_start_frame`) and this end frame. Dimensions must match the start frame.\n\n**Requires exactly one direction.**\n- 8-direction objects: the caller must specify which direction the animation is for. The eight options are south, south-west, west, north-west, north, north-east, east, south-east. Pass that one direction as `directions=[<that direction>]`. For AI agents calling this endpoint: ASK the user which direction they want; do not pick one yourself or default to south.\n- 1-direction objects: do not pass `directions` at all; the single internal direction is auto-resolved.\n\nNot compatible with `mode='pro'`."
+        },
+        "keep_first_frame": {
+         "type": "boolean",
+         "title": "Keep First Frame",
+         "description": "Keep the input reference frame as frame 0 of the stored animation (`mode='v3'` or `'pixminimax'`). Set `false` to store exactly `frame_count` generated frames — the reference start frame is stripped, so `frame_count=8` stores 8 frames instead of 9. Not compatible with `mode='pro'`.",
+         "default": true
+        },
+        "enhance_prompt": {
+         "type": "boolean",
+         "title": "Enhance Prompt",
+         "description": "If true, automatically expand `animation_description` into a richer motion description before generating (mode='v3' or 'pixminimax') — equivalent to calling /v2/enhance-animation-v3-prompt first. Grounded on `custom_start_frame`/`end_frame` when provided, otherwise on the object's idle frame. The same enhanced description is reused across all requested directions. Requires `animation_description` (cannot enhance an inherited description). Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
+         "default": false
+        },
+        "direction_prompts": {
+         "anyOf": [
+          {
+           "additionalProperties": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+           },
+           "propertyNames": {
+            "enum": [
+             "south",
+             "south-west",
+             "west",
+             "north-west",
+             "north",
+             "north-east",
+             "east",
+             "south-east"
+            ]
+           },
+           "type": "object"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Direction Prompts",
+         "description": "A description per direction, for an 8-direction object (`mode='v3'` or `'pixminimax'`): an object with exactly all eight keys (south, south-west, west, north-west, north, north-east, east, south-east), 1-1000 characters each. Each direction is animated from its own text, so a sword swing can read left-to-right in east and right-to-left in west. `animation_description` may then be left out. Works with `directions`, `animation_group_id` and `replace_existing`; the whole set is stored on the animation, so a later call with only `animation_group_id` reuses it for the directions it adds. Not for 1-direction objects (one facing: use `animation_description`), and not with `enhance_prompt`."
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every frame of every direction (`mode='pro'` only; on an 8-direction object give colors: a max_colors cap alone would pick different colours for each direction) is one of them; max_colors (2-64) caps the colours of every frame of every direction (`mode='pro'` only; on an 8-direction object give colors: a max_colors cap alone would pick different colours for each direction)."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "title": "AnimateObjectRequest",
+       "description": "Request to add an animation to an existing object.",
+       "example": {
+        "animation_description": "walking cheerfully",
+        "directions": [
+         "south",
+         "east",
+         "north",
+         "west"
+        ],
+        "frame_count": 8,
+        "mode": "v3"
+       }
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Animation queued (may include rate-limited entries in submissions)",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "animation_group_id": {
+          "type": "string",
+          "title": "Animation Group Id"
+         },
+         "mode": {
+          "type": "string",
+          "enum": [
+           "pro",
+           "v3",
+           "pixminimax"
+          ],
+          "title": "Mode"
+         },
+         "frame_count": {
+          "type": "integer",
+          "title": "Frame Count"
+         },
+         "display_name": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Display Name"
+         },
+         "description": {
+          "type": "string",
+          "title": "Description"
+         },
+         "object_id": {
+          "type": "string",
+          "title": "Object Id"
+         },
+         "submissions": {
+          "items": {
+           "$ref": "#/components/schemas/DirectionSubmission"
+          },
+          "type": "array",
+          "title": "Submissions"
+         },
+         "enhanced_prompt": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Enhanced Prompt",
+          "description": "The expanded motion description used for generation. Populated only when enhance_prompt=true."
+         },
+         "enhance_usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true."
+         }
+        },
+        "type": "object",
+        "required": [
+         "animation_group_id",
+         "mode",
+         "frame_count",
+         "description",
+         "object_id",
+         "submissions"
+        ],
+        "title": "AnimateObjectResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Validation error (object not ready, invalid directions/frame_count, missing description for a new animation)"
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient generations"
+    },
+    "404": {
+     "description": "Object or animation_group_id not found"
+    },
+    "409": {
+     "description": "Direction already animated (pass replace_existing=true to overwrite)"
+    },
+    "429": {
+     "description": "All directions rate-limited (no jobs queued)"
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "detail": {
+          "items": {
+           "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+         }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  },
+  "delete": {
+   "tags": [
+    "Object Library"
+   ],
+   "summary": "Delete animations from an object",
+   "description": "Delete object animations by animation_type or animation_group_id. For objects `animation_type` matches display_name OR animation_name (legacy rows). Same disambiguation rule as characters — pass animation_group_id when a name matches multiple groups.",
+   "operationId": "delete_object_animations_objects__object_id__animations_delete",
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "object_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Object Id"
+     }
+    },
+    {
+     "name": "animation_type",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Animation Type"
+     }
+    },
+    {
+     "name": "animation_group_id",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Animation Group Id"
+     }
+    },
+    {
+     "name": "direction",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Animations deleted (0 count if nothing matched)",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "success": {
+          "type": "boolean",
+          "title": "Success",
+          "description": "Whether the deletion succeeded"
+         },
+         "deleted_count": {
+          "type": "integer",
+          "title": "Deleted Count",
+          "description": "Number of animation rows removed",
+          "default": 0
+         },
+         "label": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Label",
+          "description": "Display name of the animation deleted"
+         },
+         "error": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Error"
+         }
+        },
+        "type": "object",
+        "required": [
+         "success"
+        ],
+        "title": "DeleteAnimationResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Neither animation_type nor animation_group_id supplied"
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "404": {
+     "description": "Object not found or not owned by you"
+    },
+    "409": {
+     "description": "animation_type is ambiguous — pass animation_group_id"
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "detail": {
+          "items": {
+           "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+         }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
