@@ -831,7 +831,7 @@ func _sync_sprite_fx(G) -> void:
 		var cl: float = float(cn.len)
 		adda.call("fx_frost_breath", game.P.x + cos(cn.ang) * cl * .5, game.P.y + sin(cn.ang) * cl * .5, cl * 1.1, cn.ang, int(G.time * 12) % fn, .9, shot_h)
 	if game.P.get("ward", 0.0) > 0 and AR.has("fx_shield"):
-		adda.call("fx_shield", game.P.x, game.P.y, 64.0, 0.0, int(G.time * 10) % int(AR.fx_shield.n), .55, .55)
+		adda.call("fx_shield", game.P.x, game.P.y, 64.0, 0.0, int(G.time * 10) % int(AR.fx_shield.n), .3, .55)
 	for z in G.zones:
 		if z.kind == "stasis" and AR.has("fx_z_stasis"): continue
 		if z.kind == "stasis" and M.has("fx_runes"):

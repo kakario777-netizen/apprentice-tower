@@ -13,6 +13,11 @@ for d in sorted(glob.glob('pixellab/out/vfx_*')):
     fr = [sh.crop(((i % cols) * W, (i // cols) * H, (i % cols) * W + W, (i // cols) * H + H)) for i in range(n)]
     fr = [f for f in fr if f.getbbox()] or fr
     bs = [f.getbbox() for f in fr if f.getbbox()]
+    if nm == 'fx_lightning_beam':          # 가로로 긴 번개 줄기: 캔버스 그대로
+        out = Image.new('RGBA', (W * 2 * len(fr), H * 2)); B = []
+        for i, f in enumerate(fr):
+            g = f.resize((W * 2, H * 2), Image.NEAREST); out.paste(g, (i * W * 2, 0)); B.append(list(g.getbbox() or (0, 0, 1, 1)))
+        out.save(f'godot/art/{nm}.png', optimize=True); art[nm] = {'w': W * 2 * len(fr), 'h': H * 2, 'n': len(fr), 'b': B}; print(nm, W, H); continue
     old = art.get(nm); r_old = ext(old['b']) / (old['w'] / old['n']) if old else .6
     c = int(round(ext(bs) / r_old / 2)) * 2; c = max(c, 16)
     out = Image.new('RGBA', (c * Z * len(fr), c * Z))

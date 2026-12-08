@@ -1,148 +1,404 @@
 {
  "tasks": [
   {
-   "name": "vfx_fusion_firehoming",
-   "path": "/vfx",
+   "name": "c_npc_lumen",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). A homing magic projectile flying to the RIGHT: swirling orb of violet arcane energy wrapped in orange flames, sparkling trail, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_fusion_firehoming"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Lumen: a wise grey cat standing on two legs, round golden glasses, small dark blue wizard hat, long navy professor robe with golden trim, holding a thick old book",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_fusion_ballbolt",
-   "path": "/vfx",
+   "name": "c_npc_mira",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). A ball lightning projectile flying to the RIGHT: crackling purple-and-cyan electric sphere with small arcs of lightning around it, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_fusion_ballbolt"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. merchant Mira: friendly chubby woman with curly red hair, orange bandana, green apron dress, rosy cheeks, cheerful smile",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_e_poisonorb",
-   "path": "/vfx",
+   "name": "c_npc_kael",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An enemy poison orb projectile flying to the RIGHT: bubbling toxic green blob with dripping drops trail, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_e_poisonorb"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_e_skull",
-   "path": "/vfx",
+   "name": "c_npc_student_boy",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An enemy cursed flying skull projectile moving to the RIGHT: small grinning white skull wrapped in purple ghost flame, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_e_skull"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. magic school student boy Tobi: messy blond hair, oversized blue school robe, small satchel bag, freckles",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_e_spit",
-   "path": "/vfx",
+   "name": "c_npc_student_girl",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). An enemy acid spit projectile flying to the RIGHT: yellow-green glob of acid with splatter trail, seamless loop, 4 frames.",
-    "artist": "lite",
-    "name": "fx_e_spit"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. magic school student girl Lina: black twin-tail hair, purple school robe with ribbon, round glasses, holding a small notebook",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_lightning_beam",
-   "path": "/vfx",
+   "name": "c_npc_librarian",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). A horizontal lightning bolt segment spanning the full canvas width from left to right: bright white-cyan jagged electric arc with small branches and glow, seamless loop, 4 frames.",
-    "artist": "lite",
-    "name": "fx_lightning_beam"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. old librarian grandma Orna: grey hair bun, small round spectacles, long brown shawl, holding a stack of books",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_ember",
-   "path": "/vfx",
+   "name": "c_npc_gardener",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Small burning embers on the ground: a few little orange flames and glowing coals flickering, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_z_ember"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. gardener Bram: stout bearded man with a straw hat, green overalls, holding a watering can",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_acid",
-   "path": "/vfx",
+   "name": "c_npc_freshman",
+   "path": "/create-character-v3",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Acid rain puddle on the ground seen from above: bubbling green acid pool with falling green rain drops splashing, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_z_acid"
-   }
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. freshman student: short brown hair, simple grey school robe, nervous cute face",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_stasis",
-   "path": "/vfx",
+   "name": "mon_npc_lumen_die",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Time stop magic circle on the ground seen from above: glowing pale blue clock-like rune circle with slowly rotating runes, seamless loop, 8 frames.",
-    "artist": "lite",
-    "name": "fx_z_stasis"
-   }
+    "character_id": "@c_npc_lumen",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_scorch",
-   "path": "/vfx",
+   "name": "mon_npc_mira_die",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Burnt scorch mark on the ground seen from above: black charred patch with a few glowing orange cracks fading out, 6 frames, not looping.",
-    "artist": "lite",
-    "name": "fx_z_scorch"
-   }
+    "character_id": "@c_npc_mira",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_warn",
-   "path": "/vfx",
+   "name": "mon_npc_kael_die",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Enemy attack warning circle on the ground seen from above: red glowing danger circle with pulsing inner ring, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_z_warn"
-   }
+    "character_id": "@c_npc_kael",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": true
   },
   {
-   "name": "vfx_z_pool",
-   "path": "/vfx",
+   "name": "npc_student_boy_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Poison pool on the ground seen from above: dark green toxic puddle with bubbles popping, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_z_pool"
-   }
+    "character_id": "@c_npc_student_boy",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
   },
   {
-   "name": "vfx_shield",
-   "path": "/vfx",
+   "name": "mon_npc_student_boy_die",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Magic shield bubble around a character: translucent violet-blue hexagon-pattern sphere shimmering, seamless loop, 8 frames.",
-    "artist": "lite",
-    "name": "fx_shield"
-   }
+    "character_id": "@c_npc_student_boy",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
   },
   {
-   "name": "vfx_cast_glow",
-   "path": "/vfx",
+   "name": "npc_student_girl_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Magic staff charge glow: small bright violet sparkle star with tiny orbiting particles, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_cast_glow"
-   }
+    "character_id": "@c_npc_student_girl",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
   },
   {
-   "name": "vfx_frost_breath",
-   "path": "/vfx",
+   "name": "mon_npc_student_girl_die",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Frost breath cone blowing to the RIGHT: wide cone of icy cyan mist with ice crystals and snowflakes, seamless loop, 6 frames.",
-    "artist": "lite",
-    "name": "fx_frost_breath"
-   }
+    "character_id": "@c_npc_student_girl",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
   },
   {
-   "name": "vfx_teleport",
-   "path": "/vfx",
+   "name": "npc_librarian_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "Small 2D pixel art game effect for a cute chibi top-down dungeon RPG (low top-down view, crisp pixels, transparent background, about 64x64 px canvas). Teleport blink: violet magic swirl that collapses into a point and bursts with sparkles, 8 frames, not looping.",
-    "artist": "lite",
-    "name": "fx_teleport"
-   }
+    "character_id": "@c_npc_librarian",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_npc_librarian_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_librarian",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "npc_gardener_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_gardener",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_npc_gardener_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_gardener",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "npc_freshman_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_freshman",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "idle breathing"
+   },
+   "save": false
+  },
+  {
+   "name": "npc_freshman_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_freshman",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   },
+   "save": false
+  },
+  {
+   "name": "npc_freshman_tied",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_freshman",
+    "mode": "pixminimax",
+    "directions": [
+     "south"
+    ],
+    "action_description": "sitting on the ground tied up with rope around the body, struggling and looking scared",
+    "animation_name": "tied"
+   },
+   "save": false
+  },
+  {
+   "name": "mon_npc_freshman_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_npc_freshman",
+    "mode": "pixminimax",
+    "directions": [
+     "south"
+    ],
+    "action_description": "jumping happily with both arms raised, cheering with relief",
+    "animation_name": "cheer"
+   },
+   "save": true
   }
  ],
  "made": [
