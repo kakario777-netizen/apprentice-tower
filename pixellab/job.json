@@ -1,42 +1,788 @@
 {
  "tasks": [
   {
-   "name": "m3_skel",
-   "path": "/create-character-v3",
+   "name": "mon_skel_idle",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. one skeleton soldier (a single skull), white bones, rusty small sword and round wooden shield, glowing red eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   },
   {
-   "name": "m3_zombie",
-   "path": "/create-character-v3",
+   "name": "mon_skel_walk",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. one zombie worker (a single head), green skin, torn brown overalls, droopy eyes, arms forward",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
    }
   },
   {
-   "name": "m3_fireant",
-   "path": "/create-character-v3",
+   "name": "mon_skel_attack",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. giant fire ant: an insect with exactly 6 legs (3 legs on each side), 2 antennae, head + thorax + round abdomen, glossy red-orange body with glowing ember spots, big mandibles",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "swings the rusty sword forward in a quick slash. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skel_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skel_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_zombie_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "lunges forward and swipes with both arms. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_archer_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "draws the bow and shoots an arrow forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_goblin_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "swings the wooden club down hard. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_fireant_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "lunges forward and bites with the mandibles. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_skelmage_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "raises the bone staff and casts a pale blue magic orb forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_antlion_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "snaps its big pincers forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "flying in place, flapping wings",
+    "animation_name": "walk"
+   }
+  },
+  {
+   "name": "mon_wyvern_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "breathes a burst of fire forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  ],
@@ -665,6 +1411,791 @@
      "height": 64
     },
     "view": "low top-down"
+   }
+  },
+  {
+   "name": "mon_skel_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skel_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_skel_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "swings the rusty sword forward in a quick slash. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skel_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skel_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_zombie_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "lunges forward and swipes with both arms. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_zombie_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_archer_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "draws the bow and shoots an arrow forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_archer_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_goblin_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "swings the wooden club down hard. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_goblin_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_fireant_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "lunges forward and bites with the mandibles. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_fireant_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_skelmage_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "raises the bone staff and casts a pale blue magic orb forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_skelmage_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "template_action": "walking"
+   }
+  },
+  {
+   "name": "mon_antlion_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "snaps its big pincers forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_antlion_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_idle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "template_action": "idle breathing",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ],
+    "action_description": "flying in place, flapping wings",
+    "animation_name": "walk"
+   }
+  },
+  {
+   "name": "mon_wyvern_attack",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "breathes a burst of fire forward. keep the character's colors unchanged",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "gets hit: flinches backward, then recovers",
+    "animation_name": "hit",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  },
+  {
+   "name": "mon_wyvern_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
+    "action_description": "defeated: collapses and falls to the ground, lying still",
+    "animation_name": "die",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  ]
