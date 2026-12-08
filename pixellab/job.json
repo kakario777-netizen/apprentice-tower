@@ -1,16 +1,37 @@
 {
  "tasks": [
   {
-   "name": "hero_a",
-   "fetch": "93430676-f80d-4b6d-b3f9-a6e9c331a046"
+   "name": "sd_boy",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute anime chibi apprentice mage boy in dark purple hooded cloak with gold embroidery, wooden staff with blue crystal",
+    "reference_image": {
+     "type": "base64",
+     "base64": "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",
+     "format": "png"
+    },
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
   },
   {
-   "name": "hero_b",
-   "fetch": "e2da1ff8-6ade-4f2c-aa1b-fb23657cbb45"
-  },
-  {
-   "name": "hero_c",
-   "fetch": "97a6239f-0918-4ce1-b19a-81af2a4a0879"
+   "name": "sd_girl",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "Cute anime chibi SD apprentice mage girl, Japanese JRPG style (not western cartoon), big head 1:2 body ratio, large sparkling violet eyes, small mouth, soft round face, long chestnut brown hair with side bangs, dark purple hooded cloak with thin gold embroidery, hood down, brown leather belt and boots, holding a wooden staff topped with a glowing blue crystal. Adorable, feminine, clean readable face.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color black outline",
+    "detail": "high detail"
+   }
   }
  ],
  "made": [
@@ -69,6 +90,35 @@
     "outline": "selective outline",
     "shading": "medium shading",
     "detail": "medium detail"
+   }
+  },
+  {
+   "name": "sd_boy",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute anime chibi apprentice mage boy in dark purple hooded cloak with gold embroidery, wooden staff with blue crystal",
+    "reference_image": "godot/art/player_idle.png 정면",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "sd_girl",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "Cute anime chibi SD apprentice mage girl, Japanese JRPG style (not western cartoon), big head 1:2 body ratio, large sparkling violet eyes, small mouth, soft round face, long chestnut brown hair with side bangs, dark purple hooded cloak with thin gold embroidery, hood down, brown leather belt and boots, holding a wooden staff topped with a glowing blue crystal. Adorable, feminine, clean readable face.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down",
+    "outline": "single color black outline",
+    "detail": "high detail"
    }
   }
  ]
