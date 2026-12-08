@@ -40,6 +40,7 @@ var test_inp = null
 var samples_dir := ""
 var rpgshot := false
 var fieldshot := false
+var decorshot := false
 var simtest := false
 var sim_areas := 39
 var sim_start := 1
@@ -89,6 +90,7 @@ func _ready() -> void:
 		elif a == "--movetest": movetest = true
 		elif a == "--rpgshot": rpgshot = true
 		elif a == "--fieldshot": fieldshot = true
+		elif a == "--decorshot": decorshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
@@ -120,6 +122,7 @@ func _ready() -> void:
 	if simtest: _run_simtest(); return
 	if rpgshot: _run_rpgshot(); return
 	if fieldshot: _run_fieldshot(); return
+	if decorshot: _run_decorshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
@@ -591,14 +594,39 @@ func _run_fieldshot() -> void:
 	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 15; game.recalc(); hud.build_buttons()
 	game.set_state("play"); await _frames(30); await _snap("fld_00_start")
 	for fl in range(1, D.story_n() + 1):
-		game.stash_floor(); game.G.floor = fl; game.gen_floor(); await _frames(30)
-		P.god = true
+		game.stash_floor(); game.G.floor = fl; game.gen_floor()
+		for k in 4:
+			P.maxhp = 99999; P.hp = 99999; game.set_state("play"); await _frames(25)
 		await _snap("fld_%02d_a" % fl)
 		var spots: Array = []
 		for e in game.G.sev: spots.append(e)
 		if spots.size():
-			var e = spots[spots.size() / 2]; P.x = e.x; P.y = e.y + 60; await _frames(25); await _snap("fld_%02d_b" % fl)
+			var e = spots[spots.size() / 2]; P.x = e.x; P.y = e.y + 60; P.hp = 99999; await _frames(25); P.hp = 99999; await _snap("fld_%02d_b" % fl)
 		print("AREA ", fl, " ", D.story_area(fl).get("name", ""))
+	get_tree().quit()
+
+# 방 꾸미기·마을 소품 확인(개발용): --samples=DIR --decorshot
+func _run_decorshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10)
+	ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); var P = game.P
+	P.lv = 15; game.recalc(); hud.build_buttons(); game.set_state("play"); await _frames(20)
+	# 마을: 지도 곳곳
+	var mg = game.mg; var n := 0
+	for j in range(4, mg.MH - 4, 9):
+		for i in range(4, mg.MW - 4, 12):
+			if mg.map[j * mg.MW + i] != 0: continue
+			P.x = i * 32 + 16; P.y = j * 32 + 16; P.maxhp = 99999; P.hp = 99999
+			await _frames(8); await _snap("town_%02d" % n); n += 1
+			if n >= 14: break
+		if n >= 14: break
+	for fl in [2, 4, 6, 8, 12, 16]:
+		game.stash_floor(); game.G.floor = fl; game.gen_floor(); game.G.enemies.clear(); await _frames(10)
+		for r in game.mg.rooms:
+			var th: String = r.get("theme", "plain")
+			if th == "plain": continue
+			P.x = r.cx; P.y = r.cy + 40; P.maxhp = 99999; P.hp = 99999; game.set_state("play")
+			await _frames(10); await _snap("f%02d_%s" % [fl, th])
 	get_tree().quit()
 
 func _run_uishot() -> void:
