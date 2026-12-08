@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "d429e1da-4e77-4e6f-acd4-ba77c18452e4",
+ "status": "completed",
+ "created_at": "2026-12-08T10:11:21.221618+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "60616210-8e47-4b1a-b096-cde4a2301c81",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/60616210-8e47-4b1a-b096-cde4a2301c81/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. dune lord: sand-colored armored antlion warrior with golden shell, big pincers, small golden crown, sand swirling"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "2eb1b2e9-30bd-44d8-a6fa-980a994c279e",
+ "status": "completed",
+ "created_at": "2026-12-08T09:56:13.525900+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "a16b00e2-f3cf-41f5-9bec-e4cd584681b6",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a16b00e2-f3cf-41f5-9bec-e4cd584681b6/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. skeleton knight (a single skull): blue-steel plate armor and horned helmet, long sword and kite shield, glowing blue eyes"
+ }
+}

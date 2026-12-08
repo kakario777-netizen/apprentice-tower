@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "95778f2b-1b60-4abc-afa9-2dc08f2543ee",
+ "status": "completed",
+ "created_at": "2026-12-08T10:13:07.466535+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "618ee52e-fc4e-4c27-922e-93059222fb93",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/618ee52e-fc4e-4c27-922e-93059222fb93/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. pillow ghost: a big fluffy white pillow-shaped ghost wearing a purple nightcap, sleepy cute face, wispy ghost tail, floating"
+ }
+}

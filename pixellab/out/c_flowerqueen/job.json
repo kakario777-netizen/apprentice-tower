@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "9bb3efaa-26d1-4f80-bc85-a9640a7f4aef",
+ "status": "completed",
+ "created_at": "2026-12-08T10:19:19.490801+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "d7dedc1a-0635-4e62-b7e7-1a331c3a1085",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7dedc1a-0635-4e62-b7e7-1a331c3a1085/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. man-eating flower queen: a cute girl-like plant monster with huge red rose petals around her head, vine body and green leaf dress, thorny vine arms"
+ }
+}
