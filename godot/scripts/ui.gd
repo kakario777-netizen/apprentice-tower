@@ -610,7 +610,7 @@ func open_modes(_unused = null) -> void:
 		var sl = label(m.sub, 12, INK); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sl)
 		b.pressed.connect(func():
 			main.snd.play("click")
-			if md == "grave": open_grave_lobby()
+			if md == "grave": hide_all(); game.start_grave_town(); main.hud.build_buttons()
 			else: open_mode_menu(md))
 		col.add_child(b)
 	box.add_child(col)
@@ -667,7 +667,7 @@ func open_grave_lobby(_back_f = null) -> void:
 		var hl_ = label(t, 15, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tgt.add_child(hl_)
 		var f = HFlowContainer.new(); f.alignment = FlowContainer.ALIGNMENT_CENTER; f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); tgt.add_child(f)
 		return f
-	var re = func(): open_grave_lobby()
+	var re = func(): open_grave_lobby(_back_f)
 	var fm: HFlowContainer = sec.call("묘지", lcol)
 	for i in Game.GRAVE_MAPS.size():
 		var open: bool = i < int(rec.open); var mi: int = i
@@ -727,7 +727,7 @@ func open_grave_lobby(_back_f = null) -> void:
 		Game.grave_put("gold", rec.gold - pay); Game.grave_put("last", gsel.perks.duplicate())
 		var sel: Dictionary = gsel.duplicate(true); gsel.perks = []; gsel.erase("tonic")
 		main.grave_start(sel)
-	box.add_child(row([btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go), btn("돌아가기", func(): open_modes(), true)]))
+	box.add_child(row([btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go), btn("돌아가기", func(): (_back_f.call() if _back_f != null else open_modes()), true)]))
 	_focus_first()
 
 func _rerender_g(f: Callable) -> void:
@@ -968,7 +968,7 @@ func open_end() -> void:
 		var gv: Dictionary = G.grave; game.grave_finish()
 		box.add_child(h2("웨이브 %d에서 쓰러졌습니다" % gv.wave))
 		box.add_child(stats([["묘지", "%s · %s" % [Game.GRAVE_MAPS[gv.map].name, Game.GRAVE_DIFFS[gv.diff].name]], ["캐릭터", Game.grave_char(gv.char).name], ["레벨", P.lv], ["처치", G.kills], ["얻은 묘지 금화", gv.get("earned", 0)]]))
-		box.add_child(row([btn("묘지로 돌아가기", func(): main.to_title(false); open_grave_lobby()), btn("처음 화면으로", func(): main.to_title(false), true)]))
+		box.add_child(row([btn("묘지로 돌아가기", func(): hide_all(); game.start_grave_town(); main.hud.build_buttons()), btn("처음 화면으로", func(): main.to_title(false), true)]))
 		_focus_first(); return
 	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌습니다"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
@@ -1000,7 +1000,9 @@ func _render_talk() -> void:
 	_begin("talk", .45, BoxContainer.ALIGNMENT_CENTER)
 	var n = talk_npc
 	var ckey: String = game.cow_talk_key() if n.id == "guide" else ""
-	var lines: Array = D.TALK[ckey] if ckey != "" else D.TALK[n.id]
+	var lines: Array = n.lines if n.has("lines") else (D.TALK[ckey] if ckey != "" else D.TALK[n.id])
+	if n.id == "guide" and game.P.mode == "grave":
+		lines = ["묘지에 가려고? 그 몸으로는 금방 쓰러질 거야. 내 마법을 빌려 줄 테니, 누구의 힘을 빌릴지 골라 보렴."]
 	var tb = PanelContainer.new(); var st = sb(Color("#1b1526"), 10, LINE, 1, Vector4(14, 14, 14, 14)); st.border_color = Color(.89, .69, .29, .5); st.border_width_top = 1
 	tb.add_theme_stylebox_override("panel", st); _center(tb)
 	var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 14); tb.add_child(h)
@@ -1013,6 +1015,9 @@ func _render_talk() -> void:
 		_render_trade(); return
 	if n.id == "smith":
 		_render_enhance(); return
+	if n.id == "guide" and game.P.mode == "grave":
+		v.add_child(row([btn("마법 빌리기 (묘지 준비)", func(): open_grave_lobby(func(): hide_all(); game.set_state("play"))), btn("그만 들을게요", close_talk, true)]))
+		_focus_first(); return
 	if false:
 		tx.text = "%s (가진 금화 %d)" % [lines[0], game.G.gold]
 		var g = GridContainer.new(); g.columns = 2 if uvs().x > 1000 else 1

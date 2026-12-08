@@ -178,138 +178,159 @@ func fog_bytes() -> PackedByteArray:
 	return out
 
 # ---------------- 마을 ----------------
-func gen_town() -> void:
-	# 디아블로 마을처럼: 둥글고 울퉁불퉁한 공터 + 굽은 흙길
+func gen_town(mode := "tower") -> void:
+	# 하나의 큰 마을(예전의 4배 넓이): 가운데 분수, 위(북)=탑, 오른쪽(동)=들판(RPG), 아래(남)=묘지(본야드).
+	# 지금 모드의 출구만 열려 있고(불 켜짐) 나머지는 막혀 있다(돌무더기·불 꺼짐).
+	MW = 116; MH = 88
 	_reset(); floor_no = 0
-	var cx := 41; var cy := 31; var rx := 19.0; var ry := 12.0
+	var cx := 58; var cy := 44; var rx := 38.0; var ry := 25.0
 	var ph := [randf() * TAU, randf() * TAU, randf() * TAU]
 	for j in MH:
 		for i in MW:
 			var dx := (i + .5 - cx) / rx; var dy := (j + .5 - cy) / ry
 			var a := atan2(dy, dx)
-			var wob := 1.0 + .13 * sin(a * 3 + ph[0]) + .08 * sin(a * 5 + ph[1]) + .05 * sin(a * 9 + ph[2])
+			var wob := 1.0 + .09 * sin(a * 3 + ph[0]) + .06 * sin(a * 5 + ph[1]) + .04 * sin(a * 9 + ph[2])
 			if dx * dx + dy * dy < wob * wob: map[j * MW + i] = 0
-	# 북쪽 탑 문까지 올라가는 길목
+	# 세 갈래 출구 길목
 	var top := cy - int(ry) - 3
-	carve(cx - 2, top, 4, cy - top)
-	carve(cx - 5, top + 1, 10, 4)          # 탑 입구 앞 작은 돌 광장
-	var x0 := cx - int(rx) - 2; var y0 := top; var w := int(rx) * 2 + 4; var h := cy + int(ry) + 3 - top
+	carve(cx - 3, top, 6, cy - top)
+	carve(cx - 6, top + 1, 12, 5)                        # 탑 입구 앞 돌 광장
+	carve(cx, cy - 3, MW - 2 - cx, 6)                     # 동쪽 들판 길
+	carve(cx - 3, cy, 6, MH - 2 - cy)                     # 남쪽 묘지 길
+	var x0 := 2; var y0 := top; var w := MW - 4; var h := MH - 2 - top
 	rooms.append(_room(x0, y0, w, h, true))
 	seen.fill(1)
-	gate = Vector2(cx * T, (top + .5) * T)
+	var ex_n := Vector2(cx * T, (top + .5) * T)
+	var ex_e := Vector2((MW - 4) * T, cy * T)
+	var ex_s := Vector2(cx * T, (MH - 4) * T)
+	var dirk := {tower = "n", rpg = "e", grave = "s"}
+	var gd: String = dirk.get(mode, "n")
+	gate = {n = ex_n, e = ex_e, s = ex_s}[gd]
 	var fountain := Vector2(cx * T, (cy + 1) * T)
-	var shop := Vector2((cx + 11) * T, (cy - 4) * T)
-	var guide := Vector2((cx - 10) * T, (cy + 5) * T)
-	var smith := Vector2((cx - 11) * T, (cy - 4) * T)     # 서쪽 마법진 위 강화 교수
-	# 마법진 둘레는 늘 탁 트인 공터로(숲에 묻히지 않게)
-	for jj in range(cy - 9, cy + 1):
-		for ii in range(cx - 16, cx - 6):
-			if Vector2(ii + .5, jj + .5).distance_to(smith / T) < 3.6: map[jj * MW + ii] = 0
-	start = Vector2(cx * T, (cy + 9) * T)
-	# 시작 자리~분수까지는 늘 뚫어 둠(숲 가장자리가 들쭉날쭉해 시작 칸이 막히는 경우가 있었음)
-	for jj in range(cy + 1, cy + 11):
-		for ii in range(cx - 2, cx + 2): map[jj * MW + ii] = 0
-	# 서쪽 끝: 토끼 동산으로 가는 붉은 포탈 자리(늘 비워 둠)
-	var redp := Vector2((cx - 15) * T, (cy + 1) * T)
-	for jj in range(cy - 3, cy + 5):
-		for ii in range(cx - 19, cx - 11):
+	var shop := Vector2((cx + 20) * T, (cy - 9) * T)
+	var smith := Vector2((cx - 21) * T, (cy - 9) * T)
+	var guide := Vector2((cx - 17) * T, (cy + 10) * T)
+	var redp := Vector2((cx - 33) * T, (cy + 1) * T)
+	start = fountain + Vector2(96, 70)                    # 분수 바로 옆에서 시작
+	for jj in range(cy - 14, cy - 2):
+		for ii in range(cx - 28, cx - 14):
+			if Vector2(ii + .5, jj + .5).distance_to(smith / T) < 4.0: map[jj * MW + ii] = 0
+	for jj in range(cy - 4, cy + 6):
+		for ii in range(cx - 38, cx - 28):
 			if Vector2(ii + .5, jj + .5).distance_to(redp / T) < 2.8: map[jj * MW + ii] = 0
-	# 흙길: 문→분수, 분수→상점, 분수→루멘 교수, 분수→남쪽 시작점, 상점↔루멘 교수 바깥 고리
+	# 흙길
 	var path := PackedByteArray(); path.resize(MW * MH); path.fill(0)
 	var curve := func(a: Vector2, b: Vector2, bend: float, wd: float):
 		var mid := (a + b) / 2 + (b - a).orthogonal().normalized() * bend * T
-		for k in 60:
-			var t := k / 59.0
+		for k in 90:
+			var t := k / 89.0
 			var p: Vector2 = a.lerp(mid, t).lerp(mid.lerp(b, t), t)
-			var r: float = wd * (1.0 + .25 * sin(t * 7.0 + bend))
+			var r: float = wd * (1.0 + .2 * sin(t * 7.0 + bend))
 			for jj in range(int(p.y / T - r) - 1, int(p.y / T + r) + 2):
 				for ii in range(int(p.x / T - r) - 1, int(p.x / T + r) + 2):
 					if ii < 0 or jj < 0 or ii >= MW or jj >= MH: continue
 					if Vector2(ii + .5, jj + .5).distance_to(p / T) < r: path[jj * MW + ii] = 1
-	curve.call(gate, fountain, rnd(-2.5, 2.5), 1.6)
-	for jj in range(top, top + 5):
-		for ii in range(cx - 5, cx + 5): path[jj * MW + ii] = 1
-	curve.call(fountain, shop + Vector2(-24, 30), rnd(-4, 4), 1.3)
-	curve.call(fountain, guide + Vector2(20, -10), rnd(-4, 4), 1.3)
-	curve.call(fountain, start + Vector2(0, 40), rnd(-3, 3), 1.4)
-	curve.call(shop + Vector2(0, 40), guide + Vector2(40, 30), rnd(5, 8), 1.0)
-	curve.call(fountain, smith + Vector2(40, 10), rnd(-3, 3), 1.2)
-	# 분수 둘레 광장
-	for jj in range(cy - 4, cy + 6):
-		for ii in range(cx - 4, cx + 5):
-			if Vector2(ii + .5, jj + .5).distance_to(fountain / T) < 4.2: path[jj * MW + ii] = 1
-	# 상인 미라는 매대 왼쪽 앞에 선다(매대에 가려 허리가 잘리지 않게)
+	curve.call(ex_n + Vector2(0, 40), fountain, rnd(-3, 3), 1.8)
+	curve.call(fountain, ex_e, rnd(-4, 4), 1.8)
+	curve.call(fountain, ex_s, rnd(-4, 4), 1.8)
+	for jj in range(top, top + 6):
+		for ii in range(cx - 6, cx + 6): path[jj * MW + ii] = 1
+	curve.call(fountain, shop + Vector2(-24, 40), rnd(-4, 4), 1.4)
+	curve.call(fountain, smith + Vector2(40, 30), rnd(-4, 4), 1.4)
+	curve.call(fountain, guide + Vector2(30, -10), rnd(-4, 4), 1.3)
+	curve.call(shop + Vector2(0, 60), Vector2((cx + 24) * T, (cy + 12) * T), rnd(4, 7), 1.1)
+	curve.call(guide + Vector2(-30, 10), redp, rnd(-3, 3), 1.1)
+	for jj in range(cy - 5, cy + 7):
+		for ii in range(cx - 5, cx + 6):
+			if Vector2(ii + .5, jj + .5).distance_to(fountain / T) < 5.2: path[jj * MW + ii] = 1
 	var merchant := shop + Vector2(-64, 34)
-	town = {x0 = x0, y0 = y0, w = w, h = h, path = path, cx = cx, cy = cy, guide = guide, shop = merchant, stall = shop, smith = smith, fountain = fountain, redp = redp}
+	town = {x0 = x0, y0 = y0, w = w, h = h, path = path, cx = cx, cy = cy, guide = guide, shop = merchant, stall = shop, smith = smith, fountain = fountain, redp = redp,
+		mode = mode, exits = {n = ex_n, e = ex_e, s = ex_s}, gdir = gd, homes = []}
 	obst.append({x = fountain.x, y = fountain.y, r = 46.0})
 	obst.append({x = shop.x - 18, y = shop.y + 8, r = 22.0}); obst.append({x = shop.x + 18, y = shop.y + 8, r = 22.0})
 	decor.append({kind = "fountain", pos = fountain})
 	decor.append({kind = "stall", pos = shop + Vector2(0, 10)})
 	decor.append({kind = "circle", pos = smith + Vector2(0, 14)})
-	# 교수·상인 주변 소품(3D 모델) — 부딪힘 판정도 함께
 	var mdl := func(name: String, pos: Vector2, rot: float, sc: float, r: float):
 		decor.append({kind = "model", name = name, pos = pos, rot = rot, s = sc})
 		if r > 0: obst.append({x = pos.x, y = pos.y, r = r})
-	mdl.call("Anvil", smith + Vector2(66, 4), -.4, 1.0, 16.0)
-	# 손그림 건물: 카엘 교수 뒤 대장간, 미라 매대 뒤 상점(밑동을 따라 부딪힘)
-	for b in [["bld_forge", smith + Vector2(0, -150)], ["bld_shop", shop + Vector2(0, -150)]]:
-		var bp: Vector2 = b[1]
+	var bld := func(id: String, bp: Vector2, half: int):
 		var bi := int(bp.x / T); var bj := int(bp.y / T)
 		for jj in range(bj - 3, bj + 1):
-			for ii in range(bi - 4, bi + 5):
+			for ii in range(bi - half, bi + half + 1):
 				if ii > 0 and jj > 0 and ii < MW - 1 and jj < MH - 1: map[jj * MW + ii] = 0
-		decor.append({kind = "bld", id = b[0], pos = bp})
-		for k in 7: obst.append({x = bp.x - 150 + k * 50, y = bp.y - 14, r = 26.0})
+		decor.append({kind = "bld", id = id, pos = bp})
+		for k in half * 2 - 1: obst.append({x = bp.x - (half - 1) * T + k * T, y = bp.y - 14, r = 22.0})
+	mdl.call("Anvil", smith + Vector2(66, 4), -.4, 1.0, 16.0)
+	bld.call("bld_forge", smith + Vector2(0, -150), 4)
+	bld.call("bld_shop", shop + Vector2(0, -150), 4)
+	# 주민 집들: 길 바깥쪽 빈터에 띄엄띄엄
+	var houses: Array = [[(cx - 30), (cy - 12)], [(cx + 32), (cy - 14)], [(cx - 24), (cy + 20)], [(cx + 26), (cy + 18)], [(cx + 8), (cy - 17)], [(cx - 9), (cy + 21)]]
+	for hh in houses:
+		var hp := Vector2(hh[0] * T, hh[1] * T)
+		if at(hh[0], hh[1]) != 0: continue
+		bld.call("bld_house_a" if randf() < .5 else "bld_house_b", hp, 3)
+		town.homes.append(hp + Vector2(0, 50))
+		mdl.call(pick(["Barrel", "Crate_Wooden", "Bench"]), hp + Vector2(rnd(-90, 90), 46), 0.0, .8, 12.0)
 	mdl.call("WeaponStand", smith + Vector2(-70, -12), .5, .9, 18.0)
 	mdl.call("Workbench", smith + Vector2(4, -66), 0.0, .85, 24.0)
-	mdl.call("CandleStick_Stand", smith + Vector2(-46, -46), 0.0, .9, 8.0)
-	mdl.call("CandleStick_Stand", smith + Vector2(50, -46), 0.0, .9, 8.0)
 	mdl.call("Bench", guide + Vector2(58, 18), -1.3, .8, 16.0)
 	mdl.call("BookStand", guide + Vector2(-44, -14), .6, .8, 10.0)
 	mdl.call("Book_Stack_1", guide + Vector2(-30, 22), .3, 1.6, 0.0)
 	mdl.call("Barrel_Apples", shop + Vector2(52, 20), 0.0, .85, 13.0)
 	mdl.call("Crate_Wooden", shop + Vector2(78, 6), .3, .75, 13.0)
 	mdl.call("Bag", merchant + Vector2(-26, 8), .8, .9, 0.0)
-	mdl.call("Vase_2", shop + Vector2(40, 46), 0.0, .8, 9.0)
-	# 나무·덤불·꽃: 길이 아닌 곳에 자연스럽게
+	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Vase_2", ex_n + Vector2(-110, 60), 0.0], ["Vase_2", ex_n + Vector2(110, 60), 0.0]]:
+		var qp: Vector2 = q[1]
+		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
+	# 우물·수레·표지판
+	for q in [["bld_well", Vector2((cx + 12) * T, (cy + 8) * T)], ["bld_cart", Vector2((cx + 34) * T, (cy + 4) * T)], ["bld_sign", ex_e + Vector2(-150, -70)], ["bld_sign", ex_s + Vector2(-90, -120)]]:
+		var qp: Vector2 = q[1]
+		if not solid_at(qp.x, qp.y): decor.append({kind = "bld", id = q[0], pos = qp}); obst.append({x = qp.x, y = qp.y - 6, r = 18.0})
+	# 닫힌 출구: 돌무더기로 막는다
+	for d in ["n", "e", "s"]:
+		if d == gd: continue
+		var ep: Vector2 = town.exits[d]
+		var c := ep + ({n = Vector2(0, 70), e = Vector2(-60, 0), s = Vector2(0, -60)}[d] as Vector2)
+		for k in 7:
+			var rp := c + Vector2(rnd(-70, 70), rnd(-26, 26)) if d != "e" else c + Vector2(rnd(-26, 26), rnd(-70, 70))
+			mdl.call(pick(["Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden", "Barrel"]), rp, 0.0, 1.0, 0.0)
+		for k in 7:
+			if d == "e": obst.append({x = c.x, y = c.y - 96 + k * 32, r = 24.0})
+			else: obst.append({x = c.x - 96 + k * 32, y = c.y, r = 24.0})
+	# 나무·덤불·꽃
 	const TREES := ["oak1", "oak2", "oak3", "oak4", "birch1", "birch3", "pine1", "pine2"]
 	var placed := 0; var tries := 0
-	while placed < 8 and tries < 600:
+	while placed < 26 and tries < 2000:
 		tries += 1
-		var ti := ri(x0 + 2, x0 + w - 3); var tj := ri(y0 + 3, y0 + h - 3)
+		var ti := ri(4, MW - 5); var tj := ri(top + 3, MH - 5)
 		if at(ti, tj) != 0 or path[tj * MW + ti] or at(ti, tj + 1) != 0: continue
-		var near_path := false      # 큰 나무 잎이 길·건물을 덮지 않게: 길에서 3칸 안, 남쪽(카메라 쪽)으로 4칸 안이면 안 심음
+		var near_path := false
 		for dj in range(-3, 5):
 			for di in range(-3, 4):
 				if ti + di >= 0 and tj + dj >= 0 and ti + di < MW and tj + dj < MH and path[(tj + dj) * MW + ti + di]: near_path = true
 		if near_path: continue
 		var p := Vector2((ti + .5) * T, (tj + .5) * T)
-		if p.distance_to(fountain) < 150 or p.distance_to(redp) < 110 or p.distance_to(shop) < 90 or p.distance_to(guide) < 90 or p.distance_to(smith) < 120 or p.distance_to(merchant) < 80 or p.distance_to(start) < 80 or p.distance_to(gate) < 260: continue
+		if p.distance_to(fountain) < 180 or p.distance_to(redp) < 110 or p.distance_to(shop) < 120 or p.distance_to(guide) < 100 or p.distance_to(smith) < 140 or p.distance_to(start) < 100 or p.distance_to(ex_n) < 260: continue
 		var far := true
 		for o in obst:
-			if Vector2(o.x, o.y).distance_to(p) < 70: far = false
+			if Vector2(o.x, o.y).distance_to(p) < 80: far = false
 		if not far: continue
 		decor.append({kind = "prop", p = TREES[hash2(ti, tj) % TREES.size()], pos = p + Vector2(0, 8), s = rnd(.85, 1.2) * .95})
 		obst.append({x = p.x, y = p.y + 6, r = 12.0}); placed += 1
 	const PL := ["flower1", "flower2", "fern1", "leaf1", "grass1", "grass3", "rock1", "shrub1"]
-	for k in 40:
-		var ti := ri(x0, x0 + w); var tj := ri(y0, y0 + h)
+	for k in 160:
+		var ti := ri(4, MW - 5); var tj := ri(top + 2, MH - 4)
 		if at(ti, tj) != 0 or path[tj * MW + ti]: continue
-		if Vector2((ti + .5) * T, (tj + .5) * T).distance_to(gate) < 220: continue     # 탑 입구 앞은 깨끗하게
-		if Vector2((ti + .5) * T, (tj + .5) * T).distance_to(redp) < 70: continue
+		if Vector2((ti + .5) * T, (tj + .5) * T).distance_to(ex_n) < 220: continue
 		decor.append({kind = "prop", p = pick(PL), pos = Vector2((ti + rnd(.1, .9)) * T, (tj + rnd(.1, .9)) * T), s = .8})
-	# 광장·길가 소품: 분수 둘레 벤치·꽃, 상점 앞 통·상자, 학교 문 앞 화분
-	for q in [["Bench", fountain + Vector2(-120, 30), 1.4], ["Bench", fountain + Vector2(120, 30), -1.4], ["Vase_2", gate + Vector2(-90, 40), 0.0], ["Vase_2", gate + Vector2(90, 40), 0.0],
-			["Barrel", shop + Vector2(-100, 60), 0.0], ["Crate_Wooden", shop + Vector2(-84, 76), .3], ["Pot_1", guide + Vector2(30, 40), 0.0]]:
-		var qp: Vector2 = q[1]
-		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
-	for k in 6:
-		var a := k * TAU / 6 + .5; var fp := fountain + Vector2(cos(a) * 150, sin(a) * 105)
+	for k in 8:
+		var a := k * TAU / 8 + .3; var fp := fountain + Vector2(cos(a) * 190, sin(a) * 130)
 		if not solid_at(fp.x, fp.y) and not path[int(fp.y / T) * MW + int(fp.x / T)]: decor.append({kind = "prop", p = pick(["flower1", "flower2", "shrub1"]), pos = fp, s = .8})
-	# 등불: 길가를 따라
-	for q in [[fountain + Vector2(-110, -40), 0], [fountain + Vector2(110, 60), 0], [shop + Vector2(-60, 50), 0], [guide + Vector2(60, -40), 0]]:
-		var p: Vector2 = q[0]
-		if not solid_at(p.x, p.y): torches.append({pos = p, wall = false, lamp = true})
+	# 등불: 길가를 따라(열린 출구 쪽은 더 밝게)
+	for q in [fountain + Vector2(-130, -50), fountain + Vector2(130, 70), shop + Vector2(-60, 60), guide + Vector2(60, -40), smith + Vector2(80, 60),
+			gate + ({n = Vector2(-90, 90), e = Vector2(-120, -60), s = Vector2(-70, -120)}[gd] as Vector2), gate + ({n = Vector2(90, 90), e = Vector2(-120, 60), s = Vector2(70, -120)}[gd] as Vector2)]:
+		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	build_flow(start.x, start.y)
 
 # ---------------- 토끼 동산(디아블로 카우 레벨) ----------------

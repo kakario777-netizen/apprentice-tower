@@ -373,7 +373,8 @@ func _build_forest() -> void:
 	for j in range(t.y0 - 7, t.y0 + t.h + 4):
 		for i in range(t.x0 - 7, t.x0 + t.w + 7):
 			if mg.at(i, j) != 1: continue
-			if mg.gate != null and absf((i + .5) * 32 - mg.gate.x) < 230 and j * 32 - mg.gate.y > -110 and j * 32 - mg.gate.y < 140: continue
+			var gn = mg.town.exits.n if mg.town != null and mg.town.has("exits") else mg.gate
+			if gn != null and absf((i + .5) * 32 - gn.x) < 230 and j * 32 - gn.y > -110 and j * 32 - gn.y < 140: continue
 			var h = MapGen.hash2(i, j); var edge = mg.wall_bits(i, j) >= 0
 			# 둘레 숲: 일정한 간격으로 줄 세우면 공원처럼 보이므로, 덩어리(노이즈)에 따라 빽빽한 곳·성긴 곳을 나눈다
 			var dn: float = _vnoise(i, j, 4.0)

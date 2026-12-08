@@ -158,7 +158,12 @@ func rebuild() -> void:
 	red_node = null
 	if gate_node: gate_node.queue_free()
 	gate_node = null
-	if game.mg.gate != null: _build_gate(game.mg.gate)
+	if game.mg.gate != null:
+		var tw = game.mg.town
+		if tw != null and tw.has("exits"):
+			_build_gate(tw.exits.n)
+			if tw.gdir != "n": _gate_off()          # 다른 모드: 탑 문은 불 꺼지고 돌무더기로 막힘
+		else: _build_gate(game.mg.gate)
 
 func _sprite(tex: Texture2D) -> Sprite3D:
 	var s = Sprite3D.new(); s.texture = tex; s.centered = true
@@ -222,6 +227,13 @@ void fragment() {
 	_glow(n, Color(gc.lightened(.1), .35), 2.2, Vector3(0, .1, .3))
 	_light(n, Vector3(0, 1.3, .7), Color(1, .4, .3) if red else Color(.5, .7, 1), 6.0, 1.8)
 	return n
+
+func _gate_off() -> void:
+	for c in gate_node.get_children():
+		if c is Light3D or c is CPUParticles3D: c.visible = false
+		elif c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh: c.visible = false
+		elif c is Sprite3D: (c as Sprite3D).modulate = Color(.55, .55, .65)
+	if vm_keep: vm_keep.albedo_color = Color(.08, .06, .1); vm_keep.emission_energy_multiplier = 0.0
 
 func _build_gate(g: Vector2) -> void:
 	# 마을 북쪽 탑 입구(디아블로1 대성당 입구처럼): 돌 계단 → 큰 고딕 아치 → 반쯤 열린 나무 문 → 어둠 속 으스스한 빛
@@ -332,11 +344,21 @@ func sync(dt: float) -> void:
 	for n in G.npcs:
 		if not npcs.has(n.id):
 			var a = Actor.new(); add_child(a); npcs[n.id] = a
-			if NPC_PX.has(n.id): a.setup_px(NPC_PX[n.id][0], NPC_PX[n.id][1])
+			var p8n: String = n.get("px8", NPC_PX8.get(n.id, ""))
+			if n.get("wander", false) and not ResourceLoader.exists("res://art/px8/%s.png" % p8n):
+				p8n = "hero_boy" if int(n.id.substr(1)) % 2 == 0 else "hero_girl"; n.tint8 = ["#c8e0ff", "#ffd8c8", "#d8ffd0", "#f0d0ff"][int(n.id.substr(1)) % 4]   # 주민 그림이 오기 전 임시
+			if p8n != "" and ResourceLoader.exists("res://art/px8/%s.png" % p8n):
+				a.setup_px8(p8n, n.get("h", 38.0))
+				if n.has("tint8"): a.spr.modulate = Color(n.tint8)
+			elif NPC_PX.has(n.id): a.setup_px(NPC_PX[n.id][0], NPC_PX[n.id][1])
 			else: a.setup(n.get("spr", n.id), NPC_ART.get(n.id, ["", 46])[1], NPC_ART.get(n.id, [""])[0])
 			if n.has("tint") and a.aid == "" and a.px == "": a.spr.modulate = Color(n.tint).lerp(Color.WHITE, .45)
 		var a: Actor = npcs[n.id]
-		a.position = w3(n.x, n.y + 13); a.face = atan2(P.y - n.y, P.x - n.x); a.at = G.time + n.x; a.tick(0)
+		a.position = w3(n.x, n.y + (0 if a.px8 != "" else 13))
+		var mv: bool = n.get("mv", false)
+		a.face = atan2(n.vy, n.vx) if mv else atan2(P.y - n.y, P.x - n.x)
+		if a.px8 != "": a.set_anim("run" if mv else "stance")
+		a.at = G.time + n.x; a.tick(0)
 	# 적
 	var live = {}
 	for e in G.enemies:
@@ -494,6 +516,8 @@ func sync(dt: float) -> void:
 
 # 스태프 끝: 시전하는 동안 스킬 색으로 반짝임
 const NPC_ART := {guide = ["npc_lumen_full", 48.0], shop = ["npc_mira_full", 45.0], smith = ["npc_kael_full", 51.0]}
+# 새 8방향 픽셀 NPC(있으면 우선)
+const NPC_PX8 := {guide = "npc_lumen", shop = "npc_mira", smith = "npc_kael"}
 const NPC_PX := {guide = ["npc_lumen_cat", 26.0], shop = ["npc_shop_aunt", 40.0]}
 # 새 주인공 그림의 스태프 끝(칸 가운데 기준 x, 위에서 y — 절반 크기 px)
 const TIP_ART := {idle = [[-41, 96], [-32, 97], [31, 97], [36, 96]], cast = [[-49, 121], [-91, 117], [98, 120], [86, 120]]}
@@ -784,7 +808,32 @@ func _sync_sprite_fx(G) -> void:
 		var al: float = max(0.0, 1 - (a.t - a.life * .7) / (a.life * .3)) if a.t > a.life * .7 else 1.0
 		addf.call(a.name, a.x, a.y, m.cw * k, m.ch * k, a.rot, fr, A.frames, al, (m.cw / 2.0 - m.anchor[0]) * k, (m.ch / 2.0 - m.anchor[1]) * k)
 		if a.has("h"): lists[a.name][-1].append(a.h)
+	# 픽셀 효과: 바닥 지대(불씨·산성비·정지·그을림·경고·독웅덩이), 번개 줄기, 냉기 숨결, 보호막
+	var ZFX := {ember = "fx_z_ember", acid = "fx_z_acid", stasis = "fx_z_stasis", scorch = "fx_z_scorch", warn = "fx_z_warn", pool = "fx_z_pool"}
 	for z in G.zones:
+		var zid: String = ZFX.get(z.kind, "")
+		if zid != "" and AR.has(zid):
+			var zn: int = int(AR[zid].n)
+			var zf: int = min(zn - 1, int((1.0 - z.life / max(.01, z.max)) * zn)) if z.kind == "scorch" else int(G.time * 10 + z.x) % zn
+			adda.call(zid, z.x, z.y, z.r * 2.6, 0.0, zf, clampf(z.life * 2.0, 0.0, 1.0) * (.85 if z.kind != "warn" else .7), .04)
+	if AR.has("fx_lightning_beam"):
+		var bn: int = int(AR.fx_lightning_beam.n)
+		for b in G.bolts:
+			var pts: Array = b.pts
+			for i in range(pts.size() - 1):
+				var p0: Vector2 = pts[i]; var p1: Vector2 = pts[i + 1]; var ln: float = p0.distance_to(p1)
+				if ln < 4: continue
+				var mid := (p0 + p1) / 2
+				addf.call("@fx_lightning_beam", mid.x, mid.y, ln, max(18.0, ln * .22), atan2(p1.y - p0.y, p1.x - p0.x), int(G.time * 20 + i) % bn, bn, .95, 0.0, 0.0)
+				lists["@fx_lightning_beam"][-1].append(shot_h)
+	if G.get("cone") != null and AR.has("fx_frost_breath") and G.time - float(G.cone.t) < .12:
+		var cn: Dictionary = G.cone; var fn: int = int(AR.fx_frost_breath.n)
+		var cl: float = float(cn.len)
+		adda.call("fx_frost_breath", game.P.x + cos(cn.ang) * cl * .5, game.P.y + sin(cn.ang) * cl * .5, cl * 1.1, cn.ang, int(G.time * 12) % fn, .9, shot_h)
+	if game.P.get("ward", 0.0) > 0 and AR.has("fx_shield"):
+		adda.call("fx_shield", game.P.x, game.P.y, 64.0, 0.0, int(G.time * 10) % int(AR.fx_shield.n), .55, .55)
+	for z in G.zones:
+		if z.kind == "stasis" and AR.has("fx_z_stasis"): continue
 		if z.kind == "stasis" and M.has("fx_runes"):
 			var m: Dictionary = M.fx_runes; var A: Dictionary = m.anims.idle
 			var fr = int(G.time * 1000 / A.dur * A.frames) % int(A.frames); var k: float = z.r * 2.1 / m.ch

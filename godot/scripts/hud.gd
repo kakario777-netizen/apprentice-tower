@@ -479,7 +479,10 @@ class HudDraw extends Control:
 				var p = wp(n.x, n.y + 13, 63 + sin(G.time * 4) * 2)
 				draw_circle(p + Vector2(0, -4), 7.5, Color("#ffd76a")); text(p, "!", 11, Color("#1b1206"), HORIZONTAL_ALIGNMENT_CENTER, null, 0)
 		if mg.gate != null:
-			text(wp(mg.gate.x, mg.gate.y, 132), "탑 입구 · %d층부터" % G.resume, 13, Color("#e3b04b"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
+			var gtx := "탑 입구 · %d층부터" % G.resume
+			if P.mode == "rpg": gtx = "동쪽 들판으로"
+			elif P.mode == "grave": gtx = "묘지로 · 루멘 교수에게 마법을 빌리자"
+			text(wp(mg.gate.x, mg.gate.y, 132 if mg.town.get("gdir", "n") == "n" else 60), gtx, 13, Color("#e3b04b"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
 		if G.portal != null: text(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("웨이포인트 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), 11, Color("#cfe6ff"))
 		if mg.door != null and G.floor > 0 and mg.is_seen(mg.door.x, mg.door.y + 8):
 			text(wp(mg.door.x, mg.door.y, 70), "탑 안으로" if mg.terrace else "바깥 테라스", 12, Color("#cfe6ff") if not mg.terrace else Color("#ffe0b0"))

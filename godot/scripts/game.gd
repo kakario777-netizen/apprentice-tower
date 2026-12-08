@@ -160,6 +160,12 @@ func new_game(diff: String, slot_i := -1) -> void:
 	if P.mode == "rpg": P.next = xp_story(1)
 	go_town(true)
 
+# 묘지(본야드) 모드도 마을에서 시작: 남쪽 묘지 문으로 나가면 준비 화면, 루멘 교수에게 말 걸어도 준비(캐릭터·퍽 = 마법 빌리기)
+func start_grave_town() -> void:
+	no_save = true
+	G = fresh_g("norm"); P = fresh_p(); P.mode = "grave"; P.hero = next_hero; recalc()
+	go_town(true); set_state("play")
+
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
@@ -299,7 +305,7 @@ func clear_level() -> void:
 # ================= 맵 =================
 func go_town(first: bool) -> void:
 	G.floor = 0; G.portal = null; G.stash = null; G.pull = null
-	clear_level(); mg = MapGen.new(); mg.gen_town()
+	clear_level(); mg = MapGen.new(); mg.gen_town(String(P.get("mode", "tower")))
 	roll_shop()
 	P.vx = 0.0; P.vy = 0.0; P.ward = 0.0; P.poisonT = 0.0; P.slowT = 0.0
 	var t = mg.town
@@ -308,6 +314,18 @@ func go_town(first: bool) -> void:
 		{id = "shop", name = "상인 미라", x = t.shop.x, y = t.shop.y, trim = "#ffd27a"},
 		{id = "smith", spr = "smith", name = "카엘 교수", x = t.smith.x, y = t.smith.y, trim = "#ff9a8a"},
 	]
+	# 돌아다니는 주민(말 걸면 한두 마디)
+	var VL := [
+		{name = "학생 토비", px8 = "npc_student_boy", lines = ["분수에 동전 던지면 시험 붙는대. 난 벌써 세 번이나 떨어졌지만.", "탑 위층엔 밤마다 보라색 불이 켜져. 무섭지 않아?"]},
+		{name = "학생 리나", px8 = "npc_student_girl", lines = ["카엘 교수님 대장간 냄새 맡아 봤어? 마법 쇳물 냄새래.", "묘지 쪽은 해 지면 가지 말래. 해골들이 춤춘대."]},
+		{name = "사서 할머니 오르나", px8 = "npc_librarian", lines = ["도서관 책 한 권이 또 사라졌구나... 책들이 요즘 제멋대로 걸어 다녀.", "젊은이, 지팡이는 왼손에 꽉 쥐렴. 마법은 손끝에서 새어 나간단다."]},
+		{name = "정원사 브람", px8 = "npc_gardener", lines = ["동쪽 들판엔 토끼가 많아. 귀여워 보여도 이빨은 날카로워.", "분수 둘레 꽃은 내가 심었지. 밟지 말아 줘."]},
+	]
+	var homes: Array = t.get("homes", [])
+	for i in VL.size():
+		var hp: Vector2 = homes[i % homes.size()] if homes.size() else t.fountain + Vector2(rnd(-200, 200), rnd(60, 160))
+		var v: Dictionary = VL[i]
+		G.npcs.append({id = "v%d" % i, name = v.name, px8 = v.px8, lines = v.lines, h = 36.0, x = hp.x, y = hp.y, hx = hp.x, hy = hp.y, tx = hp.x, ty = hp.y, vx = 0.0, vy = 1.0, wait = rnd(.5, 3.0), mv = false, wander = true, trim = "#c8d8ff"})
 	P.x = mg.start.x; P.y = mg.start.y
 	if G.townRet != null:
 		# 포탈로 왔으면 마을에도 돌아가는 포탈이 서 있다(디아블로3처럼)
@@ -2356,7 +2374,8 @@ func prev_floor() -> void:
 	if G.floor <= 1:
 		G.resume = max(G.resume, 1); go_town(false)
 		if mg.gate != null:
-			P.x = mg.gate.x; P.y = mg.gate.y + 80
+			var gv: Vector2 = {n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[mg.town.get("gdir", "n")]
+			P.x = mg.gate.x - gv.x * 100; P.y = mg.gate.y - gv.y * 100
 		mg.build_flow(P.x, P.y); return
 	G.floor -= 1; P.ward = 0.0; gen_floor()
 	var st = mg.stairs
@@ -2465,6 +2484,26 @@ func swap_active() -> void:
 	if l.size() < 2: return
 	P.active = l[(l.find(P.active) + 1) % l.size()]; ui.emit("buttons"); toast.emit(attack_of(P.active).name)
 
+func _wander_npcs(dt: float) -> void:
+	for n in G.npcs:
+		if not n.get("wander", false): continue
+		if hyp(P.x - n.x, P.y - n.y) < 60:          # 주인공이 가까이 오면 멈춰서 바라봄
+			n.mv = false; continue
+		if n.wait > 0:
+			n.wait -= dt; n.mv = false; continue
+		var dx: float = n.tx - n.x; var dy: float = n.ty - n.y; var d := hyp(dx, dy)
+		if d < 6:
+			n.wait = rnd(1.5, 4.5)
+			var a := randf() * TAU; var r := rnd(60, 220)
+			n.tx = n.hx + cos(a) * r; n.ty = n.hy + sin(a) * r * .7
+			if mg.solid_at(n.tx, n.ty): n.tx = n.hx; n.ty = n.hy
+			continue
+		var sp := 34.0
+		var nx: float = n.x + dx / d * sp * dt; var ny: float = n.y + dy / d * sp * dt
+		if mg.solid_at(nx, ny):
+			n.tx = n.hx; n.ty = n.hy; n.wait = 1.0; continue
+		n.vx = dx / d; n.vy = dy / d; n.x = nx; n.y = ny; n.mv = true
+
 func near_npc():
 	if G.npcs == null: return null
 	for n in G.npcs:
@@ -2474,6 +2513,7 @@ func near_npc():
 # ================= 매 프레임 =================
 func update(dt: float) -> void:
 	G.time += dt
+	if G.floor == 0 and G.npcs != null and G.state == "play": _wander_npcs(dt)
 	if G.banner.t > 0: G.banner.t -= dt
 	if G.shake > 0: G.shake -= dt
 	recalc()
@@ -2488,9 +2528,11 @@ func update(dt: float) -> void:
 		G.fx.append({x = P.x + rnd(-4, 4), y = P.y + P.r, vx = rnd(-12, 12), vy = rnd(-14, -4), life = .4, max = .4, color = "#5a4a6a" if G.floor else "#6a7a5a", size = rnd(1.5, 2.6), dust = 1})
 	if G.floor == 0 and mg.gate != null and G.pull == null:
 		# 탑 문: 계단처럼 걸어 들어간다(보랏빛 속으로)
-		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 40 and P.y >= mg.gate.y - 4:
+		var gd: String = mg.town.get("gdir", "n") if mg.town != null else "n"
+		var gv: Vector2 = {n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[gd]
+		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
 			sfx.emit("door")
-			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x, ty = mg.gate.y - 46, what = "gate", dur = 1.3}
+			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}
 	for c in G.chests:
 		if c.open:
 			c.t += dt; continue
@@ -2556,10 +2598,13 @@ func update(dt: float) -> void:
 			var what: String = G.pull.what; G.pull = null
 			match what:
 				"gate":
-					if (G.waypoints.size() > 1 or int(G.cowQ) == 1) and not active_list().is_empty():
-						P.x = mg.gate.x; P.y = mg.gate.y + 60; set_state("gate"); ui.emit("gate")
+					var back: Vector2 = Vector2(mg.gate.x, mg.gate.y) - ({n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[mg.town.get("gdir", "n")] as Vector2) * 90
+					if P.mode == "grave":
+						P.x = back.x; P.y = back.y; set_state("play"); ui.emit("grave_lobby")
+					elif (G.waypoints.size() > 1 or int(G.cowQ) == 1) and not active_list().is_empty():
+						P.x = back.x; P.y = back.y; set_state("gate"); ui.emit("gate")
 					else:
-						P.x = mg.gate.x; P.y = mg.gate.y + 60; enter_tower()
+						P.x = back.x; P.y = back.y; enter_tower()
 				"portal": _portal_go()
 				"cow": enter_cow()
 				"stairs": next_floor()

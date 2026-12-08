@@ -42,6 +42,7 @@ var rpgshot := false
 var fieldshot := false
 var decorshot := false
 var graveshot := false
+var townshot := false
 var simtest := false
 var sim_areas := 39
 var sim_start := 1
@@ -93,6 +94,7 @@ func _ready() -> void:
 		elif a == "--fieldshot": fieldshot = true
 		elif a == "--decorshot": decorshot = true
 		elif a == "--graveshot": graveshot = true
+		elif a == "--townshot": townshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
@@ -128,6 +130,7 @@ func _ready() -> void:
 	if fieldshot: _run_fieldshot(); return
 	if decorshot: _run_decorshot(); return
 	if graveshot: _run_graveshot(); return
+	if townshot: _run_townshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
@@ -170,6 +173,7 @@ func _on_ui(what: String) -> void:
 		"levelup": ui.open_level()
 		"end": ui.open_end()
 		"gate": ui.open_gate()
+		"grave_lobby": ui.open_grave_lobby(func(): ui.hide_all(); game.set_state("play"))
 		"state":
 			if game.G.state == "first": ui.open_first()
 			if game.G.state != "play": hud.clear_input()
@@ -674,6 +678,26 @@ func _run_graveshot() -> void:
 				await _frames(30); await _snap("gr%d_%02d" % [mp, n]); n += 1
 		for i in 600: await get_tree().process_frame
 		game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(5); await _snap("gr%d_fight" % mp)
+	get_tree().quit()
+
+# 마을(모드별): --samples=DIR --townshot
+func _run_townshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10)
+	for md in ["tower", "rpg", "grave"]:
+		ui.hide_all()
+		if md == "grave": game.start_grave_town()
+		else: game.next_mode = md; game.new_game("norm")
+		hud.build_buttons(); game.set_state("play"); await _frames(40)
+		var t = game.mg.town; var P = game.P
+		print("TOWN ", md, " size ", game.mg.MW, "x", game.mg.MH, " gate ", game.mg.gate, " npcs ", game.G.npcs.size())
+		await _snap("t_%s_start" % md)
+		for nm in ["n", "e", "s"]:
+			var ep: Vector2 = t.exits[nm]
+			var off: Vector2 = {n = Vector2(0, 150), e = Vector2(-200, 0), s = Vector2(0, -170)}[nm]
+			P.x = ep.x + off.x; P.y = ep.y + off.y; game.set_state("play"); await _frames(20); await _snap("t_%s_%s" % [md, nm])
+		for q in [t.shop + Vector2(0, 80), t.smith + Vector2(0, 90), t.guide + Vector2(0, 70)]:
+			P.x = q.x; P.y = q.y; await _frames(20); await _snap("t_%s_%d" % [md, int(q.x)])
 	get_tree().quit()
 
 func _run_gravetest() -> void:
