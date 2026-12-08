@@ -966,6 +966,7 @@ func damage_enemy(e: Dictionary, amt: float, els, silent := false) -> void:
 	if not silent and P.st.get("crit", 0.0) > 0 and randf() < P.st.crit:
 		amt *= 1.8 + P.st.get("critd", 0.0)
 		if randf() < .5: float_text(e.x, e.y - e.r - 14, "치명!", "#ffcf4a")
+		fx_anim("fx_crit", e.x, e.y, 70, .4, 0.0, .5)
 	if P.st.get("leech", 0.0) > 0: P.hp = min(P.maxhp, P.hp + min(amt, e.hp) * P.st.leech)
 	if e.shield > 0:
 		var a: float = min(e.shield, amt); e.shield -= a; amt -= a; e.shieldRegen = 7.0
@@ -1003,7 +1004,7 @@ func debris(x: float, y: float, shape: String, color: String, n := 1, sp := 120.
 	if G.debris.size() > 160: G.debris = G.debris.slice(G.debris.size() - 160)
 
 func fx_anim(name: String, x: float, y: float, size: float, life := 0.0, rot := 0.0, h := -1.0) -> void:
-	if not Actor.meta().has(name): return
+	if not Actor.meta().has(name) and not Actor.art().has(name): return
 	var a = {name = name, x = x, y = y, size = size, t = 0.0, life = life if life > 0 else anim_dur(name, "idle"), rot = rot}
 	if h >= 0: a.h = h
 	G.anims.append(a)
@@ -1016,6 +1017,7 @@ func smoke(x: float, y: float, n: int, c := "#2a2430") -> void:
 func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
 	e.dead = true; G.kills += 1
+	fx_anim("fx_death_smoke", e.x, e.y, e.r * 2.2 + 34, .5, 0.0, .3)
 	if G.get("mis") != null and G.mis.k == "hunt" and not G.mis.done:
 		G.mis.got += 1
 		if G.mis.got >= G.mis.n: _mis_done()
@@ -1471,12 +1473,13 @@ func shot_hit(s: Dictionary, e: Dictionary) -> bool:
 		for i in P.es.get("embers", 0):
 			G.zones.append({kind = "ember", x = s.x + rnd(-20, 20), y = s.y + rnd(-20, 20), r = 16.0, life = 3.0, max = 3.0, dps = 4 + 3 * P.es.embers + P.lv * .5})
 	if s.els.has("storm"):
+		fx_anim("fx_lightning_hit", e.x, e.y, 80, .4, 0.0, .5)
 		var from = e; var hit = {e.id: true}
 		for i in 1 + P.es.get("chain", 0):
 			var n = nearest_enemy(from.x, from.y, 120, false, null)
 			if n == null or hit.has(n.id): break
 			hit[n.id] = true
-			G.bolts.append({pts = jag(from.x, from.y, n.x, n.y, 6), color = "#9fe8ff", life = .12}); damage_enemy(n, dmg * .5, s.els, true); from = n
+			G.bolts.append({pts = jag(from.x, from.y, n.x, n.y, 6), color = "#9fe8ff", life = .12}); damage_enemy(n, dmg * .5, s.els, true); fx_anim("fx_lightning_hit", n.x, n.y, 60, .35, 0.0, .5); from = n
 	if s.els.has("frost"):
 		burst(s.x, s.y, "#cdf2ff", 6, 90, .3, 2, shot_h * .8); fx_anim("fx_spark_blue", s.x, s.y + 8, 26, 0.0, 0.0, shot_h * .8)
 	if s.els.has("arcane") and not s.els.has("fire") and not s.els.has("frost"): fx_anim("fx_spark_orange", s.x, s.y + 8, 22, 0.0, 0.0, shot_h * .8)
@@ -2397,6 +2400,7 @@ func lv_fx() -> void:
 	for i in 40:
 		var a = rnd(0, TAU)
 		G.fx.append({x = P.x + cos(a) * rnd(0, 16), y = P.y + rnd(-4, 10), vx = cos(a) * rnd(10, 40), vy = -rnd(60, 190), life = rnd(.6, 1.1), max = 1.1, color = pick(["#e3b04b", "#fff2c2", "#ffd27a"]), size = rnd(1.5, 3.5)})
+	fx_anim("fx_levelup", P.x, P.y + 4, 120, 1.0, 0.0, .6)
 	G.banner = {text = "레벨 업!", t = 1.4}
 
 func ring(x: float, y: float, r0: float, r1: float, life: float, color: String) -> void:

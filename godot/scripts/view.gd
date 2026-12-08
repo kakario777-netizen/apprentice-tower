@@ -765,8 +765,8 @@ func _sync_sprite_fx(G) -> void:
 		addf.call("@" + id, x, y, cw * k, ch * k, rot, fr, n, alpha, 0.0, 0.0)
 		lists["@" + id][-1].append(h)
 	for a in G.anims:
-		if AFX.has(a.name) and AR.has(AFX[a.name]):
-			var id: String = AFX[a.name]; var n: int = int(AR[id].n)
+		if AR.has(AFX.get(a.name, a.name)):
+			var id: String = AFX.get(a.name, a.name); var n: int = int(AR[id].n)
 			var al: float = max(0.0, 1 - (a.t - a.life * .7) / (a.life * .3)) if a.t > a.life * .7 else 1.0
 			adda.call(id, a.x, a.y, a.size * 1.5, 0.0, min(n - 1, int(a.t / a.life * n)), al, a.get("h", .08))
 			continue
