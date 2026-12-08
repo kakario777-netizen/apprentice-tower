@@ -1,16 +1,107 @@
 {
  "tasks": [
   {
-   "name": "boy_cast_south",
-   "path": "/animate-character",
+   "name": "m2_skel",
+   "path": "/create-character-v3",
    "body": {
-    "character_id": "a497b793-8fb1-4ed2-bd5b-17891465f532",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic. keep the character's colors unchanged, no glowing body",
-    "animation_name": "cast2",
-    "mode": "pixminimax",
-    "directions": [
-     "south"
-    ]
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton soldier, white bones, rusty small sword and round wooden shield, glowing red eyes",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_zombie",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. green-skinned zombie worker in torn brown overalls, droopy eyes, arms forward",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_archer",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton archer with a short bow and quiver, small leather hood",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_goblin",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged tunic, wooden club, mischievous grin",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_fireant",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. giant fire ant with exactly six legs, glossy red-orange body with glowing ember spots, big mandibles, insect, four-legged ground creature",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_skelmage",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton sorcerer in tattered dark-blue hooded robe, bone staff with pale blue orb",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_antlion",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. sand antlion monster, sandy beige armored round body, big pincers, six short legs, half buried look",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_wyvern",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small fire wyvern dragon, red scales, bat-like wings, orange belly, flame on tail tip",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
    }
   }
  ],
@@ -496,6 +587,110 @@
     "directions": [
      "south"
     ]
+   }
+  },
+  {
+   "name": "m2_skel",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton soldier, white bones, rusty small sword and round wooden shield, glowing red eyes",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_zombie",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. green-skinned zombie worker in torn brown overalls, droopy eyes, arms forward",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_archer",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton archer with a short bow and quiver, small leather hood",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_goblin",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged tunic, wooden club, mischievous grin",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_fireant",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. giant fire ant with exactly six legs, glossy red-orange body with glowing ember spots, big mandibles, insect, four-legged ground creature",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_skelmage",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton sorcerer in tattered dark-blue hooded robe, bone staff with pale blue orb",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_antlion",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. sand antlion monster, sandy beige armored round body, big pincers, six short legs, half buried look",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m2_wyvern",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small fire wyvern dragon, red scales, bat-like wings, orange belly, flame on tail tip",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
    }
   }
  ]
