@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 3.0
+ },
+ "id": "94116c07-56b1-4d63-a779-c9836e155d48",
+ "status": "completed",
+ "created_at": "2026-12-08T08:01:32.776380+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "275187f9-f287-47c4-857c-3ad187359196",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/275187f9-f287-47c4-857c-3ad187359196/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 3.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. final boss arch-sorcerer: shadowy hooded face with glowing violet eyes, crown of purple flames, black and gold ornate robe, floating slightly, purple magic crystals orbiting around"
+ }
+}

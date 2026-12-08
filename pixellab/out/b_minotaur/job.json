@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 3.0
+ },
+ "id": "c075411f-353d-4a7f-bf2a-73290c6e5e0d",
+ "status": "completed",
+ "created_at": "2026-12-08T07:55:56.300729+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d8912c8-bbd2-4410-b816-95b533d67c0d/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 3.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. graveyard keeper minotaur: brown bull head with curved horns, iron nose ring, dark leather armor with skull belt, holding a huge stone axe, glowing yellow eyes"
+ }
+}

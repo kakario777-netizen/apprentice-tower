@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 3.0
+ },
+ "id": "084591e4-5860-4952-841d-0d213594b479",
+ "status": "completed",
+ "created_at": "2026-12-08T07:57:48.974317+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/eaa906cf-7a6e-4575-9b2d-58effe73a8fb/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 3.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. queen antlion: giant pinkish-brown insect with a round armored abdomen, big sharp pincer jaws, six legs, small golden crown on its head, glowing red eyes"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "657b7413-d754-484e-9131-d2bf62bfca2a",
+ "status": "completed",
+ "created_at": "2026-12-08T07:59:24.968445+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e38c3ca8-bcbb-48a2-bae3-b1615d7732b3/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art BOSS monster, big and imposi",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art BOSS monster, big and imposing but still cute JRPG gacha style, ONE single head, simple flat shading, NOT realistic, clean dark outline. dark wizard Velor: tall pointed dark purple hood covering a shadowy face with glowing violet eyes, long tattered black and purple robe, holding a staff topped with a glowing purple crystal"
+ }
+}
