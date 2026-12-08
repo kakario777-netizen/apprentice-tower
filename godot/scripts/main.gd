@@ -39,6 +39,7 @@ var test_floor := 0
 var test_inp = null
 var samples_dir := ""
 var rpgshot := false
+var fieldshot := false
 var simtest := false
 var sim_areas := 39
 var sim_start := 1
@@ -87,6 +88,7 @@ func _ready() -> void:
 		elif a == "--padtest": padtest = true
 		elif a == "--movetest": movetest = true
 		elif a == "--rpgshot": rpgshot = true
+		elif a == "--fieldshot": fieldshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
@@ -117,6 +119,7 @@ func _ready() -> void:
 	if test_floor > 0 or shot_mode != "": _test_setup()
 	if simtest: _run_simtest(); return
 	if rpgshot: _run_rpgshot(); return
+	if fieldshot: _run_fieldshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
@@ -578,6 +581,24 @@ func _run_rpgshot() -> void:
 	for e in game.G.enemies: mj.set_pixel(clampi(int(e.x / 32), 0, game.mg.MW - 1), clampi(int(e.y / 32), 0, game.mg.MH - 1), Color(1, .2, .2))
 	mj.resize(game.mg.MW * 4, game.mg.MH * 4, Image.INTERPOLATE_NEAREST); mj.save_png(samples_dir + "/r8_map.png")
 	print("BOSS area=", D.story_area(10), " bossMax=", game.G.bossMax, " lvf=", game.lvf())
+	get_tree().quit()
+
+# RPG 필드 지역별 화면(개발용): --samples=DIR --fieldshot
+func _run_fieldshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10)
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
+	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 15; game.recalc(); hud.build_buttons()
+	game.set_state("play"); await _frames(30); await _snap("fld_00_start")
+	for fl in range(1, D.story_n() + 1):
+		game.stash_floor(); game.G.floor = fl; game.gen_floor(); await _frames(30)
+		P.god = true
+		await _snap("fld_%02d_a" % fl)
+		var spots: Array = []
+		for e in game.G.sev: spots.append(e)
+		if spots.size():
+			var e = spots[spots.size() / 2]; P.x = e.x; P.y = e.y + 60; await _frames(25); await _snap("fld_%02d_b" % fl)
+		print("AREA ", fl, " ", D.story_area(fl).get("name", ""))
 	get_tree().quit()
 
 func _run_uishot() -> void:
