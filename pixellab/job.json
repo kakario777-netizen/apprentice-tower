@@ -1,31 +1,105 @@
 {
  "tasks": [
   {
-   "name": "chibi_boy",
-   "path": "/create-character-v3",
+   "name": "girl_walk",
+   "path": "/animate-character",
    "body": {
-    "description": "chibi anime pixel art sprite, super deformed, 2 heads tall, huge round head, tiny body and short limbs, big shiny anime eyes with highlights, small cute face, Japanese JRPG / gacha style, NOT western cartoon. apprentice wizard boy, messy brown hair, dark purple hooded cloak with gold trim (hood on), brown boots, holding a long wooden staff with a blue crystal on top.",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down",
-    "enhance_prompt": false
+    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
    }
   },
   {
-   "name": "chibi_girl",
+   "name": "girl_cast",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
+    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
+    "animation_name": "cast",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "boy_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "boy_cast",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
+    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
+    "animation_name": "cast",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "m_skel",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art sprite, super deformed, 2 heads tall, huge round head, tiny body and short limbs, big shiny anime eyes with highlights, small cute face, Japanese JRPG / gacha style, NOT western cartoon. apprentice wizard girl, long fluffy chestnut hair, big violet eyes, dark purple hooded cloak with gold trim (hood down), short skirt, brown boots, holding a long wooden staff with a blue crystal on top. feminine and adorable.",
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton soldier with a rusty sword and small round shield, glowing red eye sockets",
     "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
     },
-    "view": "low top-down",
-    "enhance_prompt": false
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_goblin",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged brown tunic, holding a wooden club, mischievous grin",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_fireant",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. giant fire ant, glossy red-orange body with glowing ember spots, big mandibles, six legs",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_skelmage",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton sorcerer in a tattered dark-blue robe and hood, holding a bone staff with a pale blue magic orb",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
    }
   }
  ],
@@ -142,6 +216,108 @@
     },
     "view": "low top-down",
     "enhance_prompt": false
+   }
+  },
+  {
+   "name": "girl_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "girl_cast",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
+    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
+    "animation_name": "cast",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "boy_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "boy_cast",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
+    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
+    "animation_name": "cast",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ]
+   }
+  },
+  {
+   "name": "m_skel",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton soldier with a rusty sword and small round shield, glowing red eye sockets",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_goblin",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged brown tunic, holding a wooden club, mischievous grin",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_fireant",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. giant fire ant, glossy red-orange body with glowing ember spots, big mandibles, six legs",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m_skelmage",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton sorcerer in a tattered dark-blue robe and hood, holding a bone staff with a pale blue magic orb",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
    }
   }
  ]
