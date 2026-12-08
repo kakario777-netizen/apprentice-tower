@@ -302,6 +302,13 @@ func _build_gate(g: Vector2) -> void:
 # ---------------- 매 프레임 ----------------
 func sync(dt: float) -> void:
 	var G = game.G; var P = game.P; var mg = game.mg
+	# 주인공 앞(카메라 쪽)에서 가리는 나무는 반투명
+	for ft in world.fade_trees:
+		var s: Sprite3D = ft[0]
+		if not is_instance_valid(s): continue
+		var dy: float = ft[2] - P.y; var dx: float = absf(ft[1] - P.x)
+		var want: float = .35 if dy > 0 and dy < 150 and dx < 80 else 1.0
+		s.modulate.a = lerpf(s.modulate.a, want, min(1.0, dt * 8.0))
 	# 플레이어
 	player.position = w3(P.x, P.y + 2)
 	# 계단을 오르내리는 동안: 발이 계단 높이를 따라가고, 벽에 가려 잘리지 않게 맨 앞에 그린다

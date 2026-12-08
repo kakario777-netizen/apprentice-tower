@@ -183,12 +183,13 @@ static func set_fog(bytes: PackedByteArray, w := 82, h := 62) -> void:
 var mg: MapGen
 var lights: Array = []   # {light, base, ph}
 var fog_nodes: Array = [] # [node, x(px), y(px)] — 아직 못 본 곳이면 숨김
+var fade_trees: Array = [] # [Sprite3D, x, y] — 주인공 앞(카메라 쪽)을 가리면 반투명
 var time := 0.0
 
 func build(m: MapGen) -> void:
 	mg = m
 	for c in get_children(): c.queue_free()
-	lights.clear(); fog_nodes.clear()
+	lights.clear(); fog_nodes.clear(); fade_trees.clear()
 	_build_ground()
 	if mg.town == null: _build_walls()
 	else: _build_forest()
@@ -374,14 +375,23 @@ func _build_forest() -> void:
 			if mg.at(i, j) != 1: continue
 			if mg.gate != null and absf((i + .5) * 32 - mg.gate.x) < 230 and j * 32 - mg.gate.y > -110 and j * 32 - mg.gate.y < 140: continue
 			var h = MapGen.hash2(i, j); var edge = mg.wall_bits(i, j) >= 0
-			# 진짜 나무 모델은 크고 무거우니 둘레에 듬성듬성(가장자리는 한 칸 걸러, 안쪽은 더 드물게)
+			# 둘레 숲: 일정한 간격으로 줄 세우면 공원처럼 보이므로, 덩어리(노이즈)에 따라 빽빽한 곳·성긴 곳을 나눈다
+			var dn: float = _vnoise(i, j, 4.0)
+			var inner := false
+			if not edge:
+				for dv in MapGen.DIR8:
+					if mg.at(i + dv.x * 2, j + dv.y * 2) == 0: inner = true
 			if mg.groves.has(j * mg.MW + i):
 				pass                                           # 필드 안 숲 덩어리: 칸마다 나무
-			elif t.get("meadow", false):
-				if not edge or (i + j) % 3 != 0: continue      # 토끼 동산은 넓으니 가장자리만 듬성듬성
-			elif edge and (i + j) % 2 == 1: continue
-			if not edge and not (i % 3 == 0 and j % 2 == 0 and h % 2 == 0): continue
-			var p = Vector2((i + .5) * 32 + ((h >> 3) % 9 - 4) * 2, (j + .85) * 32)
+			elif edge:
+				var keep: float = (.85 if dn > .55 else (.45 if dn > .35 else .18)) * (.7 if t.get("meadow", false) else 1.0)
+				if float(h % 100) / 100.0 > keep:
+					if h % 5 < 3: add_prop(PL[(h >> 2) % PL.size()], Vector2((i + .5) * 32 + (h % 13 - 6) * 2, (j + .8) * 32), .8 + (h % 4) * .1)
+					continue
+			elif inner:
+				if dn < .5 or h % 3 != 0: continue                # 둘째 줄: 숲이 짙은 곳만 한 그루 더
+			elif not (i % 3 == 0 and j % 2 == 0 and h % 2 == 0): continue
+			var p = Vector2((i + .5) * 32 + ((h >> 3) % 13 - 6) * 3, (j + .85) * 32 + ((h >> 6) % 7 - 3) * 2)
 			var south := false   # 마을보다 아래(카메라 쪽)면 키 큰 나무가 캐릭터를 가리므로 덤불만
 			for k in range(1, 8):
 				if mg.at(i, j - k) == 0: south = true
@@ -389,8 +399,16 @@ func _build_forest() -> void:
 				if (edge and h % 3 != 0) or (not edge and h % 7 == 0): add_prop(PL[h % PL.size()], p, 1.0 if edge else .9)
 			else:
 				Props3D.cast = false     # 둘레 숲 나무는 그림자 없이(가볍게)
-				add_prop(FOREST[h % FOREST.size()], p, .8 + (h % 5) * .08)
+				add_prop(FOREST[h % FOREST.size()], p, .7 + (h % 7) * .07)
 				Props3D.cast = true
+
+# 칸 좌표 값 노이즈(0~1): 숲 덩어리 모양
+static func _vnoise(i: int, j: int, sc: float) -> float:
+	var x: float = i / sc; var y: float = j / sc
+	var x0: int = int(floor(x)); var y0: int = int(floor(y)); var fx: float = x - x0; var fy: float = y - y0
+	fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+	var v := func(a: int, b: int) -> float: return float(MapGen.hash2(a * 7 + 13, b * 11 + 5) % 1000) / 1000.0
+	return lerpf(lerpf(v.call(x0, y0), v.call(x0 + 1, y0), fx), lerpf(v.call(x0, y0 + 1), v.call(x0 + 1, y0 + 1), fx), fy)
 
 # ---------------- 새 손그림 소품 ----------------
 # 그림 크기 기준: 사람 키 380px(원본) = 웹 46px. godot/art 는 절반 크기
@@ -460,7 +478,10 @@ func add_prop(n: String, p: Vector2, sc := 1.0) -> Node3D:
 		var k: float = clampf(sc / (.8 if not n in ["fpine", "foak", "fountain", "stall", "brazier"] else 1.0), .7, 1.3)
 		if n == "brazier": k = 1.0
 		var o := art_sprite(id, p, k, h % 2 == 0 and not n in ["fountain", "stall"])
-		if o != null: return o
+		if o != null:
+			if String(id).begins_with("nat_oak") or String(id).begins_with("nat_pine") or String(id).begins_with("nat_birch") or String(id).begins_with("nat_tree"):
+				o.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fade_trees.append([o, p.x, p.y])
+			return o
 	if Props3D.supports(n):
 		# 입체 소품
 		var o := Props3D.make(n, sc, MapGen.hash2(int(p.x), int(p.y)) * 131 + int(p.x))
@@ -491,6 +512,7 @@ func _build_props() -> void:
 			add_prop("stall", d.pos, 1.0)
 		elif d.kind == "model" and art_model(d) != "":
 			var k: float = clampf(float(d.s) / .74, .7, 1.3) if mg.town == null else 1.0
+			if mg.town == null and d.name in ["Barrel", "Barrel_Apples", "Crate_Wooden", "Crate_Metal", "FarmCrate_Apple", "Bucket_Wooden_1", "Pot_1", "Vase_2", "Rope_1", "Bag", "Book_Stack_1", "BookGroup_Medium_1", "BookGroup_Medium_2", "Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Stool", "Shield_Wooden"]: k *= 1.35      # 작은 물건은 캐릭터 키에 맞게 조금 크게
 			art_sprite(art_model(d), d.pos, k, false)
 		elif d.kind == "model" and mg.town == null and d.name in ["Bottle_1", "Potion_1", "Potion_2", "Potion_4", "Book_5", "Scroll_2", "Candle_1", "SmallBottles_1", "Shelf_Small_Bottles", "Table_Plate", "Mug", "Chalice", "Table_Spoon"]:
 			pass

@@ -155,7 +155,7 @@ func _setup_env(town: bool) -> void:
 		moon.visible = true; moon.light_color = Color(.66, .72, 1); moon.light_energy = .7; plight.visible = true
 	else:
 		var th: Dictionary = D.THEMES[D.theme(game.G.floor)]
-		e.ambient_light_color = th.amb; e.ambient_light_energy = 1.0
+		e.ambient_light_color = th.amb; e.ambient_light_energy = 1.45
 		moon.visible = false; plight.visible = true
 
 func _on_ui(what: String) -> void:
@@ -625,8 +625,8 @@ func _run_decorshot() -> void:
 		for r in game.mg.rooms:
 			var th: String = r.get("theme", "plain")
 			if th == "plain": continue
-			P.x = r.cx; P.y = r.cy + 40; P.maxhp = 99999; P.hp = 99999; game.set_state("play")
-			await _frames(10); await _snap("f%02d_%s" % [fl, th])
+			P.x = r.cx; P.y = r.cy + 40; P.maxhp = 99999; P.hp = 99999; game.G.pendingLv = 0; game.G.banner.t = 0.0; game.set_state("play"); ui.hide_all()
+			await _frames(10); game.G.banner.t = 0.0; await _frames(2); await _snap("f%02d_%s" % [fl, th])
 	get_tree().quit()
 
 func _run_uishot() -> void:
@@ -641,6 +641,16 @@ func _run_uishot() -> void:
 	ui.open_tab("stats"); await _frames(3); await _snap("u5_stats")
 	ui.hide_all(); game.G.pendingLv = 1; game.set_state("levelup"); ui.open_level(); await _frames(6); await _snap("u6_level")
 	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[1]); await _frames(4); await _snap("u7_shop")
+	# 가방·마법·기록·대화·전투 화면·지도·끝 화면
+	for rr in ["normal", "magic", "rare", "unique", "rare", "magic", "normal", "set"]:
+		var it = game.make_item(rr, 12); if it != null and not it.is_empty(): game.P.bag.append(it)
+	ui.hide_all(); ui.open_tab("bag"); await _frames(4); await _snap("u8_bag")
+	ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("u9_magic")
+	ui.hide_all(); ui.open_tab("record"); await _frames(4); await _snap("u10_record")
+	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[0]); await _frames(4); await _snap("u11_talk")
+	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); await _frames(40); await _snap("u12_hud")
+	ui.open_map(); await _frames(4); await _snap("u13_map")
+	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end")
 	get_tree().quit()
 
 func _run_gravetest() -> void:

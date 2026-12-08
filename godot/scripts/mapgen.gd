@@ -274,10 +274,15 @@ func gen_town() -> void:
 	# 나무·덤불·꽃: 길이 아닌 곳에 자연스럽게
 	const TREES := ["oak1", "oak2", "oak3", "oak4", "birch1", "birch3", "pine1", "pine2"]
 	var placed := 0; var tries := 0
-	while placed < 11 and tries < 400:
+	while placed < 8 and tries < 600:
 		tries += 1
 		var ti := ri(x0 + 2, x0 + w - 3); var tj := ri(y0 + 3, y0 + h - 3)
 		if at(ti, tj) != 0 or path[tj * MW + ti] or at(ti, tj + 1) != 0: continue
+		var near_path := false      # 큰 나무 잎이 길·건물을 덮지 않게: 길에서 3칸 안, 남쪽(카메라 쪽)으로 4칸 안이면 안 심음
+		for dj in range(-3, 5):
+			for di in range(-3, 4):
+				if ti + di >= 0 and tj + dj >= 0 and ti + di < MW and tj + dj < MH and path[(tj + dj) * MW + ti + di]: near_path = true
+		if near_path: continue
 		var p := Vector2((ti + .5) * T, (tj + .5) * T)
 		if p.distance_to(fountain) < 150 or p.distance_to(redp) < 110 or p.distance_to(shop) < 90 or p.distance_to(guide) < 90 or p.distance_to(smith) < 120 or p.distance_to(merchant) < 80 or p.distance_to(start) < 80 or p.distance_to(gate) < 260: continue
 		var far := true
@@ -293,6 +298,14 @@ func gen_town() -> void:
 		if Vector2((ti + .5) * T, (tj + .5) * T).distance_to(gate) < 220: continue     # 탑 입구 앞은 깨끗하게
 		if Vector2((ti + .5) * T, (tj + .5) * T).distance_to(redp) < 70: continue
 		decor.append({kind = "prop", p = pick(PL), pos = Vector2((ti + rnd(.1, .9)) * T, (tj + rnd(.1, .9)) * T), s = .8})
+	# 광장·길가 소품: 분수 둘레 벤치·꽃, 상점 앞 통·상자, 학교 문 앞 화분
+	for q in [["Bench", fountain + Vector2(-120, 30), 1.4], ["Bench", fountain + Vector2(120, 30), -1.4], ["Vase_2", gate + Vector2(-90, 40), 0.0], ["Vase_2", gate + Vector2(90, 40), 0.0],
+			["Barrel", shop + Vector2(-100, 60), 0.0], ["Crate_Wooden", shop + Vector2(-84, 76), .3], ["Pot_1", guide + Vector2(30, 40), 0.0]]:
+		var qp: Vector2 = q[1]
+		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
+	for k in 6:
+		var a := k * TAU / 6 + .5; var fp := fountain + Vector2(cos(a) * 150, sin(a) * 105)
+		if not solid_at(fp.x, fp.y) and not path[int(fp.y / T) * MW + int(fp.x / T)]: decor.append({kind = "prop", p = pick(["flower1", "flower2", "shrub1"]), pos = fp, s = .8})
 	# 등불: 길가를 따라
 	for q in [[fountain + Vector2(-110, -40), 0], [fountain + Vector2(110, 60), 0], [shop + Vector2(-60, 50), 0], [guide + Vector2(60, -40), 0]]:
 		var p: Vector2 = q[0]
@@ -488,6 +501,15 @@ func gen_wild(w := 190, h := 120) -> void:
 		var p := Vector2((c.x + rnd(.1, .9)) * T, (c.y + rnd(.1, .9)) * T)
 		if p.distance_to(start) < 90: continue
 		decor.append({kind = "prop", p = pick(PL), pos = p, s = .8})
+	# 바위·덤불 무리(3~5개를 한데 모아): 빈터가 풀밭 한 장으로만 보이지 않게
+	for k in int(open_cells.size() / 160):
+		var c: Vector2i = open_cells[randi() % open_cells.size()]
+		var cp := Vector2((c.x + .5) * T, (c.y + .5) * T)
+		if cp.distance_to(start) < 140: continue
+		for m in ri(3, 5):
+			var p := cp + Vector2(rnd(-30, 30), rnd(-20, 20))
+			if solid_at(p.x, p.y): continue
+			decor.append({kind = "prop", p = pick(["rock1", "rock2", "shrub1", "shrub2", "fern1", "flower2"]), pos = p, s = rnd(.7, 1.0)})
 	for k in int(open_cells.size() / 500):
 		var c: Vector2i = open_cells[randi() % open_cells.size()]
 		var p := Vector2((c.x + .5) * T, (c.y + .5) * T)
@@ -592,8 +614,13 @@ func gen_floor(fl: int, boss: bool, want_door := false, big := false) -> void:
 		for i in rooms.size():
 			var r: Dictionary = rooms[i]
 			r.theme = _pick_theme(r) if i > 0 else "plain"
-			if r.theme in ["plain", "storage", "ritual"] and r.w >= 12 and r.h >= 9 and randf() < .45: _shape_pillars(r)
-			elif randf() < .4: _shape_octagon(r, ri(2, 3))
+			if r.theme in ["plain", "storage", "ritual"] and r.w >= 12 and r.h >= 9 and randf() < .35: _shape_pillars(r)
+			else:
+				var q := randf()
+				if q < .28: _shape_octagon(r, ri(2, 3))
+				elif q < .52 and r.w >= 11 and r.h >= 9: _shape_l(r)
+				elif q < .74: _shape_notch(r)
+				elif q < .9 and r.w >= 11 and r.h >= 9: _shape_round(r)
 		for e in edges: corridor_adj(e[0].room, e[1].room, e[0].gy == e[1].gy)
 		# 올라온 계단: 벽을 팔 수 있는 방을 시작 방으로 삼고, 그 북쪽 벽 계단 앞에서 시작 — 다시 내려갈 수 있다
 		for idx in rooms.size():
@@ -809,6 +836,41 @@ func _shape_pillars(r: Dictionary) -> void:
 		for px in range(r.x + 3, r.x + r.w - 2, 4):
 			map[py * MW + px] = 1
 
+# ㄴ자: 남쪽 한 모서리를 크게 막는다(북쪽 벽은 계단·책장 자리라 그대로)
+func _shape_l(r: Dictionary) -> void:
+	r.shape = "l"
+	var cw: int = ri(int(r.w * .3), int(r.w * .45)); var ch: int = ri(int(r.h * .3), int(r.h * .45))
+	var x0: int = r.x if randf() < .5 else r.x + r.w - cw
+	for j in range(r.y + r.h - ch, r.y + r.h):
+		for i in range(x0, x0 + cw): map[j * MW + i] = 1
+
+# 벽 홈: 동·서·남쪽 벽에서 2~3칸짜리 덩어리를 몇 군데 들여 쌓는다
+func _shape_notch(r: Dictionary) -> void:
+	r.shape = "notch"
+	for k in ri(2, 4):
+		var side := randi() % 3
+		var a: int = ri(1, 2); var b: int = ri(2, 4)
+		var x0: int; var y0: int; var w: int; var h: int
+		match side:
+			0:      # 서쪽
+				w = a; h = b; x0 = r.x; y0 = ri(r.y + 3, max(r.y + 3, r.y + r.h - h - 1))
+			1:      # 동쪽
+				w = a; h = b; x0 = r.x + r.w - a; y0 = ri(r.y + 3, max(r.y + 3, r.y + r.h - h - 1))
+			_:      # 남쪽
+				w = b; h = a; x0 = ri(r.x + 1, max(r.x + 1, r.x + r.w - w - 1)); y0 = r.y + r.h - a
+		for j in range(y0, y0 + h):
+			for i in range(x0, x0 + w): map[j * MW + i] = 1
+
+# 둥근 아래쪽: 남쪽 절반을 타원으로 깎는다
+func _shape_round(r: Dictionary) -> void:
+	r.shape = "round"
+	var cx: float = r.x + r.w / 2.0; var cy: float = r.y + r.h * .42
+	var rx: float = r.w / 2.0 + .3; var ry: float = r.h * .58 + .3
+	for j in range(int(cy), r.y + r.h):
+		for i in range(r.x, r.x + r.w):
+			var dx: float = (i + .5 - cx) / rx; var dy: float = (j + .5 - cy) / ry
+			if dx * dx + dy * dy > 1.0: map[j * MW + i] = 1
+
 func _shape_octagon(r: Dictionary, c: int) -> void:
 	r.shape = "octagon"
 	for j in c:
@@ -940,13 +1002,14 @@ func _decorate_theme(r: Dictionary) -> void:
 				if _free(r, p, 14): _mdl(pick(["Cage_Small", "Crate_Metal", "Barrel"]), p, rnd(0, TAU), FS, 12.0)
 		"library":
 			# 서고: 북쪽 벽 가득 책장, 옆벽 아치 선반, 가운데 독서 탁자
-			_along_north(r, ["Bookcase_2"], 1.0, 14)
+			_along_north(r, ["Bookcase_2", "Bookcase_2", "CandleStick_Stand", "Bookcase_2", "BookStand"], 1.5, 14)
 			if _free(r, c, 34):
 				_mdl("Table_Large", c, 0.0, FS, 30.0); _on_table(c, 22, 6, .81 * FS, ["Book_5", "Book_Stack_1", "Scroll_2", "Candle_1", "BookGroup_Medium_1"], ri(4, 7))
 				_mdl("Chair_1", c + Vector2(-18, -20), 0.0, FS, 0.0); _mdl("Chair_1", c + Vector2(16, 22), PI, FS, 0.0)
 			for sd in [-1, 1]:
-				var p := Vector2((r.x + (.45 if sd < 0 else r.w - .45)) * T, (r.y + r.h * .5) * T)
-				if _free(r, p, 14): _mdl("Shelf_Arch", p + Vector2(0, 0), PI / 2 * -sd, FS, 12.0, .61 * FS)
+				for k in ri(1, 2):
+					var p := Vector2((r.x + (.7 if sd < 0 else r.w - .7)) * T, (r.y + rnd(2.5, r.h - 1.5)) * T)
+					if _free(r, p, 12): _mdl(pick(["Book_Stack_1", "BookGroup_Medium_2", "Crate_Wooden", "BookStand"]), p, 0.0, FS, 10.0)
 			for i in ri(1, 3):
 				var p := Vector2((r.x + rnd(1.5, r.w - 1.5)) * T, (r.y + rnd(2.5, r.h - 1)) * T)
 				if _free(r, p, 10): _mdl(pick(["BookGroup_Medium_2", "Book_Stack_1", "BookStand"]), p, rnd(0, TAU), FS, 6.0)
@@ -1005,8 +1068,8 @@ func _decorate_theme(r: Dictionary) -> void:
 			for k in ri(4, 7):
 				var p := Vector2((r.x + rnd(1.5, r.w - 1.5)) * T, (r.y + rnd(1.5, r.h - 1.5)) * T)
 				if _free(r, p, 12): _mdl(pick(["Vase_Rubble_Medium", "Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden"]), p, rnd(0, TAU), FS * rnd(.7, 1.0), 10.0)
-			var bp := Vector2((r.x + rnd(2, r.w - 2)) * T, (r.y + rnd(2, r.h - 2)) * T)
-			if _free(r, bp, 26): _mdl("Bookcase_2", bp, rnd(0, TAU), FS, 22.0, .1, Vector2(PI / 2, 0))     # 넘어진 책장
+			var bp := Vector2((r.x + rnd(2, r.w - 2)) * T, (r.y + .5) * T)
+			if _free(r, bp, 22): _mdl("Bookcase_2", bp, 0.0, FS, 20.0)     # 부서진 책장(북쪽 벽에 기댐)
 		"ritual":
 			# 의식실: 바닥에 붉은 마법진, 둘레에 촛대
 			decor.append({kind = "circle", pos = c, red = true})
@@ -1014,6 +1077,27 @@ func _decorate_theme(r: Dictionary) -> void:
 				var a := k * TAU / 6 + .3
 				var p := c + Vector2(cos(a) * 70, sin(a) * 52)
 				if _free(r, p, 10): _mdl("CandleStick_Stand", p, 0.0, FS, 8.0)
+
+# 동·서쪽 벽을 따라, 남쪽 모서리에 키 낮은 물건 무리(2~3개씩 모아서). 북쪽 벽은 테마 가구 자리
+func _wall_clutter(r: Dictionary) -> void:
+	cur_theme = r.get("theme", "plain")
+	var pool: Array = ["Barrel", "Crate_Wooden", "Crate_Wooden", "Crate_Metal", "Pot_1", "Vase_2", "Rope_1", "Bag"]
+	match cur_theme:
+		"library": pool = ["Book_Stack_1", "BookGroup_Medium_2", "Crate_Wooden", "Pot_1"]
+		"lab": pool = ["Pot_1", "Vase_2", "Crate_Wooden", "Barrel", "Bag"]
+		"dining": pool = ["Barrel_Apples", "Barrel", "FarmCrate_Apple", "Bag"]
+		"armory": pool = ["Crate_Metal", "Barrel", "Shield_Wooden", "Crate_Wooden"]
+		"ruin": pool = ["Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden"]
+	var spots: Array = []
+	for sd in [0, 1]:
+		for k in ri(1, 2):
+			spots.append(Vector2(r.x + (.75 if sd == 0 else r.w - .75), r.y + rnd(2.5, r.h - 1.5)))
+	for cx in [r.x + 1.0, r.x + r.w - 1.0]:
+		if randf() < .6: spots.append(Vector2(cx, r.y + r.h - .9))
+	for s in spots:
+		for k in ri(2, 3):
+			var p: Vector2 = (s + Vector2(rnd(-.45, .45), rnd(-.55, .55))) * T
+			if _free(r, p, 11): _mdl(pick(pool), p, 0.0, FS, 10.0)
 
 func _bar_obst(a: Vector2, b: Vector2) -> void:
 	var n: int = max(1, int(a.distance_to(b) / 12))
@@ -1066,6 +1150,7 @@ func _decorate() -> void:
 				if close or near_alcove(p) or near_opening(r, p): continue
 				decor.append({kind = "prop", p = pn, pos = p, s = .85 if pn.begins_with("statue") else .8})
 				if not pn.begins_with("chain"): obst.append({x = p.x, y = p.y, r = 14.0})
+		if not boss_room: _wall_clutter(r)
 		if r.get("theme", "plain") in ["lab", "library", "dorm"]: continue
 		for k in ri(2, 6):
 			if randf() < .55:

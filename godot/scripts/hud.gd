@@ -420,7 +420,7 @@ class HudDraw extends Control:
 				draw_set_transform(Vector2(), 0)
 		# 배너
 		if G.banner.t > 0:
-			var a: float = min(1.0, G.banner.t); var by = vs.y * .42
+			var a: float = min(1.0, G.banner.t); var by = vs.y * .24
 			var tw: float = dfont().get_string_size(G.banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 			draw_texture_rect(Hud.tx("ui_hud_banner"), Rect2(vs.x / 2 - 250, by - 38, 500, 57), false, Color(1, 1, 1, a))
 			text(Vector2(vs.x / 2, by), G.banner.text, 28, Color(1, .87, .6, a), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color(.12, .06, .016, .9 * a))
