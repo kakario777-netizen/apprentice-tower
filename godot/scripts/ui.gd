@@ -724,7 +724,7 @@ func open_modes(_unused = null) -> void:
 	box.add_child(_plate_title("모드 선택"))
 	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 18); col.alignment = BoxContainer.ALIGNMENT_CENTER; col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var vs := uvs()
-	var ch: float = clamp(vs.y - 150, 220.0, 380.0); var cw: float = min(ch * 600.0 / 900.0, (vs.x - 80) / 3.0); ch = cw * 1.5
+	var ch: float = clamp(vs.y - 190, 220.0, 380.0); var cw: float = min(ch * 600.0 / 900.0, (vs.x - 80) / 3.0); ch = cw * 1.5
 	for m in MODES:
 		var md: String = m.id
 		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(cw, ch)
@@ -1146,6 +1146,35 @@ func open_end() -> void:
 
 # ================= 대화·상점 =================
 # 긴 대사는 문장 단위로 잘라 여러 장으로(창 크기는 그대로)
+func audit_overflow(tag: String) -> void:
+	var bad: Array = []
+	_audit(root, bad)
+	for b in bad: print("OVERFLOW ", tag, " | ", b)
+func _audit(n: Node, bad: Array) -> void:
+	for c in n.get_children():
+		if c is CanvasItem and not c.is_visible_in_tree(): continue
+		if c is Label or c is Button:
+			var r: Rect2 = c.get_global_rect()
+			var txt: String = c.text
+			if txt != "":
+				# 글자가 칸보다 넓은지
+				var f: Font = c.get_theme_font("font"); var fs: int = c.get_theme_font_size("font_size")
+				var tw: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				var inner: float = r.size.x
+				if c is Button:
+					var sb_: StyleBox = c.get_theme_stylebox("normal"); inner -= sb_.get_margin(SIDE_LEFT) + sb_.get_margin(SIDE_RIGHT)
+				if c is Label and c.autowrap_mode != TextServer.AUTOWRAP_OFF: tw = 0
+				if tw > inner + 2: bad.append("'%s' 글자 %d > 칸 %d" % [txt, int(tw), int(inner)])
+				# 가장 가까운 책장·스크롤 칸 밖으로 나가는지
+				var p := c.get_parent()
+				while p != null and not (p is ScrollContainer) and p != root: p = p.get_parent()
+				if p is ScrollContainer:
+					var pr: Rect2 = p.get_global_rect().grow(2)
+					if not pr.encloses(r): bad.append("'%s' 칸 밖으로 나감 (%d,%d %dx%d)" % [txt, int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)])
+				var vr := Rect2(root.get_global_rect().position, uvs())
+				if not vr.grow(1).encloses(r): bad.append("'%s' 화면 밖 (%d,%d %dx%d)" % [txt, int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)])
+		_audit(c, bad)
+
 func _paginate(lines: Array, maxc: int) -> Array:
 	var out: Array = []
 	for ln in lines:
@@ -1527,6 +1556,19 @@ func _bag_popup(content: Control, hint_only: bool) -> void:
 	pn.position = Vector2(max(8.0, x), y)
 	pn.modulate.a = 1.0
 
+func _plainbtn(t: String, fn: Callable) -> Button:
+	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_stylebox_override("normal", chip_box(false)); b.add_theme_stylebox_override("hover", chip_box(false, true)); b.add_theme_stylebox_override("pressed", chip_box(true))
+	b.add_theme_font_override("font", body); b.add_theme_font_size_override("font_size", 13); b.add_theme_constant_override("outline_size", 0)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, P_INK)
+	b.pressed.connect(func(): main.snd.play("click")); b.pressed.connect(fn)
+	return b
+static func chip_box(on: bool, hover := false) -> StyleBoxFlat:
+	var t = StyleBoxFlat.new(); t.set_corner_radius_all(5)
+	t.bg_color = Color(.85, .62, .25, .28) if on else Color(.45, .3, .15, .1 if hover else 0.0)
+	t.set_border_width_all(1); t.border_color = Color(.55, .36, .16, .75) if on else Color(.45, .3, .15, .35 if hover else .22)
+	t.content_margin_left = 10; t.content_margin_right = 10; t.content_margin_top = 4; t.content_margin_bottom = 5
+	return t
 static func tip_box() -> StyleBoxFlat:
 	var t = StyleBoxFlat.new(); t.bg_color = Color(.02, .015, .03, .86); t.set_corner_radius_all(3)
 	t.set_border_width_all(1); t.border_color = Color(.62, .5, .32, .75)
@@ -1579,8 +1621,9 @@ func _render_bag() -> void:
 	var c2 = VBoxContainer.new(); c2.add_theme_constant_override("separation", 6); ip.add_child(c2)
 	var hh = HBoxContainer.new(); c2.add_child(hh)
 	var bt = label("가방 %d/%d" % [P.bag.size(), P.bagMax], 17, GOLD, display); bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hh.add_child(bt)
-	hh.add_child(label("금화 %d · 강화석 %d" % [G.gold, int(P.get("stones", 0))], 13, Color("#ffd76a")))
-	var ph_ = HBoxContainer.new(); ph_.add_theme_constant_override("separation", 10); c2.add_child(ph_)
+	var ph_ = HBoxContainer.new(); ph_.add_theme_constant_override("separation", 8); c2.add_child(ph_)
+	ph_.add_child(label("금화 %d · 강화석 %d" % [G.gold, int(P.get("stones", 0))], 13, Color("#ffd76a")))
+	ph_.add_child(label("·", 13, MUTED))
 	for pid in ["pothp", "potmp", "scroll"]:
 		var ic_ = TextureRect.new(); ic_.texture = load("res://ui/item_%s.png" % pid); ic_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic_.custom_minimum_size = Vector2(22, 22); ph_.add_child(ic_)
 		ph_.add_child(label("%d/%d" % [P.pot.get(pid, 0), game.pot_max(pid)], 13, INK))
@@ -1842,11 +1885,11 @@ func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 		var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 30, 30, 196, 196)
 		var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var isz: float = thh * .62; ic.size = Vector2(isz, isz); ic.position = Vector2((60.0 if on else 52.0) * s, (thh - isz) / 2); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
-		if on:
-			var nl = label(names[i], 12, Color("#fff0c8"), display); nl.clip_text = true
+		if false:
+			var nl = label(names[i], 10 if String(names[i]).length() > 2 else 12, Color("#fff0c8"), display); nl.clip_text = true
 			nl.add_theme_color_override("font_outline_color", Color("#2a0f2a")); nl.add_theme_constant_override("outline_size", 3)
 			nl.position = Vector2(ic.position.x + isz + 2, 0); nl.size = Vector2(tw - ic.position.x - isz - 34.0 * s, thh); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(nl)
-		else: ic.position.x = (tw - 40.0 * s - isz) / 2 + 30.0 * s
+		ic.position.x = (tw - 40.0 * s - isz) / 2 + 30.0 * s
 		if id == "close":
 			b.pressed.connect(func(): main.snd.play("click"); close_bag())
 		else:
@@ -2163,16 +2206,16 @@ func _tab_record(body: Control) -> void:
 # 설정: 다른 게임들처럼 "항목 이름(왼쪽 고정폭) | 고르는 버튼(오른쪽)" 줄을 칸별 상자에 담아 두 단으로
 func _set_row(name: String, ctrls: Array) -> Control:
 	var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 10)
-	var nl = label(name, 13, INK); nl.custom_minimum_size = Vector2(66, 32); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(nl)
+	var nl = label(name, 13, INK); nl.custom_minimum_size = Vector2(66, 28); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(nl)
 	var cr = HBoxContainer.new(); cr.add_theme_constant_override("separation", 4); cr.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(cr)
 	for c in ctrls:
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if c is Button: c.custom_minimum_size = Vector2(max(c.custom_minimum_size.x, 44.0), 30)
+		if c is Button: c.custom_minimum_size = Vector2(max(c.custom_minimum_size.x, 40.0), 26)
 		cr.add_child(c)
 	return h
 func _set_sec(title: String, rows: Array) -> Control:
 	# 책장 위에 바로 적기(칸 상자 없이 제목 + 줄)
-	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 4)
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 2)
 	v.add_child(_sec_title(title))
 	for r in rows: v.add_child(r)
 	return v
@@ -2210,13 +2253,13 @@ func _tab_settings(body: Control) -> void:
 	rc.add_child(_set_sec("조작", ctl_rows))
 	var af = func(mn): main.autosave_min = mn; main.autosave_t = 0.0; refresh.call()
 	var savef = func(): game.save(); main.hud.show_toast("저장했어요")
-	var sb_ = _sbtn("지금 저장", savef, false, 13)
+	var sb_ = _plainbtn("지금 저장", savef)
 	rc.add_child(_set_sec("저장", [
 		_set_row("자동 저장", _choices([[5, "5분"], [10, "10분"], [15, "15분"], [30, "30분"]], main.autosave_min, af)),
 		_set_row("직접 저장", [sb_, label("%d번 칸" % (Game.slot + 1), 12, MUTED)])]))
 	var devf = func(on): main.dev_desc = on; refresh.call()
 	var gm_rows: Array = [_set_row("개발자 설명", _toggle(main.dev_desc, devf)),
-		_set_row("나가기", [_sbtn("처음 화면으로", func(): main.to_title(), true, 13), _sbtn("샌드박스", func(): open_sand(), true, 13)])]
+		_set_row("나가기", [_plainbtn("처음 화면으로", func(): main.to_title()), _plainbtn("샌드박스", func(): open_sand())])]
 	rc.add_child(_set_sec("게임", gm_rows))
 	var ver := "개발판"
 	if FileAccess.file_exists("res://version.txt"): ver = FileAccess.get_file_as_string("res://version.txt").strip_edges()
@@ -2297,11 +2340,11 @@ func open_sand() -> void:
 func _chip(box_: Control, t: String, fn: Callable, pressed = null, sand := true) -> Button:
 	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
 	var on: bool = pressed == true
-	# 고른 것: 밝은 명판 + 금빛 글씨 / 안 고른 것: 어두운 명판
-	var lt := .35 if on else 0.0
-	b.add_theme_stylebox_override("normal", btn_box(not on, lt, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("hover", btn_box(not on, lt + .08, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(12, 7, 12, 9)))
+	# 책장에 적힌 선택지: 안 고른 것은 글씨만, 고른 것은 옅은 금빛 칸 + 가는 테두리(장식 없이)
+	b.add_theme_stylebox_override("normal", chip_box(on)); b.add_theme_stylebox_override("hover", chip_box(on, true)); b.add_theme_stylebox_override("pressed", chip_box(true))
 	b.add_theme_font_override("font", body); b.add_theme_font_size_override("font_size", 13)
-	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#ffe28a") if on else Color("#bfb19a"))
+	b.add_theme_constant_override("outline_size", 0)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, P_INK if on else P_MUTED)
 	if sand:
 		b.pressed.connect(func():
 			main.snd.play("click"); fn.call(); _render_sand())

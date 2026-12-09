@@ -640,29 +640,29 @@ func _run_decorshot() -> void:
 
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
-	await _frames(10); await _snap("u0_title")
+	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
 	if OS.get_environment("HUDONLY") != "":
-		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); get_tree().quit(); return
-	ui.open_modes(); await _frames(3); await _snap("u1_modes")
-	ui.open_mode_menu("rpg"); await _frames(3); await _snap("u1b_menu")
-	ui.open_grave_lobby(); await _frames(3); await _snap("u2_grave")
+		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud"); get_tree().quit(); return
+	ui.open_modes(); await _frames(3); await _snap("u1_modes"); ui.audit_overflow("u1_modes")
+	ui.open_mode_menu("rpg"); await _frames(3); await _snap("u1b_menu"); ui.audit_overflow("u1b_menu")
+	ui.open_grave_lobby(); await _frames(3); await _snap("u2_grave"); ui.audit_overflow("u2_grave")
 	ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); game.P.prim.fire = 3; game.P.active = "fire"; game.recalc(); hud.build_buttons(); await _frames(6)
-	ui.open_pause(); await _frames(3); await _snap("u3_pause")
-	ui.open_tab("settings"); await _frames(3); await _snap("u4_settings")
-	ui.open_tab("stats"); await _frames(3); await _snap("u5_stats")
-	ui.hide_all(); game.G.pendingLv = 1; game.set_state("levelup"); ui.open_level(); await _frames(6); await _snap("u6_level")
-	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[1]); await _frames(4); await _snap("u7_shop")
+	ui.open_pause(); await _frames(3); await _snap("u3_pause"); ui.audit_overflow("u3_pause")
+	ui.open_tab("settings"); await _frames(3); await _snap("u4_settings"); ui.audit_overflow("u4_settings")
+	ui.open_tab("stats"); await _frames(3); await _snap("u5_stats"); ui.audit_overflow("u5_stats")
+	ui.hide_all(); game.G.pendingLv = 1; game.set_state("levelup"); ui.open_level(); await _frames(6); await _snap("u6_level"); ui.audit_overflow("u6_level")
+	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[1]); await _frames(4); await _snap("u7_shop"); ui.audit_overflow("u7_shop")
 	# 가방·마법·기록·대화·전투 화면·지도·끝 화면
 	for rr in ["normal", "magic", "rare", "unique", "rare", "magic", "normal", "set"]:
 		var it = game.make_item(rr, 12); if it != null and not it.is_empty(): game.P.bag.append(it)
-	ui.hide_all(); ui.open_tab("bag"); await _frames(4); await _snap("u8_bag")
-	ui.bag_sel = {from = "bag", i = 0}; ui._render_bag(); await _frames(4); await _snap("u8b_pop")
-	ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("u9_magic")
-	ui.hide_all(); ui.open_tab("record"); await _frames(4); await _snap("u10_record")
-	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[0]); await _frames(4); await _snap("u11_talk")
-	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(40); await _snap("u12_hud")
-	ui.open_map(); await _frames(4); await _snap("u13_map")
-	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end")
+	ui.hide_all(); ui.open_tab("bag"); await _frames(4); await _snap("u8_bag"); ui.audit_overflow("u8_bag")
+	ui.bag_sel = {from = "bag", i = 0}; ui._render_bag(); await _frames(4); await _snap("u8b_pop"); ui.audit_overflow("u8b_pop")
+	ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("u9_magic"); ui.audit_overflow("u9_magic")
+	ui.hide_all(); ui.open_tab("record"); await _frames(4); await _snap("u10_record"); ui.audit_overflow("u10_record")
+	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[0]); await _frames(4); await _snap("u11_talk"); ui.audit_overflow("u11_talk")
+	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud")
+	ui.open_map(); await _frames(4); await _snap("u13_map"); ui.audit_overflow("u13_map")
+	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end"); ui.audit_overflow("u14_end")
 	get_tree().quit()
 
 # 묘지(본야드) 모드 여기저기(개발용): --samples=DIR --graveshot
