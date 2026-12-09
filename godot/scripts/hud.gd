@@ -49,7 +49,7 @@ func v2(n: String) -> Texture2D:
 
 func _ready() -> void:
 	layer = 1
-	for n in ["hud_orb_frame", "hud_orb_hp", "hud_orb_mp", "hud_orb_glass", "hud_minimap_frame", "pt_hero_girl", "pt_hero_boy"]: v2(n)
+	for n in ["hud_orb_frame", "hud_orb_hp", "hud_orb_mp", "hud_orb_glass", "hud_minimap_frame", "pt_hero_girl", "pt_hero_boy", "hud_stick", "hud_skill_ring", "hud_skill_ring_small", "bk_tab_icons"]: v2(n)
 	var root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	draw.hud = self; draw.set_anchors_preset(Control.PRESET_FULL_RECT); draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,9 +60,13 @@ func _ready() -> void:
 	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
 	# 일시정지 버튼(두 줄)
 	pause_b.custom_minimum_size = Vector2(40, 40); pause_b.size = Vector2(40, 40); pause_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pause_b.draw.connect(func(): pause_b.draw_texture_rect(tx("ui_hud_btn_pause"), Rect2(0, 0, 40, 40), false))
+	pause_b.draw.connect(func():
+		pause_b.draw_texture_rect(v2("hud_skill_ring_small"), Rect2(-2, -2, 44, 44), false)
+		pause_b.draw_texture_rect_region(v2("bk_tab_icons"), Rect2(8, 8, 24, 24), Rect2(256 * 4 + 38, 38, 180, 180)))
 	root.add_child(pause_b)
-	bag_b.texture = tx("ui_hud_btn_bag"); bag_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bag_b.size = Vector2(40, 40); bag_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_b.texture = v2("hud_skill_ring_small"); bag_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bag_b.size = Vector2(40, 40); bag_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bat := AtlasTexture.new(); bat.atlas = v2("bk_tab_icons"); bat.region = Rect2(256 + 38, 38, 180, 180)
+	var bic = TextureRect.new(); bic.texture = bat; bic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bic.position = Vector2(8, 8); bic.size = Vector2(24, 24); bic.mouse_filter = Control.MOUSE_FILTER_IGNORE; bag_b.add_child(bic)
 	root.add_child(bag_b)
 	bag_dot.color = Color(0, 0, 0, 0); bag_dot.size = Vector2(13, 13); bag_dot.position = Vector2(29, -1); bag_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dot = TextureRect.new(); dot.texture = tx("ui_hud_newdot"); dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; dot.size = Vector2(13, 13); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; bag_dot.add_child(dot)
@@ -175,7 +179,7 @@ func build_buttons() -> void:
 		_hint(b, "LT")
 	for si in P.secOrder.size():
 		var id: String = P.secOrder[si]
-		var b = TextureRect.new(); b.texture = tx("ui_hud_skill_sub"); b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var b = TextureRect.new(); b.texture = v2("hud_skill_ring_small"); b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		b.custom_minimum_size = Vector2(54, 54); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.set_meta("sec", id)
 		var ic = TextureRect.new(); ic.texture = load("res://ui/sec_%s_p.png" % id); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.position = Vector2(11, 11); ic.size = Vector2(32, 32); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
@@ -219,9 +223,8 @@ func build_belt() -> void:
 		if id == "scroll" and (n == 0 or game.G.floor == 0): continue
 		var b = Control.new(); b.custom_minimum_size = Vector2(52, 52); b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# 칸 틀 대신 은은한 동그란 받침
-		var bg = Panel.new(); bg.size = Vector2(52, 52); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var bs := StyleBoxFlat.new(); bs.bg_color = Color(0, 0, 0, .38); bs.set_corner_radius_all(26); bs.border_color = Color(.89, .69, .29, .35); bs.set_border_width_all(1); bs.anti_aliasing = true
-		bg.add_theme_stylebox_override("panel", bs); b.add_child(bg)
+		var bg = TextureRect.new(); bg.texture = v2("hud_skill_ring_small"); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.size = Vector2(52, 52); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(bg)
 		var t = TextureRect.new(); t.texture = load("res://ui/item_%s.png" % id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.position = Vector2(8, 8); t.size = Vector2(36, 36); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 		var l = Label.new(); l.text = str(n); l.add_theme_font_size_override("font_size", 15)
@@ -402,7 +405,7 @@ class HudDraw extends Control:
 		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
 		# 아래 두루마리: 레벨
 		text(Vector2(pc.x, fy + 243 * kf), "Lv %d" % P.lv, 11, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
-		fh += 8
+		fh += 18
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
@@ -482,7 +485,8 @@ class HudDraw extends Control:
 
 	func stick(c: Vector2, n: String, a: float) -> void:
 		var r: float = Hud.STICKR * 1.15
-		draw_texture_rect(Hud.tx(n), Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a))
+		var t: Texture2D = hud.v2("hud_stick" if n == "ui_hud_stick_base" else "hud_skill_ring")
+		draw_texture_rect(t, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a))
 
 	func tknob(o: Vector2, c: Vector2, n: String) -> void:
 		var d = c - o; var l = d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
