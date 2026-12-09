@@ -603,7 +603,9 @@ func _run_fieldshot() -> void:
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
 	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 15; game.recalc(); hud.build_buttons()
 	game.set_state("play"); await _frames(30); await _snap("fld_00_start")
+	var only := OS.get_environment("FLOORS")   # 개발용: "3,7" 처럼 일부 층만
 	for fl in range(1, D.story_n() + 1):
+		if only != "" and not str(fl) in only.split(","): continue
 		game.stash_floor(); game.G.floor = fl; game.gen_floor()
 		for k in 4:
 			P.maxhp = 99999; P.hp = 99999; game.set_state("play"); await _frames(25)
@@ -611,6 +613,7 @@ func _run_fieldshot() -> void:
 		var spots: Array = []
 		for e in game.G.sev: spots.append(e)
 		if spots.size():
+			if OS.get_environment("NOMOB") != "": game.G.enemies = []
 			var e = spots[spots.size() / 2]; P.x = e.x; P.y = e.y + 60; P.hp = 99999; await _frames(25); P.hp = 99999; await _snap("fld_%02d_b" % fl)
 		print("AREA ", fl, " ", D.story_area(fl).get("name", ""))
 	get_tree().quit()

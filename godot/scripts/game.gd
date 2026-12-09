@@ -91,6 +91,7 @@ func has_el(el: String) -> bool:
 	return P.fusion != null and el in String(P.fusion).split("+")
 
 func recalc() -> void:
+	px_school = P.get("mode", "tower") == "rpg"
 	if P.get("mode", "tower") == "rpg": rpg_sync()
 	var pv: Dictionary = P["pass"]
 	var st = {hp = 0.0, mp = 0.0, regen = 0.0, dmg = 0.0, cast = 0.0, cdr = 0.0, res = 0.0, spd = 0.0, gold = 0.0, crit = 0.0, critd = 0.0, leech = 0.0, mf = 0.0, xp = 0.0, allsk = 0.0}
@@ -973,6 +974,12 @@ const PX8_TYPE := {skel = "mon_skel", zombie = "mon_zombie", archer = "mon_arche
 	imp = "mon_fireant", fire_ant = "mon_fireant", mage = "mon_skelmage", shade = "mon_antlion", antlion = "mon_antlion", antlion_small = "mon_antlion",
 	demon = "mon_wyvern", wyvern_fire = "mon_wyvern", skel_knight = "mon_skelknight", ice_mage = "mon_icemage", plague = "mon_plague", ice_ant = "mon_iceant", goblin_chief = "mon_goblinchief", fire_archer = "mon_firearcher", ice_wyvern = "mon_icewyvern", dune_lord = "mon_dunelord",
 	lich = "mon_lich", lich_adept = "mon_lich", rabbit = "mon_rabbit", rabbit_king = "mon_rabbitking"}
+# 스토리(학교) 모드 전용 8방향 몬스터 — 탑 모드는 위 그림 그대로
+const PX8_SCHOOL := {zombie = "mon_slime", skel = "mon_gargoyle", bat = "mon_paperbat", goblin = "mon_paperbat", imp = "mon_labrat", fire_ant = "mon_labrat",
+	archer = "mon_inkspirit", mage = "mon_cursedsenior", lich = "mon_cursedsenior", lich_adept = "mon_cursedsenior", shade = "mon_mandrake", antlion = "mon_mandrake", antlion_small = "mon_mandrake",
+	demon = "mon_salamander", wyvern_fire = "mon_salamander"}
+const PX8_SCHOOL_K := {mon_slime = .75, mon_paperbat = .8, mon_labrat = .8, mon_mandrake = .85, mon_inkspirit = .9, mon_gargoyle = .9}   # 몸집 맞춤
+static var px_school := false
 const PX8_OWN := ["mon_skelknight", "mon_icemage", "mon_plague", "mon_iceant", "mon_goblinchief", "mon_firearcher", "mon_icewyvern", "mon_dunelord"]
 const PX8_NAMED := {boss_pillow_ghost = "mon_pillowghost", mon_cheese_king = "mon_cheeseking", boss_book_golem = "mon_bookgolem", boss_flower_queen = "mon_flowerqueen", boss_crow_king = "mon_crowking", boss_gate_statue = "mon_gatestatue", boss_head_ta = "mon_headta", boss_dark_wizard = "mon_velor"}
 const PX8_BOSS := {golem = "mon_minotaur", flesh = "mon_antqueen", warlock = "mon_velor"}
@@ -991,8 +998,10 @@ static func px_of(e: Dictionary) -> Array:
 			return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
 		if e.get("isBoss", false) and e.get("boss", "") == "warlock": return ["boss_dark_wizard", 78.0, false]
 		if e.get("isBoss", false): return []
-	var f8: String = PX8_TYPE.get(e.type, PX8_TYPE.get(e.d.get("spr", ""), ""))
-	if f8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % f8): return [f8, enemy_h(e) * .9, false, true]
+	var f8 := ""
+	if px_school: f8 = PX8_SCHOOL.get(e.type, PX8_SCHOOL.get(e.d.get("spr", ""), ""))
+	if f8 == "" or not ResourceLoader.exists("res://art/px8/%s.png" % f8): f8 = PX8_TYPE.get(e.type, PX8_TYPE.get(e.d.get("spr", ""), ""))
+	if f8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % f8): return [f8, enemy_h(e) * .9 * float(PX8_SCHOOL_K.get(f8, 1.0)), false, true]
 	var f: String = PX_TYPE.get(e.type, PX_TYPE.get(e.d.get("spr", ""), ""))
 	if f == "": return []
 	return [f, enemy_h(e) * .9, false]

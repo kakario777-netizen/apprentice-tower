@@ -455,6 +455,7 @@ func sync(dt: float) -> void:
 				var a := Actor.new(); n.add_child(a)
 				var epx: String = e.get("px", "hero_apprentice")
 				if epx in ["hero_apprentice", ""] and ResourceLoader.exists("res://art/px8/npc_freshman.png"): a.setup_px8("npc_freshman", 36)   # 새 픽셀 신입생(묶임 → 환호)
+				elif epx == "npc_shop_aunt" and ResourceLoader.exists("res://art/px8/npc_shopaunt.png"): a.setup_px8("npc_shopaunt", 40)   # 새 픽셀 매점 아주머니(묶임 → 환호)
 				else:
 					a.setup_px(epx, 36 if epx != "npc_shop_aunt" else 40)
 					if epx == "hero_apprentice": a.spr.modulate = Color(.8, .85, 1)
