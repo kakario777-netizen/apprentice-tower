@@ -41,13 +41,20 @@ static func tx(n: String) -> Texture2D:
 	if not TX.has(n): TX[n] = load("res://art/ui/%s.png" % n)
 	return TX[n]
 
+var V2 := {}
+# 새 HUD 그림은 그리기(_draw) 전에 미리 불러 둔다(그리는 도중 처음 불러오면 흰 네모로 나옴)
+func v2(n: String) -> Texture2D:
+	if not V2.has(n): V2[n] = Ui.v2tex(n)
+	return V2[n]
+
 func _ready() -> void:
 	layer = 1
+	for n in ["hud_orb_frame", "hud_orb_hp", "hud_orb_mp", "hud_orb_glass", "hud_minimap_frame", "pt_hero_girl", "pt_hero_boy"]: v2(n)
 	var root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	draw.hud = self; draw.set_anchors_preset(Control.PRESET_FULL_RECT); draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(draw)
-	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.stretch_mode = TextureRect.STRETCH_SCALE; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mini.modulate.a = .85
 	root.add_child(mini)
 	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
@@ -110,7 +117,7 @@ func _process(dt: float) -> void:
 		fader.modulate.a = clamp((game.G.pull.t - du * .45) / (du * .5), 0, 1)
 	else: fader.modulate.a = move_toward(fader.modulate.a, 0.0, dt * 2.4)
 	toast_l.modulate.a = clamp(toast_t * 4, 0, 1) if toast_t < .25 else min(1.0, toast_l.modulate.a + dt * 4)
-	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 58)
+	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + min(300.0, vs.x * .34) * 280.0 / 640.0 + 30)
 	var on = playing()
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
@@ -131,7 +138,11 @@ func _process(dt: float) -> void:
 		_upd_cooldowns()
 	var mw: float = min(120.0, vs.x * .15)
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
-	mini.position = Vector2(vs.x - ins.r - 22 - mw, ins.t + 14); mini.size = Vector2(mw, mw * game.mg.MH / game.mg.MW) if game.mg != null else Vector2(mw, mw * 62 / 82)
+	# 지도 자리 = 새 틀 안쪽(352×197 비율), 지도는 비율 그대로 가운데
+	var fkm: float = mw / 352.0
+	mini.size = Vector2(mw, 197.0 * fkm)
+	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 6 + 77 * fkm)
+	skills.position.y = mini.position.y + mini.size.y + 52 * fkm + 6
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
 
@@ -306,6 +317,37 @@ class HudDraw extends Control:
 		if ol > 0: draw_string_outline(fo, Vector2(x, p.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, ol, olc)
 		draw_string(fo, Vector2(x, p.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 
+	# 물약병 채움: 원 안 수면 아래만 액체 그림(150×150, 수면≈y72)
+	func _orb(c: Vector2, r: float, f: float, tex: Texture2D, mod: Color) -> void:
+		if f <= .005 or tex == null: return
+		var ly: float = c.y + r - 2.0 * r * f
+		ly += sin(Time.get_ticks_msec() / 420.0) * r * .03 * (1.0 if f < .98 else 0.0)
+		var pts := PackedVector2Array(); var uvs := PackedVector2Array()
+		var a0: float = asin(clamp((ly - c.y) / r, -1.0, 1.0))
+		var n := 28
+		for i in n + 1:
+			var a: float = lerp(a0, PI - a0, float(i) / n)
+			var p := c + Vector2(cos(a), sin(a)) * r
+			pts.append(p)
+			uvs.append(Vector2((p.x - (c.x - r)) / (2 * r), .47 + (p.y - ly) / max(1.0, c.y + r - ly) * .53))
+		# 수면이 원보다 위면(가득) 원 전체
+		if f >= .999:
+			pts.clear(); uvs.clear()
+			for i in n * 2:
+				var a2: float = TAU * i / (n * 2); var p2 := c + Vector2(cos(a2), sin(a2)) * r
+				pts.append(p2); uvs.append(Vector2((p2.x - (c.x - r)) / (2 * r), .47 + (p2.y - (c.y - r)) / (2 * r) * .53))
+		var cols := PackedColorArray(); cols.resize(pts.size()); cols.fill(mod)
+		draw_polygon(pts, cols, uvs, tex)
+
+	func _disc_tex(c: Vector2, r: float, tex: Texture2D, reg: Rect2) -> void:
+		if tex == null: return
+		var pts := PackedVector2Array(); var uvs := PackedVector2Array()
+		for i in 40:
+			var a: float = TAU * i / 40.0; var d := Vector2(cos(a), sin(a))
+			pts.append(c + d * r); uvs.append(reg.position + (d * .5 + Vector2(.5, .5)) * reg.size)
+		var cols := PackedColorArray(); cols.resize(40); cols.fill(Color.WHITE)
+		draw_polygon(pts, cols, uvs, tex)
+
 	func pill(x: float, y: float, w: float, h: float, v: float, mx: float, c1: Color, c2: Color, right: bool) -> void:
 		var bg = StyleBoxFlat.new(); bg.bg_color = Color(0, 0, 0, .65); bg.set_corner_radius_all(int((h + 4) / 2)); bg.border_color = Color(.82, .78, .9, .55); bg.set_border_width_all(1)
 		draw_style_box(bg, Rect2(x - 2, y - 2, w + 4, h + 4))
@@ -333,32 +375,34 @@ class HudDraw extends Control:
 		_world_labels(game, G, P)
 		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(272.0, vs.x * .33)
 		var poison: bool = P.poisonT > 0
-		# 새 손그림 막대: 틀 450×48(절반 그림) 안 채움 자리 420×20 이 (15,14)
-		var rr: float = 19.0
-		var cy0: float = Tp + rr + 1          # 레벨 고리·막대의 가운데 높이(위가 잘리지 않게)
-		var kb: float = bw / 420.0; var fh: float = 48.0 * kb; var fy: float = cy0 - fh / 2
-		# 틀 그림 좌우 빈 곳(생명 79~371, 마나 85~365)을 빼고 레벨 고리에 바짝 붙임
-		var hx: float = cx - rr - 2 - 371.0 * kb
-		# 막대 안쪽(틀 450×48 기준): 생명 x114~353, 마나 x100~330, y19~30 — 채움은 코드로 그려서 끝까지 꽉 차게
+		# 마법서 HUD: 놋쇠 틀(640×280) 왼쪽 생명 물약병 · 가운데 주인공 · 오른쪽 마나 물약병
+		var FW: float = min(300.0, vs.x * .34); var kf: float = FW / 640.0
+		var fx0: float = cx - FW / 2; var fy: float = Tp - 4; var fh: float = 280.0 * kf
+		var hc := Vector2(fx0 + 100 * kf, fy + 165 * kf); var mc := Vector2(fx0 + 540 * kf, fy + 165 * kf); var oR: float = 74 * kf
 		var hf: float = clamp(P.hp / max(1.0, float(P.maxhp)), 0, 1)
-		var hin := Rect2(hx + 114 * kb, fy + 19 * kb, 240 * kb, 12 * kb)
-		_bar(hin, hf, true, Color("#b8ff6a") if poison else Color("#e0483e"), Color("#5a0e10"))
-		if P.ward > 0:
-			var wf: float = min(1.0, P.ward / P.maxhp); draw_rect(Rect2(hin.end.x - hin.size.x * wf, hin.position.y, hin.size.x * wf, 3 * kb), Color(.59, .76, 1, .85))
-		draw_texture_rect(Hud.tx("ui_hud_hp_frame"), Rect2(hx, fy, 450 * kb, fh), false)
-		var mx: float = cx + rr + 2 - 85.0 * kb
 		var mf: float = clamp(P.mp / max(1.0, float(P.maxmp)), 0, 1)
-		var min_ := Rect2(mx + 100 * kb, fy + 19 * kb, 231 * kb, 12 * kb)
-		_bar(min_, mf, false, Color("#4a7cff"), Color("#0c1a4a"))
-		draw_texture_rect(Hud.tx("ui_hud_mp_frame"), Rect2(mx, fy, 450 * kb, fh), false)
-		# 수치는 막대 안 오른쪽
-		var fs: int = 10
-		text(Vector2(hin.end.x - 4, hin.position.y + hin.size.y * .5 + 3.5), "%d/%d" % [ceili(P.hp), P.maxhp], fs, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
-		text(Vector2(min_.end.x - 4, min_.position.y + min_.size.y * .5 + 3.5), "%d/%d" % [floori(P.mp), P.maxmp], fs, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
-		draw_texture_rect(Hud.tx("ui_hud_level_ring"), Rect2(cx - rr, cy0 - rr, rr * 2, rr * 2), false)
+		draw_circle(hc, oR, Color(.05, .02, .04, .92)); draw_circle(mc, oR, Color(.02, .03, .07, .92))
+		_orb(hc, oR, hf, hud.v2("hud_orb_hp"), Color(.75, 1.0, .5) if poison else Color.WHITE)
+		_orb(mc, oR, mf, hud.v2("hud_orb_mp"), Color.WHITE)
+		if P.ward > 0: draw_arc(hc, oR * .94, PI * .6, PI * .6 + PI * 1.8 * min(1.0, P.ward / P.maxhp), 32, Color(.59, .76, 1, .9), 3.0 * kf + 1, true)
+		var gl: Texture2D = hud.v2("hud_orb_glass")
+		draw_texture_rect(gl, Rect2(hc - Vector2(oR, oR), Vector2(oR, oR) * 2), false, Color(1, 1, 1, .7))
+		draw_texture_rect(gl, Rect2(mc - Vector2(oR, oR), Vector2(oR, oR) * 2), false, Color(1, 1, 1, .7))
+		# 가운데: 주인공 얼굴 + 경험치 고리
+		var pc := Vector2(fx0 + 320 * kf, fy + 115 * kf); var pR: float = 92 * kf
+		draw_circle(pc, pR, Color(.06, .04, .08, 1))
+		var ptx: Texture2D = hud.v2("pt_hero_" + String(P.get("hero", "girl")))
+		if ptx == null: ptx = hud.v2("pt_hero_girl")
+		_disc_tex(pc, pR * .98, ptx, Rect2(.12, .06, .76, .76))
 		var xf: float = clamp(float(P.xp) / P.next, 0, 1)
-		if xf > 0: draw_arc(Vector2(cx, cy0), rr * .78, -PI / 2, -PI / 2 + TAU * xf, 32, Color("#ffd76a"), 2.2, true)
-		text(Vector2(cx, cy0 + 4.5), str(P.lv), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		if xf > 0: draw_arc(pc, pR * .93, -PI / 2, -PI / 2 + TAU * xf, 48, Color("#ffd76a"), 3.0 * kf + 1.2, true)
+		draw_texture_rect(hud.v2("hud_orb_frame"), Rect2(fx0, fy, FW, fh), false)
+		var nf: Font = Ui.num if Ui.num else dfont()
+		text(Vector2(hc.x, hc.y + oR * .62), "%d" % ceili(P.hp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
+		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
+		# 아래 두루마리: 레벨
+		text(Vector2(pc.x, fy + 250 * kf), "Lv %d" % P.lv, 11, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		fh += 2
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
@@ -378,19 +422,20 @@ class HudDraw extends Control:
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
 		if mm.visible:
-			# 틀 260×170(절반 그림), 안쪽 240×150 이 (10,10): 지도 높이에 맞추고 가로는 가운데
-			var fk: float = mm.size.y / 150.0
-			var fo: Vector2 = mm.position - Vector2(10 * fk + (240 * fk - mm.size.x) / 2, 10 * fk)
-			draw_rect(Rect2(fo + Vector2(10, 10) * fk, Vector2(240, 150) * fk), Color(.024, .016, .04, .75))
-			var k: float = mm.size.x / (game.mg.MW * 32.0)
+			# 새 틀 440×320, 안쪽 352×197 이 (43,77): 지도를 덮게 맞추고 가운데
+			var fk: float = mm.size.x / 352.0
+			var fo: Vector2 = mm.position - Vector2(43, 77) * fk
+			draw_rect(Rect2(fo + Vector2(43, 77) * fk, Vector2(352, 197) * fk), Color(.024, .016, .04, .78))
+			var k: float = min(mm.size.x / (game.mg.MW * 32.0), mm.size.y / (game.mg.MH * 32.0))
+			var mo: Vector2 = mm.position + (mm.size - Vector2(game.mg.MW, game.mg.MH) * 32.0 * k) / 2
 			var st = game.mg.stairs
-			if st != null and st.found: draw_rect(Rect2(mm.position + Vector2(st.x * k - 2.5, st.y * k - 2.5), Vector2(5, 5)), Color("#ffd76a"))
-			if G.portal != null: draw_rect(Rect2(mm.position + Vector2(G.portal.x * k - 2, G.portal.y * k - 2), Vector2(4, 4)), Color("#7fb2ff"))
-			var dp: Vector2 = mm.position + Vector2(P.x * k, P.y * k)
+			if st != null and st.found: draw_rect(Rect2(mo + Vector2(st.x * k - 2.5, st.y * k - 2.5), Vector2(5, 5)), Color("#ffd76a"))
+			if G.portal != null: draw_rect(Rect2(mo + Vector2(G.portal.x * k - 2, G.portal.y * k - 2), Vector2(4, 4)), Color("#7fb2ff"))
+			var dp: Vector2 = mo + Vector2(P.x * k, P.y * k)
 			var dl := Vector2(cos(P.face), sin(P.face))
 			draw_colored_polygon(PackedVector2Array([dp + dl * 6, dp + dl.rotated(2.4) * 4, dp + dl.rotated(-2.4) * 4]), Color(1, 1, 1, .9))
 			draw_circle(dp, 2.8, Color("#7fe0ff")); draw_arc(dp, 3.2, 0, TAU, 16, Color.WHITE, 1.0, true)
-			draw_texture_rect(Hud.tx("ui_hud_minimap_frame"), Rect2(fo, Vector2(260, 170) * fk), false)
+			draw_texture_rect(hud.v2("hud_minimap_frame"), Rect2(fo, Vector2(440, 320) * fk), false)
 		# 보스 체력
 		var bosses: Array = G.enemies.filter(func(e): return e.isBoss and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
 		if bosses.size():
@@ -398,7 +443,7 @@ class HudDraw extends Control:
 			for e in bosses:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
 			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
-			var bL: float = hx + 79 * kb; var bR: float = mx + 365 * kb
+			var bL: float = cx - max(170.0, FW * .62); var bR: float = cx + max(170.0, FW * .62)
 			var br := Rect2(bL, fy + fh + 3, bR - bL, 9)
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
 			draw_rect(br.grow(1.5), Color("#c9a24a"))

@@ -5,6 +5,7 @@ extends CanvasLayer
 static var body: Font
 static var display: Font
 static var bold: Font
+static var num: Font          # 숫자·수치: 갈무리11(도트)
 static var theme: Theme
 
 const INK := Color("#efe4cf")
@@ -15,19 +16,19 @@ const LINE := Color("#33293f")
 
 static func init_fonts() -> void:
 	if body != null: return
-	# 디아블로 한글판처럼 날카로운 명조(본고딕 명조 KR, OFL)
-	body = load("res://font_d/DSerif-Medium.ttf")
-	display = load("res://font_d/DSerif-Bold.ttf")
-	bold = display
+	# "견습생의 마법서" 글꼴 3종(모두 OFL): 본문 고운바탕 Bold · 제목 송명 · 숫자 갈무리11
+	body = load("res://font_v2/GowunBatang-Bold.ttf")
+	display = load("res://font_v2/SongMyung-Regular.ttf")
+	num = load("res://font_v2/Galmuri11.ttf")
+	bold = body
 	theme = Theme.new()
-	theme.default_font = body; theme.default_font_size = 14
+	theme.default_font = body; theme.default_font_size = 15
 	theme.set_color("font_color", "Label", INK)
-	theme.set_color("font_color", "Button", Color("#1b1206"))
-	theme.set_color("font_hover_color", "Button", Color("#1b1206"))
-	theme.set_color("font_pressed_color", "Button", Color("#1b1206"))
-	theme.set_color("font_focus_color", "Button", Color("#1b1206"))
-	theme.set_color("font_disabled_color", "Button", Color(.78, .72, .66, .85))
-	theme.set_font("font", "Button", bold)
+	# 버튼은 가죽 명판 위 양피지색 글씨
+	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: theme.set_color(st, "Button", Color("#f6e7c4"))
+	theme.set_color("font_disabled_color", "Button", Color(.62, .56, .52, .85))
+	theme.set_color("font_outline_color", "Button", Color("#1a0c10")); theme.set_constant("outline_size", "Button", 3)
+	theme.set_font("font", "Button", display)
 	theme.set_font_size("font_size", "Button", 15)
 	theme.set_stylebox("normal", "Button", btn_box(false))
 	theme.set_stylebox("hover", "Button", btn_box(false, .06))
@@ -60,11 +61,12 @@ static func btn_sb(ghost: bool, light := 0.0) -> StyleBoxFlat:
 class FrameBox extends StyleBox:
 	var tex: StyleBoxTexture
 	var k := .34
-	func setup(t: StyleBoxTexture, k_: float, pad: Vector4) -> FrameBox:
-		tex = t; k = k_
-		content_margin_left = pad.x; content_margin_top = pad.y; content_margin_right = pad.z; content_margin_bottom = pad.w
+	var minl := 0.0          # 왼쪽 밀랍 봉인 자리만큼은 글자가 안 들어가게
+	func setup(t: StyleBoxTexture, k_: float, pad: Vector4, minl_ := 0.0) -> FrameBox:
+		tex = t; k = k_; minl = minl_
+		content_margin_left = max(pad.x, minl); content_margin_top = pad.y; content_margin_right = pad.z; content_margin_bottom = pad.w
 		return self
-	func with_pad(pad: Vector4) -> FrameBox: return FrameBox.new().setup(tex, k, pad)
+	func with_pad(pad: Vector4) -> FrameBox: return FrameBox.new().setup(tex, k, pad, minl)
 	func _draw(ci: RID, rect: Rect2) -> void:
 		RenderingServer.canvas_item_add_set_transform(ci, Transform2D(0.0, Vector2(k, k), 0.0, rect.position))
 		tex.draw(ci, Rect2(Vector2.ZERO, rect.size / k))
@@ -77,15 +79,35 @@ static func _ninetex(name: String, m: float) -> StyleBoxTexture:
 	t.texture_margin_left = m; t.texture_margin_right = m; t.texture_margin_top = m; t.texture_margin_bottom = m
 	_tex_cache[name] = t
 	return t
+# 새 마법서 그림(art/ui/v2): 변마다 다른 여백, 색 덧칠(밝게·어둡게)
+static func _v2tex(name: String, l: float, t_: float, r: float, b: float, mod := Color.WHITE, reg := Rect2()) -> StyleBoxTexture:
+	var key := "%s|%s|%s" % [name, mod.to_html(), reg]
+	if _tex_cache.has(key): return _tex_cache[key]
+	var t := StyleBoxTexture.new(); t.texture = load("res://art/ui/v2/%s.png" % name)
+	if reg.size.x > 0: t.region_rect = reg
+	t.texture_margin_left = l; t.texture_margin_top = t_; t.texture_margin_right = r; t.texture_margin_bottom = b
+	t.modulate_color = mod
+	_tex_cache[key] = t
+	return t
+static func v2tex(name: String) -> Texture2D:
+	for ext in ["png", "jpg"]:
+		var p := "res://art/ui/v2/%s.%s" % [name, ext]
+		if ResourceLoader.exists(p): return load(p)
+	return null
+# 창: 가죽(기본) · 양피지(설명·대화)
 static func panel_box(pad := Vector4(18, 16, 18, 16)) -> FrameBox:
-	return FrameBox.new().setup(_ninetex("panel", 64), .34, pad)
+	return FrameBox.new().setup(_v2tex("panel_leather", 80, 80, 80, 80), .26, pad)
+static func parch_box(pad := Vector4(22, 18, 22, 18)) -> FrameBox:
+	return FrameBox.new().setup(_v2tex("panel_parchment", 80, 80, 80, 80), .26, pad)
 # 버튼: 금빛(기본) · 어두운(ghost) · 밝게(light>0) · 눌림(light<0) · 꺼짐(light<=-.3)
-static func btn_box(ghost: bool, light := 0.0, pad := Vector4(22, 10, 22, 12)) -> FrameBox:
-	var n := "btn_dark" if ghost else "btn_gold"
-	if light <= -.3: n = "btn_off"
-	elif light > 0: n += "_hi"
-	elif light < 0: n += "_dn"
-	return FrameBox.new().setup(_ninetex(n, 30), .34, pad)
+static func btn_box(ghost: bool, light := 0.0, pad := Vector4(22, 10, 22, 12), seal := false) -> FrameBox:
+	# 놋쇠 명판 버튼(왼쪽 밀랍 봉인): 보조(ghost)는 조금 어둡게
+	var n := "btn_plate"; var mod := Color(.78, .74, .82) if ghost else Color.WHITE
+	if light <= -.3: n = "btn_plate_off"; mod = Color.WHITE
+	elif light < 0: n = "btn_plate_down"
+	elif light > 0: mod = mod.lightened(.12)
+	if seal: return FrameBox.new().setup(_v2tex(n, 124, 40, 64, 40, mod), .25, pad + Vector4(8, 0, 4, 0), 46.0)
+	return FrameBox.new().setup(_v2tex(n + "_s", 64, 40, 64, 40, mod), .25, pad, 20.0)
 
 static func focus_sb() -> StyleBoxFlat:
 	var s = StyleBoxFlat.new(); s.draw_center = false; s.set_border_width_all(3); s.border_color = Color("#fff4d2"); s.set_corner_radius_all(8)      # 금색 버튼 위에서도 보이게 밝은 테두리
@@ -197,6 +219,8 @@ func _begin(id: String, dim := .88, align := BoxContainer.ALIGNMENT_CENTER, left
 	var bc = root.get_node_or_null("bagclose")
 	if bc and id != "bag": bc.queue_free()
 	bg.color = Color(.035, .027, .055, dim); bg.material = null
+	var tg = root.get_node_or_null("tgrad")
+	if tg: tg.visible = false      # 서재 배경은 처음 화면들만(_menu_bg)
 	box.alignment = align
 	var m: MarginContainer = scroll.get_node("m")
 	var ins: Dictionary = main.hud.inset()
@@ -402,11 +426,24 @@ func _center(c: Control, maxw := 760.0) -> Control:
 
 # 제목: 리본 띠 그림 위에 글자(그림 비율 그대로)
 func h2(t: String) -> Control:
+	return _plate_title(t)
+func _h2_old(t: String) -> Control:
 	var w: float = min(560.0, uvs().x - 40); var h: float = w * 85.0 / 750.0
 	var tr = TextureRect.new(); tr.texture = load("res://art/ui/ui_hud_banner.png"); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; tr.custom_minimum_size = Vector2(w, h); tr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var l = label(t, 22, Color("#f6d98a"), display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_outline_color", Color("#1a0f05")); l.add_theme_constant_override("outline_size", 5)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_top = -2
+	tr.add_child(l)
+	return tr
+
+# 놋쇠 명판 제목(plate_header 900×140)
+func _plate_title(t: String) -> Control:
+	var w: float = min(480.0, uvs().x - 40); var h: float = w * 140.0 / 900.0
+	var tr = TextureRect.new(); tr.texture = v2tex("plate_header"); tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE; tr.custom_minimum_size = Vector2(w, h); tr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var l = label(t, 24, Color("#fbe7b0"), display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_outline_color", Color("#1a0c06")); l.add_theme_constant_override("outline_size", 5)
 	l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_top = -2
 	tr.add_child(l)
 	return tr
@@ -419,10 +456,16 @@ func btn(t: String, fn: Callable, ghost := false) -> Button:
 	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
 	if ghost:
 		b.add_theme_stylebox_override("normal", btn_box(true)); b.add_theme_stylebox_override("hover", btn_box(true, .05)); b.add_theme_stylebox_override("pressed", btn_box(true, -.05))
-		b.add_theme_color_override("font_color", INK); b.add_theme_color_override("font_hover_color", INK); b.add_theme_color_override("font_pressed_color", INK); b.add_theme_color_override("font_focus_color", INK)
-		b.add_theme_font_override("font", body)
+		b.add_theme_color_override("font_color", Color("#d9cbb0"))
 	b.pressed.connect(func(): main.snd.play("click"))
 	b.pressed.connect(fn)
+	return b
+
+# 큰 주 버튼: 왼쪽 밀랍 봉인이 있는 명판
+func _seal(b: Button) -> Button:
+	var gh: bool = b.has_theme_color_override("font_color") and b.get_theme_color("font_color") == Color("#d9cbb0")
+	b.add_theme_stylebox_override("normal", btn_box(gh, 0.0, Vector4(22, 10, 22, 12), true)); b.add_theme_stylebox_override("hover", btn_box(gh, .06, Vector4(22, 10, 22, 12), true))
+	b.add_theme_stylebox_override("pressed", btn_box(gh, -.08, Vector4(22, 10, 22, 12), true)); b.add_theme_stylebox_override("disabled", btn_box(gh, -.3, Vector4(22, 10, 22, 12), true))
 	return b
 
 func row(items: Array, center := true) -> HFlowContainer:
@@ -460,18 +503,23 @@ func stats(pairs: Array) -> GridContainer:
 # ================= 타이틀 =================
 func open_title() -> void:
 	tab_ret = ""; trade_bag = false
-	_begin("start", 0.0, BoxContainer.ALIGNMENT_CENTER, true)
-	bg.color = Color(0, 0, 0, 0)
-	var grad = TextureRect.new(); grad.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var g = Gradient.new(); g.set_color(0, Color(.02, .016, .047, .72)); g.set_color(1, Color(.02, .016, .047, .25))
-	var gt = GradientTexture2D.new(); gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(.5, .5); gt.fill_to = Vector2(1.0, .5); gt.width = 256; gt.height = 128
-	grad.texture = gt; grad.stretch_mode = TextureRect.STRETCH_SCALE; grad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_begin("start", 0.0, BoxContainer.ALIGNMENT_CENTER, false)
+	_menu_bg(0.0)
 	box.add_child(_title_block())
-	var bgnode = root.get_node_or_null("tgrad")
-	if bgnode == null:
-		grad.name = "tgrad"; root.add_child(grad); root.move_child(grad, 1)
-	else: bgnode.visible = true
 	_focus_first()
+
+# 처음 화면들 공통 배경: 마법사의 서재 그림(화면을 꽉 채움). dark 만큼 어둡게
+func _menu_bg(dark := 0.0) -> void:
+	bg.color = Color(0, 0, 0, dark * .5)
+	var n = root.get_node_or_null("tgrad")
+	if n == null:
+		n = TextureRect.new(); n.name = "tgrad"; n.set_anchors_preset(Control.PRESET_FULL_RECT)
+		n.texture = v2tex("bg_title"); n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; n.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(n); root.move_child(n, 0)
+	n.visible = true
+	var c := 1.0 - dark
+	n.modulate = Color(c, c * .97, c * .95)
 
 # 타이틀: 게임 이름 + 게임 시작만. 오른쪽 아래에 버전·빌드
 func _title_block() -> Control:
@@ -485,14 +533,24 @@ func _title_block() -> Control:
 	var oldv = root.get_node_or_null("ver")
 	if oldv: oldv.queue_free()
 	root.add_child(vl)
-	var t = label("견습마법사", 60, Color("#f6cf72"), display); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_color_override("font_outline_color", Color("#2a1606")); t.add_theme_constant_override("outline_size", 6)
-	t.add_theme_color_override("font_shadow_color", Color(.94, .75, .35, .35)); t.add_theme_constant_override("shadow_outline_size", 18); t.add_theme_constant_override("shadow_offset_x", 0); t.add_theme_constant_override("shadow_offset_y", 0)
-	v.add_child(t)
-	var go = btn("게임 시작", func(): open_modes()); go.custom_minimum_size = Vector2(240, 54); go.add_theme_font_size_override("font_size", 20)
-	var items: Array = [go]
+	# 왼쪽 위 로고 · 오른쪽 세로 명판 버튼
+	var vs := uvs()
+	var h = HBoxContainer.new(); h.custom_minimum_size = Vector2(vs.x - 40, vs.y - 60); h.add_theme_constant_override("separation", 20)
+	var lv = VBoxContainer.new(); lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(lv)
+	var logo = TextureRect.new(); logo.texture = v2tex("logo_title"); logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	var lw: float = min(vs.x * .5, 520.0); logo.custom_minimum_size = Vector2(lw, lw * .4); logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lv.add_child(logo)
+	var bv = VBoxContainer.new(); bv.alignment = BoxContainer.ALIGNMENT_CENTER; bv.add_theme_constant_override("separation", 10); h.add_child(bv)
+	var has := false
+	for i in Game.SLOT_N:
+		if Game.read_slot(i) != null: has = true
+	var items: Array = []
+	if has: items.append(btn("이어하기", func(): slot_mode = ""; open_slots(false)))
+	items.append(btn("새 모험", func(): open_modes()))
 	if main.dev_desc: items.append(btn("샌드박스", func(): main.sand_start(), true))
-	v.add_child(row(items))
+	for b in items:
+		b.custom_minimum_size = Vector2(250, 58); b.add_theme_font_size_override("font_size", 21); _seal(b); bv.add_child(b)
+	v.add_child(h)
 	return v
 
 func _no_title_grad() -> void:
@@ -545,8 +603,8 @@ func _sbtn(t: String, fn: Callable, ghost: bool, fs := 14) -> Button:
 
 var slot_mode := ""
 func open_slots(for_new: bool) -> void:
-	_no_title_grad(); _begin("slots")
-	box.add_child(h2("불러오기" if not for_new else "어느 칸에 새로 시작할까요?"))
+	_begin("slots", 0.0); _menu_bg(.6)
+	box.add_child(_plate_title("불러오기" if not for_new else "어느 칸에 새로 시작할까요?"))
 	box.add_child(hlead("캐릭터마다 따로 저장돼요. 화면을 끄거나 층을 오르거나 포탈을 타면 자동으로 저장됩니다."))
 	var col = VBoxContainer.new(); col.add_theme_constant_override("separation", 8); _center(col, 640)
 	for i in Game.SLOT_N:
@@ -595,19 +653,31 @@ const MODES := [
 	{id = "grave", name = "묘지 모드", sub = "끝없는 웨이브에서 살아남기", icon = "el_frost"},
 ]
 func open_modes(_unused = null) -> void:
-	_no_title_grad(); _begin("modes")
-	box.add_child(h2("모드 선택"))
-	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 14); col.alignment = BoxContainer.ALIGNMENT_CENTER; _center(col, 780)
+	_begin("modes", 0.0); _menu_bg(.45)
+	box.add_child(_plate_title("모드 선택"))
+	var col = HBoxContainer.new(); col.add_theme_constant_override("separation", 18); col.alignment = BoxContainer.ALIGNMENT_CENTER; col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var vs := uvs()
+	var ch: float = clamp(vs.y - 150, 220.0, 380.0); var cw: float = min(ch * 600.0 / 900.0, (vs.x - 80) / 3.0); ch = cw * 1.5
 	for m in MODES:
 		var md: String = m.id
-		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(220, 170); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_stylebox_override("normal", panel_box()); b.add_theme_stylebox_override("hover", panel_box()); b.add_theme_stylebox_override("pressed", panel_box()); b.add_theme_stylebox_override("focus", focus_sb())
-		var v = VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 8); v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.set_anchors_preset(Control.PRESET_FULL_RECT); b.add_child(v)
-		var ic = TextureRect.new(); ic.texture = load("res://ui/%s.png" % m.icon); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(64, 64); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(ic)
-		var nl = label(m.name, 20, GOLD, display); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(nl)
-		var sl = label(m.sub, 12, INK); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sl)
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(cw, ch)
+		var emp = StyleBoxEmpty.new()
+		for st in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(st, emp)
+		b.add_theme_stylebox_override("focus", focus_sb())
+		# 그림(액자 안쪽 504×760) → 액자 → 글씨
+		var art = TextureRect.new(); art.texture = v2tex("art_mode_" + ("field" if md == "rpg" else md)); art.clip_contents = true; art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.anchor_right = 1; art.anchor_bottom = 1; art.offset_left = cw * .15; art.offset_right = -cw * .15; art.offset_top = ch * .12; art.offset_bottom = -ch * .22
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(art)
+		var fr = TextureRect.new(); fr.texture = v2tex("frame_mode_card"); fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; fr.stretch_mode = TextureRect.STRETCH_SCALE
+		fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(fr)
+		# 이름은 아래 두루마리 위 먹글씨, 설명은 그림 아래쪽
+		var nl = label(m.name, 17, Color("#3a1d10"), display); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nl.anchor_right = 1; nl.anchor_top = .835; nl.anchor_bottom = .95; b.add_child(nl)
+		var sl = label(m.sub, 12, Color("#f3e6c8")); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; sl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM; sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.anchor_left = .17; sl.anchor_right = .83; sl.anchor_top = .6; sl.anchor_bottom = .76; sl.offset_bottom = -4
+		sl.add_theme_color_override("font_outline_color", Color("#14080c")); sl.add_theme_constant_override("outline_size", 5); b.add_child(sl)
+		b.mouse_entered.connect(func(): b.modulate = Color(1.12, 1.08, 1.0))
+		b.mouse_exited.connect(func(): b.modulate = Color.WHITE)
 		b.pressed.connect(func():
 			main.snd.play("click")
 			if md == "grave": hide_all(); game.start_grave_town(); main.hud.build_buttons()
@@ -619,11 +689,11 @@ func open_modes(_unused = null) -> void:
 
 # 모드를 고른 뒤: 새로 하기 · 불러오기
 func open_mode_menu(md: String) -> void:
-	_no_title_grad(); _begin("modemenu")
+	_begin("modemenu", 0.0); _menu_bg(.55)
 	var nm := ""
 	for m in MODES:
 		if m.id == md: nm = m.name
-	box.add_child(h2(nm))
+	box.add_child(_plate_title(nm))
 	var has := false
 	for i in Game.SLOT_N:
 		var sv = Game.read_slot(i)
@@ -633,17 +703,32 @@ func open_mode_menu(md: String) -> void:
 		var fs := Game.free_slot()
 		if fs >= 0: open_new(fs)
 		else: slot_mode = md; open_slots(true)
-	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# 왼쪽: 받침대 위 주인공 그림 · 오른쪽: 명판 버튼
+	var hh = HBoxContainer.new(); hh.add_theme_constant_override("separation", 30); hh.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; hh.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ph: float = clamp(uvs().y - 170, 200.0, 330.0)
+	var stage = Control.new(); stage.custom_minimum_size = Vector2(ph * .9, ph); stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ped = TextureRect.new(); ped.texture = v2tex("art_pedestal"); ped.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ped.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	ped.size = Vector2(ph * .9, ph * .45); ped.position = Vector2(0, ph * .58); stage.add_child(ped)
+	var pt = TextureRect.new(); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pt.size = Vector2(ph * .72, ph * .72); pt.position = Vector2(ph * .09, 0); stage.add_child(pt)
+	var nmL = label("", 18, Color("#f6d98a"), display); nmL.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nmL.size = Vector2(ph * .9, 30); nmL.position = Vector2(0, ph * .74)
+	nmL.add_theme_color_override("font_outline_color", Color("#14080c")); nmL.add_theme_constant_override("outline_size", 5); stage.add_child(nmL)
+	var setpt = func():
+		pt.texture = v2tex("pt_hero_" + game.next_hero); nmL.text = "견습생 · " + ("소녀" if game.next_hero == "girl" else "소년")
+	setpt.call()
+	hh.add_child(stage)
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.alignment = BoxContainer.ALIGNMENT_CENTER
+	hh.add_child(v)
 	var hb: Button
-	hb = btn("주인공: " + ("여자" if game.next_hero == "girl" else "남자"), func():
+	hb = btn("◀ 주인공 바꾸기 ▶", func():
 		game.next_hero = "boy" if game.next_hero == "girl" else "girl"
-		hb.text = "주인공: " + ("여자" if game.next_hero == "girl" else "남자"))
-	hb.custom_minimum_size = Vector2(260, 46); v.add_child(hb)
-	var nb = btn("새로 하기", newf); nb.custom_minimum_size = Vector2(260, 52); v.add_child(nb)
+		setpt.call())
+	hb.custom_minimum_size = Vector2(260, 50); _seal(hb); v.add_child(hb)
+	var nb = btn("새로 하기", newf); nb.custom_minimum_size = Vector2(260, 52); _seal(nb); v.add_child(nb)
 	var lb = btn("불러오기", func():
-		slot_mode = md; open_slots(false)); lb.custom_minimum_size = Vector2(260, 52); lb.disabled = not has; v.add_child(lb)
+		slot_mode = md; open_slots(false)); lb.custom_minimum_size = Vector2(260, 52); lb.disabled = not has; _seal(lb); v.add_child(lb)
 	var bb = btn("돌아가기", func(): open_modes(), true); bb.custom_minimum_size = Vector2(260, 46); v.add_child(bb)
-	box.add_child(v)
+	box.add_child(hh)
 	_focus_first()
 
 # 묘지 모드 준비 화면(본야드식): 묘지·난이도·캐릭터·퍽(이번 판)·강장제·퍽 칸
@@ -911,7 +996,7 @@ func open_pause() -> void:
 	r.add_child(li)
 	box.add_child(r)
 	# 크게 누르기 쉬운 "계속하기"
-	var cont = btn("계속하기", func(): main.resume()); cont.custom_minimum_size = Vector2(min(420.0, uvs().x - 60), 64)
+	var cont = _seal(btn("계속하기", func(): main.resume())); cont.custom_minimum_size = Vector2(min(420.0, uvs().x - 60), 64)
 	cont.add_theme_font_override("font", display); cont.add_theme_font_size_override("font_size", 24)
 	cont.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; box.add_child(cont)
 	var bagf = func():
@@ -1003,7 +1088,7 @@ func _render_talk() -> void:
 	var lines: Array = n.lines if n.has("lines") else (D.TALK[ckey] if ckey != "" else D.TALK[n.id])
 	if n.id == "guide" and game.P.mode == "grave":
 		lines = ["묘지에 가려고? 그 몸으로는 금방 쓰러질 거야. 내 마법을 빌려 줄 테니, 누구의 힘을 빌릴지 골라 보렴."]
-	var tb = PanelContainer.new(); var st = sb(Color("#1b1526"), 10, LINE, 1, Vector4(14, 14, 14, 14)); st.border_color = Color(.89, .69, .29, .5); st.border_width_top = 1
+	var tb = PanelContainer.new(); var st = panel_box(Vector4(20, 16, 20, 16))
 	tb.add_theme_stylebox_override("panel", st); _center(tb)
 	var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 14); tb.add_child(h)
 	h.add_child(_portrait(n))
@@ -1219,11 +1304,22 @@ func _render_enhance() -> void:
 	_focus_first()
 
 func _small(s: StyleBox) -> StyleBox:
+	if s is FrameBox and s.tex.texture != null and s.tex.texture.resource_path.contains("btn_plate"):
+		var nm: String = s.tex.texture.resource_path.get_file().get_basename()
+		if not nm.ends_with("_s"): nm += "_s"
+		var t: StyleBoxTexture = _v2tex(nm, 64, 40, 64, 40, s.tex.modulate_color)
+		return FrameBox.new().setup(t, .25, Vector4(14, 7, 14, 9), 20.0)
 	if s is FrameBox: return s.with_pad(Vector4(14, 7, 14, 9))
 	var x = s.duplicate(); x.content_margin_left = 12; x.content_margin_right = 12; x.content_margin_top = 7; x.content_margin_bottom = 7; return x
 
 func _portrait(n) -> Control:
 	var c = Control.new(); c.custom_minimum_size = Vector2(84, 84); c.clip_contents = true
+	var pv: String = {guide = "pt_npc_lumen", shop = "pt_npc_mira", smith = "pt_npc_kael"}.get(n.id, "")
+	if pv != "" and v2tex(pv) != null:
+		# 새 마법서 초상(원형 액자 포함)
+		c.custom_minimum_size = Vector2(110, 110); c.clip_contents = false
+		var pt = TextureRect.new(); pt.texture = v2tex(pv); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pt.size = Vector2(110, 110); c.add_child(pt); return c
 	var bgp = ColorRect.new(); bgp.color = Color("#0e0b14"); bgp.size = Vector2(84, 84); c.add_child(bgp)
 	var sp: String = n.get("spr", n.id)
 	var face: String = {guide = "npc_lumen_face1", shop = "npc_mira_face1", smith = "npc_kael_face1"}.get(n.id, "")
@@ -1263,10 +1359,12 @@ func _sel_item():
 
 func _slot(it, lb: String, sel: bool, sz: float, fn: Callable) -> Button:
 	var b = Button.new(); b.custom_minimum_size = Vector2(sz, sz); b.focus_mode = Control.FOCUS_ALL
-	var s = sb(Color(.17, .14, .23), 7, Color(D.RAR[it.rar].color) if it != null else Color(.42, .36, .5), 2)
-	if sel:
-		s.border_color = INK
+	var s := StyleBoxTexture.new(); s.texture = v2tex("slot_socket_on" if sel else "slot_socket")
 	b.add_theme_stylebox_override("normal", s); b.add_theme_stylebox_override("hover", s); b.add_theme_stylebox_override("pressed", s)
+	if it != null and String(it.rar) != "normal":
+		# 등급 색은 안쪽 은은한 테두리로
+		var rr = Panel.new(); var rs = sb(Color(0, 0, 0, 0), 6, Color(D.RAR[it.rar].color), 2); rs.border_color.a = .75
+		rr.add_theme_stylebox_override("panel", rs); rr.position = Vector2(sz * .1, sz * .1); rr.size = Vector2(sz * .8, sz * .8); rr.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(rr)
 	if it != null:
 		var t = TextureRect.new(); t.texture = load(gear_path(it)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.position = Vector2(sz * .08, sz * .06); t.size = Vector2(sz * .84, sz * .84); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
@@ -1587,10 +1685,15 @@ func _tabbar(active: String) -> Control:
 	var bar = HBoxContainer.new(); bar.add_theme_constant_override("separation", 4); _center(bar, 1040)
 	for t in TABS:
 		var on: bool = t[0] == active
-		var b = Button.new(); b.text = t[1]; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(min(110.0, (vs.x - 140) / 5.0), 38)
-		b.add_theme_stylebox_override("normal", btn_box(not on, 0.0, Vector4(10, 6, 10, 8))); b.add_theme_stylebox_override("hover", btn_box(not on, .05, Vector4(10, 6, 10, 8))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(10, 6, 10, 8)))
-		b.add_theme_font_override("font", bold); b.add_theme_font_size_override("font_size", 15)
-		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#1b1206") if on else INK)
+		var tw: float = min(104.0, (vs.x - 140) / 5.0)
+		var b = Button.new(); b.text = t[1]; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(tw, tw * (190.0 if on else 150.0) / 260.0)
+		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var rs := StyleBoxTexture.new(); rs.texture = v2tex("tab_ribbon_on" if on else "tab_ribbon")
+		rs.content_margin_bottom = tw * .12; rs.content_margin_top = 2
+		var rh: StyleBoxTexture = rs.duplicate(); rh.modulate_color = Color(1.15, 1.1, 1.0)
+		b.add_theme_stylebox_override("normal", rs); b.add_theme_stylebox_override("hover", rh); b.add_theme_stylebox_override("pressed", rs)
+		b.add_theme_font_override("font", display); b.add_theme_font_size_override("font_size", 16 if on else 15)
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#fff0c8") if on else Color("#d8c8a8"))
 		var id: String = t[0]
 		b.pressed.connect(func():
 			main.snd.play("book"); open_tab(id))
@@ -1599,7 +1702,7 @@ func _tabbar(active: String) -> Control:
 	var sp = Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.add_child(sp)
 	if main.hud.pad_on:
 		var ph = label("LB·RB 탭  ·  B 닫기", 12, MUTED); ph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; bar.add_child(ph)
-	var cb = btn("닫기", func(): close_bag()); bar.add_child(cb)
+	var cb = btn("닫기", func(): close_bag()); cb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; bar.add_child(cb)
 	return bar
 
 func open_tab(id: String) -> void:
@@ -2002,9 +2105,11 @@ func open_sand() -> void:
 func _chip(box_: Control, t: String, fn: Callable, pressed = null, sand := true) -> Button:
 	var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL
 	var on: bool = pressed == true
-	b.add_theme_stylebox_override("normal", btn_box(not on, 0.0, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("hover", btn_box(not on, .05, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(12, 7, 12, 9)))
+	# 고른 것: 밝은 명판 + 금빛 글씨 / 안 고른 것: 어두운 명판
+	var lt := .35 if on else 0.0
+	b.add_theme_stylebox_override("normal", btn_box(not on, lt, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("hover", btn_box(not on, lt + .08, Vector4(12, 7, 12, 9))); b.add_theme_stylebox_override("pressed", btn_box(not on, -.05, Vector4(12, 7, 12, 9)))
 	b.add_theme_font_override("font", body); b.add_theme_font_size_override("font_size", 13)
-	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#1b1206") if on else INK)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, Color("#ffe28a") if on else Color("#bfb19a"))
 	if sand:
 		b.pressed.connect(func():
 			main.snd.play("click"); fn.call(); _render_sand())

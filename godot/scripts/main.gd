@@ -641,6 +641,8 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title")
+	if OS.get_environment("HUDONLY") != "":
+		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); get_tree().quit(); return
 	ui.open_modes(); await _frames(3); await _snap("u1_modes")
 	ui.open_mode_menu("rpg"); await _frames(3); await _snap("u1b_menu")
 	ui.open_grave_lobby(); await _frames(3); await _snap("u2_grave")
@@ -657,7 +659,7 @@ func _run_uishot() -> void:
 	ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("u9_magic")
 	ui.hide_all(); ui.open_tab("record"); await _frames(4); await _snap("u10_record")
 	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[0]); await _frames(4); await _snap("u11_talk")
-	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); await _frames(40); await _snap("u12_hud")
+	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(40); await _snap("u12_hud")
 	ui.open_map(); await _frames(4); await _snap("u13_map")
 	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end")
 	get_tree().quit()
