@@ -16,10 +16,20 @@ const LINE := Color("#33293f")
 
 static func init_fonts() -> void:
 	if body != null: return
-	# "견습생의 마법서" 글꼴 3종(모두 OFL): 본문 고운바탕 Bold · 제목 송명 · 숫자 갈무리11
-	body = load("res://font_v2/GowunBatang-Bold.ttf")
-	display = load("res://font_v2/SongMyung-Regular.ttf")
+	# 글꼴 3종: 제목 메이플스토리 Bold · 본문 넥슨 Lv.2 고딕 Medium(넥슨 무료 글꼴) · 숫자 갈무리11(OFL)
+	body = load("res://font_v2/NEXON_Lv2_Gothic_Medium.ttf")
+	display = load("res://font_v2/Maplestory_OTF_Bold.otf")
 	num = load("res://font_v2/Galmuri11.ttf")
+	# 개발용 글꼴 비교: FONTSET="제목|본문|숫자" (res:// 경로)
+	var fs_env := OS.get_environment("FONTSET")
+	if fs_env != "":
+		var ps := fs_env.split("|")
+		var fl := func(path: String) -> Font:
+			var f: Font = load(path)
+			if path.contains("Hahmlet"):
+				var fv := FontVariation.new(); fv.base_font = f; fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}; return fv
+			return f
+		display = fl.call(ps[0]); body = fl.call(ps[1]); num = fl.call(ps[2])
 	bold = body
 	theme = Theme.new()
 	theme.default_font = body; theme.default_font_size = 15

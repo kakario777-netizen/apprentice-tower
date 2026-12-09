@@ -7,3 +7,4 @@ android/local.properties
 *.apk
 .DS_Store
 tools/__pycache__/
+godot/font_test/
