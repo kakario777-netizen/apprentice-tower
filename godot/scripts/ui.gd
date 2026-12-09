@@ -1850,7 +1850,7 @@ func _book(active := "") -> Array:
 	var vs := uvs(); var ins: Dictionary = main.hud.inset()
 	var avh: float = vs.y - 16 - ins.t - ins.b
 	# 책(2250) + 튀어나온 책갈피(선택 탭 끝까지 ≈ 2560) 이 화면에 들어가게
-	var foot: float = 2560.0 if active != "" else 2260.0
+	var foot: float = 2400.0 if active != "" else 2260.0
 	var k: float = min((vs.x - 12 - ins.l - ins.r) / foot, avh / 1080.0)
 	var W: float = 2400.0 * k; var H: float = 1080.0 * k
 	var root_ = Control.new(); root_.custom_minimum_size = Vector2(foot * k, H); root_.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1864,32 +1864,27 @@ func _book(active := "") -> Array:
 		pages.append(pv)
 	if active != "": _book_tabs(root_, active, k, H)
 	return [root_, pages[0], pages[1]]
-# 오른쪽 장 옆면에 꽂힌 책갈피(탭 5개 + 맨 아래 닫기)
+# 오른쪽 표지 띠 위 세로 버튼(가죽 버튼 + 리본 꼬리, 150×180) — 탭 5개 + 맨 아래 닫기
 func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 	var ids: Array = TABS.map(func(t): return t[0]) + ["close"]
-	var names: Array = TABS.map(func(t): return t[1]) + ["닫기"]
-	var s: float = k * 1.08          # 책갈피 그림 배율(책과 같은 비율로)
-	var th: float = 120.0 * s; var gap: float = clamp((H * .86 - th * ids.size()) / (ids.size() - 1), 4.0, th * .4)
-	var y0: float = (H - (th * ids.size() + gap * (ids.size() - 1))) / 2
+	var s: float = k * .92                      # 책 오른쪽 바깥 띠(x 2250~2400)에 맞춤
+	var bw: float = 150.0 * s; var bh: float = 180.0 * s
+	var gap: float = (H * .98 - bh * ids.size()) / (ids.size() - 1)
+	var y0: float = (H - (bh * ids.size() + gap * (ids.size() - 1))) / 2
 	var icons: Texture2D = v2tex("bk_tab_icons")
 	for i in ids.size():
 		var id: String = ids[i]; var on: bool = id == active
-		var tw: float = (240.0 if on else 200.0) * s; var thh: float = (130.0 if on else 120.0) * s
-		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.tooltip_text = names[i]
-		var st := StyleBoxTexture.new(); st.texture = v2tex("bk_tab_on" if on else "bk_tab")
-		var sh: StyleBoxTexture = st.duplicate(); sh.modulate_color = Color(1.15, 1.1, 1.15)
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL
+		var st := StyleBoxTexture.new(); st.texture = v2tex("bk_tabbtn_on" if on else "bk_tabbtn")
+		var sh: StyleBoxTexture = st.duplicate(); sh.modulate_color = Color(1.12, 1.08, 1.05)
 		b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st)
-		b.add_theme_stylebox_override("focus", focus_sb())
-		b.size = Vector2(tw, thh); b.position = Vector2(2250.0 * k - 40.0 * s, y0 + i * (th + gap) - (thh - th) / 2)
-		# 아이콘(256칸 중 가운데 170) + 이름
-		var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 30, 30, 196, 196)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.size = Vector2(bw, bh); b.position = Vector2(2322.0 * k - bw / 2, y0 + i * (bh + gap))
+		var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 38, 38, 180, 180)
 		var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var isz: float = thh * .62; ic.size = Vector2(isz, isz); ic.position = Vector2((60.0 if on else 52.0) * s, (thh - isz) / 2); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
-		if false:
-			var nl = label(names[i], 10 if String(names[i]).length() > 2 else 12, Color("#fff0c8"), display); nl.clip_text = true
-			nl.add_theme_color_override("font_outline_color", Color("#2a0f2a")); nl.add_theme_constant_override("outline_size", 3)
-			nl.position = Vector2(ic.position.x + isz + 2, 0); nl.size = Vector2(tw - ic.position.x - isz - 34.0 * s, thh); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(nl)
-		ic.position.x = (tw - 40.0 * s - isz) / 2 + 30.0 * s
+		var isz: float = 84.0 * s; ic.size = Vector2(isz, isz); ic.position = Vector2(75.0 * s - isz / 2, 72.0 * s - isz / 2)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; ic.modulate = Color.WHITE if on else Color(.85, .82, .8)
+		b.add_child(ic)
 		if id == "close":
 			b.pressed.connect(func(): main.snd.play("click"); close_bag())
 		else:
@@ -1898,6 +1893,7 @@ func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 				if id == "bag": want_key = "bag:0"
 				open_tab(id))
 		b.set_meta("key", "tab:" + id)
+		if not on: b.self_modulate = Color(.7, .66, .66)   # 고른 버튼만 밝게
 		root_.add_child(b)
 
 # 비어 있는 책장에 잉크 낙서(별·탑) 장식
