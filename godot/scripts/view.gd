@@ -324,7 +324,7 @@ func sync(dt: float) -> void:
 	# 플레이어
 	player.position = w3(P.x, P.y + 2)
 	# 계단을 오르내리는 동안: 발이 계단 높이를 따라가고, 벽에 가려 잘리지 않게 맨 앞에 그린다
-	var climbing: bool = G.pull != null and G.pull.what in ["stairs", "down", "gate", "portal"]
+	var climbing: bool = G.pull != null and G.pull.what in ["stairs", "down", "gate", "portal"] and not G.pull.has("face")
 	if climbing:
 		var fr: float = clamp((G.pull.ty + 58 - P.y) / 58.0, 0.0, 1.0)
 		if G.pull.what in ["stairs", "down"]: player.position.y = fr * World.WALLZ * .95 * (1.0 if G.pull.what == "stairs" else -1.0)
@@ -500,9 +500,22 @@ func sync(dt: float) -> void:
 		stairs_node = null; stairs_key = sk
 		if sk != "":
 			stairs_node = Node3D.new(); stairs_node.position = w3(mg.stairs.x, mg.stairs.y); add_child(stairs_node)
-			_prop(stairs_node, "stairs_down", .5, Vector2(0, 18))
-			_glow(stairs_node, Color(1, .8, .35, .5), 2.4, Vector3(0, .5, .5))
-			_light(stairs_node, Vector3(0, 1.2, .5), Color(1, .82, .45), 5.0, 1.0)
+			if mg.stairs.get("road", false):
+				# 옆길: 길가 이정표 + 은은한 빛(길은 맵 끝으로 이어짐)
+				var sg := world.art_sprite("bld_sign", Vector2.ZERO, .9)
+				if sg: sg.get_parent().remove_child(sg); stairs_node.add_child(sg); sg.position.x = -1.6; sg.position.z = -1.4
+				_light(stairs_node, Vector3(1.0, 1.0, 0), Color(1, .86, .6), 4.0, .6)
+			elif mg.stairs.has("ent"):
+				# 건물·지하 입구: 전용 그림(ent_*)이 있으면 그것, 없으면 임시로 석조 아치
+				var en: String = "ent_" + String(mg.stairs.ent)
+				var es := world.art_sprite(en if Actor.art().has(en) else "bld_tower_gate", Vector2.ZERO, 1.0 if Actor.art().has(en) else .62)
+				if es: es.get_parent().remove_child(es); stairs_node.add_child(es); es.position.x = 0; es.position.z = -.5
+				_glow(stairs_node, Color(1, .8, .45, .35), 2.0, Vector3(0, .4, .3))
+				_light(stairs_node, Vector3(0, 1.2, .6), Color(1, .82, .5), 5.0, .9)
+			else:
+				_prop(stairs_node, "stairs_down", .5, Vector2(0, 18))
+				_glow(stairs_node, Color(1, .8, .35, .5), 2.4, Vector3(0, .5, .5))
+				_light(stairs_node, Vector3(0, 1.2, .5), Color(1, .82, .45), 5.0, 1.0)
 	if stairs_node and mg.stairs != null: stairs_node.visible = mg.is_seen(mg.stairs.x, mg.stairs.y)
 	# 귀환문
 	if G.get("redPortal") != null and red_node == null:
@@ -1068,7 +1081,7 @@ func _sync_lines(G, P) -> void:
 		lines_mix.surface_end()
 		_line(lines_mix, pts.slice(1), 2.0, Color(.85, .85, .9, .35 + .15 * pul), .05)
 	# 계단 금빛 고리
-	if game.mg.stairs != null and G.floor > 0 and not game.mg.stairs.get("alcove", false) and game.mg.is_seen(game.mg.stairs.x, game.mg.stairs.y):
+	if game.mg.stairs != null and G.floor > 0 and not game.mg.stairs.get("alcove", false) and not game.mg.stairs.has("ent") and not game.mg.stairs.get("road", false) and game.mg.is_seen(game.mg.stairs.x, game.mg.stairs.y):
 		var st = game.mg.stairs; var t: float = G.time
 		_line(lines_add, _circle_pts(st.x, st.y + 4, 40, t * .8, t * .8 + TAU * .8), 2, Color(.89, .69, .29, .45 + .25 * sin(t * 3)))
 

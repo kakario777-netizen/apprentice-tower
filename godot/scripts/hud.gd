@@ -535,6 +535,9 @@ class HudDraw extends Control:
 		if G.portal != null: text(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("웨이포인트 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), 11, Color("#cfe6ff"))
 		if mg.door != null and G.floor > 0 and mg.is_seen(mg.door.x, mg.door.y + 8):
 			text(wp(mg.door.x, mg.door.y, 70), "탑 안으로" if mg.terrace else "바깥 테라스", 12, Color("#cfe6ff") if not mg.terrace else Color("#ffe0b0"))
+		if mg.stairs != null and G.floor > 0 and String(mg.stairs.get("to", "")) != "" and mg.is_seen(mg.stairs.x, mg.stairs.y):
+			var ttx: String = ("%s →" if mg.stairs.get("road", false) else "%s 입구") % String(mg.stairs.to)
+			text(wp(mg.stairs.x, mg.stairs.y, 110 if mg.stairs.has("ent") else 70), ttx, 13, Color("#ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
 		if mg.get("down") != null and G.floor > 0 and mg.is_seen(mg.down.x, mg.down.y + 8):
 			text(wp(mg.down.x, mg.down.y, 64), "마을로 내려가기" if G.floor == 1 else "%d층으로 내려가기" % (G.floor - 1), 12, Color("#cfe0ff"))
 		if G.nearItem != null:

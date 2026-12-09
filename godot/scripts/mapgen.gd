@@ -421,7 +421,9 @@ func gen_meadow() -> void:
 
 # ---------------- 스토리 필드: 디아블로식 넓은 야외 ----------------
 # 가로로 길게 구불구불 이어지는 큰 길 + 옆으로 뻗은 샛길과 공터. 둘레는 들쭉날쭉(정사각형 아님)
-func gen_wild(w := 190, h := 120) -> void:
+var road_end := Vector2i(-1, -1)   # 필드: 큰 길이 오른쪽 끝으로 빠져나가는 칸(옆길 출구)
+var ent_pos := Vector2i(-1, -1)    # 필드: 길 끝에서 북쪽 숲 가장자리에 붙은 건물·지하 입구 자리
+func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void:
 	MW = w; MH = h
 	_reset(); floor_no = 150
 	var B := 4
@@ -450,6 +452,25 @@ func gen_wild(w := 190, h := 120) -> void:
 			line.append(p)
 			var r := 3.0 + 2.6 * (.5 + .5 * sin(p.x * .13 + p.y * .09)) + rnd(0, .8)
 			dig.call(p.x, p.y, r)
+	# 큰 길 양 끝을 맵 가장자리까지 뚫는다(들어온 길 · 다음 장으로 이어지는 옆길)
+	road_end = Vector2i(-1, -1); ent_pos = Vector2i(-1, -1)
+	if ent_exit:
+		# 길 끝에서 위(북쪽)로 짧은 길을 내고, 숲 가장자리 앞 공터에 입구를 세운다
+		var e: Vector2 = pts[cols]
+		var top: int = B + 9
+		for jj in range(top, int(e.y) + 1):
+			for ii in range(int(e.x) - 2, int(e.x) + 3): map[jj * MW + ii] = 0
+		dig.call(e.x, top + 3.0, 7.0)
+		ent_pos = Vector2i(int(e.x), top + 2)
+	if edge_exit:
+		for side in [0, 1]:
+			var e: Vector2 = pts[0] if side == 0 else pts[cols]
+			var x0: int = 1 if side == 0 else int(e.x); var x1: int = int(e.x) if side == 0 else MW - 2
+			for ii in range(x0, x1 + 1):
+				var yy: float = e.y + sin(ii * .21) * 1.5
+				for jj in range(int(yy) - 3, int(yy) + 4):
+					if jj > 1 and jj < MH - 2: map[jj * MW + ii] = 0
+			if side == 1: road_end = Vector2i(MW - 2, int(e.y + sin((MW - 2) * .21) * 1.5))
 	# 길가 넓은 공터
 	for k in ri(6, 9):
 		var p: Vector2 = line[randi() % line.size()]

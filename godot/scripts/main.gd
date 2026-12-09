@@ -128,6 +128,7 @@ func _ready() -> void:
 	if simtest: _run_simtest(); return
 	if rpgshot: _run_rpgshot(); return
 	if fieldshot: _run_fieldshot(); return
+	if OS.get_cmdline_user_args().has("--exitshot"): _run_exitshot(); return
 	if decorshot: _run_decorshot(); return
 	if graveshot: _run_graveshot(); return
 	if townshot: _run_townshot(); return
@@ -612,6 +613,25 @@ func _run_fieldshot() -> void:
 		if spots.size():
 			var e = spots[spots.size() / 2]; P.x = e.x; P.y = e.y + 60; P.hp = 99999; await _frames(25); P.hp = 99999; await _snap("fld_%02d_b" % fl)
 		print("AREA ", fl, " ", D.story_area(fl).get("name", ""))
+	get_tree().quit()
+
+# 필드 출구 확인(개발용): --samples=DIR --exitshot  — 옆길·건물 입구 앞에서 찍기
+func _run_exitshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10)
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
+	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 15; game.recalc(); hud.build_buttons()
+	for fl in [1, 2, 4, 8, 25]:
+		if fl > D.story_n(): continue
+		if D.story_area(fl).kind != "F": continue
+		game.stash_floor(); game.G.floor = fl; game.gen_floor(); game.G.enemies = []
+		var st = game.mg.stairs
+		for i in game.mg.seen.size(): game.mg.seen[i] = 1
+		P.x = st.x - (150 if st.get("road", false) else 0); P.y = st.y + (0 if st.get("road", false) else 40)
+		for k in 3:
+			P.maxhp = 99999; P.hp = 99999; game.G.pendingLv = 0; game.set_state("play"); await _frames(25)
+		await _snap("exit_%02d" % fl)
+		print("EXIT ", fl, " ", D.story_area(fl).name, " -> ", st.get("to", ""), " ", "road" if st.get("road", false) else st.get("ent", "?"))
 	get_tree().quit()
 
 # 방 꾸미기·마을 소품 확인(개발용): --samples=DIR --decorshot

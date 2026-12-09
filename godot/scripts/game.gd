@@ -477,8 +477,16 @@ func gen_floor() -> void:
 
 # ================= 스토리 모드: 필드 · 이벤트 =================
 # 필드: 넓은 야외(토끼 동산과 같은 생성기). 몬스터 무리 여럿, 엘리트 야영지, 매복, 성소, 갇힌 학생, 숨은 상자. 맨 끝 빛나는 계단이 출구
+# 다음 장이 들판이면 옆길(오른쪽 끝)로, 건물·지하면 그 입구로 나간다(계단 재활용 안 함)
+static func ent_kind(name: String) -> String:
+	if name.contains("묘지"): return "crypt"
+	if name.contains("지하") or name.contains("수로") or name.contains("창고"): return "cellar"
+	if name.contains("온실"): return "greenhouse"
+	return "building"
 func gen_field(sa: Dictionary) -> void:
-	mg.gen_wild(ri(170, 210), ri(105, 130))
+	var nx: Dictionary = D.story_area(G.floor + 1)
+	var road: bool = not nx.is_empty() and nx.kind == "F"
+	mg.gen_wild(ri(170, 210), ri(105, 130), road, not road and not nx.is_empty())
 	var W: int = mg.MW
 	mg.build_flow(mg.start.x, mg.start.y)
 	P.x = mg.start.x; P.y = mg.start.y
@@ -489,7 +497,13 @@ func gen_field(sa: Dictionary) -> void:
 		var p := Vector2((c.x + .5) * T, (c.y + .5) * T)
 		if d > bd and not mg.hits(p.x, p.y, 26):
 			bd = d; best = p
-	mg.stairs = {x = best.x, y = best.y, found = false, alcove = false}
+	if road and mg.road_end.x > 0:
+		best = Vector2((mg.road_end.x - 3.5) * T, (mg.road_end.y + .5) * T)
+		mg.stairs = {x = best.x, y = best.y, found = false, alcove = false, side = "e", dx = 1, dy = 0, road = true, to = String(nx.name)}
+	else:
+		var ek: String = ent_kind(String(nx.get("name", "")))
+		if mg.ent_pos.x > 0: best = Vector2((mg.ent_pos.x + .5) * T, (mg.ent_pos.y + .5) * T)
+		mg.stairs = {x = best.x, y = best.y, found = false, alcove = false, side = "n", dx = 0, dy = -1, ent = ek, to = String(nx.get("name", ""))}
 	# 몬스터: 디아블로처럼 넓게 흩어진 작은 무리(2~5)와 혼자 다니는 놈들. 무리끼리는 떨어뜨림
 	var centers: Array = []
 	var want: int = int(mg.open_cells.size() / 95 * clampf(.5 + .1 * sa.ch, .5, 1.0))   # 초반 장은 조금 덜 빽빽하게
@@ -2617,8 +2631,12 @@ func update(dt: float) -> void:
 			var st = o[0]
 			if st == null: continue
 			if st.get("side", "") != "":
-				# 동·서·남쪽 문: 문턱에 닿으면 그쪽으로 걸어 나간다
-				if hyp(P.x - st.x, P.y - st.y) < 30:
+				# 동·서·남쪽 문(필드 옆길·건물 입구 포함): 문턱에 닿으면 그쪽으로 걸어 나간다
+				var rr: float = 60.0 if st.get("road", false) else (34.0 if st.has("ent") else 30.0)
+				if hyp(P.x - st.x, P.y - st.y) < rr and o[1] == "stairs" and mis_blocks_stairs():
+					if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
+					continue
+				if hyp(P.x - st.x, P.y - st.y) < rr:
 					sfx.emit("door")
 					G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x + st.dx * 46, ty = st.y + st.dy * 46, what = o[1], dur = 1.0, face = atan2(st.dy, st.dx)}
 					return
