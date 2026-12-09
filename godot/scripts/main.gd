@@ -621,7 +621,7 @@ func _run_exitshot() -> void:
 	await _frames(10)
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); var P = game.P
 	P.rp["prim:fire"] = 1; P.active = "fire"; P.lv = 15; game.recalc(); hud.build_buttons()
-	for fl in [1, 2, 4, 8, 25]:
+	for fl in [1, 2, 8, 22, 34]:
 		if fl > D.story_n(): continue
 		if D.story_area(fl).kind != "F": continue
 		game.stash_floor(); game.G.floor = fl; game.gen_floor(); game.G.enemies = []

@@ -508,7 +508,7 @@ func sync(dt: float) -> void:
 			elif mg.stairs.has("ent"):
 				# 건물·지하 입구: 전용 그림(ent_*)이 있으면 그것, 없으면 임시로 석조 아치
 				var en: String = "ent_" + String(mg.stairs.ent)
-				var es := world.art_sprite(en if Actor.art().has(en) else "bld_tower_gate", Vector2.ZERO, 1.0 if Actor.art().has(en) else .62)
+				var es := world.art_sprite(en if Actor.art().has(en) else "bld_tower_gate", Vector2.ZERO, .85 if Actor.art().has(en) else .62)
 				if es: es.get_parent().remove_child(es); stairs_node.add_child(es); es.position.x = 0; es.position.z = -.5
 				_glow(stairs_node, Color(1, .8, .45, .35), 2.0, Vector3(0, .4, .3))
 				_light(stairs_node, Vector3(0, 1.2, .6), Color(1, .82, .5), 5.0, .9)
