@@ -93,13 +93,15 @@ static func _ninetex(name: String, m: float) -> StyleBoxTexture:
 static func _v2tex(name: String, l: float, t_: float, r: float, b: float, mod := Color.WHITE, reg := Rect2()) -> StyleBoxTexture:
 	var key := "%s|%s|%s" % [name, mod.to_html(), reg]
 	if _tex_cache.has(key): return _tex_cache[key]
-	var t := StyleBoxTexture.new(); t.texture = load("res://art/ui/v2/%s.png" % name)
+	var t := StyleBoxTexture.new(); t.texture = v2tex(name)
 	if reg.size.x > 0: t.region_rect = reg
 	t.texture_margin_left = l; t.texture_margin_top = t_; t.texture_margin_right = r; t.texture_margin_bottom = b
 	t.modulate_color = mod
 	_tex_cache[key] = t
 	return t
 static func v2tex(name: String) -> Texture2D:
+	var skin := OS.get_environment("UISKIN")      # 개발용 창 색 비교
+	if skin != "" and ResourceLoader.exists("res://art/ui/v2_%s/%s.png" % [skin, name]): return load("res://art/ui/v2_%s/%s.png" % [skin, name])
 	for ext in ["png", "jpg"]:
 		var p := "res://art/ui/v2/%s.%s" % [name, ext]
 		if ResourceLoader.exists(p): return load(p)

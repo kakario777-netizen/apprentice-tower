@@ -8,3 +8,6 @@ android/local.properties
 .DS_Store
 tools/__pycache__/
 godot/font_test/
+godot/art/ui/v2_navy/
+godot/art/ui/v2_wood/
+godot/art/ui/v2_slate/
