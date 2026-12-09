@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "50291898-7dab-40a4-a779-7edc89f889c4",
+ "status": "completed",
+ "created_at": "2026-12-09T18:49:02.974570+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "f911dbf6-b426-4ce2-903b-600cc09dfe6f",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f911dbf6-b426-4ce2-903b-600cc09dfe6f/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "cute chibi anime pixel art character, 2 heads tall",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. school shop lady: kind middle-aged woman with a brown hair bun, small round glasses, white headscarf, blue dress with a white apron, rosy cheeks, empty hands"
+ }
+}

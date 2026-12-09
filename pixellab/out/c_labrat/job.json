@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "27da1807-f76c-42d8-a4d2-6e60b02187c2",
+ "status": "completed",
+ "created_at": "2026-12-09T18:38:53.846913+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "c09f177d-acd0-4304-9136-548fbf8c8af1",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c09f177d-acd0-4304-9136-548fbf8c8af1/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. alchemy lab rat: plump grey rat standing on hind legs, round brass goggles on its head, a tiny green potion flask strapped to its back"
+ }
+}

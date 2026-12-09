@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "cbb08a9d-d9dc-4bad-b36b-ba2d4a606fac",
+ "status": "completed",
+ "created_at": "2026-12-09T18:43:43.412006+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "5d6e2e38-225d-4d3c-9ffd-dc51647868d2",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5d6e2e38-225d-4d3c-9ffd-dc51647868d2/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. cursed senior student: pale student in a torn dark purple school robe, messy hair hiding the eyes, glowing purple eyes, dark aura, holding an old wand"
+ }
+}
