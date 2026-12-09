@@ -127,7 +127,11 @@ static func btn_box(ghost: bool, light := 0.0, pad := Vector4(22, 10, 22, 12), s
 	elif light < 0: n = "btn_plate_down"
 	elif light > 0: mod = mod.lightened(.12)
 	if seal: return FrameBox.new().setup(_v2tex(n, 124, 40, 64, 40, mod), .25, pad + Vector4(8, 0, 4, 0), 46.0)
-	return FrameBox.new().setup(_v2tex(n + "_s", 64, 40, 64, 40, mod), .25, Vector4(max(pad.x, 20.0), pad.y, max(pad.z, 20.0), pad.y), 20.0)
+	var bn := "bk_btn"
+	if light <= -.3: bn = "bk_btn_off"
+	elif light < 0: bn = "bk_btn_down"
+	elif light >= .3: bn = "bk_btn_on"
+	return FrameBox.new().setup(_v2tex(bn, 36, 26, 36, 26, mod if light < .3 else Color.WHITE), .34, Vector4(max(pad.x, 16.0), pad.y, max(pad.z, 16.0), pad.y), 14.0)
 
 static func focus_sb() -> StyleBoxFlat:
 	var s = StyleBoxFlat.new(); s.draw_center = false; s.set_border_width_all(3); s.border_color = Color("#fff4d2"); s.set_corner_radius_all(8)      # 금색 버튼 위에서도 보이게 밝은 테두리
@@ -1243,7 +1247,7 @@ func _price_btn(t: String, fn: Callable, off: bool) -> Button:
 func _shop_row(tex: Texture2D, title: String, tcol: Color, desc: String, b: Button) -> Control:
 	var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", inset_box(Vector4(8, 4, 8, 4)))
 	var r = HBoxContainer.new(); r.add_theme_constant_override("separation", 10); p.add_child(r)
-	var sk = Panel.new(); var ss := StyleBoxTexture.new(); ss.texture = v2tex("slot_socket"); sk.add_theme_stylebox_override("panel", ss)
+	var sk = Panel.new(); var ss := StyleBoxTexture.new(); ss.texture = v2tex("bk_slot"); sk.add_theme_stylebox_override("panel", ss)
 	sk.custom_minimum_size = Vector2(40, 40); sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER; sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ic = TextureRect.new(); ic.texture = tex; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.position = Vector2(7, 7); ic.size = Vector2(26, 26); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; sk.add_child(ic); r.add_child(sk)
@@ -1406,6 +1410,8 @@ func _render_enhance() -> void:
 	_focus_first()
 
 func _small(s: StyleBox) -> StyleBox:
+	if s is FrameBox and s.tex.texture != null and s.tex.texture.resource_path.contains("bk_btn"):
+		return s.with_pad(Vector4(16, 7, 16, 7))
 	if s is FrameBox and s.tex.texture != null and s.tex.texture.resource_path.contains("btn_plate"):
 		var nm: String = s.tex.texture.resource_path.get_file().get_basename()
 		if not nm.ends_with("_s"): nm += "_s"
@@ -1461,7 +1467,7 @@ func _sel_item():
 
 func _slot(it, lb: String, sel: bool, sz: float, fn: Callable) -> Button:
 	var b = Button.new(); b.custom_minimum_size = Vector2(sz, sz); b.focus_mode = Control.FOCUS_ALL
-	var s := StyleBoxTexture.new(); s.texture = v2tex("slot_socket_on" if sel else "slot_socket")
+	var s := StyleBoxTexture.new(); s.texture = v2tex("bk_slot_on" if sel else "bk_slot")
 	b.add_theme_stylebox_override("normal", s); b.add_theme_stylebox_override("hover", s); b.add_theme_stylebox_override("pressed", s)
 	if it != null and String(it.rar) != "normal":
 		# 등급 색은 안쪽 은은한 테두리로
@@ -1537,10 +1543,10 @@ func _render_bag() -> void:
 	bag_sel_node = null
 	game.recalc()
 	var P = game.P; var G = game.G
-	box.add_child(_tradebar() if trade_bag else _tabbar("bag"))
+	if trade_bag: box.add_child(_tradebar())
 	# 화면 크기에 맞춰: 장비창 | 가방창 을 나란히, 자세히 보기는 밑(세로 여유가 있으면) 또는 옆
 	var vs = uvs(); var ins: Dictionary = main.hud.inset()
-	var bk := _book(); var lp: Control = bk[1]; var rp: Control = bk[2]
+	var bk := _book("" if trade_bag else "bag"); var lp: Control = bk[1]; var rp: Control = bk[2]
 	var EW: float = lp.custom_minimum_size.x; var EH: float = lp.get_parent().size.y - 4
 	var SL: float = clamp(EH / 6.2, 36.0, 52.0)          # 가방 칸 크기
 	var cols: int = clampi(int((rp.custom_minimum_size.x + 5) / (SL + 5)), 4, 8)
@@ -1556,7 +1562,7 @@ func _render_bag() -> void:
 	var POS := {amulet = Vector2(.5, .15), weapon = Vector2(.17, .38), cloak = Vector2(.83, .38), ring1 = Vector2(.17, .62), ring2 = Vector2(.83, .62), belt = Vector2(.5, .62), gloves = Vector2(.17, .86), boots = Vector2(.83, .86)}
 	for k in D.SLOTS:
 		var sz: float = clamp(EH / 5.6, 46.0, 58.0)
-		var b = _slot(P.eq[k], D.SLOTNAME[k], bag_sel != null and bag_sel.from == "eq" and bag_sel.slot == k, sz, func():
+		var b = _slot(P.eq[k], "", bag_sel != null and bag_sel.from == "eq" and bag_sel.slot == k, sz, func():
 			if _dbl("eq:" + k) and P.eq[k] != null:
 				if game.unequip(k): bag_sel = null      # 두 번 누르면 벗기
 				_render_bag(); return
@@ -1794,21 +1800,63 @@ func _equip(slot: String, quick := false) -> void:
 const TABS := [["stats", "능력치"], ["bag", "가방"], ["magic", "마법"], ["record", "기록"], ["settings", "설정"]]
 var tab := "bag"
 
-# 펼친 마법서(2400×1080): 왼쪽 장 x .09~.49, 오른쪽 장 .515~.905, 위아래 .08~.87
-func _book() -> Array:
+# 펼친 마법서(book_spread3 2400×1080, 오른쪽 x 2250~ 은 책갈피 자리): 화면 가득.
+# 글 자리 왼쪽 장 x 180~1060, 오른쪽 장 1190~2085, 위아래 y 115~915
+const TAB_ICON := {stats = 0, bag = 1, magic = 2, record = 3, settings = 4, close = 5}
+func _book(active := "") -> Array:
 	var vs := uvs(); var ins: Dictionary = main.hud.inset()
-	var avh: float = vs.y - 40 - ins.t - ins.b - 70
-	var W: float = min(vs.x - 24 - ins.l - ins.r, avh * 2400.0 / 1080.0, 1300.0); var H: float = W * 1080.0 / 2400.0
-	var root_ = Control.new(); root_.custom_minimum_size = Vector2(W, H); root_.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var bt = TextureRect.new(); bt.texture = v2tex("book_spread"); bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bt.stretch_mode = TextureRect.STRETCH_SCALE
+	var avh: float = vs.y - 16 - ins.t - ins.b
+	# 책(2250) + 튀어나온 책갈피(선택 탭 끝까지 ≈ 2560) 이 화면에 들어가게
+	var foot: float = 2560.0 if active != "" else 2260.0
+	var k: float = min((vs.x - 12 - ins.l - ins.r) / foot, avh / 1080.0)
+	var W: float = 2400.0 * k; var H: float = 1080.0 * k
+	var root_ = Control.new(); root_.custom_minimum_size = Vector2(foot * k, H); root_.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var bt = TextureRect.new(); bt.texture = v2tex("book_spread3"); bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bt.stretch_mode = TextureRect.STRETCH_SCALE
 	bt.size = Vector2(W, H); bt.mouse_filter = Control.MOUSE_FILTER_IGNORE; root_.add_child(bt)
 	var pages: Array = []
-	for r in [Rect2(.105, .095, .37, .76), Rect2(.53, .095, .36, .76)]:
+	for r in [Rect2(180, 115, 880, 800), Rect2(1190, 115, 895, 800)]:
 		var sc = ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.set_meta("paper", true)
-		sc.position = Vector2(r.position.x * W, r.position.y * H); sc.size = Vector2(r.size.x * W, r.size.y * H); root_.add_child(sc)
-		var pv = VBoxContainer.new(); pv.custom_minimum_size.x = r.size.x * W - 8; pv.add_theme_constant_override("separation", 8); pv.set_meta("paper", true); sc.add_child(pv)
+		sc.position = r.position * k; sc.size = r.size * k; root_.add_child(sc)
+		var pv = VBoxContainer.new(); pv.custom_minimum_size.x = r.size.x * k - 8; pv.add_theme_constant_override("separation", 8); pv.set_meta("paper", true); sc.add_child(pv)
 		pages.append(pv)
+	if active != "": _book_tabs(root_, active, k, H)
 	return [root_, pages[0], pages[1]]
+# 오른쪽 장 옆면에 꽂힌 책갈피(탭 5개 + 맨 아래 닫기)
+func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
+	var ids: Array = TABS.map(func(t): return t[0]) + ["close"]
+	var names: Array = TABS.map(func(t): return t[1]) + ["닫기"]
+	var s: float = k * 1.08          # 책갈피 그림 배율(책과 같은 비율로)
+	var th: float = 120.0 * s; var gap: float = clamp((H * .86 - th * ids.size()) / (ids.size() - 1), 4.0, th * .4)
+	var y0: float = (H - (th * ids.size() + gap * (ids.size() - 1))) / 2
+	var icons: Texture2D = v2tex("bk_tab_icons")
+	for i in ids.size():
+		var id: String = ids[i]; var on: bool = id == active
+		var tw: float = (240.0 if on else 200.0) * s; var thh: float = (130.0 if on else 120.0) * s
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.tooltip_text = names[i]
+		var st := StyleBoxTexture.new(); st.texture = v2tex("bk_tab_on" if on else "bk_tab")
+		var sh: StyleBoxTexture = st.duplicate(); sh.modulate_color = Color(1.15, 1.1, 1.15)
+		b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st)
+		b.add_theme_stylebox_override("focus", focus_sb())
+		b.size = Vector2(tw, thh); b.position = Vector2(2250.0 * k - 40.0 * s, y0 + i * (th + gap) - (thh - th) / 2)
+		# 아이콘(256칸 중 가운데 170) + 이름
+		var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 30, 30, 196, 196)
+		var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var isz: float = thh * .62; ic.size = Vector2(isz, isz); ic.position = Vector2((60.0 if on else 52.0) * s, (thh - isz) / 2); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
+		if on:
+			var nl = label(names[i], 12, Color("#fff0c8"), display); nl.clip_text = true
+			nl.add_theme_color_override("font_outline_color", Color("#2a0f2a")); nl.add_theme_constant_override("outline_size", 3)
+			nl.position = Vector2(ic.position.x + isz + 2, 0); nl.size = Vector2(tw - ic.position.x - isz - 34.0 * s, thh); nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(nl)
+		else: ic.position.x = (tw - 40.0 * s - isz) / 2 + 30.0 * s
+		if id == "close":
+			b.pressed.connect(func(): main.snd.play("click"); close_bag())
+		else:
+			b.pressed.connect(func():
+				main.snd.play("book")
+				if id == "bag": want_key = "bag:0"
+				open_tab(id))
+		b.set_meta("key", "tab:" + id)
+		root_.add_child(b)
+
 # 비어 있는 책장에 잉크 낙서(별·탑) 장식
 func _doodle(page: Control, nm := "ink_doodle_stars") -> void:
 	var d = TextureRect.new(); d.texture = v2tex(nm); d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; d.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1849,8 +1897,7 @@ func open_tab(id: String) -> void:
 	if id == "bag":
 		game.G.bagNew = false; _render_bag(); return
 	_begin("bag", .9, BoxContainer.ALIGNMENT_BEGIN)
-	box.add_child(_tabbar(id))
-	var bk := _book()
+	var bk := _book(id)
 	box.add_child(bk[0])
 	var body: Control = bk[1]
 	body.set_meta("R", bk[2])
@@ -2175,7 +2222,7 @@ func _tab_settings(body: Control) -> void:
 	if FileAccess.file_exists("res://version.txt"): ver = FileAccess.get_file_as_string("res://version.txt").strip_edges()
 	var crd = label("버전 %s  ·  그림 일부: Flare (Clint Bellanger 외, CC-BY-SA 3.0) 가공  ·  고도 엔진" % ver, 11, MUTED); crd.modulate.a = .7
 	crd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; crd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	outer.add_child(crd)
+	crd.queue_free()
 
 # ================= 전체 지도(미니맵을 누르면) =================
 class MapView extends Control:
