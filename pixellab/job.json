@@ -1,1580 +1,1022 @@
 {
- "tasks": [
-  {
-   "name": "c_npc_mira",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. merchant Mira: friendly chubby woman with curly red hair, orange bandana, green apron dress, rosy cheeks, cheerful smile, empty hands",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_kael",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. Professor Kael: young blacksmith wizard man with short brown hair, rolled-up sleeves, brown leather apron over a dark red shirt, soot on cheek, holding a small hammer in his right hand",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "c_npc_freshman",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. freshman student: short brown hair, simple grey school robe, nervous cute face, empty hands",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "mon_npc_mira_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_mira",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": true
-  },
-  {
-   "name": "mon_npc_kael_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_kael",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": true
-  },
-  {
-   "name": "npc_freshman_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_freshman",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "idle breathing"
-   },
-   "save": false
-  },
-  {
-   "name": "npc_freshman_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_freshman",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   },
-   "save": false
-  },
-  {
-   "name": "npc_freshman_tied",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_freshman",
-    "mode": "pixminimax",
-    "directions": [
-     "south"
-    ],
-    "action_description": "kneeling on the ground with thick brown rope wrapped around the body and arms, wriggling and crying for help",
-    "animation_name": "tied"
-   },
-   "save": false
-  },
-  {
-   "name": "mon_npc_freshman_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_npc_freshman",
-    "mode": "pixminimax",
-    "directions": [
-     "south"
-    ],
-    "action_description": "jumping happily with both arms raised high, cheering with relief",
-    "animation_name": "cheer"
-   },
-   "save": true
-  }
- ],
- "made": [
-  {
-   "name": "hero_a",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "view": "low top-down",
-    "proportions": {
-     "type": "preset",
-     "name": "chibi"
-    },
-    "outline": "single color black outline",
-    "shading": "medium shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "hero_b",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face. Slightly older look, cape, confident pose.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "view": "low top-down",
-    "proportions": {
-     "type": "preset",
-     "name": "stylized"
-    },
-    "outline": "single color black outline",
-    "shading": "basic shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "hero_c",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "A 14-year-old apprentice witch girl, orange bob haircut, big teal eyes, small navy witch hat tilted back so the face is visible, short navy robe with gold buttons, brown boots, holding a wooden staff with a glowing orange orb. Cute fantasy RPG hero, clean readable face. Big head cute style, round eyes, bright colors.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "view": "low top-down",
-    "proportions": {
-     "type": "preset",
-     "name": "cartoon"
-    },
-    "outline": "selective outline",
-    "shading": "medium shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "sd_boy",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "cute anime chibi apprentice mage boy in dark purple hooded cloak with gold embroidery, wooden staff with blue crystal",
-    "reference_image": "godot/art/player_idle.png 정면",
-    "n_directions": 4,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "sd_girl",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "Cute anime chibi SD apprentice mage girl, Japanese JRPG style (not western cartoon), big head 1:2 body ratio, large sparkling violet eyes, small mouth, soft round face, long chestnut brown hair with side bangs, dark purple hooded cloak with thin gold embroidery, hood down, brown leather belt and boots, holding a wooden staff topped with a glowing blue crystal. Adorable, feminine, clean readable face.",
-    "n_directions": 4,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down",
-    "outline": "single color black outline",
-    "detail": "high detail"
-   }
-  },
-  {
-   "name": "chibi_boy",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art sprite, super deformed, 2 heads tall, huge round head, tiny body and short limbs, big shiny anime eyes with highlights, small cute face, Japanese JRPG / gacha style, NOT western cartoon. apprentice wizard boy, messy brown hair, dark purple hooded cloak with gold trim (hood on), brown boots, holding a long wooden staff with a blue crystal on top.",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down",
-    "enhance_prompt": false
-   }
-  },
-  {
-   "name": "chibi_girl",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art sprite, super deformed, 2 heads tall, huge round head, tiny body and short limbs, big shiny anime eyes with highlights, small cute face, Japanese JRPG / gacha style, NOT western cartoon. apprentice wizard girl, long fluffy chestnut hair, big violet eyes, dark purple hooded cloak with gold trim (hood down), short skirt, brown boots, holding a long wooden staff with a blue crystal on top. feminine and adorable.",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down",
-    "enhance_prompt": false
-   }
-  },
-  {
-   "name": "girl_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "girl_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b6f639d9-0280-4310-9940-1524c77bb1db",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "boy_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "boy_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "178a2928-e611-4e45-9a68-5012b8f453c7",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "east"
-    ]
-   }
-  },
-  {
-   "name": "m_skel",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton soldier with a rusty sword and small round shield, glowing red eye sockets",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m_goblin",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged brown tunic, holding a wooden club, mischievous grin",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m_fireant",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. giant fire ant, glossy red-orange body with glowing ember spots, big mandibles, six legs",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m_skelmage",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster sprite, cute but a bit menacing, super deformed, big head, Japanese JRPG / gacha style, NOT western cartoon, clean dark outline. skeleton sorcerer in a tattered dark-blue robe and hood, holding a bone staff with a pale blue magic orb",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "girl8",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime apprentice wizard girl in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
-    "reference_image": "이전 정면 그림",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "boy8",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime apprentice wizard boy in purple hooded cloak with gold trim, ALWAYS holding a long wooden staff with a blue crystal in the right hand, the staff must be visible in every direction",
-    "reference_image": "이전 정면 그림",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "girl_hero",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime apprentice wizard girl in purple hooded cloak with gold trim holding a wooden staff with a blue crystal",
-    "reference_image": "이미지",
-    "direction_images": "이미지",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "girl_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@girl_hero",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "girl_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@girl_hero",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "girl_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@girl_hero",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "girl_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@girl_hero",
-    "action_description": "gets hit: flinches backward in pain, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "girl_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@girl_hero",
-    "action_description": "defeated: staggers and falls down to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_hero",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime apprentice wizard boy in purple hooded cloak with gold trim holding a wooden staff with a blue crystal",
-    "reference_image": "이미지",
-    "direction_images": "이미지",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "boy_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@boy_hero",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@boy_hero",
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_cast",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@boy_hero",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic",
-    "animation_name": "cast",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@boy_hero",
-    "action_description": "gets hit: flinches backward in pain, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@boy_hero",
-    "action_description": "defeated: staggers and falls down to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "boy_cast_south",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "a497b793-8fb1-4ed2-bd5b-17891465f532",
-    "action_description": "casting a spell: raises the wooden staff and thrusts it forward, the crystal on top flashes with magic. keep the character's colors unchanged, no glowing body",
-    "animation_name": "cast2",
-    "mode": "pixminimax",
-    "directions": [
-     "south"
-    ]
-   }
-  },
-  {
-   "name": "m2_skel",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton soldier, white bones, rusty small sword and round wooden shield, glowing red eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_zombie",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. green-skinned zombie worker in torn brown overalls, droopy eyes, arms forward",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_archer",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton archer with a short bow and quiver, small leather hood",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_goblin",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small green goblin with big pointy ears, ragged tunic, wooden club, mischievous grin",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_fireant",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. giant fire ant with exactly six legs, glossy red-orange body with glowing ember spots, big mandibles, insect, four-legged ground creature",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_skelmage",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. skeleton sorcerer in tattered dark-blue hooded robe, bone staff with pale blue orb",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_antlion",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. sand antlion monster, sandy beige armored round body, big pincers, six short legs, half buried look",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m2_wyvern",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster, super deformed 2 heads tall, huge head, tiny body, cute round shapes, simple flat shading, same style as a cute JRPG gacha game, NOT detailed, NOT realistic, NOT western cartoon, clean dark outline. small fire wyvern dragon, red scales, bat-like wings, orange belly, flame on tail tip",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m3_skel",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. one skeleton soldier (a single skull), white bones, rusty small sword and round wooden shield, glowing red eyes",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m3_zombie",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. one zombie worker (a single head), green skin, torn brown overalls, droopy eyes, arms forward",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "m3_fireant",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. giant fire ant: an insect with exactly 6 legs (3 legs on each side), 2 antennae, head + thorax + round abdomen, glossy red-orange body with glowing ember spots, big mandibles",
-    "n_directions": 8,
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "mon_skel_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skel_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_skel_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
-    "action_description": "swings the rusty sword forward in a quick slash. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skel_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skel_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "9375cdf8-9df3-4c60-80e1-ca0c4f0f8a9f",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_zombie_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_zombie_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_zombie_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
-    "action_description": "lunges forward and swipes with both arms. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_zombie_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_zombie_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "1e2ee642-96bb-4487-bff2-302cbd2ef8d3",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_archer_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_archer_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_archer_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
-    "action_description": "draws the bow and shoots an arrow forward. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_archer_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_archer_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "42449a1c-52b5-4fb1-ab4c-02223c60c6a9",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_goblin_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_goblin_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_goblin_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
-    "action_description": "swings the wooden club down hard. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_goblin_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_goblin_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "d959fdf6-dec2-4a67-bf4a-9bb8a144b436",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_fireant_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_fireant_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_fireant_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
-    "action_description": "lunges forward and bites with the mandibles. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_fireant_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_fireant_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e1c88ecd-04ee-44d1-b4a1-00f7f7b8c79f",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skelmage_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skelmage_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_skelmage_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
-    "action_description": "raises the bone staff and casts a pale blue magic orb forward. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skelmage_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_skelmage_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "8472b56b-2691-43db-8f9f-f1d642a78359",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_antlion_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_antlion_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
-   }
-  },
-  {
-   "name": "mon_antlion_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
-    "action_description": "snaps its big pincers forward. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_antlion_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_antlion_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "63bb87b0-56eb-479f-add7-c7559da4fe03",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_wyvern_idle",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
-    "template_action": "idle breathing",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_wyvern_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "action_description": "flying in place, flapping wings",
-    "animation_name": "walk"
-   }
-  },
-  {
-   "name": "mon_wyvern_attack",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
-    "action_description": "breathes a burst of fire forward. keep the character's colors unchanged",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_wyvern_hit",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
-    "action_description": "gets hit: flinches backward, then recovers",
-    "animation_name": "hit",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  {
-   "name": "mon_wyvern_die",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "b9421ff6-428a-4b6c-894e-0cff32517ae4",
-    "action_description": "defeated: collapses and falls to the ground, lying still",
-    "animation_name": "die",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ]
-   }
-  },
-  "monsters anim done",
-  {
-   "bosses8": {
-    "b_minotaur": "1d8912c8-bbd2-4410-b816-95b533d67c0d",
-    "b_antqueen": "eaa906cf-7a6e-4575-9b2d-58effe73a8fb",
-    "b_velor": "e38c3ca8-bcbb-48a2-bae3-b1615d7732b3",
-    "b_final": "275187f9-f287-47c4-857c-3ad187359196",
-    "m_lich": "7a22be72-43f3-4a42-835b-1e51c8aa9060",
-    "m_rabbit": "e0081f02-ed50-4515-b4c7-cfd51fdfd6f7",
-    "m_rabbitking": "2706612c-e908-42a6-816a-08786fd5be3d",
-    "m_guardian": "63264a4c-73cf-48eb-b0fa-c17b5cb7a3bd"
-   }
-  }
- ]
+"tasks": [
+{
+"name": "c_slime",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. magic school slime: round wobbly translucent green jelly blob with a few ink-blue spots, two big cute eyes, a tiny wizard hat stuck on top",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_gargoyle",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. small stone gargoyle from the school roof: grey stone body, little bat wings, short horns, glowing orange eyes, crouching",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_paperbat",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. paper bat folded from old homework pages: white paper wings with faint lines of writing, tiny red ink eyes, flapping",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_labrat",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. alchemy lab rat: plump grey rat standing on hind legs, round brass goggles on its head, a tiny green potion flask strapped to its back",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_inkspirit",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. ink spirit: floating black-blue ink blob ghost with dripping ink tail, glowing white eyes, holding a small feather quill",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_cursedsenior",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. cursed senior student: pale student in a torn dark purple school robe, messy hair hiding the eyes, glowing purple eyes, dark aura, holding an old wand",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_mandrake",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. mandrake: angry little root creature with a leafy green sprout on its head, brown wrinkled root body, wide screaming mouth",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_salamander",
+"path": "/create-character-v3",
+"body": {
+"description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. fire salamander: small red-orange lizard with flames along its back and tail, yellow eyes",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "c_npc_shopaunt",
+"path": "/create-character-v3",
+"body": {
+"description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single character standing alone: NO companion, NO pet, NO doll, NO small figure, NO second person. school shop lady: kind middle-aged woman with a brown hair bun, small round glasses, white headscarf, blue dress with a white apron, rosy cheeks, empty hands",
+"n_directions": 8,
+"image_size": {
+"width": 64,
+"height": 64
+},
+"view": "low top-down"
+},
+"save": true
+},
+{
+"name": "mon_slime_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_slime",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_slime_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_slime",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_slime_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_slime",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "bounces forward and slams its jelly body down. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_slime_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_slime",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_slime_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_slime",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_gargoyle_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_gargoyle",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_gargoyle_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_gargoyle",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_gargoyle_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_gargoyle",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "lunges forward and claws with stone hands. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_gargoyle_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_gargoyle",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_gargoyle_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_gargoyle",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_paperbat_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_paperbat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_paperbat_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_paperbat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_paperbat_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_paperbat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "swoops forward and slashes with sharp paper wings. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_paperbat_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_paperbat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_paperbat_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_paperbat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_labrat_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_labrat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_labrat_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_labrat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_labrat_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_labrat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "bites forward quickly. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_labrat_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_labrat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_labrat_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_labrat",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_inkspirit_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_inkspirit",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_inkspirit_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_inkspirit",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_inkspirit_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_inkspirit",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "flicks the quill forward and splashes a blob of ink. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_inkspirit_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_inkspirit",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_inkspirit_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_inkspirit",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_cursedsenior_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_cursedsenior",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_cursedsenior_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_cursedsenior",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_cursedsenior_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_cursedsenior",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "raises the wand and casts a dark purple spell forward. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_cursedsenior_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_cursedsenior",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_cursedsenior_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_cursedsenior",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_mandrake_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_mandrake",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_mandrake_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_mandrake",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_mandrake_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_mandrake",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "screams loudly with mouth wide open and shakes its leaves. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_mandrake_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_mandrake",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_mandrake_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_mandrake",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "mon_salamander_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_salamander",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "mon_salamander_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_salamander",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "mon_salamander_attack",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_salamander",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "breathes a short burst of fire forward. keep the character's colors unchanged",
+"animation_name": "attack"
+},
+"save": false
+},
+{
+"name": "mon_salamander_hit",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_salamander",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "gets hit: flinches backward, then recovers",
+"animation_name": "hit"
+},
+"save": false
+},
+{
+"name": "mon_salamander_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_salamander",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"action_description": "defeated: collapses and falls to the ground, lying still",
+"animation_name": "die"
+},
+"save": true
+},
+{
+"name": "npc_shopaunt_idle",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_npc_shopaunt",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "idle breathing"
+},
+"save": false
+},
+{
+"name": "npc_shopaunt_walk",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_npc_shopaunt",
+"mode": "pixminimax",
+"directions": [
+"south",
+"south-east",
+"east",
+"north-east",
+"north",
+"north-west",
+"west",
+"south-west"
+],
+"template_action": "walking"
+},
+"save": false
+},
+{
+"name": "npc_shopaunt_tied",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_npc_shopaunt",
+"mode": "pixminimax",
+"directions": [
+"south"
+],
+"action_description": "sitting on the floor with thick brown rope wrapped tightly around her body and arms, wriggling and calling for help",
+"animation_name": "tied"
+},
+"save": false
+},
+{
+"name": "mon_npc_shopaunt_die",
+"path": "/animate-character",
+"body": {
+"character_id": "@c_npc_shopaunt",
+"mode": "pixminimax",
+"directions": [
+"south"
+],
+"action_description": "jumping happily with both arms raised high, cheering with relief",
+"animation_name": "cheer"
+},
+"save": true
+}
+]
 }
