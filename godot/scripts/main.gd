@@ -656,6 +656,7 @@ func _run_uishot() -> void:
 	for rr in ["normal", "magic", "rare", "unique", "rare", "magic", "normal", "set"]:
 		var it = game.make_item(rr, 12); if it != null and not it.is_empty(): game.P.bag.append(it)
 	ui.hide_all(); ui.open_tab("bag"); await _frames(4); await _snap("u8_bag")
+	ui.bag_sel = {from = "bag", i = 0}; ui._render_bag(); await _frames(4); await _snap("u8b_pop")
 	ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("u9_magic")
 	ui.hide_all(); ui.open_tab("record"); await _frames(4); await _snap("u10_record")
 	ui.hide_all(); game.set_state("play"); ui.open_talk(game.G.npcs[0]); await _frames(4); await _snap("u11_talk")

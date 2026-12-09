@@ -401,8 +401,8 @@ class HudDraw extends Control:
 		text(Vector2(hc.x, hc.y + oR * .62), "%d" % ceili(P.hp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
 		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
 		# 아래 두루마리: 레벨
-		text(Vector2(pc.x, fy + 250 * kf), "Lv %d" % P.lv, 11, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
-		fh += 2
+		text(Vector2(pc.x, fy + 243 * kf), "Lv %d" % P.lv, 11, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		fh += 8
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
