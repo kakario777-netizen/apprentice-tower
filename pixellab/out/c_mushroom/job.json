@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "c446b96c-4601-45f2-9539-8b3b899baed1",
+ "status": "completed",
+ "created_at": "2026-12-10T03:39:59.462649+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "2f01900a-592e-4c53-814d-e40fbf847593",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2f01900a-592e-4c53-814d-e40fbf847593/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. spore mushroom: a small walking mushroom with a big red spotted cap, stubby legs, sleepy eyes, faint yellow spores floating"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "417fd7b5-0b03-4f7d-8f76-0988c92d3563",
+ "status": "completed",
+ "created_at": "2026-12-10T03:47:31.693938+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "5f34d618-2fd3-4fa7-a42b-0c6a46af04dc",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f34d618-2fd3-4fa7-a42b-0c6a46af04dc/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. ghost student: a pale translucent blue ghost of a student in a school robe and cap, wispy tail instead of legs, sad hollow eyes"
+ }
+}

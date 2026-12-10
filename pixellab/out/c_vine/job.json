@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "71b08487-6ec0-4f88-b38d-98909dcdefa3",
+ "status": "completed",
+ "created_at": "2026-12-10T03:41:50.048993+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. whip vine: a thorny green vine plant growing out of a clay pot, a flower bud head with teeth, two long whipping tendrils"
+ }
+}

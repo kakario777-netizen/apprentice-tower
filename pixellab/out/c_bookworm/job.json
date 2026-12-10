@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "a9e517e0-b5c0-42cb-8a61-dc243d4166d4",
+ "status": "completed",
+ "created_at": "2026-12-10T03:33:45.756831+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "71353a05-5d54-4c8d-ac46-90fb1a99f590",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71353a05-5d54-4c8d-ac46-90fb1a99f590/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. bookworm: a fat pale green caterpillar wearing tiny round glasses, chewing a torn book page, segmented body"
+ }
+}

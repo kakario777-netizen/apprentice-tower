@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "f878be70-2929-4050-9dc8-e8d895fd1521",
+ "status": "completed",
+ "created_at": "2026-12-10T03:35:49.732448+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "b4c959fb-814f-4022-9e2f-8d28b70c1f2a",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/b4c959fb-814f-4022-9e2f-8d28b70c1f2a/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. runaway broom: an enchanted straw broom standing upright with two stubby straw legs, angry eyes on the handle, magic sparkles"
+ }
+}
