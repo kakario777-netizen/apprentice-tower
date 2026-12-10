@@ -434,24 +434,42 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 				if Vector2(ii - cx, jj - cy).length() < r: map[jj * MW + ii] = 0
 	# 큰 길: 왼쪽에서 오른쪽으로 가며 위아래로 크게 뱀처럼 굽이친다(맵 전체를 쓰게)
 	var pts: Array = []
-	var cols := ri(5, 7)
-	for k in cols + 1:
-		var x: float = lerp(B + 9.0, MW - B - 10.0, float(k) / cols) + rnd(-4, 4)
-		var top: bool = k % 2 == 0
-		var y: float = rnd(B + 9, MH * .38) if top else rnd(MH * .62, MH - B - 10)
-		if k == 0 or k == cols: y = rnd(MH * .3, MH * .7)
-		pts.append(Vector2(clampf(x, B + 9, MW - B - 10), y))
+	var gentle := sset.begins_with("f")      # 스토리 필드: 지그재그 대신 완만하게 흐르는 길(킹덤러시 같은 자연스러운 굽이)
+	var cols := ri(4, 5) if gentle else ri(5, 7)
+	var ph := rnd(0, TAU); var amp: float = MH * rnd(.13, .19)
+	if gentle:
+		pts = _road8(Vector2(B + 9, rnd(MH * .35, MH * .65)), B); cols = pts.size() - 1
+	else:
+		for k in cols + 1:
+			var x: float = lerp(B + 9.0, MW - B - 10.0, float(k) / cols) + rnd(-4, 4)
+			var top: bool = k % 2 == 0
+			var y: float = rnd(B + 9, MH * .38) if top else rnd(MH * .62, MH - B - 10)
+			if k == 0 or k == cols: y = rnd(MH * .3, MH * .7)
+			pts.append(Vector2(clampf(x, B + 9, MW - B - 10), y))
 	var line: Array = []
-	for k in cols:
+	if gentle:
+		for p in _fillet(pts, 5.0, .8):
+			line.append(p)
+			dig.call(p.x, p.y, 3.2 + 1.6 * (.5 + .5 * sin(p.x * .11 + p.y * .07)) + rnd(0, .5))
+	for k in (0 if gentle else cols):
 		var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
-		var mid: Vector2 = (a + b) / 2 + Vector2(rnd(-12, 12), rnd(-8, 8))
 		var n := int(a.distance_to(b) * 1.2)
+		var mid: Vector2 = (a + b) / 2 + Vector2(rnd(-12, 12), rnd(-8, 8))
+		var p0: Vector2 = pts[maxi(0, k - 1)]; var p3: Vector2 = pts[mini(cols, k + 2)]
 		for t in n:
 			var f := float(t) / n
-			var p: Vector2 = a.lerp(mid, f).lerp(mid.lerp(b, f), f)      # 부드러운 곡선
+			var p: Vector2
+			if gentle:
+				# 캣멀롬: 점과 점 사이를 꺾임 없이 이어 부드럽게
+				var f2 := f * f; var f3 := f2 * f
+				p = .5 * ((2.0 * a) + (-p0 + b) * f + (2.0 * p0 - 5.0 * a + 4.0 * b - p3) * f2 + (-p0 + 3.0 * a - 3.0 * b + p3) * f3)
+			else: p = a.lerp(mid, f).lerp(mid.lerp(b, f), f)      # 부드러운 곡선
 			line.append(p)
 			var r := 3.0 + 2.6 * (.5 + .5 * sin(p.x * .13 + p.y * .09)) + rnd(0, .8)
 			dig.call(p.x, p.y, r)
+	road_line = PackedVector2Array()
+	for p in line: road_line.append(p + Vector2(.5, .5))
+	branch_lines = []
 	# 큰 길 양 끝을 맵 가장자리까지 뚫는다(들어온 길 · 다음 장으로 이어지는 옆길)
 	road_end = Vector2i(-1, -1); ent_pos = Vector2i(-1, -1)
 	if ent_exit:
@@ -481,11 +499,23 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 		var p: Vector2 = line[ri(int(line.size() * .1), int(line.size() * .9))]
 		var dir := Vector2(rnd(-.5, .5), pick([-1.0, 1.0])).normalized()
 		var L := rnd(16, 34); var q := p
+		var bl := PackedVector2Array(); bl.append(p + Vector2(.5, .5))
+		if gentle:
+			# 샛길도 8방향 직선 두 토막 + 둥근 꺾임
+			var d1: Vector2 = pick([Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(-1, 1)]).normalized()
+			var d2: Vector2 = d1.rotated(pick([-PI / 4, PI / 4]))
+			var c1: Vector2 = p + d1 * rnd(9, 16); var c2: Vector2 = c1 + d2 * rnd(6, 13)
+			c1.x = clampf(c1.x, B + 8, MW - B - 9); c1.y = clampf(c1.y, B + 8, MH - B - 9)
+			c2.x = clampf(c2.x, B + 8, MW - B - 9); c2.y = clampf(c2.y, B + 8, MH - B - 9)
+			for fp in _fillet([p, c1, c2], 4.0, .8):
+				dig.call(fp.x, fp.y, rnd(2.6, 3.4)); bl.append(fp + Vector2(.5, .5))
+			q = c2; L = 0
 		for t in int(L):
 			q += dir; dir = dir.rotated(rnd(-.25, .25))
+			if t % 2 == 1: bl.append(q + Vector2(.5, .5))
 			q.x = clampf(q.x, B + 8, MW - B - 9); q.y = clampf(q.y, B + 8, MH - B - 9)
 			dig.call(q.x, q.y, rnd(2.6, 4.2))
-		dig.call(q.x, q.y, rnd(6, 9)); ends.append(q)
+		dig.call(q.x, q.y, rnd(6, 9)); ends.append(q); branch_lines.append(bl)
 	# 둘레 다듬기
 	for it in 1:
 		var nm := map.duplicate()
@@ -863,8 +893,81 @@ const THEME_W := {plain = 24, lab = 10, dorm = 5, prison = 7, library = 10, stor
 var theme_used := {}
 # 한 층에 같은 쓰임새 방은 한 번만(빈 방·창고는 여러 번 가능)
 var sset := ""
-var paths: Array = []                 # 스토리 필드 곡선 길(칸 좌표 PackedVector2Array 여러 개)
+var paths: Array = []
+var path_r: Array = []                    # 길마다 점별 반지름(폭 울퉁불퉁)
+var road_line := PackedVector2Array()     # 필드 큰길 가운데 선(생성할 때 판 곡선)
+var branch_lines: Array = []                 # 스토리 필드 곡선 길(칸 좌표 PackedVector2Array 여러 개)
 var pmask := PackedByteArray()        # 길 마스크(칸당 4×4)
+# 8방향 큰길: 동·북동·남동 위주, 가끔 북·남으로 꺾이는 직선 토막들(꺾이는 점 목록)
+func _road8(st: Vector2, B: int) -> Array:
+	var out: Array = [st]; var cur := st; var prev := Vector2(1, 0); var lasty := 0.0
+	var guard := 0
+	while cur.x < MW - B - 14 and guard < 40:
+		guard += 1
+		var opts: Array = [[Vector2(1, 0), .4], [Vector2(1, -1), .2], [Vector2(1, 1), .2], [Vector2(0, -1), .1], [Vector2(0, 1), .1]]
+		var tw := 0.0
+		for o in opts:
+			if o[0] == prev: o[1] *= .35          # 같은 방향 연속은 덜(꺾임이 생기게)
+			if prev.y != 0 and o[0].y == -prev.y: o[1] = 0.0     # 위↔아래로 바로 되돌기 금지(C자 방지)
+			if prev.x == 0 and o[0].x == 0: o[1] = 0.0          # 세로 두 번 연속 금지
+			if lasty != 0 and o[0].y == -lasty: o[1] *= .15       # 방금 올라갔다 곧장 내려오는 턱(ㄷ자)도 거의 안 나오게
+			tw += o[1]
+		var r := randf() * tw; var d := Vector2(1, 0)
+		for o in opts:
+			r -= o[1]
+			if r <= 0: d = o[0]; break
+		var L: float = rnd(12, 24) if d == Vector2(1, 0) else (rnd(7, 13) if d.x == 0 else rnd(9, 16))
+		var nx: Vector2 = cur + d.normalized() * L
+		if nx.y < B + 11 or nx.y > MH - B - 12: d = Vector2(1, 0); nx = cur + d * rnd(10, 18)
+		nx.x = minf(nx.x, MW - B - 10)
+		out.append(nx); cur = nx; prev = d
+		if d.y != 0: lasty = signf(d.y)
+	return out
+
+# 꺾이는 점들을 직선으로 잇되 꺾이는 곳만 둥글게(반지름 rad), step 간격 점들
+func _fillet(c: Array, rad: float, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if c.size() < 2: return out
+	var seg: Array = []      # [시작, 끝] 직선과 [a, 꼭짓점, b] 곡선을 차례로
+	var from: Vector2 = c[0]
+	for k in range(1, c.size() - 1):
+		var din: Vector2 = (c[k] - c[k - 1]).normalized(); var dout: Vector2 = (c[k + 1] - c[k]).normalized()
+		var r: float = minf(rad, minf(c[k].distance_to(c[k - 1]), c[k].distance_to(c[k + 1])) * .45)
+		var a: Vector2 = c[k] - din * r; var b: Vector2 = c[k] + dout * r
+		seg.append([from, a]); seg.append([a, c[k], b]); from = b
+	seg.append([from, c[-1]])
+	for sg in seg:
+		if sg.size() == 2:
+			var L: float = sg[0].distance_to(sg[1]); var n: int = maxi(1, int(L / step))
+			for t in n: out.append(sg[0].lerp(sg[1], float(t) / n))
+		else:
+			var L2: float = sg[0].distance_to(sg[1]) + sg[1].distance_to(sg[2]); var n2: int = maxi(2, int(L2 / step))
+			for t in n2:
+				var f: float = float(t) / n2
+				out.append(sg[0].lerp(sg[1], f).lerp(sg[1].lerp(sg[2], f), f))
+	out.append(c[-1])
+	return out
+
+func _chaikin(pts: PackedVector2Array, it: int) -> PackedVector2Array:
+	for n in it:
+		if pts.size() < 3: break
+		var q := PackedVector2Array(); q.append(pts[0])
+		for k in pts.size() - 1:
+			q.append(pts[k].lerp(pts[k + 1], .25)); q.append(pts[k].lerp(pts[k + 1], .75))
+		q.append(pts[-1]); pts = q
+	return pts
+func _resample(pts: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if pts.size() < 2: return pts
+	out.append(pts[0]); var carry := 0.0
+	for k in range(1, pts.size()):
+		var a: Vector2 = pts[k - 1]; var b: Vector2 = pts[k]; var L: float = a.distance_to(b)
+		if L <= 0.0001: continue
+		var t: float = step - carry
+		while t <= L:
+			out.append(a.lerp(b, t / L)); t += step
+		carry = L - (t - step)
+	return out
 # 칸 경로 → 부드러운 곡선(3칸마다 점을 뽑아 차이킨 다듬기 3번, 0.5칸 간격으로 다시 찍기)
 func _smooth_route(route: Array) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -1315,7 +1418,29 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if bestn == cur: break
 			cur = bestn
 		# 칸 계단 대신 부드러운 곡선 길: 큰길 + 샛길 두어 개를 곡선으로 다듬어 칠한다(바닥 그림이 섞이는 마스크)
-		paths = [_smooth_route(route)]
+		if road_line.size() > 10:
+			# 생성할 때 판 곡선을 그대로 길로: 칸 최단경로(모서리 깎기) 대신 넓고 자연스러운 굽이
+			var rl := road_line.duplicate()
+			# 큰길 양 끝을 실제 들어온 곳·나가는 곳까지 부드럽게 잇는다
+			if road_end.x >= 0:
+				var e0: Vector2 = rl[-1]
+				for t in range(1, 9): rl.append(e0.lerp(Vector2(road_end.x + .5, road_end.y + .5), t / 8.0))
+			if ent_pos.x >= 0:
+				var e1: Vector2 = rl[-1]; var tgt := Vector2(ent_pos.x + .5, ent_pos.y + 2.5); var ctl := Vector2(e1.x, lerpf(e1.y, tgt.y, .6))
+				for t in range(1, 13):
+					var f: float = t / 12.0; rl.append(e1.lerp(ctl, f).lerp(ctl.lerp(tgt, f), f))
+			if start.x > 0:
+				var s0: Vector2 = rl[0]; var sp := start / T
+				if s0.distance_to(sp) > 1.5:
+					var pre := PackedVector2Array()
+					for t in range(0, 8): pre.append(sp.lerp(s0, t / 8.0))
+					pre.append_array(rl); rl = pre
+			var main := _resample(rl, .5)
+			paths = [main]
+			var bls: Array = branch_lines.duplicate(); bls.shuffle()
+			for bl in bls.slice(0, 3): paths.append(_resample(bl, .5))
+		else:
+			paths = [_smooth_route(route)]
 		var ends2: Array = wild_ends.duplicate(); ends2.shuffle()
 		var onroute := {}
 		for c in route: onroute[c] = true
@@ -1332,19 +1457,35 @@ func story_dress(sset: String, goal: Vector2) -> void:
 					if fv3 >= 0 and fv3 < bv2: bv2 = fv3; bn = n3
 				if bn == cur2: break
 				cur2 = bn
-			if br.size() > 10: br.append(cur2); paths.append(_smooth_route(br))
+			if br.size() > 10 and road_line.size() <= 10: br.append(cur2); paths.append(_smooth_route(br))
+		# 자로 그은 듯한 직선 대신: 길 가운데 선을 옆으로 살짝 흔들고, 폭도 울퉁불퉁하게
+		path_r = []
+		for pi in paths.size():
+			var pl0w: PackedVector2Array = paths[pi]
+			var ph1 := rnd(0, TAU); var ph2 := rnd(0, TAU); var ph3 := rnd(0, TAU)
+			var wob := PackedVector2Array(); var rad := PackedFloat32Array()
+			var base_r: float = 1.5 if pi == 0 else 1.05
+			for k in pl0w.size():
+				var a: Vector2 = pl0w[maxi(0, k - 2)]; var b: Vector2 = pl0w[mini(pl0w.size() - 1, k + 2)]
+				var d: Vector2 = (b - a).normalized(); var n := Vector2(-d.y, d.x)
+				var sx: float = k * .5
+				var amp: float = minf(1.0, minf(k, pl0w.size() - 1 - k) / 6.0)       # 끝부분은 흔들지 않음
+				wob.append(pl0w[k] + n * amp * (.38 * sin(sx * .29 + ph1) + .2 * sin(sx * .71 + ph2)))
+				rad.append(base_r * (1.0 + .16 * sin(sx * .37 + ph3) + .09 * sin(sx * 1.13 + ph1) + .06 * sin(sx * 2.3 + ph2)))
+			paths[pi] = wob; path_r.append(rad)
 		pmask = PackedByteArray(); pmask.resize(MW * MH * 16); pmask.fill(0)
 		for pi in paths.size():
 			var pl: PackedVector2Array = paths[pi]
-			var base_r: float = 1.45 if pi == 0 else 1.0
+			var radv: PackedFloat32Array = path_r[pi]
 			for k in pl.size():
 				var q: Vector2 = pl[k]
-				var rr: float = base_r + .22 * sin(k * .21 + pi) + .12 * sin(k * .53)
+				var rr: float = radv[k]
 				var x0: int = int((q.x - rr - 1) * 4); var x1: int = int((q.x + rr + 1) * 4); var y0: int = int((q.y - rr - 1) * 4); var y1: int = int((q.y + rr + 1) * 4)
 				for py in range(maxi(0, y0), mini(MH * 4, y1)):
 					for px in range(maxi(0, x0), mini(MW * 4, x1)):
 						var d: float = Vector2((px + .5) / 4.0, (py + .5) / 4.0).distance_to(q)
-						var nz: float = float(hash2(px >> 1, py >> 1) % 100) / 100.0 * .35
+						# 가장자리 울퉁불퉁: 굵은 물결 + 잔 알갱이
+						var nz: float = .22 * sin(px * .41 + py * .17) * sin(py * .33 - px * .12) + float(hash2(px, py) % 100) / 100.0 * .22 - .08
 						var v: int = int(clampf((rr + nz - d) / .55, 0.0, 1.0) * 255)
 						if v > pmask[py * MW * 4 + px]: pmask[py * MW * 4 + px] = v
 		for j in MH:

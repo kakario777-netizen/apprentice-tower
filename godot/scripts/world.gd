@@ -831,7 +831,7 @@ func _tex_h(name: String) -> float:
 	return float(t.get_height()) if t else 64.0
 
 # 바닥에 납작하게 깔리는 띠(곡선): pts 를 따라 안쪽(v=0)·바깥쪽(v=1)
-func _flat_ribbon(pts: PackedVector2Array, off: float, bw: float, side: float, mat: Material, rep := 4.0, y := .015) -> void:
+func _flat_ribbon(pts: PackedVector2Array, off: float, bw: float, side: float, mat: Material, rep := 4.0, y := .015, offs := PackedFloat32Array()) -> void:
 	if pts.size() < 2: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u := 0.0; var prev: Array = []
@@ -839,7 +839,8 @@ func _flat_ribbon(pts: PackedVector2Array, off: float, bw: float, side: float, m
 		var a: Vector2 = pts[maxi(0, k - 1)]; var b: Vector2 = pts[mini(pts.size() - 1, k + 1)]
 		var d: Vector2 = (b - a).normalized(); var n := Vector2(-d.y, d.x) * side
 		if k > 0: u += pts[k].distance_to(pts[k - 1]) / rep
-		var pin: Vector2 = pts[k] + n * (off - bw * .5); var pout: Vector2 = pts[k] + n * (off + bw * .5)
+		var o: float = offs[k] if offs.size() == pts.size() else off
+		var pin: Vector2 = pts[k] + n * (o - bw * .5); var pout: Vector2 = pts[k] + n * (o + bw * .5)
 		var cur := [Vector3(pin.x, y, pin.y), Vector3(pout.x, y, pout.y), u]
 		if k > 0:
 			var q := [prev[0], prev[1], cur[1], prev[0], cur[1], cur[0]]
@@ -890,7 +891,8 @@ func _build_story_dress() -> void:
 		for pi in mg.paths.size():
 			var pl: PackedVector2Array = mg.paths[pi]
 			var r0: float = 1.45 if pi == 0 else 1.0
-			for side in [1.0, -1.0]: _flat_ribbon(pl, r0, bw, side, amat_a(en))
+			var rv: PackedFloat32Array = mg.path_r[pi] if pi < mg.path_r.size() else PackedFloat32Array()
+			for side in [1.0, -1.0]: _flat_ribbon(pl, r0, bw, side, amat_a(en), 4.0, .015, rv)
 		# 북쪽 경계 띠: 열린 땅의 위쪽 가장자리를 이어 부드럽게 다듬은 선 위에 세운다
 		var chains: Array = []; var last := {}
 		var keep_off: Array = [Vector2(mg.start.x, mg.start.y) / 32.0]
