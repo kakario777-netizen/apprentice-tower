@@ -73,8 +73,9 @@ func _ready() -> void:
 	bag_b.add_child(bag_dot)
 	belt.add_theme_constant_override("separation", 4); belt.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(belt)
 	skills.add_theme_constant_override("separation", 6); skills.alignment = BoxContainer.ALIGNMENT_BEGIN; skills.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(skills)
-	talk_b.add_theme_stylebox_override("normal", Ui.sb(Color("#e8b552"), 28, Color("#4a2e0c"), 2, Vector4(18, 8, 18, 8))); talk_b.add_theme_color_override("font_color", Color("#1b1206"))
-	talk_b.add_theme_font_size_override("font_size", 17); talk_b.add_theme_font_override("font", Ui.bold); talk_b.mouse_filter = Control.MOUSE_FILTER_IGNORE; talk_b.visible = false
+	talk_b.add_theme_stylebox_override("normal", Ui.btn_box(false, 0.0, Vector4(22, 10, 22, 12), true)); talk_b.add_theme_color_override("font_color", Color("#f6e7c4"))
+	talk_b.add_theme_color_override("font_outline_color", Color("#1a0c10")); talk_b.add_theme_constant_override("outline_size", 4)
+	talk_b.add_theme_font_size_override("font_size", 16); talk_b.add_theme_font_override("font", Ui.display); talk_b.mouse_filter = Control.MOUSE_FILTER_IGNORE; talk_b.visible = false
 	root.add_child(talk_b)
 	# 패드를 쓰면 일시정지·가방·지도 옆에도 버튼 이름
 	_hint(pause_b, "ST"); pause_b.get_node("hint").position = Vector2(20, 24)
@@ -135,8 +136,7 @@ func _process(dt: float) -> void:
 		if n != null:
 			talk_b.text = "%s%s · %s" % ["A  " if pad_on else "", "거래하기" if n.id == "shop" else ("강화하기" if n.id == "smith" else "말 걸기"), n.name]
 			talk_b.custom_minimum_size = Vector2(150, 56); talk_b.reset_size()
-			var rc := pad_pos(1)
-			talk_b.position = Vector2(min(vs.x - ins.r - 12 - talk_b.size.x, rc.x - talk_b.size.x / 2), rc.y - STICKR - 22 - talk_b.size.y)
+			talk_b.position = Vector2((vs.x - talk_b.size.x) / 2, vs.y - ins.b - 28 - talk_b.size.y)   # 아래 가운데(마법 버튼·조이스틱과 안 겹치게)
 		_upd_cooldowns()
 	var mw: float = min(120.0, vs.x * .15)
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
@@ -175,9 +175,10 @@ func build_buttons() -> void:
 	var P = game.P
 	if game.active_list().size() > 1:
 		var b = Label.new(); b.text = game.act_name()
-		b.add_theme_font_size_override("font_size", 11); b.add_theme_color_override("font_color", Color("#e8dcc6"))
-		b.add_theme_color_override("font_outline_color", Color(0, 0, 0)); b.add_theme_constant_override("outline_size", 4)
-		b.add_theme_stylebox_override("normal", Ui.sb(Color(0, 0, 0, 0), 15, Color(game.act_color()), 2, Vector4(8, 6, 8, 6)))
+		b.add_theme_font_size_override("font_size", 13); b.add_theme_color_override("font_color", Color("#f6e7c4")); b.add_theme_font_override("font", Ui.display)
+		b.add_theme_color_override("font_outline_color", Color("#1a0c10")); b.add_theme_constant_override("outline_size", 4)
+		var asb := Ui.sb(Color(.11, .06, .1, .86), 14, Color("#c89a48").lerp(Color(game.act_color()), .45), 2, Vector4(12, 5, 12, 6)); asb.border_width_bottom = 3
+		b.add_theme_stylebox_override("normal", asb)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		skills.add_child(b); hot.append([b, func(): game.swap_active()])
 		_hint(b, "LT")
@@ -231,9 +232,9 @@ func build_belt() -> void:
 		b.add_child(bg)
 		var t = TextureRect.new(); t.texture = load("res://ui/item_%s.png" % id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.position = Vector2(8, 8); t.size = Vector2(36, 36); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-		var l = Label.new(); l.text = str(n); l.add_theme_font_size_override("font_size", 15)
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0)); l.add_theme_constant_override("outline_size", 4)
-		l.position = Vector2(36, 30); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+		var l = Label.new(); l.text = str(n); l.add_theme_font_size_override("font_size", 13); l.add_theme_font_override("font", Ui.display)
+		l.add_theme_color_override("font_color", Color("#fff3d0")); l.add_theme_color_override("font_outline_color", Color("#1a0c10")); l.add_theme_constant_override("outline_size", 4)
+		l.position = Vector2(31, 28); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 		if n == 0: b.modulate.a = .4
 		belt.add_child(b); hot.append([b, func(): game.use_pot(id)])
 		_hint(b, {pothp = "LB", potmp = "RB", scroll = "R3"}[id])
@@ -317,6 +318,23 @@ class HudDraw extends Control:
 		draw_rect(Rect2(x0, r.position.y + h * .12, w, h * .22), col.lightened(.35))
 		draw_rect(Rect2(x0, r.end.y - h * .2, w, h * .2), col.darkened(.5))
 
+	# 화면 위 글자 받침: 어두운 반투명 명판 + 얇은 금테 + 제목 글꼴
+	func _plate(c: Vector2, t: String, sz: int) -> void:
+		var f: Font = dfont(); var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var r := Rect2(c.x - w / 2 - 14, c.y - sz - 3, w + 28, sz + 11)
+		var b := StyleBoxFlat.new(); b.bg_color = Color(.07, .04, .08, .72); b.set_corner_radius_all(int(r.size.y / 2)); b.border_color = Color(.79, .6, .28, .55); b.set_border_width_all(1)
+		draw_style_box(b, r)
+		text(c, t, sz, Color("#f3e6c8"), HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#1a0c10"))
+	# 세상 안 이름표(계단·문·포탈·떨어진 물건): HUD 맨 윗줄과 겹치지 않게 아래로 밀고 명판을 깐다
+	func _wlabel(p: Vector2, t: String, col: Color, edge := Color(.79, .6, .28, .55)) -> void:
+		if p.x < -1000: return
+		var sz := 12; var f: Font = dfont(); var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var top: float = 8.0 + hud.inset().t + 30.0
+		p.y = maxf(p.y, top + sz + 4)
+		var r := Rect2(p.x - w / 2 - 9, p.y - sz - 3, w + 18, sz + 9)
+		var b := StyleBoxFlat.new(); b.bg_color = Color(.05, .03, .07, .7); b.set_corner_radius_all(4); b.border_color = edge; b.set_border_width_all(1)
+		draw_style_box(b, r)
+		text(p, t, sz, col, HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#120810"))
 	func text(p: Vector2, t: String, sz: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER, f: Font = null, ol := 3, olc := Color(0, 0, 0, .85)) -> void:
 		var fo = f if f else font()
 		var w = fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
@@ -406,10 +424,10 @@ class HudDraw extends Control:
 		if xf > 0: draw_arc(pc, pR * .93, -PI / 2, -PI / 2 + TAU * xf, 48, Color("#ffd76a"), 3.0 * kf + 1.2, true)
 		draw_texture_rect(hud.v2("hud_orb_frame"), Rect2(fx0, fy, FW, fh), false)
 		var nf: Font = Ui.num if Ui.num else dfont()
-		text(Vector2(hc.x, hc.y + oR * .62), "%d" % ceili(P.hp), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
-		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
+		text(Vector2(hc.x, hc.y + oR * .45), "%d" % ceili(P.hp), 12, Color("#fff3e0"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#2a0608"))
+		text(Vector2(mc.x, mc.y + oR * .45), "%d" % floori(P.mp), 12, Color("#eef6ff"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#06122a"))
 		# 아래 두루마리: 레벨
-		text(Vector2(pc.x, fy + 243 * kf), "Lv %d" % P.lv, 9, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		text(Vector2(pc.x, fy + 246 * kf), "Lv %d" % P.lv, 10, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
 		fh += 18
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
@@ -426,7 +444,8 @@ class HudDraw extends Control:
 		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
 		var hasb: bool = G.enemies.any(func(e): return e.isBoss and not e.dead and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
-		text(Vector2(cx, Tp + 12), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
+		_plate(Vector2(cx, Tp + 12), info, 13 + int(round(gp * 3)))
+		if false: text(Vector2(cx, Tp + 12), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
 		if mm.visible:
@@ -452,14 +471,14 @@ class HudDraw extends Control:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
 			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
 			var bL: float = cx - max(170.0, FW * .62); var bR: float = cx + max(170.0, FW * .62)
-			var br := Rect2(bL, Tp + 26, bR - bL, 9)
+			var br := Rect2(bL, Tp + 44, bR - bL, 12)
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
 			draw_rect(br.grow(1.5), Color("#c9a24a"))
 			draw_rect(br.grow(.5), Color("#1a0a0c"))
 			_bar(br, f, false, Color("#c0283a"), Color("#2a0a10"))
 			if shm > 0: draw_rect(Rect2(br.position.x, br.end.y - 2, br.size.x * sh / shm, 2), Color("#c9a3ff"))
-			text(Vector2(br.position.x + 6, br.position.y + 8), bosses[0].name, 10, Color("#ffe0d0"), HORIZONTAL_ALIGNMENT_LEFT, dfont(), 4, Color(0, 0, 0, 1))
-			text(Vector2(br.end.x - 6, br.position.y + 8), ("100%" if f >= 1.0 else "%.2f%%" % (ceil(f * 10000) / 100.0)), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 4, Color(0, 0, 0, 1))
+			text(Vector2(br.position.x + br.size.x / 2, br.position.y - 4), bosses[0].name, 13, Color("#ffe0c8"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0608"))
+			text(Vector2(br.end.x - 6, br.position.y + 10), ("100%" if f >= 1.0 else "%.1f%%" % (ceil(f * 1000) / 10.0)), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, dfont(), 3, Color(0, 0, 0, 1))
 		# 계단 방향
 		var st2 = game.mg.stairs
 		if st2 != null and st2.found and G.floor > 0:
@@ -528,7 +547,7 @@ class HudDraw extends Control:
 		var mg = game.mg
 		for n in G.npcs:
 			var near: bool = Game.hyp(P.x - n.x, P.y - n.y) < 54
-			text(wp(n.x, n.y + 13, 49), n.name, 11, Color("#ffd76a") if near else Color("#efe4cf"))
+			text(wp(n.x, n.y + 13, 49), n.name, 12, Color("#ffd76a") if near else Color("#f3e8d0"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
 			if not G.talkSeen.has(n.id):
 				var p = wp(n.x, n.y + 13, 63 + sin(G.time * 4) * 2)
 				draw_circle(p + Vector2(0, -4), 7.5, Color("#ffd76a")); text(p, "!", 11, Color("#1b1206"), HORIZONTAL_ALIGNMENT_CENTER, null, 0)
@@ -536,22 +555,20 @@ class HudDraw extends Control:
 			var gtx := "탑 입구 · %d층부터" % G.resume
 			if P.mode == "rpg": gtx = "동쪽 들판으로"
 			elif P.mode == "grave": gtx = "묘지로 · 루멘 교수에게 마법을 빌리자"
-			text(wp(mg.gate.x, mg.gate.y, 132 if mg.town.get("gdir", "n") == "n" else 60), gtx, 13, Color("#e3b04b"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
-		if G.portal != null: text(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("웨이포인트 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), 11, Color("#cfe6ff"))
+			_wlabel(wp(mg.gate.x, mg.gate.y, 132 if mg.town.get("gdir", "n") == "n" else 60), gtx, Color("#ffd98a"))
+		if G.portal != null: _wlabel(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("웨이포인트 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), Color("#cfe6ff"))
 		if mg.door != null and G.floor > 0 and mg.is_seen(mg.door.x, mg.door.y + 8):
-			text(wp(mg.door.x, mg.door.y, 70), "탑 안으로" if mg.terrace else "바깥 테라스", 12, Color("#cfe6ff") if not mg.terrace else Color("#ffe0b0"))
+			_wlabel(wp(mg.door.x, mg.door.y, 70), "탑 안으로" if mg.terrace else "바깥 테라스", Color("#cfe6ff") if not mg.terrace else Color("#ffe0b0"))
 		if mg.stairs != null and G.floor > 0 and String(mg.stairs.get("to", "")) != "" and mg.is_seen(mg.stairs.x, mg.stairs.y):
 			var ttx: String = ("%s →" if mg.stairs.get("road", false) else "%s 입구") % String(mg.stairs.to)
-			text(wp(mg.stairs.x, mg.stairs.y, 110 if mg.stairs.has("ent") else 70), ttx, 13, Color("#ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, dfont())
+			_wlabel(wp(mg.stairs.x, mg.stairs.y, 110 if mg.stairs.has("ent") else 70), ttx, Color("#ffe0a0"))
 		if mg.get("down") != null and G.floor > 0 and mg.is_seen(mg.down.x, mg.down.y + 8):
-			text(wp(mg.down.x, mg.down.y, 64), "마을로 내려가기" if G.floor == 1 else "%d층으로 내려가기" % (G.floor - 1), 12, Color("#cfe0ff"))
+			_wlabel(wp(mg.down.x, mg.down.y, 64), "마을로 내려가기" if G.floor == 1 else "%d층으로 내려가기" % (G.floor - 1), Color("#cfe0ff"))
 		if G.nearItem != null:
 			var d = G.nearItem
 			var p = wp(d.x, d.y, 30)
-			var t: String = Ui.iname(d.it); var w = font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 10
-			var col = Color(D.RAR[d.it.rar].color)
-			draw_rect(Rect2(p.x - w / 2, p.y - 11, w, 15), Color(.024, .016, .04, .78)); draw_rect(Rect2(p.x - w / 2 + .5, p.y - 10.5, w - 1, 14), Color(col, .6), false, 1)
-			text(p, t, 11, col)
+			var t: String = Ui.iname(d.it)
+			_wlabel(p, t, Color(D.RAR[d.it.rar].color), Color(D.RAR[d.it.rar].color, .7))
 		for e in G.enemies:
 			if e.dead or not mg.is_seen(e.x, e.y): continue
 			var top = Game.enemy_h(e) * 1.05

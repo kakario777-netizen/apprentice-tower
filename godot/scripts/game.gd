@@ -400,7 +400,7 @@ func gen_floor() -> void:
 	var sa := s_area()
 	if not sa.is_empty(): kind = sa.boss
 	seed(G.runSeed * 131 + G.floor * 7919 + int(G.tier) * 104729)
-	mg = MapGen.new()
+	mg = MapGen.new(); mg.sset = D.story_set(sa)
 	if not sa.is_empty() and sa.kind == "F":
 		gen_field(sa); randomize(); _story_enter(sa); return
 	if G.floor == D.ROOF:

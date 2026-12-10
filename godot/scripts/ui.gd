@@ -30,7 +30,8 @@ static func init_fonts() -> void:
 				var fv := FontVariation.new(); fv.base_font = f; fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}; return fv
 			return f
 		display = fl.call(ps[0]); body = fl.call(ps[1]); num = fl.call(ps[2])
-	bold = body
+	num = display        # 숫자도 그림풍 제목 글꼴로(도트 글꼴은 손그림 틀과 안 어울림)
+	var bv := FontVariation.new(); bv.base_font = body; bv.variation_embolden = .55; bold = bv
 	theme = Theme.new()
 	theme.default_font = body; theme.default_font_size = 15
 	theme.set_color("font_color", "Label", INK)
@@ -201,6 +202,19 @@ func hl(t: String, size: int, col := INK, f: Font = null) -> Label:
 func hlead(t: String, w := 520.0) -> Label:
 	var l := lead(t, w); l.visible = main.dev_desc; return l
 
+# 한글 줄바꿈: 낱말 가운데서 끊기지 않게 글자 사이에 단어 이음(U+2060)을 넣는다(띄어쓰기에서만 줄바꿈)
+static func kw(t: String) -> String:
+	if t.contains("\u2060"): return t
+	var out := ""; var prev := false
+	for ch in t:
+		var c: int = ch.unicode_at(0)
+		var hg: bool = (c >= 0xAC00 and c <= 0xD7A3) or (c >= 0x30 and c <= 0x39) or c == 0x25 or c == 0x2B or c == 0x2E or c == 0x29 or c == 0x28 or (c >= 0x41 and c <= 0x7A)
+		if hg and prev: out += "\u2060"
+		out += ch; prev = hg
+	return out
+static func _wrap_fix(n: Node) -> void:
+	if n is Label and n.autowrap_mode != TextServer.AUTOWRAP_OFF: n.text = kw(n.text)
+	elif n is RichTextLabel and n.autowrap_mode != TextServer.AUTOWRAP_OFF and not n.bbcode_enabled: n.text = kw(n.text)
 static func label(t: String, size: int, col := INK, f: Font = null) -> Label:
 	var l = Label.new(); l.text = t; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", col)
 	if f: l.add_theme_font_override("font", f)
@@ -224,6 +238,8 @@ var pad_swap := false
 
 func _ready() -> void:
 	layer = 2
+	get_tree().node_added.connect(func(n: Node):
+		if n is Label or n is RichTextLabel: (func(): if is_instance_valid(n): Ui._wrap_fix(n)).call_deferred())
 	root.theme = theme
 	root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -526,7 +542,8 @@ func _plate_title(t: String, mw := 480.0) -> Control:
 	return tr
 
 func lead(t: String, w := 520.0) -> Label:
-	var l = label(t, 14, MUTED); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var l = label(t, 15, Color("#eadcb8")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_outline_color", Color("#140a10")); l.add_theme_constant_override("outline_size", 4)
 	_center(l, w); return l
 
 func btn(t: String, fn: Callable, ghost := false) -> Button:
@@ -854,9 +871,8 @@ func open_grave_lobby(_back_f = null) -> void:
 		b.tooltip_text = ch.desc
 	var gch: Dictionary = Game.grave_char(gsel.char)
 	body = rcol
-	var gh = HBoxContainer.new(); rcol.add_child(gh)
-	var cdl = label("%s %s — %s" % [gch.title, gch.name, gch.desc], 12, INK); cdl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cdl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; gh.add_child(cdl)
-	var gl = label("묘지 금화 %d" % rec.gold, 14, Color("#ffd76a"), bold); gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; gh.add_child(gl)
+	var gl = label("묘지 금화 %d" % rec.gold, 15, Color("#8a5a10"), display); gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; rcol.add_child(gl)
+	var cdl = label("%s %s — %s" % [gch.title, gch.name, gch.desc], 13, INK); cdl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cdl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rcol.add_child(cdl)
 	var fp: HFlowContainer = sec.call("퍽 (이번 판만 · %d/%d칸 · 합계 %d)" % [gsel.perks.size(), rec.slots, cost], rcol)
 	for pk in Game.GRAVE_PERKS:
 		var pid: String = pk.id; var on: bool = pid in gsel.perks
@@ -1881,7 +1897,7 @@ func _book(active := "") -> Array:
 	var bt = TextureRect.new(); bt.texture = v2tex("book_spread3"); bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bt.stretch_mode = TextureRect.STRETCH_SCALE
 	bt.size = Vector2(W, H); bt.mouse_filter = Control.MOUSE_FILTER_IGNORE; root_.add_child(bt)
 	var pages: Array = []
-	for r in [Rect2(180, 115, 880, 800), Rect2(1190, 115, 895, 800)]:
+	for r in [Rect2(215, 150, 830, 760), Rect2(1235, 150, 830, 760)]:     # 종이 가장자리·장식에서 띄운 안쪽
 		var sc = ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.set_meta("paper", true)
 		sc.position = r.position * k; sc.size = r.size * k; root_.add_child(sc)
 		var pv = VBoxContainer.new(); pv.custom_minimum_size.x = r.size.x * k - 8; pv.add_theme_constant_override("separation", 8); pv.set_meta("paper", true); sc.add_child(pv)

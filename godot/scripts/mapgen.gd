@@ -663,6 +663,10 @@ func gen_floor(fl: int, boss: bool, want_door := false, big := false) -> void:
 				elif q < .52 and r.w >= 11 and r.h >= 9: _shape_l(r)
 				elif q < .74: _shape_notch(r)
 				elif q < .9 and r.w >= 11 and r.h >= 9: _shape_round(r)
+		# 네모 방이 안 되게: 동·서·남쪽 벽을 들쭉날쭉하게, 가끔 옆으로 붙은 작은 곁방
+		for r in rooms:
+			if r.get("shape", "") != "pillars" and randf() < .8: _shape_ragged(r)
+			if randf() < .45: _shape_annex(r)
 		for e in edges: corridor_adj(e[0].room, e[1].room, e[0].gy == e[1].gy)
 		# 올라온 계단: 벽을 팔 수 있는 방을 시작 방으로 삼고, 그 북쪽 벽 계단 앞에서 시작 — 다시 내려갈 수 있다
 		for idx in rooms.size():
@@ -858,7 +862,15 @@ func near_opening(r: Dictionary, p: Vector2, rad := 2) -> bool:
 const THEME_W := {plain = 24, lab = 10, dorm = 5, prison = 7, library = 10, storage = 9, ritual = 6, meeting = 11, armory = 8, dining = 8, ruin = 7}
 var theme_used := {}
 # 한 층에 같은 쓰임새 방은 한 번만(빈 방·창고는 여러 번 가능)
+var sset := ""     # 스토리 구역 배경 묶음(d01~d10): 방 쓰임새를 건물에 맞춤
+const STORY_THEMES := {d01 = ["meeting", "plain", "storage"], d02 = ["dorm", "dorm", "dining", "plain"], d03 = ["storage", "storage", "plain"],
+	d04 = ["library", "library", "meeting"], d05 = ["lab", "lab", "storage"], d06 = ["plain", "storage"], d07 = ["storage", "armory", "plain"],
+	d08 = ["plain", "ruin", "storage"], d09 = ["prison", "ritual", "ruin", "plain"], d10 = ["ritual", "ruin", "plain"]}
 func _pick_theme(r: Dictionary) -> String:
+	if STORY_THEMES.has(sset):
+		var k: String = pick(STORY_THEMES[sset])
+		if k in ["dorm", "prison", "library", "lab", "meeting", "dining"] and (r.w < 10 or r.h < 8): return "plain"
+		return k
 	var tot := 0
 	for k in THEME_W: tot += THEME_W[k]
 	for tries in 6:
@@ -912,6 +924,37 @@ func _shape_round(r: Dictionary) -> void:
 		for i in range(r.x, r.x + r.w):
 			var dx: float = (i + .5 - cx) / rx; var dy: float = (j + .5 - cy) / ry
 			if dx * dx + dy * dy > 1.0: map[j * MW + i] = 1
+
+# 들쭉날쭉한 벽: 동·서·남쪽 벽을 3~6칸씩 끊어 0~2칸 들여 쌓기
+func _shape_ragged(r: Dictionary) -> void:
+	for side in 3:
+		var n: int = r.h if side < 2 else r.w
+		var k := 2 if side < 2 else 1
+		while k < n - 1:
+			var run: int = ri(3, 6); var dep: int = [0, 0, 1, 1, 2][randi() % 5]
+			for t in range(k, mini(k + run, n - 1)):
+				for d in dep:
+					var i: int; var j: int
+					match side:
+						0: i = r.x + d; j = r.y + t
+						1: i = r.x + r.w - 1 - d; j = r.y + t
+						_: i = r.x + t; j = r.y + r.h - 1 - d
+					map[j * MW + i] = 1
+			k += run
+
+# 곁방: 동·서쪽 벽 바깥이 비어 있으면 2~3칸 깊이로 툭 튀어나온 공간
+func _shape_annex(r: Dictionary) -> void:
+	var east := randf() < .5
+	var w: int = ri(2, 3); var h: int = ri(3, mini(6, r.h - 3))
+	var y0: int = ri(r.y + 2, r.y + r.h - h - 1)
+	var x0: int = r.x + r.w if east else r.x - w
+	for j in range(y0 - 2, y0 + h + 2):
+		for i in range(x0 - 2, x0 + w + 2):
+			if i >= r.x and i < r.x + r.w: continue
+			if i < 1 or j < 1 or i >= MW - 1 or j >= MH - 1 or map[j * MW + i] == 0: return
+	for j in range(y0, y0 + h):
+		for i in range(r.x, x0 + w) if east else range(x0, r.x + 3):
+			if (east and i >= r.x + r.w - 3) or (not east and i <= r.x + 2): map[j * MW + i] = 0
 
 func _shape_octagon(r: Dictionary, c: int) -> void:
 	r.shape = "octagon"
@@ -1231,7 +1274,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		if hits(p.x, p.y, r) or near_alcove(p, 50) or not far_ok.call(p, 110.0): return false
 		for q in placed:
 			if p.distance_to(q) < 70: return false
-		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p}); obst.append({x = p.x, y = p.y - 4, r = r})
+		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p, s = .8}); obst.append({x = p.x, y = p.y - 4, r = r})
 		placed.append(p); return true
 	if sset.begins_with("f") and town != null:
 		# 큰길: 출구에서 거리 지도를 거꾸로 따라 출발점까지, 폭 3칸
@@ -1265,13 +1308,39 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if town.path[c.y * MW + c.x] == 1: continue
 			put.call([0, 0, 3, 2, 1][randi() % 5], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
 	elif sset.begins_with("d"):
-		var cand: Array = []
-		for j in range(1, MH - 1):
-			for i in range(1, MW - 1):
-				if at(i, j) == 0 and at(i, j - 1) == 1 and at(i - 1, j) == 0 and at(i + 1, j) == 0 and at(i, j + 1) == 0 and at(i, j + 2) == 0 and at(i, j + 3) == 0: cand.append(Vector2i(i, j))
-		cand.shuffle()
-		var want: int = clampi(cand.size() / 9, 6, 26)
-		var n := 0
-		for c in cand:
-			if n >= want: break
-			if put.call(n % 4, Vector2((c.x + .5) * T, (c.y + .45) * T), 14.0): n += 1
+		# 방마다 가구 무리: 큰 가구는 북쪽 모서리에 벽에서 조금 떨어뜨려 놓고 옆에 작은 물건,
+		# 옆벽에 하나씩, 큰 방만 가운데 섬 하나. 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김
+		var A: Dictionary = Actor.art()
+		var tall: Array = []; var mid: Array = []; var small: Array = []
+		for c in 4:
+			var b = A.get("sp_%s_%d" % [sset, c], {}).get("b", [[0, 0, 0, 256]])[0]
+			var hh: int = int(b[3]) - int(b[1])
+			if hh > 330: tall.append(c)
+			elif hh < 190: small.append(c)
+			else: mid.append(c)
+		var any_of := func(lst: Array, alt: Array) -> int:
+			if lst.size(): return lst[randi() % lst.size()]
+			return alt[randi() % alt.size()]
+		var all4 := [0, 1, 2, 3]
+		var kof := func(c: int) -> float: return .72 if c in tall else (.8 if c in mid else .9)
+		for r in rooms:
+			if boss_room or r.w < 7 or r.h < 6: continue
+			var L: float = r.x; var R: float = r.x + r.w; var Tp: float = r.y
+			var spots: Array = []
+			var c1: int = any_of.call(tall, mid + all4); var c2: int = any_of.call(small, all4)
+			spots.append([c1, Vector2(L + 1.1, Tp + 1.05), 16.0]); spots.append([c2, Vector2(L + 2.5, Tp + 1.2), 10.0])
+			if randf() < .8:
+				var c3: int = any_of.call(mid + tall, all4); var c4: int = any_of.call(small, all4)
+				spots.append([c3, Vector2(R - 1.1, Tp + 1.05), 16.0]); spots.append([c4, Vector2(R - 2.5, Tp + 1.2), 10.0])
+			if randf() < .55: spots.append([any_of.call(mid, all4), Vector2(L + 1.0, Tp + r.h * rnd(.45, .65)), 14.0])
+			if randf() < .55: spots.append([any_of.call(mid, all4), Vector2(R - 1.0, Tp + r.h * rnd(.45, .65)), 14.0])
+			if r.w >= 13 and r.h >= 10 and randf() < .6: spots.append([any_of.call(mid, all4), Vector2(r.x + r.w * rnd(.4, .6), Tp + r.h * .45), 18.0])
+			for sp in spots:
+				var p: Vector2 = sp[1] * T
+				if hits(p.x, p.y, sp[2]) or near_alcove(p, 50) or near_opening(r, p, 1) or not far_ok.call(p, 90.0): continue
+				var close := false
+				for q in placed:
+					if p.distance_to(q) < 34: close = true
+				if close: continue
+				decor.append({kind = "bld", id = "sp_%s_%d" % [sset, sp[0]], pos = p, s = kof.call(sp[0])}); obst.append({x = p.x, y = p.y - 4, r = sp[2]})
+				placed.append(p)
