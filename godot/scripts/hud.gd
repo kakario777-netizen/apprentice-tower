@@ -128,9 +128,16 @@ func _process(dt: float) -> void:
 	if not on: talk_b.visible = false
 	# 물약: 왼쪽 스틱 위에 한 줄로 쌓되, 위쪽 생명·마나 틀에 닿으면 두 줄로
 	var top_lim: float = ins.t + 8 + 280.0 * min(210.0, vs.x * .24) / 640.0 + 18
-	belt.columns = 1; belt.reset_size()
-	if pad_pos(0).y - STICKR - 16 - belt.size.y < top_lim: belt.columns = 2; belt.reset_size()
-	belt.position = Vector2(ins.l + 14, pad_pos(0).y - STICKR - 16 - belt.size.y)
+	if pad_on:
+		# 컨트롤러: 스틱 그림이 없으니 물약은 왼쪽 아래 한 줄(버튼 이름표 붙음)
+		belt.columns = maxi(1, belt.get_child_count()); belt.reset_size()
+		belt.position = Vector2(ins.l + 18, vs.y - ins.b - 18 - belt.size.y)
+		belt.modulate.a = .72      # 아래로 내려가면 살짝 반투명(화면 가림 줄이기)
+	else:
+		belt.modulate.a = 1.0
+		belt.columns = 1; belt.reset_size()
+		if pad_pos(0).y - STICKR - 16 - belt.size.y < top_lim: belt.columns = 2; belt.reset_size()
+		belt.position = Vector2(ins.l + 14, pad_pos(0).y - STICKR - 16 - belt.size.y)
 	_arc_skills()
 	if on:
 		bag_dot.visible = game.G.bagNew
@@ -212,8 +219,19 @@ func _arc_skills() -> void:
 	for ch in skills.get_children():
 		if ch.has_meta("sec"): btns.append(ch)
 		else: act = ch
-	var R: float = STICKR * 1.15 + 40.0
 	var n: int = btns.size()
+	if pad_on:
+		# 컨트롤러: 보조 마법은 오른쪽 아래 한 줄(버튼 이름표 붙음)
+		var vs2: Vector2 = get_viewport().get_visible_rect().size; var ins2 = inset()
+		var x: float = vs2.x - ins2.r - 18
+		for i in range(n - 1, -1, -1):
+			var b2: Control = btns[i]; b2.size = b2.custom_minimum_size
+			x -= b2.size.x; b2.position = Vector2(x, vs2.y - ins2.b - 18 - b2.size.y); x -= 12
+		skills.modulate.a = .72
+		if act != null: act.visible = false
+		return
+	skills.modulate.a = 1.0
+	var R: float = STICKR * 1.15 + 40.0
 	var a0: float = deg_to_rad(188.0); var a1: float = deg_to_rad(262.0)
 	if n == 1: a0 = deg_to_rad(225.0); a1 = a0
 	elif n == 2: a0 = deg_to_rad(200.0); a1 = deg_to_rad(250.0)
@@ -230,13 +248,15 @@ func _arc_skills() -> void:
 
 func _hint(c: Control, t: String) -> void:
 	var h = Label.new(); h.text = t; h.name = "hint"
-	h.add_theme_font_size_override("font_size", 10); h.add_theme_color_override("font_color", Color("#1b1206"))
-	h.add_theme_stylebox_override("normal", Ui.sb(Color("#efe4cf"), 10, Color(0, 0, 0, 0), 0, Vector4(4, 1, 4, 1)))
+	h.add_theme_font_size_override("font_size", 11); h.add_theme_font_override("font", Ui.display); h.add_theme_color_override("font_color", Color("#ffe6a8"))
+	h.add_theme_color_override("font_outline_color", Color("#1a0c10")); h.add_theme_constant_override("outline_size", 3)
+	h.add_theme_stylebox_override("normal", Ui.sb(Color(.08, .04, .08, .88), 8, Color("#c89a48"), 1, Vector4(5, 1, 5, 2)))
 	h.position = Vector2(c.custom_minimum_size.x - 14, -4); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.visible = pad_on
 	c.add_child(h)
 
 func set_pad(on: bool) -> void:
 	pad_on = on
+	_arc_skills()
 	for c in skills.get_children() + belt.get_children() + [pause_b, bag_b, mini]:
 		var h = c.get_node_or_null("hint")
 		if h: h.visible = on
