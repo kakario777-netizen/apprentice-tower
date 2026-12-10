@@ -3,30 +3,30 @@
   "type": "generations",
   "generations": 2.0
  },
- "id": "71b08487-6ec0-4f88-b38d-98909dcdefa3",
+ "id": "aad8bf15-5c2f-42e6-b05a-8cab809a2a50",
  "status": "completed",
- "created_at": "2026-12-10T03:41:50.048993+00:00",
+ "created_at": "2026-12-10T05:43:13.113537+00:00",
  "last_response": {
   "status": "completed",
-  "character_id": "e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6",
+  "character_id": "6f9a41fd-98fb-4e75-8218-4fdbf779736e",
   "storage_urls": {
-   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/east.png",
-   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/west.png",
-   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north.png",
-   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south.png",
-   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north-east.png",
-   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/north-west.png",
-   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south-east.png",
-   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e83d5a0e-cd7f-49d5-8b0e-c139c33a37c6/rotations/south-west.png"
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/6f9a41fd-98fb-4e75-8218-4fdbf779736e/rotations/south-west.png"
   },
   "billing_usage": {
    "type": "generations",
    "generations": 2.0
   },
-  "character_name": "chibi anime pixel art monster with ONE single over",
+  "character_name": "cute JRPG gacha game pixel art monster, simple fla",
   "directions_type": "8-directions",
   "generation_mode": "pixen_v3",
   "directions_count": 8,
-  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single creature alone, no second figure. whip vine: a thorny green vine plant growing out of a clay pot, a flower bud head with teeth, two long whipping tendrils"
+  "character_description": "cute JRPG gacha game pixel art monster, simple flat shading, clean dark outline, NOT realistic. A potted plant monster: one round clay flower pot, a single thorny green vine stalk rising out of it, topped by ONE carnivorous flower bud head with small teeth, two short curling tendrils. ONLY the pot and the vine plant. Nothing beside the pot: no animal, no spiky ball, no second creature, no companion, empty background."
  }
 }
