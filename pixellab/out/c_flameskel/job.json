@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "1cf9298c-4594-403f-a586-3f8861c1a388",
+ "status": "completed",
+ "created_at": "2026-12-10T07:44:06.167491+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "97d6fee0-88fb-4ece-b99f-54ae8800e9cd",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/97d6fee0-88fb-4ece-b99f-54ae8800e9cd/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline, slightly spooky graveyard mood. A single creature alone, no second figure, no companion. burning skeleton warrior: a bone-white skeleton with bright orange-yellow flames burning on its skull and shoulders, glowing ember eyes, charred rusty sword"
+ }
+}
