@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "5e8cc648-d5e4-4294-86cf-f64258f00ba3",
+ "status": "completed",
+ "created_at": "2026-12-10T06:16:39.704860+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "621b2c96-604d-494f-8463-f420095fe306",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/621b2c96-604d-494f-8463-f420095fe306/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline, slightly spooky graveyard mood. A single creature alone, no second figure, no companion. banshee: a pale blue wailing ghost woman with long flowing white hair and a tattered dress that fades into wisps, no legs"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "e6d38272-b07e-44c1-856b-f93ffd5a8075",
+ "status": "completed",
+ "created_at": "2026-12-10T07:32:46.626600+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "f5349f30-eeea-4c47-aa7b-0dad2d190481",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5349f30-eeea-4c47-aa7b-0dad2d190481/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline, slightly spooky graveyard mood. A single creature alone, no second figure, no companion. dark lord: an armored demon knight in black spiked armor with glowing red eyes and a dark greatsword"
+ }
+}

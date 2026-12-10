@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "7f0b38d8-9a92-46b5-be5b-f40daa8ec347",
+ "status": "completed",
+ "created_at": "2026-12-10T06:36:30.163060+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "ad042b9e-4247-4834-bb1e-63d53129215d",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ad042b9e-4247-4834-bb1e-63d53129215d/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art monster with ONE single over",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline, slightly spooky graveyard mood. A single creature alone, no second figure, no companion. giant maggot: a fat pale cream grub with a small toothy mouth, segmented body"
+ }
+}
