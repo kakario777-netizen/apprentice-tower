@@ -686,7 +686,7 @@ func gen_floor(fl: int, boss: bool, want_door := false, big := false) -> void:
 		for i in rooms.size():
 			var r: Dictionary = rooms[i]
 			r.theme = _pick_theme(r) if i > 0 else "plain"
-			if r.theme in ["plain", "storage", "ritual"] and r.w >= 12 and r.h >= 9 and randf() < .35: _shape_pillars(r)
+			if r.theme in ["plain", "storage"] and r.w >= 12 and r.h >= 9 and randf() < .35: _shape_pillars(r)
 			else:
 				var q := randf()
 				if q < .28: _shape_octagon(r, ri(2, 3))
@@ -1545,8 +1545,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if randf() < .8:
 				var c3: int = any_of.call(mid + tall, all4); var c4: int = any_of.call(small, all4)
 				spots.append([c3, Vector2(R - 1.1, Tp + 1.05), 16.0]); spots.append([c4, Vector2(R - 2.5, Tp + 1.2), 10.0])
-			if randf() < .55: spots.append([any_of.call(mid, all4), Vector2(L + 1.0, Tp + r.h * rnd(.45, .65)), 14.0])
-			if randf() < .55: spots.append([any_of.call(mid, all4), Vector2(R - 1.0, Tp + r.h * rnd(.45, .65)), 14.0])
+			# 옆벽에는 두지 않음(앞모습 그림이라 옆벽에 붙이면 벽을 보는 것처럼 어색)
 			if r.w >= 13 and r.h >= 10 and randf() < .6: spots.append([any_of.call(mid, all4), Vector2(r.x + r.w * rnd(.4, .6), Tp + r.h * .45), 18.0])
 			for sp in spots:
 				var p: Vector2 = sp[1] * T

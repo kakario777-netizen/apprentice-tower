@@ -562,8 +562,16 @@ func add_prop(n: String, p: Vector2, sc := 1.0) -> Node3D:
 	s.position = Vector3(p.x / 32.0 + (m.w / 2.0 - m.ax) * s.pixel_size, (m.ay - m.h / 2.0) * s.pixel_size, p.y / 32.0)
 	add_child(s); return s
 
+func _near_pillar(pos: Vector2, r: float) -> bool:
+	if not STORY_SET.begins_with("d"): return false
+	var c := Vector2i(int(pos.x / 32.0), int(pos.y / 32.0)); var ri := int(ceil(r))
+	for dj in range(-ri, ri + 1):
+		for di in range(-ri, ri + 1):
+			if _lone_wall(c.x + di, c.y + dj) and Vector2(c.x + di + .5, c.y + dj + .5).distance_to(pos / 32.0) < r: return true
+	return false
 func _build_props() -> void:
 	for d in mg.decor:
+		if d.has("pos") and _near_pillar(d.pos, 2.6 if d.kind == "circle" else 1.0): continue      # 둥근 기둥과 겹치는 물건은 빼기
 		if d.kind == "prop": add_prop(d.p, d.pos, d.get("s", 1.0))
 		elif d.kind == "fountain":
 			add_prop("fountain", d.pos, 1.0)
@@ -1018,7 +1026,7 @@ func _build_story_dress() -> void:
 						run2 = PackedVector2Array()
 					else: run2 = PackedVector2Array()
 		# 홀로 선 벽 칸 = 벽 그림을 감은 굵은 원기둥(네모 블록 대신)
-		var cm := StandardMaterial3D.new(); cm.albedo_texture = tex("res://art/tile_s_%s_wall_front.png" % ss)
+		var cm := StandardMaterial3D.new(); cm.albedo_texture = tex("res://art/tile_col_%s.png" % ss)      # 구역 기둥 그림의 몸통 무늬
 		cm.uv1_scale = Vector3(2.0, 1.0, 1.0); cm.roughness = .9; cm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		var tm := StandardMaterial3D.new(); tm.albedo_texture = tex("res://art/tile_s_%s_wall_top.png" % ss); tm.roughness = .9
 		for j in range(1, mg.MH - 1):
@@ -1026,6 +1034,7 @@ func _build_story_dress() -> void:
 				if not _lone_wall(i, j): continue
 				var col := MeshInstance3D.new(); var cy := CylinderMesh.new()
 				cy.top_radius = .47; cy.bottom_radius = .5; cy.height = WALLZ; cy.radial_segments = 20; cy.cap_top = false
+				col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				col.mesh = cy; col.material_override = cm; col.position = Vector3(i + .5, WALLZ / 2.0, j + .5); add_child(col)
 				var cap := MeshInstance3D.new(); var cq := CylinderMesh.new(); cq.top_radius = .5; cq.bottom_radius = .5; cq.height = .08; cq.radial_segments = 20
 				cap.mesh = cq; cap.material_override = tm; cap.position = Vector3(i + .5, WALLZ + .04, j + .5); add_child(cap)
@@ -1041,6 +1050,6 @@ func _build_story_dress() -> void:
 		for r in mg.rooms:
 			for k in rng.randi_range(2, 4):
 				var p := Vector2(r.x + rng.randf_range(1.5, r.w - 1.5), r.y + rng.randf_range(1.8, r.h - 1.2))
-				if mg.at(int(p.x), int(p.y)) != 0 or mg.near_alcove(p * 32.0, 60) or _lone_wall(int(p.x), int(p.y)): continue
+				if mg.at(int(p.x), int(p.y)) != 0 or mg.near_alcove(p * 32.0, 60) or _near_pillar(p * 32.0, 1.6): continue
 				var idx: int = rng.randi() % 8
 				_decal("dec_%s_%d" % [ss, idx], p, rng.randf_range(1.4, 2.0) if idx < 2 else rng.randf_range(1.0, 1.6), rng.randf() * TAU if idx >= 2 else rng.randf_range(-.2, .2))

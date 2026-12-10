@@ -149,10 +149,13 @@ func _process(dt: float) -> void:
 	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 14 + 77 * fkm)
 	
 	# 설정·가방: 지도 틀 왼쪽에 조금 띄워 세로로(위 설정, 아래 가방), 틀 높이 가운데
-	var frl: float = mini.position.x - 43 * fkm + 16 * fkm               # 지도 틀 왼쪽 끝(보이는 곳)
+	if _frame_l < 0.0:
+		var ft: Texture2D = v2("hud_minimap_frame")
+		_frame_l = float(ft.get_image().get_used_rect().position.x) * 440.0 / ft.get_width() if ft else 16.0
+	var frl: float = mini.position.x - 43 * fkm + _frame_l * fkm          # 지도 틀(깃털 장식 포함) 왼쪽 끝
 	var bty: float = ins.t + 14 + (320 * fkm - 88) / 2.0
-	pause_b.position = Vector2(frl - 12 - 40, bty)
-	bag_b.position = Vector2(frl - 12 - 40, bty + 48)
+	pause_b.position = Vector2(frl - 14 - 40, bty)
+	bag_b.position = Vector2(frl - 14 - 40, bty + 48)
 	save_l.position = Vector2(pause_b.position.x - save_l.size.x - 10, ins.t + 14)
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
@@ -201,6 +204,7 @@ func build_buttons() -> void:
 	build_belt()
 
 # 보조 마법 버튼을 오른쪽 조준 스틱 둘레(9시→12시)에 부채꼴로. 스틱 기준이라 해상도가 바뀌어도 안 겹침
+var _frame_l := -1.0
 func _arc_skills() -> void:
 	skills.position = Vector2.ZERO
 	var c: Vector2 = pad_pos(1)
@@ -348,6 +352,32 @@ class HudDraw extends Control:
 		draw_rect(Rect2(x0, r.end.y - h * .2, w, h * .2), col.darkened(.5))
 
 	# 화면 위 글자 받침: 어두운 반투명 명판 + 얇은 금테 + 제목 글꼴
+	var info_bottom := 40.0
+	# 폭 maxw 안에 맞춰 그리기: 넘치면 " · " 자리에서 두 줄로, 그래도 넘치면 글자 조금 작게. 명판 아래 끝 y 를 돌려줌
+	func _plate_fit(c: Vector2, t: String, sz: int, maxw: float) -> float:
+		var f: Font = dfont()
+		var lines: Array = [t]
+		if f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + 28 > maxw:
+			var parts: PackedStringArray = t.split(" · ")
+			if parts.size() >= 2:
+				var best := 1; var bd := 1e9
+				for k in range(1, parts.size()):
+					var a: String = " · ".join(parts.slice(0, k)); var b: String = " · ".join(parts.slice(k))
+					var d: float = absf(f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x - f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x)
+					if d < bd: bd = d; best = k
+				lines = [" · ".join(parts.slice(0, best)), " · ".join(parts.slice(best))]
+		var w := 0.0
+		while sz > 10:
+			w = 0.0
+			for l in lines: w = maxf(w, f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x)
+			if w + 28 <= maxw: break
+			sz -= 1
+		var lh: float = sz + 5
+		var r := Rect2(c.x - w / 2 - 14, c.y - sz - 3, w + 28, lh * lines.size() + 6)
+		var b := StyleBoxFlat.new(); b.bg_color = Color(.07, .04, .08, .72); b.set_corner_radius_all(int(minf(r.size.y, 26.0) / 2)); b.border_color = Color(.79, .6, .28, .55); b.set_border_width_all(1)
+		draw_style_box(b, r)
+		for k in lines.size(): text(Vector2(c.x, c.y + k * lh), lines[k], sz, Color("#f3e6c8"), HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#1a0c10"))
+		return r.end.y
 	func _plate(c: Vector2, t: String, sz: int) -> void:
 		var f: Font = dfont(); var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 		var r := Rect2(c.x - w / 2 - 14, c.y - sz - 3, w + 28, sz + 11)
@@ -358,7 +388,7 @@ class HudDraw extends Control:
 	func _wlabel(p: Vector2, t: String, col: Color, edge := Color(.79, .6, .28, .55)) -> void:
 		if p.x < -1000: return
 		var sz := 12; var f: Font = dfont(); var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-		var top: float = 8.0 + hud.inset().t + 30.0
+		var top: float = info_bottom + 6.0
 		p.y = maxf(p.y, top + sz + 4)
 		var r := Rect2(p.x - w / 2 - 9, p.y - sz - 3, w + 18, sz + 9)
 		var b := StyleBoxFlat.new(); b.bg_color = Color(.05, .03, .07, .7); b.set_corner_radius_all(4); b.border_color = edge; b.set_border_width_all(1)
@@ -469,11 +499,13 @@ class HudDraw extends Control:
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave
 			wh = "%s · 웨이브 %d · 처치 %d · 금화 %d" % [game.GRAVE_MAPS[gv.map].name, gv.wave, G.kills, G.gold]
-		var info = "%s · %s · 금화 %d%s" % [wh, game.act_name(), G.gold, " · 샌드박스" if G.sb != null else ""]
+		var info = "%s%s" % [wh, " · 샌드박스" if G.sb != null else ""]      # 주 마법·금화는 빼서 짧게
 		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
 		var hasb: bool = G.enemies.any(func(e): return e.isBoss and not e.dead and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
-		_plate(Vector2(cx, Tp + 12), info, 13 + int(round(gp * 3)))
+		# 왼쪽 생명·마나 틀과 오른쪽 설정 버튼 사이에 맞추고, 넘치면 두 줄
+		var il: float = fx0 + FW + 10; var ir: float = hud.pause_b.position.x - 10 if hud.pause_b.visible else vs.x - ins.r - 10
+		info_bottom = _plate_fit(Vector2((il + ir) / 2.0, Tp + 12), info, 13, ir - il)
 		if false: text(Vector2(cx, Tp + 12), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
@@ -500,7 +532,7 @@ class HudDraw extends Control:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
 			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
 			var bL: float = cx - max(170.0, FW * .62); var bR: float = cx + max(170.0, FW * .62)
-			var br := Rect2(bL, Tp + 44, bR - bL, 12)
+			var br := Rect2(bL, info_bottom + 22, bR - bL, 12)     # 맨 윗줄(한 줄이든 두 줄이든) 바로 아래
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
 			draw_rect(br.grow(1.5), Color("#c9a24a"))
 			draw_rect(br.grow(.5), Color("#1a0a0c"))
