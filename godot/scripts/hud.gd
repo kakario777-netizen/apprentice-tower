@@ -121,12 +121,10 @@ func _process(dt: float) -> void:
 		fader.modulate.a = clamp((game.G.pull.t - du * .45) / (du * .5), 0, 1)
 	else: fader.modulate.a = move_toward(fader.modulate.a, 0.0, dt * 2.4)
 	toast_l.modulate.a = clamp(toast_t * 4, 0, 1) if toast_t < .25 else min(1.0, toast_l.modulate.a + dt * 4)
-	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + min(300.0, vs.x * .34) * 280.0 / 640.0 + 30)
+	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 70)
 	var on = playing()
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
-	pause_b.position = Vector2(ins.l + 12, ins.t + 8)
-	bag_b.position = Vector2(ins.l + 58, ins.t + 8)
 	belt.reset_size()
 	belt.position = Vector2(ins.l + 14, pad_pos(0).y - STICKR - 16 - belt.size.y)
 	skills.reset_size(); skills.position = Vector2(vs.x - ins.r - 16 - skills.size.x, ins.t + 112)
@@ -147,6 +145,12 @@ func _process(dt: float) -> void:
 	mini.size = Vector2(mw, 197.0 * fkm)
 	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 6 + 77 * fkm)
 	skills.position.y = mini.position.y + mini.size.y + 52 * fkm + 6
+	# 설정·가방: 지도 틀 바로 왼쪽, 틀 높이 가운데
+	var frx: float = mini.position.x - 43 * fkm + 18 * fkm
+	var bty: float = ins.t + 6 + 175 * fkm - 20
+	bag_b.position = Vector2(frx - 44, bty)
+	pause_b.position = Vector2(frx - 92, bty)
+	save_l.position = Vector2(pause_b.position.x - save_l.size.x - 10, ins.t + 10)
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
 
@@ -379,8 +383,9 @@ class HudDraw extends Control:
 		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(272.0, vs.x * .33)
 		var poison: bool = P.poisonT > 0
 		# 마법서 HUD: 놋쇠 틀(640×280) 왼쪽 생명 물약병 · 가운데 주인공 · 오른쪽 마나 물약병
-		var FW: float = min(300.0, vs.x * .34); var kf: float = FW / 640.0
-		var fx0: float = cx - FW / 2; var fy: float = Tp - 4; var fh: float = 280.0 * kf
+		# 왼쪽 위로(예전보다 30% 작게)
+		var FW: float = min(210.0, vs.x * .24); var kf: float = FW / 640.0
+		var fx0: float = ins.l + 8; var fy: float = Tp - 4; var fh: float = 280.0 * kf
 		var hc := Vector2(fx0 + 100 * kf, fy + 165 * kf); var mc := Vector2(fx0 + 540 * kf, fy + 165 * kf); var oR: float = 74 * kf
 		var hf: float = clamp(P.hp / max(1.0, float(P.maxhp)), 0, 1)
 		var mf: float = clamp(P.mp / max(1.0, float(P.maxmp)), 0, 1)
@@ -401,10 +406,10 @@ class HudDraw extends Control:
 		if xf > 0: draw_arc(pc, pR * .93, -PI / 2, -PI / 2 + TAU * xf, 48, Color("#ffd76a"), 3.0 * kf + 1.2, true)
 		draw_texture_rect(hud.v2("hud_orb_frame"), Rect2(fx0, fy, FW, fh), false)
 		var nf: Font = Ui.num if Ui.num else dfont()
-		text(Vector2(hc.x, hc.y + oR * .62), "%d" % ceili(P.hp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
-		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 11, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
+		text(Vector2(hc.x, hc.y + oR * .62), "%d" % ceili(P.hp), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
+		text(Vector2(mc.x, mc.y + oR * .62), "%d" % floori(P.mp), 10, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color(0, 0, 0, 1))
 		# 아래 두루마리: 레벨
-		text(Vector2(pc.x, fy + 243 * kf), "Lv %d" % P.lv, 11, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
+		text(Vector2(pc.x, fy + 243 * kf), "Lv %d" % P.lv, 9, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
 		fh += 18
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
@@ -421,7 +426,7 @@ class HudDraw extends Control:
 		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
 		var hasb: bool = G.enemies.any(func(e): return e.isBoss and not e.dead and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
-		text(Vector2(cx, fy + fh + (27 if hasb else 13)), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
+		text(Vector2(cx, Tp + 12), info, 11 + int(round(gp * 5)), Color("#fff3c4") if gp > 0 else Color("#e8dcc6"))
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
 		if mm.visible:
@@ -447,7 +452,7 @@ class HudDraw extends Control:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
 			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
 			var bL: float = cx - max(170.0, FW * .62); var bR: float = cx + max(170.0, FW * .62)
-			var br := Rect2(bL, fy + fh + 3, bR - bL, 9)
+			var br := Rect2(bL, Tp + 26, bR - bL, 9)
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
 			draw_rect(br.grow(1.5), Color("#c9a24a"))
 			draw_rect(br.grow(.5), Color("#1a0a0c"))
