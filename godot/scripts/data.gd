@@ -182,6 +182,7 @@ const MONSTERS := {
 	s_clock = {name = "태엽 병정", hp = 55, spd = 42, r = 14, dmg = 11, atk = "melee", shield = 40, xp = 16, color = "#c8a050", from = 999, px8 = "mon_clocksoldier", h = 46},
 	s_crow = {name = "까마귀", hp = 10, spd = 135, r = 9, dmg = 5, atk = "melee", erratic = 1, xp = 4, color = "#404060", from = 999, px8 = "mon_crow", h = 34},
 	s_ghost = {name = "유령 학생", hp = 26, spd = 70, r = 12, dmg = 9, atk = "melee", erratic = 1, onhit = "slow", xp = 12, color = "#a0d0ff", undead = 1, from = 999, px8 = "mon_ghoststudent", h = 44},
+	s_vine = {name = "덩굴 채찍", hp = 34, spd = 8, r = 13, dmg = 9, atk = "melee", onhit = "slow", xp = 10, color = "#60a040", from = 999, px8 = "mon_vine", h = 40},
 }
 const BOSSES := {
 	5: {id = "golem", name = "묘지기 미노타우로스", hp = 650, r = 30, spd = 42, color = "#9b927f", dmg = 16},
@@ -437,7 +438,7 @@ const STORY_POOL := {
 	f04 = ["s_labrat", "bat", "s_mimic", "imp"], d03 = ["s_labrat", "s_mimic", "bat", "imp"],
 	f05 = ["s_book", "s_paperbat", "s_worm", "s_ink"], d04 = ["s_book", "s_worm", "s_ink", "s_paperbat", "mage"],
 	f06 = ["s_labrat", "s_broom", "s_flask", "imp"], d05 = ["s_labrat", "s_flask", "s_salamander", "s_broom", "imp"],
-	f07 = ["s_mandrake", "s_mushroom", "s_crow", "shade"], f08 = ["s_mandrake", "s_mushroom", "shade", "s_crow"], d06 = ["s_mandrake", "s_mushroom", "shade", "s_salamander"],
+	f07 = ["s_mandrake", "s_mushroom", "s_vine", "s_crow", "shade"], f08 = ["s_mandrake", "s_mushroom", "s_vine", "shade", "s_crow"], d06 = ["s_mandrake", "s_vine", "s_mushroom", "shade", "s_salamander"],
 	f09 = ["s_crow", "s_clock", "s_paperbat", "s_gargoyle"], d07 = ["s_clock", "s_crow", "s_gargoyle", "s_paperbat"],
 	f10 = ["s_sewer", "s_labrat", "zombie", "s_crow"], d08 = ["s_sewer", "plague", "s_labrat", "zombie"],
 	f11 = ["skel", "zombie", "s_crow", "archer", "s_ghost"], d09 = ["skel", "zombie", "archer", "mage", "s_ghost", "skel_knight"],
