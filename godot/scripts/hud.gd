@@ -22,8 +22,8 @@ var fader := ColorRect.new()
 var pause_b := Control.new()
 var bag_b := TextureRect.new()
 var bag_dot := ColorRect.new()
-var belt := VBoxContainer.new()
-var skills := VBoxContainer.new()
+var belt := GridContainer.new()
+var skills := Control.new()     # 보조 마법: 조준 스틱 둘레에 부채꼴로(직접 배치)
 var talk_b := Button.new()
 var hot: Array = []      # [Control, Callable]
 
@@ -71,8 +71,8 @@ func _ready() -> void:
 	bag_dot.color = Color(0, 0, 0, 0); bag_dot.size = Vector2(13, 13); bag_dot.position = Vector2(29, -1); bag_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dot = TextureRect.new(); dot.texture = tx("ui_hud_newdot"); dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; dot.size = Vector2(13, 13); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; bag_dot.add_child(dot)
 	bag_b.add_child(bag_dot)
-	belt.add_theme_constant_override("separation", 4); belt.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(belt)
-	skills.add_theme_constant_override("separation", 6); skills.alignment = BoxContainer.ALIGNMENT_BEGIN; skills.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(skills)
+	belt.columns = 1; belt.add_theme_constant_override("h_separation", 6); belt.add_theme_constant_override("v_separation", 4); belt.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(belt)
+	skills.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(skills)
 	talk_b.add_theme_stylebox_override("normal", Ui.btn_box(false, 0.0, Vector4(22, 10, 22, 12), true)); talk_b.add_theme_color_override("font_color", Color("#f6e7c4"))
 	talk_b.add_theme_color_override("font_outline_color", Color("#1a0c10")); talk_b.add_theme_constant_override("outline_size", 4)
 	talk_b.add_theme_font_size_override("font_size", 16); talk_b.add_theme_font_override("font", Ui.display); talk_b.mouse_filter = Control.MOUSE_FILTER_IGNORE; talk_b.visible = false
@@ -126,9 +126,12 @@ func _process(dt: float) -> void:
 	var on = playing()
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
-	belt.reset_size()
+	# 물약: 왼쪽 스틱 위에 한 줄로 쌓되, 위쪽 생명·마나 틀에 닿으면 두 줄로
+	var top_lim: float = ins.t + 8 + 280.0 * min(210.0, vs.x * .24) / 640.0 + 18
+	belt.columns = 1; belt.reset_size()
+	if pad_pos(0).y - STICKR - 16 - belt.size.y < top_lim: belt.columns = 2; belt.reset_size()
 	belt.position = Vector2(ins.l + 14, pad_pos(0).y - STICKR - 16 - belt.size.y)
-	skills.reset_size(); skills.position = Vector2(vs.x - ins.r - 16 - skills.size.x, ins.t + 112)
+	_arc_skills()
 	if on:
 		bag_dot.visible = game.G.bagNew
 		var n = game.near_npc() if game.G.floor == 0 else null
@@ -149,7 +152,6 @@ func _process(dt: float) -> void:
 	var bty: float = ins.t + 6 + 320 * fkm + 12                          # 틀 아래로 조금 띄워서
 	bag_b.position = Vector2(frr - 40, bty)
 	pause_b.position = Vector2(frr - 40 - 48, bty)
-	skills.position.y = bty + 48
 	save_l.position = Vector2(mini.position.x - 43 * fkm - save_l.size.x - 10, ins.t + 10)
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
@@ -196,6 +198,29 @@ func build_buttons() -> void:
 		skills.add_child(b); hot.append([b, func(): game.cast_sec(id)])
 		_hint(b, ["X", "Y", "B"][si])
 	build_belt()
+
+# 보조 마법 버튼을 오른쪽 조준 스틱 둘레(9시→12시)에 부채꼴로. 스틱 기준이라 해상도가 바뀌어도 안 겹침
+func _arc_skills() -> void:
+	skills.position = Vector2.ZERO
+	var c: Vector2 = pad_pos(1)
+	var btns: Array = []; var act: Control = null
+	for ch in skills.get_children():
+		if ch.has_meta("sec"): btns.append(ch)
+		else: act = ch
+	var R: float = STICKR * 1.15 + 40.0
+	var n: int = btns.size()
+	var a0: float = deg_to_rad(188.0); var a1: float = deg_to_rad(262.0)
+	if n == 1: a0 = deg_to_rad(225.0); a1 = a0
+	elif n == 2: a0 = deg_to_rad(200.0); a1 = deg_to_rad(250.0)
+	if n > 4: R += 6.0
+	for i in n:
+		var b: Control = btns[i]; b.size = b.custom_minimum_size
+		var a: float = lerpf(a0, a1, float(i) / max(1, n - 1)) if n > 1 else a0
+		b.position = c + Vector2(cos(a), sin(a)) * R - b.size / 2
+	if act != null:
+		act.reset_size()
+		# 주 마법 이름: 부채꼴 맨 왼쪽 버튼의 왼쪽(위쪽 설정·가방과 안 겹치게)
+		act.position = Vector2(c.x - R - 27 - 8 - act.size.x, c.y + 6 - act.size.y / 2) if n > 0 else Vector2(c.x - STICKR * 1.15 - 8 - act.size.x, c.y - act.size.y / 2)
 
 func _hint(c: Control, t: String) -> void:
 	var h = Label.new(); h.text = t; h.name = "hint"
@@ -270,6 +295,8 @@ func handle_input(ev: InputEvent) -> void:
 					move_id = ev.index; mo = p; mc = p
 			elif aim_id < 0:
 				aim_id = ev.index; ao = p; ac = p
+				var r0: Vector2 = pad_pos(1)
+				if p.distance_to(r0) < STICKR * 2.4: ao = r0     # 조준 스틱 근처면 스틱은 제자리(스킬 버튼과 자리 고정)
 		else:
 			if ev.index == move_id: move_id = -1
 			if ev.index == aim_id: aim_id = -1
