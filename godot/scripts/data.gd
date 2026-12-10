@@ -394,6 +394,18 @@ const STORY_MIS := {
 	"지하 수로 끝": {k = "find", item = "수석 조교의 일기", txt = "수석 조교의 일기를 찾자"},
 	"지하 묘지 2층": {k = "hunt", n = 40, txt = "묘지를 지키는 몬스터를 물리치자"},
 }
+# 구역별 배경 묶음(godot/art/tile_s_* · sp_*): 필드 f01~f11, 건물 d01~d10
+const STORY_FSET := {"정문 길": "f01", "정원 산책로": "f02", "기숙사 앞뜰": "f03", "안뜰": "f04", "도서관 정원": "f05", "실습동 가는 길": "f06",
+	"뒤뜰 온실 길": "f07", "약초밭": "f08", "시계탑 광장": "f09", "운동장": "f10", "묘지 언덕": "f11"}
+const STORY_DSET := [["대강당", "d01"], ["기숙사", "d02"], ["매점", "d03"], ["도서관", "d04"], ["열람실", "d04"], ["연금술", "d05"], ["온실", "d06"],
+	["시계탑", "d07"], ["수로", "d08"], ["묘지", "d09"], ["봉인실 문", "d09"], ["봉인실", "d10"]]
+static func story_set(a: Dictionary) -> String:
+	if a.is_empty(): return ""
+	var n: String = a.get("name", "")
+	if a.kind == "F": return STORY_FSET.get(n, "")
+	for p in STORY_DSET:
+		if n.contains(p[0]): return p[1]
+	return ""
 static var _areas: Array = []
 static func story_areas() -> Array:
 	if _areas.is_empty():

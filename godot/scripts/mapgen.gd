@@ -1211,3 +1211,67 @@ func wall_bits(i: int, j: int) -> int:
 			break
 	if not near: return -1
 	return (1 if at(i, j-1) == 0 else 0) | (2 if at(i+1, j) == 0 else 0) | (4 if at(i, j+1) == 0 else 0) | (8 if at(i-1, j) == 0 else 0)
+
+# ---------- 스토리 구역 꾸미기: 구역 그림 소품(sp_<set>_0~3) + 필드 큰길 ----------
+# 필드: 출발점 → 출구까지 걸어가는 길을 구역 길 타일로 칠하고, 길가·빈터에 소품
+# 건물: 위쪽 벽에 붙여 소품(벽 앞에 세워 둔 가구처럼)
+func story_dress(sset: String, goal: Vector2) -> void:
+	if sset == "": return
+	var keep_off: Array = [start]
+	if goal.x > 0: keep_off.append(goal)
+	if stairs != null: keep_off.append(Vector2(stairs.x, stairs.y))
+	if door != null: keep_off.append(Vector2(door.x, door.y))
+	for sd in sidedoors: keep_off.append(Vector2(sd.x, sd.y))
+	var far_ok := func(p: Vector2, r: float) -> bool:
+		for q in keep_off:
+			if p.distance_to(q) < r: return false
+		return true
+	var placed: Array = []
+	var put := func(c: int, p: Vector2, r: float) -> bool:
+		if hits(p.x, p.y, r) or near_alcove(p, 50) or not far_ok.call(p, 110.0): return false
+		for q in placed:
+			if p.distance_to(q) < 70: return false
+		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p}); obst.append({x = p.x, y = p.y - 4, r = r})
+		placed.append(p); return true
+	if sset.begins_with("f") and town != null:
+		# 큰길: 출구에서 거리 지도를 거꾸로 따라 출발점까지, 폭 3칸
+		var cur := Vector2i(int(goal.x / T), int(goal.y / T))
+		var route: Array = []
+		var guard := 0
+		while guard < MW * MH and cur.x >= 0 and flow[cur.y * MW + cur.x] > 0:
+			guard += 1; route.append(cur)
+			var bestn := cur; var bv: int = flow[cur.y * MW + cur.x]
+			for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n2: Vector2i = cur + dv
+				if at(n2.x, n2.y) != 0: continue
+				var fv: int = flow[n2.y * MW + n2.x]
+				if fv >= 0 and fv < bv: bv = fv; bestn = n2
+			if bestn == cur: break
+			cur = bestn
+		for c in route:
+			for dj in [-1, 0, 1]:
+				for di in [-1, 0, 1]:
+					if at(c.x + di, c.y + dj) == 0: town.path[(c.y + dj) * MW + c.x + di] = 1
+		# 길가 소품(가로등·담장 등): 일정 간격으로 좌우 번갈아
+		for k in range(8, route.size() - 8, 11):
+			var c: Vector2i = route[k]
+			var side: int = 1 if (k / 11) % 2 == 0 else -1
+			for off in [3, 4]:
+				var p := Vector2((c.x + .5) * T, (c.y + .5 + side * off) * T)
+				if put.call(1 if k % 3 else 2, p, 14.0): break
+		# 빈터: 나머지 소품을 드문드문
+		for k in int(open_cells.size() / 120):
+			var c: Vector2i = open_cells[randi() % open_cells.size()]
+			if town.path[c.y * MW + c.x] == 1: continue
+			put.call([0, 0, 3, 2, 1][randi() % 5], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
+	elif sset.begins_with("d"):
+		var cand: Array = []
+		for j in range(1, MH - 1):
+			for i in range(1, MW - 1):
+				if at(i, j) == 0 and at(i, j - 1) == 1 and at(i - 1, j) == 0 and at(i + 1, j) == 0 and at(i, j + 1) == 0 and at(i, j + 2) == 0 and at(i, j + 3) == 0: cand.append(Vector2i(i, j))
+		cand.shuffle()
+		var want: int = clampi(cand.size() / 9, 6, 26)
+		var n := 0
+		for c in cand:
+			if n >= want: break
+			if put.call(n % 4, Vector2((c.x + .5) * T, (c.y + .45) * T), 14.0): n += 1

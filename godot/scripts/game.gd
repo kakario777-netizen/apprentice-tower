@@ -413,6 +413,7 @@ func gen_floor() -> void:
 		randomize(); mg.build_flow(P.x, P.y); level_changed = true
 		return
 	mg.gen_floor(G.floor, kind != "", kind == "" and G.floor >= 2 and randf() < .4 and sa.is_empty(), not sa.is_empty())
+	if not sa.is_empty(): mg.story_dress(D.story_set(sa), Vector2(-1, -1))
 	if kind != "":
 		var r: Dictionary = mg.rooms[0]
 		P.x = mg.start.x; P.y = mg.start.y
@@ -505,6 +506,7 @@ func gen_field(sa: Dictionary) -> void:
 		var ek: String = ent_kind(String(nx.get("name", "")))
 		if mg.ent_pos.x > 0: best = Vector2((mg.ent_pos.x + .5) * T, (mg.ent_pos.y + .5) * T)
 		mg.stairs = {x = best.x, y = best.y, found = false, alcove = false, side = "n", dx = 0, dy = -1, ent = ek, to = String(nx.get("name", ""))}
+	mg.story_dress(D.story_set(sa), best)
 	# 몬스터: 디아블로처럼 넓게 흩어진 작은 무리(2~5)와 혼자 다니는 놈들. 무리끼리는 떨어뜨림
 	var centers: Array = []
 	var want: int = int(mg.open_cells.size() / 95 * clampf(.5 + .1 * sa.ch, .5, 1.0))   # 초반 장은 조금 덜 빽빽하게

@@ -188,6 +188,17 @@ func _rebuild_level() -> void:
 	World.FLOOR_TEX = th.floor
 	World.FLOOR_PBR = th.fp; World.WALL_PBR = th.wp
 	World.ART_TIER = clampi((max(1, game.G.floor) - 1) / 20 + 1, 1, 5)
+	var sa: Dictionary = game.s_area() if game.G.floor > 0 else {}
+	World.STORY_SET = D.story_set(sa) if game.mg.town == null or sa.get("kind", "") == "F" else ""
+	if World.STORY_SET.begins_with("d"):
+		# 건물 안: 구역 그림 색 그대로, 같은 건물이라도 깊은 층일수록 조금 어둡게
+		var dep := 0
+		for f in range(game.G.floor - 1, 0, -1):
+			if D.story_set(D.story_area(f)) != World.STORY_SET: break
+			dep += 1
+		var v: float = 1.0 - .13 * mini(dep, 3)
+		World.TINT = Color(v, v * .99, v * .97)
+	elif World.STORY_SET != "": World.TINT = Color.WHITE
 	world.build(game.mg); view.rebuild()
 	_setup_env(game.mg.town != null)
 	game.mg.dirty = true

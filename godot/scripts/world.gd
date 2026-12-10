@@ -165,7 +165,9 @@ void fragment() {
 	ARTM[key] = m
 	return m
 
+static var STORY_SET := ""   # 스토리 구역 배경 묶음(f01~f11 필드, d01~d10 건물). 없으면 탑 단계 타일
 static func art_tile(kind: String) -> String:
+	if STORY_SET.begins_with("d"): return "tile_s_%s_%s" % [STORY_SET, kind]
 	return "tile_t%d_%s" % [ART_TIER, kind]
 
 static var FLOOR_PBR := ""   # 층 분위기마다 바닥·벽 사진 질감
@@ -255,7 +257,10 @@ func _build_ground() -> void:
 	elif FLOOR_PBR != "": mf = pbr(FLOOR_PBR, .26 if FLOOR_PBR == "mossy_cobblestone" else .4)
 	# 새 손그림 타일(1024 그림 한 장 = 4×4칸)
 	var meadow: bool = town != null and town.get("meadow", false)
-	if town != null:
+	var mforest: Material = amat("tile_town_forest")
+	if town != null and STORY_SET.begins_with("f"):
+		mf = amat("tile_s_%s_ground" % STORY_SET); mp = amat("tile_s_%s_path" % STORY_SET); mforest = mf
+	elif town != null:
 		mf = amat("tile_meadow_grass" if meadow else "tile_town_grass"); mp = amat("tile_town_path")
 	elif mg.terrace: mf = amat("tile_roof_floor" if mg.floor_no > 99 else "tile_terrace_floor")
 	else: mf = amat(art_tile("floor_a"))
@@ -300,7 +305,7 @@ func _build_ground() -> void:
 						_quad_floor(sp2, i, j, _uv(h % 16, 16), [.62, .62, .62, .62]); nf2 += 1
 			if nf: _add_mesh(sf, mf)
 			if np: _add_mesh(sp, mp)
-			if nf2: _add_mesh(sp2, amat("tile_town_forest"))
+			if nf2: _add_mesh(sp2, mforest)
 			if nw: _add_mesh(sw2, amat("tile_dorm_floor"))
 
 func _add_mesh(st: SurfaceTool, m: Material) -> MeshInstance3D:
