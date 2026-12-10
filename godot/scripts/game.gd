@@ -91,7 +91,7 @@ func has_el(el: String) -> bool:
 	return P.fusion != null and el in String(P.fusion).split("+")
 
 func recalc() -> void:
-	px_school = P.get("mode", "tower") == "rpg"
+	px_school = false   # 스토리는 구역별 몬스터 묶음(D.STORY_POOL)으로 학교 몬스터를 따로 씀
 	if P.get("mode", "tower") == "rpg": rpg_sync()
 	var pv: Dictionary = P["pass"]
 	var st = {hp = 0.0, mp = 0.0, regen = 0.0, dmg = 0.0, cast = 0.0, cdr = 0.0, res = 0.0, spd = 0.0, gold = 0.0, crit = 0.0, critd = 0.0, leech = 0.0, mf = 0.0, xp = 0.0, allsk = 0.0}
@@ -913,6 +913,15 @@ func drop_stone(x: float, y: float, n: int) -> void:
 	toast.emit("강화석이 떨어졌다!")
 
 func pick_type() -> String:
+	var sp: Array = D.story_pool(s_area()) if story() else []
+	if sp.size():
+		var tw := 0.0
+		for i in sp.size(): tw += 1.0 if i < 3 else .55
+		var rr := randf() * tw
+		for i in sp.size():
+			rr -= 1.0 if i < 3 else .55
+			if rr <= 0: return sp[i]
+		return sp[0]
 	var pool: Array = []
 	for k in D.MONSTERS.keys():
 		if D.MONSTERS[k].from <= G.floor: pool.append(k)
@@ -1000,7 +1009,9 @@ static func px_of(e: Dictionary) -> Array:
 			return [PX_BOSS[e.name][0], 78.0, PX_BOSS[e.name][1]]
 		if e.get("isBoss", false) and e.get("boss", "") == "warlock": return ["boss_dark_wizard", 78.0, false]
 		if e.get("isBoss", false): return []
-	var f8 := ""
+	var f8 := String(e.d.get("px8", ""))
+	if f8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % f8): return [f8, enemy_h(e) * .9, false, true]
+	f8 = ""
 	if px_school: f8 = PX8_SCHOOL.get(e.type, PX8_SCHOOL.get(e.d.get("spr", ""), ""))
 	if f8 == "" or not ResourceLoader.exists("res://art/px8/%s.png" % f8): f8 = PX8_TYPE.get(e.type, PX8_TYPE.get(e.d.get("spr", ""), ""))
 	if f8 != "" and ResourceLoader.exists("res://art/px8/%s.png" % f8): return [f8, enemy_h(e) * .9 * float(PX8_SCHOOL_K.get(f8, 1.0)), false, true]

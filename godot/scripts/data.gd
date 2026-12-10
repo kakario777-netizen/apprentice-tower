@@ -159,6 +159,29 @@ const MONSTERS := {
 	rabbit = {name = "만렙 토끼", hp = 60, spd = 72, r = 16, dmg = 13, atk = "melee", xp = 26, color = "#ece6dc", from = 999, spr = "rabbit", h = 70},
 	rabbit_king = {name = "만렙 토끼왕", hp = 60, spd = 66, r = 22, dmg = 13, atk = "melee", xp = 26, color = "#f0c060", from = 999, spr = "rabbit_king", h = 70},
 	lich_adept = {name = "리치 견습생", hp = 50, spd = 60, r = 13, dmg = 14, atk = "skull", range = 320, cd = 3.0, shield = 60, xp = 30, color = "#b77bff", undead = 1, from = 35, spr = "lich", h = 54, tint = "#d8b8ff"},
+	# 스토리(학교) 전용 몬스터: px8 = 8방향 픽셀 그림, h = 화면 키
+	s_slime = {name = "슬라임", hp = 16, spd = 55, r = 12, dmg = 5, atk = "melee", xp = 4, color = "#8fd0ff", from = 999, px8 = "mon_slime", h = 34},
+	s_sewer = {name = "하수 슬라임", hp = 26, spd = 50, r = 13, dmg = 7, atk = "melee", onhit = "poison", xp = 7, color = "#8fbf6a", from = 999, px8 = "mon_slime", h = 38, tint = "#86c070"},
+	s_paperbat = {name = "종이박쥐", hp = 8, spd = 125, r = 9, dmg = 4, atk = "melee", erratic = 1, xp = 3, color = "#e8e0c8", from = 999, px8 = "mon_paperbat", h = 34},
+	s_gargoyle = {name = "가고일", hp = 34, spd = 45, r = 14, dmg = 9, atk = "melee", xp = 8, color = "#9a9aa8", from = 999, px8 = "mon_gargoyle", h = 46},
+	s_labrat = {name = "실험쥐", hp = 7, spd = 120, r = 8, dmg = 4, atk = "melee", xp = 2, color = "#d8d0d0", from = 999, px8 = "mon_labrat", h = 30},
+	s_ink = {name = "잉크 정령", hp = 14, spd = 48, r = 12, dmg = 6, atk = "orb", range = 280, cd = 2.6, xp = 9, color = "#4060c0", from = 999, px8 = "mon_inkspirit", h = 42},
+	s_ink_p = {name = "보라 잉크 정령", hp = 24, spd = 50, r = 12, dmg = 10, atk = "orb", range = 290, cd = 2.4, xp = 16, color = "#b080ff", from = 999, px8 = "mon_inkspirit", h = 44, tint = "#c090ff"},
+	s_senior = {name = "저주받은 선배", hp = 30, spd = 50, r = 13, dmg = 10, atk = "skull", range = 300, cd = 3.0, shield = 40, xp = 20, color = "#b77bff", from = 999, px8 = "mon_cursedsenior", h = 50},
+	s_mandrake = {name = "맨드레이크", hp = 22, spd = 88, r = 12, dmg = 8, atk = "melee", hidden = 1, xp = 10, color = "#c0a060", from = 999, px8 = "mon_mandrake", h = 38},
+	s_salamander = {name = "샐러맨더", hp = 40, spd = 50, r = 15, dmg = 10, atk = "fireball", range = 260, cd = 3.0, xp = 16, color = "#ff6a3d", from = 999, px8 = "mon_salamander", h = 48},
+	s_sock = {name = "짝 잃은 양말", hp = 8, spd = 120, r = 9, dmg = 4, atk = "melee", erratic = 1, xp = 3, color = "#ff8060", from = 999, px8 = "mon_sock", h = 30},
+	s_dust = {name = "먼지 뭉치", hp = 18, spd = 60, r = 12, dmg = 5, atk = "melee", split = "s_dustlet", xp = 5, color = "#b0b0b8", from = 999, px8 = "mon_dustbunny", h = 36},
+	s_dustlet = {name = "작은 먼지 뭉치", hp = 6, spd = 92, r = 8, dmg = 3, atk = "melee", xp = 1, color = "#b0b0b8", from = 999, px8 = "mon_dustbunny", h = 24},
+	s_mimic = {name = "과자 봉지 미믹", hp = 30, spd = 85, r = 13, dmg = 10, atk = "melee", hidden = 1, xp = 12, color = "#ff9a40", from = 999, px8 = "mon_snackmimic", h = 40},
+	s_book = {name = "날아다니는 책", hp = 12, spd = 60, r = 11, dmg = 6, atk = "arrow", range = 300, cd = 2.2, xp = 7, color = "#c09060", from = 999, px8 = "mon_flybook", h = 38},
+	s_worm = {name = "책벌레", hp = 24, spd = 70, r = 12, dmg = 8, atk = "melee", hidden = 1, xp = 10, color = "#a8d080", from = 999, px8 = "mon_bookworm", h = 36},
+	s_broom = {name = "폭주 빗자루", hp = 18, spd = 150, r = 11, dmg = 8, atk = "melee", xp = 7, color = "#c08040", from = 999, px8 = "mon_broom", h = 42},
+	s_flask = {name = "플라스크 괴물", hp = 20, spd = 55, r = 12, dmg = 7, atk = "melee", onhit = "poison", xp = 9, color = "#c070ff", from = 999, px8 = "mon_flask", h = 36},
+	s_mushroom = {name = "포자 버섯", hp = 26, spd = 40, r = 13, dmg = 6, atk = "melee", onhit = "slow", xp = 8, color = "#e05040", from = 999, px8 = "mon_mushroom", h = 38},
+	s_clock = {name = "태엽 병정", hp = 55, spd = 42, r = 14, dmg = 11, atk = "melee", shield = 40, xp = 16, color = "#c8a050", from = 999, px8 = "mon_clocksoldier", h = 46},
+	s_crow = {name = "까마귀", hp = 10, spd = 135, r = 9, dmg = 5, atk = "melee", erratic = 1, xp = 4, color = "#404060", from = 999, px8 = "mon_crow", h = 34},
+	s_ghost = {name = "유령 학생", hp = 26, spd = 70, r = 12, dmg = 9, atk = "melee", erratic = 1, onhit = "slow", xp = 12, color = "#a0d0ff", undead = 1, from = 999, px8 = "mon_ghoststudent", h = 44},
 }
 const BOSSES := {
 	5: {id = "golem", name = "묘지기 미노타우로스", hp = 650, r = 30, spd = 42, color = "#9b927f", dmg = 16},
@@ -406,6 +429,22 @@ static func story_set(a: Dictionary) -> String:
 	for p in STORY_DSET:
 		if n.contains(p[0]): return p[1]
 	return ""
+# 구역 배경 묶음별 몬스터(학교 몬스터 + 장소에 맞는 기존 몬스터). 앞쪽일수록 자주 나옴
+const STORY_POOL := {
+	f01 = ["s_slime", "s_paperbat", "s_crow", "s_broom"], f02 = ["s_slime", "s_paperbat", "s_crow", "s_broom"],
+	d01 = ["s_slime", "s_paperbat", "s_gargoyle", "s_broom"],
+	f03 = ["s_sock", "s_slime", "s_dust", "s_paperbat"], d02 = ["s_sock", "s_dust", "s_slime", "s_paperbat"],
+	f04 = ["s_labrat", "bat", "s_mimic", "imp"], d03 = ["s_labrat", "s_mimic", "bat", "imp"],
+	f05 = ["s_book", "s_paperbat", "s_worm", "s_ink"], d04 = ["s_book", "s_worm", "s_ink", "s_paperbat", "mage"],
+	f06 = ["s_labrat", "s_broom", "s_flask", "imp"], d05 = ["s_labrat", "s_flask", "s_salamander", "s_broom", "imp"],
+	f07 = ["s_mandrake", "s_mushroom", "s_crow", "shade"], f08 = ["s_mandrake", "s_mushroom", "shade", "s_crow"], d06 = ["s_mandrake", "s_mushroom", "shade", "s_salamander"],
+	f09 = ["s_crow", "s_clock", "s_paperbat", "s_gargoyle"], d07 = ["s_clock", "s_crow", "s_gargoyle", "s_paperbat"],
+	f10 = ["s_sewer", "s_labrat", "zombie", "s_crow"], d08 = ["s_sewer", "plague", "s_labrat", "zombie"],
+	f11 = ["skel", "zombie", "s_crow", "archer", "s_ghost"], d09 = ["skel", "zombie", "archer", "mage", "s_ghost", "skel_knight"],
+	d10 = ["s_senior", "s_ghost", "skel_knight", "lich_adept", "s_ink_p"],
+}
+static func story_pool(a: Dictionary) -> Array:
+	return STORY_POOL.get(story_set(a), [])
 static var _areas: Array = []
 static func story_areas() -> Array:
 	if _areas.is_empty():
