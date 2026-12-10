@@ -136,6 +136,9 @@ uniform float scale = .25;
 uniform float hrep = 0.0;
 uniform float urep = 1.0;
 uniform float bump = .35;
+uniform sampler2D tex2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pmask : filter_linear;
+uniform float use2 = 0.0;
 varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
@@ -144,6 +147,7 @@ void fragment() {
 	if (hrep <= 0.0) uv = wp.xz * scale;
 	else uv = vec2((abs(wn.z) > .5 ? wp.x : wp.z) / urep, clamp(1.0 - wp.y / hrep, .002, .998));
 	vec4 c = texture(tex, uv);
+	if (use2 > 0.5) c = mix(c, texture(tex2, uv), smoothstep(.25, .75, texture(pmask, wp.xz / map_size).r));
 	float f = texture(fog, wp.xz / map_size).r;
 	float h = dot(c.rgb, vec3(.3, .59, .11));
 	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
@@ -196,6 +200,7 @@ func build(m: MapGen) -> void:
 	if mg.town == null: _build_walls()
 	else: _build_forest()
 	_build_props()
+	if STORY_SET != "": _build_story_dress()
 	_build_torches()
 	_build_alcoves()
 	for sd in mg.sidedoors:
@@ -260,6 +265,13 @@ func _build_ground() -> void:
 	var mforest: Material = amat("tile_town_forest")
 	if town != null and STORY_SET.begins_with("f"):
 		mf = amat("tile_s_%s_ground" % STORY_SET); mp = amat("tile_s_%s_path" % STORY_SET); mforest = mf
+		if mg.pmask.size() == mg.MW * mg.MH * 16:
+			# 곡선 길: 바닥 한 장에 길 그림을 마스크로 섞어서(칸 계단 없이)
+			var bm: ShaderMaterial = (mf as ShaderMaterial).duplicate()
+			bm.set_shader_parameter("tex2", tex("res://art/tile_s_%s_path.png" % STORY_SET))
+			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
+			bm.set_shader_parameter("use2", 1.0)
+			mf = bm; mp = bm; mforest = bm
 	elif town != null:
 		mf = amat("tile_meadow_grass" if meadow else "tile_town_grass"); mp = amat("tile_town_path")
 	elif mg.terrace: mf = amat("tile_roof_floor" if mg.floor_no > 99 else "tile_terrace_floor")
@@ -298,6 +310,8 @@ func _build_ground() -> void:
 							_quad_floor(sf, i, j, uvq, _ao(i, j)); nf += 1
 						else:
 							_quad_floor(sf, i, j, _uv(((i + j) & 1) * 8 + h % 8, 16), _ao(i, j)); nf += 1
+					elif town == null and STORY_SET.begins_with("d") and _lone_wall(i, j):
+						_quad_floor(sf, i, j, _uv(h % 16, 16), [1.0, 1.0, 1.0, 1.0]); nf += 1     # 둥근 기둥 밑 바닥
 					elif town != null and mg.groves.has(j * mg.MW + i):
 						_quad_floor(sf, i, j, _uv(h % 16, 16), _ao(i, j)); nf += 1
 					elif town != null:
@@ -354,6 +368,7 @@ func _build_walls() -> void:
 				for i in range(cx, min(cx + CHUNK, mg.MW)):
 					var w = mg.wall_bits(i, j)
 					if w < 0: continue
+					if STORY_SET.begins_with("d") and _lone_wall(i, j): continue      # 둥근 기둥 그림으로 대신
 					n += 1
 					var h: float = LOWZ * 1.35 if mg.terrace else (LOWZ if (w & 1) else WALLZ)
 					var v = MapGen.hash2(i, j) % 6
@@ -777,3 +792,199 @@ func _build_torches() -> void:
 			if mg.town == null:
 				for n in [stick, g, g2, L]: fog_nodes.append([n, t.pos.x, t.pos.y + 14])
 
+
+
+# ---------------- 스토리 구역 꾸미기(곡선 길 가장자리·경계 띠·바닥 장식·기둥·모서리·벽 밑동·아치) ----------------
+static var ART_ASHADER: Shader
+static func amat_a(name: String) -> ShaderMaterial:
+	var key := "A|%s|%s" % [name, TINT.to_html()]
+	if ARTM.has(key): return ARTM[key]
+	if ART_ASHADER == null:
+		ART_ASHADER = Shader.new()
+		ART_ASHADER.code = """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_never;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fog : filter_linear;
+global uniform vec2 map_size;
+uniform vec3 tint = vec3(1.0);
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec4 c = texture(tex, UV);
+	float f = texture(fog, wp.xz / map_size).r;
+	ALBEDO = c.rgb * tint * f * 1.06;
+	ALPHA = c.a * COLOR.a;
+	ROUGHNESS = .9; SPECULAR = .1;
+}
+"""
+	var m := ShaderMaterial.new(); m.shader = ART_ASHADER
+	m.set_shader_parameter("tex", tex("res://art/%s.png" % name)); m.set_shader_parameter("fog", fog_tex)
+	var t := Color.WHITE.lerp(TINT, .25); m.set_shader_parameter("tint", Vector3(t.r, t.g, t.b))
+	ARTM[key] = m; return m
+
+func _lone_wall(i: int, j: int) -> bool:
+	return mg.at(i, j) == 1 and mg.at(i - 1, j) == 0 and mg.at(i + 1, j) == 0 and mg.at(i, j - 1) == 0 and mg.at(i, j + 1) == 0
+
+func _tex_h(name: String) -> float:
+	var t: Texture2D = tex("res://art/%s.png" % name)
+	return float(t.get_height()) if t else 64.0
+
+# 바닥에 납작하게 깔리는 띠(곡선): pts 를 따라 안쪽(v=0)·바깥쪽(v=1)
+func _flat_ribbon(pts: PackedVector2Array, off: float, bw: float, side: float, mat: Material, rep := 4.0, y := .015) -> void:
+	if pts.size() < 2: return
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := 0.0; var prev: Array = []
+	for k in pts.size():
+		var a: Vector2 = pts[maxi(0, k - 1)]; var b: Vector2 = pts[mini(pts.size() - 1, k + 1)]
+		var d: Vector2 = (b - a).normalized(); var n := Vector2(-d.y, d.x) * side
+		if k > 0: u += pts[k].distance_to(pts[k - 1]) / rep
+		var pin: Vector2 = pts[k] + n * (off - bw * .5); var pout: Vector2 = pts[k] + n * (off + bw * .5)
+		var cur := [Vector3(pin.x, y, pin.y), Vector3(pout.x, y, pout.y), u]
+		if k > 0:
+			var q := [prev[0], prev[1], cur[1], prev[0], cur[1], cur[0]]
+			var uv := [Vector2(prev[2], 0), Vector2(prev[2], 1), Vector2(u, 1), Vector2(prev[2], 0), Vector2(u, 1), Vector2(u, 0)]
+			for t in 6:
+				st.set_color(Color.WHITE); st.set_normal(Vector3.UP); st.set_uv(uv[t]); st.add_vertex(q[t])
+		prev = cur
+	var mi := _add_mesh(st, mat); mi.sorting_offset = .1
+
+# 세워 놓은 띠(경계 생울타리 등): 아래 가장자리가 pts, 높이 h
+func _wall_ribbon(pts: PackedVector2Array, h: float, vbase: float, mat: Material, rep: float) -> void:
+	if pts.size() < 2: return
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := 0.0
+	for k in range(1, pts.size()):
+		var a: Vector2 = pts[k - 1]; var b: Vector2 = pts[k]; var u2: float = u + a.distance_to(b) / rep
+		var q := [Vector3(a.x, h, a.y), Vector3(b.x, h, b.y), Vector3(b.x, 0, b.y), Vector3(a.x, h, a.y), Vector3(b.x, 0, b.y), Vector3(a.x, 0, a.y)]
+		var uv := [Vector2(u, 0), Vector2(u2, 0), Vector2(u2, vbase), Vector2(u, 0), Vector2(u2, vbase), Vector2(u, vbase)]
+		for t in 6:
+			st.set_color(Color.WHITE); st.set_normal(Vector3.BACK); st.set_uv(uv[t]); st.add_vertex(q[t])
+		u = u2
+	var mi := _add_mesh(st, mat); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _decal(id: String, p: Vector2, size_t: float, rot: float) -> void:
+	var s := Sprite3D.new(); s.texture = tex("res://art/%s.png" % id)
+	if s.texture == null: return
+	s.axis = Vector3.AXIS_Y; s.pixel_size = size_t / 256.0; s.shaded = true; s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	s.position = Vector3(p.x, .01, p.y); s.rotation.y = rot; s.sorting_offset = -1.0
+	if mg.town == null: fog_nodes.append([s, p.x * 32.0, p.y * 32.0])
+	add_child(s)
+
+# 세운 그림(기둥·모서리·아치): 높이 ht(월드 단위)에 맞춰 크기
+func _stand(id: String, p: Vector2, ht: float, z_off := 0.0) -> void:
+	var A: Dictionary = Actor.art()
+	if not A.has(id): return
+	var b: Array = A[id].b[0]
+	var sc: float = ht / (float(b[3] - b[1]) * ART_PS)
+	art_sprite(id, p * 32.0, sc, false, z_off)
+
+func _build_story_dress() -> void:
+	var ss := STORY_SET; var rng := RandomNumberGenerator.new(); rng.seed = hash(ss) + mg.MW * 7 + mg.MH
+	if ss.begins_with("f") and mg.town != null:
+		# 길 가장자리 띠: 곡선 양옆
+		var en := "tile_pe_%s" % ss
+		var bw: float = _tex_h(en) / 128.0
+		for pi in mg.paths.size():
+			var pl: PackedVector2Array = mg.paths[pi]
+			var r0: float = 1.45 if pi == 0 else 1.0
+			for side in [1.0, -1.0]: _flat_ribbon(pl, r0, bw, side, amat_a(en))
+		# 북쪽 경계 띠: 열린 땅의 위쪽 가장자리를 이어 부드럽게 다듬은 선 위에 세운다
+		var chains: Array = []; var last := {}
+		var keep_off: Array = [Vector2(mg.start.x, mg.start.y) / 32.0]
+		if mg.stairs != null: keep_off.append(Vector2(mg.stairs.x, mg.stairs.y) / 32.0)
+		for i in range(1, mg.MW - 1):
+			var nl := {}
+			for j in range(1, mg.MH - 1):
+				if mg.at(i, j) != 0 or mg.at(i, j - 1) != 1: continue
+				var bad := false
+				for q in keep_off:
+					if Vector2(i + .5, j).distance_to(q) < 5.0: bad = true
+				if bad: continue
+				var best = null; var bd := 3
+				for pj in last.keys():
+					if absi(pj - j) < bd: bd = absi(pj - j); best = pj
+				var ch: Array
+				if best != null: ch = last[best]; last.erase(best)
+				else: ch = []; chains.append(ch)
+				ch.append(Vector2(i + .5, j + .12)); nl[j] = ch
+			last = nl
+		var bn := "tile_bd_%s" % ss
+		for ch in chains:
+			if ch.size() < 5: continue
+			var ys: Array = []
+			for p in ch: ys.append(p.y)
+			for it in 2:
+				var ny: Array = ys.duplicate()
+				for k in ys.size():
+					var sm := 0.0; var cn := 0
+					for t in range(maxi(0, k - 3), mini(ys.size(), k + 4)): sm += ys[t]; cn += 1
+					ny[k] = sm / cn
+				ys = ny
+			var pts := PackedVector2Array()
+			for k in ch.size(): pts.append(Vector2(ch[k].x, ys[k]))
+			_wall_ribbon(pts, WALLZ, 470.0 / 512.0, amat_a(bn), 4.0 * WALLZ / (2.0 * 470.0 / 512.0))
+		# 바닥 장식
+		var cells: Array = mg.open_cells
+		for k in int(cells.size() / 85):
+			var c: Vector2i = cells[rng.randi() % cells.size()]
+			var p := Vector2(c.x + rng.randf(), c.y + rng.randf())
+			if p.distance_to(Vector2(mg.start.x, mg.start.y) / 32.0) < 3.0: continue
+			_decal("dec_%s_%d" % [ss, rng.randi() % 8], p, rng.randf_range(1.3, 2.0), rng.randf() * TAU)
+	elif ss.begins_with("d") and mg.town == null:
+		# 벽 밑동 띠: 북·서·동쪽 벽이 바닥과 닿는 줄
+		var wb := "tile_wb_%s" % ss; var bw: float = _tex_h(wb) / 128.0
+		for j in range(1, mg.MH - 1):
+			var run := PackedVector2Array()
+			for i in range(0, mg.MW + 1):
+				var ok: bool = i < mg.MW and mg.at(i, j) == 0 and mg.at(i, j - 1) == 1 and not _lone_wall(i, j - 1)
+				if ok:
+					if run.is_empty(): run.append(Vector2(i, j))
+					run.append(Vector2(i + 1, j))
+				elif run.size() >= 2:
+					var pts := PackedVector2Array()
+					var L: float = run[-1].x - run[0].x
+					for t in int(L * 2) + 1: pts.append(Vector2(run[0].x + t * .5, j))
+					_flat_ribbon(pts, bw * .5, bw, 1.0, amat_a(wb), 4.0, .012)
+					run = PackedVector2Array()
+				else: run = PackedVector2Array()
+		for i in range(1, mg.MW - 1):
+			for sd in [-1, 1]:
+				var run2 := PackedVector2Array()
+				for j in range(0, mg.MH + 1):
+					var ok2: bool = j < mg.MH and mg.at(i, j) == 0 and mg.at(i + sd, j) == 1 and not _lone_wall(i + sd, j)
+					var xw: float = i + (1.0 if sd == 1 else 0.0)
+					if ok2:
+						if run2.is_empty(): run2.append(Vector2(xw, j))
+						run2.append(Vector2(xw, j + 1))
+					elif run2.size() >= 2:
+						var pts2 := PackedVector2Array()
+						var L2: float = run2[-1].y - run2[0].y
+						for t in int(L2 * 2) + 1: pts2.append(Vector2(xw, run2[0].y + t * .5))
+						# 띠 안쪽(v=0)이 벽 쪽: 동쪽 벽이면 -x 쪽으로, 서쪽 벽이면 +x 쪽으로 펼친다
+						_flat_ribbon(pts2, bw * .5, bw, 1.0 if sd == 1 else -1.0, amat_a(wb), 4.0, .012)
+						run2 = PackedVector2Array()
+					else: run2 = PackedVector2Array()
+		# 둥근 기둥(홀로 선 벽 칸) · 안쪽 모서리 기둥
+		for j in range(1, mg.MH - 1):
+			for i in range(1, mg.MW - 1):
+				if _lone_wall(i, j): _stand("sp_%s_pillar" % ss, Vector2(i + .5, j + .8), WALLZ * 1.6)
+				elif mg.at(i, j) == 0 and mg.at(i, j - 1) == 1 and not _lone_wall(i, j - 1):
+					if mg.at(i - 1, j) == 1 and not mg.near_alcove(Vector2(i * 32.0, j * 32.0), 50): _stand("sp_%s_corner" % ss, Vector2(i + .12, j + .1), WALLZ * 1.12)
+					if mg.at(i + 1, j) == 1 and not mg.near_alcove(Vector2((i + 1) * 32.0, j * 32.0), 50): _stand("sp_%s_corner" % ss, Vector2(i + .88, j + .1), WALLZ * 1.12)
+		# 계단 굴 입구 아치
+		var A: Dictionary = Actor.art()
+		if A.has("sp_%s_arch" % ss):
+			for a in mg.alcoves:
+				if a.kind != "stairs" and a.kind != "down": continue
+				var sc: float = 2.0 / (300.0 * ART_PS)      # 안쪽 구멍(300px)이 계단 굴 폭(2칸)에 맞게
+				art_sprite("sp_%s_arch" % ss, Vector2((a.tx + 1) * 32.0, (a.ty0 + a.depth) * 32.0 + 2.0), sc, false, .02)
+		# 방마다 바닥 장식 2~4개(가운데 쪽, 통로 앞은 피해서)
+		for r in mg.rooms:
+			for k in rng.randi_range(2, 4):
+				var p := Vector2(r.x + rng.randf_range(1.5, r.w - 1.5), r.y + rng.randf_range(1.8, r.h - 1.2))
+				if mg.at(int(p.x), int(p.y)) != 0 or mg.near_alcove(p * 32.0, 60): continue
+				var idx: int = rng.randi() % 8
+				_decal("dec_%s_%d" % [ss, idx], p, rng.randf_range(1.4, 2.0) if idx < 2 else rng.randf_range(1.0, 1.6), rng.randf() * TAU if idx >= 2 else rng.randf_range(-.2, .2))

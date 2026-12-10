@@ -862,7 +862,30 @@ func near_opening(r: Dictionary, p: Vector2, rad := 2) -> bool:
 const THEME_W := {plain = 24, lab = 10, dorm = 5, prison = 7, library = 10, storage = 9, ritual = 6, meeting = 11, armory = 8, dining = 8, ruin = 7}
 var theme_used := {}
 # 한 층에 같은 쓰임새 방은 한 번만(빈 방·창고는 여러 번 가능)
-var sset := ""     # 스토리 구역 배경 묶음(d01~d10): 방 쓰임새를 건물에 맞춤
+var sset := ""
+var paths: Array = []                 # 스토리 필드 곡선 길(칸 좌표 PackedVector2Array 여러 개)
+var pmask := PackedByteArray()        # 길 마스크(칸당 4×4)
+# 칸 경로 → 부드러운 곡선(3칸마다 점을 뽑아 차이킨 다듬기 3번, 0.5칸 간격으로 다시 찍기)
+func _smooth_route(route: Array) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in range(0, route.size(), 3): pts.append(Vector2(route[k]) + Vector2(.5, .5))
+	if route.size() > 0 and (route.size() - 1) % 3 != 0: pts.append(Vector2(route[-1]) + Vector2(.5, .5))
+	for it in 3:
+		if pts.size() < 3: break
+		var q := PackedVector2Array(); q.append(pts[0])
+		for k in pts.size() - 1:
+			q.append(pts[k].lerp(pts[k + 1], .25)); q.append(pts[k].lerp(pts[k + 1], .75))
+		q.append(pts[-1]); pts = q
+	var out := PackedVector2Array()
+	if pts.size() < 2: return pts
+	out.append(pts[0]); var acc := 0.0
+	for k in range(1, pts.size()):
+		var a: Vector2 = pts[k - 1]; var b: Vector2 = pts[k]; var L: float = a.distance_to(b)
+		var t := .5 - acc
+		while t <= L:
+			out.append(a.lerp(b, t / L)); t += .5
+		acc = L - (t - .5)
+	return out     # 스토리 구역 배경 묶음(d01~d10): 방 쓰임새를 건물에 맞춤
 const STORY_THEMES := {d01 = ["meeting", "plain", "storage"], d02 = ["dorm", "dorm", "dining", "plain"], d03 = ["storage", "storage", "plain"],
 	d04 = ["library", "library", "meeting"], d05 = ["lab", "lab", "storage"], d06 = ["plain", "storage"], d07 = ["storage", "armory", "plain"],
 	d08 = ["plain", "ruin", "storage"], d09 = ["prison", "ritual", "ruin", "plain"], d10 = ["ritual", "ruin", "plain"]}
@@ -1291,16 +1314,60 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				if fv >= 0 and fv < bv: bv = fv; bestn = n2
 			if bestn == cur: break
 			cur = bestn
-		for c in route:
-			for dj in [-1, 0, 1]:
-				for di in [-1, 0, 1]:
-					if at(c.x + di, c.y + dj) == 0: town.path[(c.y + dj) * MW + c.x + di] = 1
+		# 칸 계단 대신 부드러운 곡선 길: 큰길 + 샛길 두어 개를 곡선으로 다듬어 칠한다(바닥 그림이 섞이는 마스크)
+		paths = [_smooth_route(route)]
+		var ends2: Array = wild_ends.duplicate(); ends2.shuffle()
+		var onroute := {}
+		for c in route: onroute[c] = true
+		for e in ends2.slice(0, 2):
+			var cur2 := Vector2i(int(e.x / T), int(e.y / T)); var br: Array = []
+			var g2 := 0
+			while g2 < 4000 and cur2.x >= 0 and flow[cur2.y * MW + cur2.x] > 0 and not onroute.has(cur2):
+				g2 += 1; br.append(cur2)
+				var bn := cur2; var bv2: int = flow[cur2.y * MW + cur2.x]
+				for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var n3: Vector2i = cur2 + dv
+					if at(n3.x, n3.y) != 0: continue
+					var fv3: int = flow[n3.y * MW + n3.x]
+					if fv3 >= 0 and fv3 < bv2: bv2 = fv3; bn = n3
+				if bn == cur2: break
+				cur2 = bn
+			if br.size() > 10: br.append(cur2); paths.append(_smooth_route(br))
+		pmask = PackedByteArray(); pmask.resize(MW * MH * 16); pmask.fill(0)
+		for pi in paths.size():
+			var pl: PackedVector2Array = paths[pi]
+			var base_r: float = 1.45 if pi == 0 else 1.0
+			for k in pl.size():
+				var q: Vector2 = pl[k]
+				var rr: float = base_r + .22 * sin(k * .21 + pi) + .12 * sin(k * .53)
+				var x0: int = int((q.x - rr - 1) * 4); var x1: int = int((q.x + rr + 1) * 4); var y0: int = int((q.y - rr - 1) * 4); var y1: int = int((q.y + rr + 1) * 4)
+				for py in range(maxi(0, y0), mini(MH * 4, y1)):
+					for px in range(maxi(0, x0), mini(MW * 4, x1)):
+						var d: float = Vector2((px + .5) / 4.0, (py + .5) / 4.0).distance_to(q)
+						var nz: float = float(hash2(px >> 1, py >> 1) % 100) / 100.0 * .35
+						var v: int = int(clampf((rr + nz - d) / .55, 0.0, 1.0) * 255)
+						if v > pmask[py * MW * 4 + px]: pmask[py * MW * 4 + px] = v
+		for j in MH:
+			for i in MW:
+				if pmask[(j * 4 + 2) * MW * 4 + i * 4 + 2] > 127 and at(i, j) == 0: town.path[j * MW + i] = 1
+		if OS.get_environment("PMASK") != "":
+			var im := Image.create_from_data(MW * 4, MH * 4, false, Image.FORMAT_L8, pmask)
+			var dbg := Image.create(MW, MH, false, Image.FORMAT_RGB8)
+			for j in MH:
+				for i in MW: dbg.set_pixel(i, j, Color(.2, .2, .2) if at(i, j) == 1 else Color(.6, .8, .5))
+			dbg.resize(MW * 4, MH * 4, Image.INTERPOLATE_NEAREST)
+			for y in MH * 4:
+				for x in MW * 4:
+					var v: float = im.get_pixel(x, y).r
+					if v > .05: dbg.set_pixel(x, y, dbg.get_pixel(x, y).lerp(Color(.9, .3, .2), v))
+			dbg.save_png(OS.get_environment("PMASK") + "/pmask_%s.png" % sset)
 		# 길가 소품(가로등·담장 등): 일정 간격으로 좌우 번갈아
-		for k in range(8, route.size() - 8, 11):
-			var c: Vector2i = route[k]
-			var side: int = 1 if (k / 11) % 2 == 0 else -1
-			for off in [3, 4]:
-				var p := Vector2((c.x + .5) * T, (c.y + .5 + side * off) * T)
+		var pl0: PackedVector2Array = paths[0]
+		for k in range(12, pl0.size() - 12, 22):
+			var dir: Vector2 = (pl0[k + 1] - pl0[k - 1]).normalized(); var nrm := Vector2(-dir.y, dir.x)
+			var side: float = 1.0 if (k / 22) % 2 == 0 else -1.0
+			for off in [2.8, 3.6]:
+				var p: Vector2 = (pl0[k] + nrm * side * off) * T
 				if put.call(1 if k % 3 else 2, p, 14.0): break
 		# 빈터: 나머지 소품을 드문드문
 		for k in int(open_cells.size() / 120):
