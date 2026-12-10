@@ -713,6 +713,17 @@ func _run_graveshot() -> void:
 		grave_start({map = mp, diff = 1, char = "lucre", perks = []}); game.G.sb = {god = true, mana = true, nocd = true, still = false}
 		await _frames(60)
 		var P = game.P; var mg = game.mg; var n := 0
+		if OS.get_environment("GWAVE") != "":   # 개발용: 해당 웨이브 몬스터와 맵 보스만 확인
+			for wv in [int(OS.get_environment("GWAVE")), 10]:
+				for e in game.G.enemies: e.dead = true
+				game.G.grave.wave = wv - 1; game._grave_next_wave()
+				for i in 360: await get_tree().process_frame
+				game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(5); await _snap("gw%d_w%02d" % [mp, wv])
+				var names := {}
+				for e in game.G.enemies:
+					if not e.dead: names[e.get("name", D.MONSTERS[e.type].name)] = true
+				print("GW map=", mp, " wave=", wv, " ", names.keys())
+			continue
 		for fy in [.25, .5, .75]:
 			for fx in [.25, .5, .75]:
 				var x: float = mg.MW * 32 * fx; var y: float = mg.MH * 32 * fy

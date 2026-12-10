@@ -183,6 +183,26 @@ const MONSTERS := {
 	s_crow = {name = "까마귀", hp = 10, spd = 135, r = 9, dmg = 5, atk = "melee", erratic = 1, xp = 4, color = "#404060", from = 999, px8 = "mon_crow", h = 34},
 	s_ghost = {name = "유령 학생", hp = 26, spd = 70, r = 12, dmg = 9, atk = "melee", erratic = 1, onhit = "slow", xp = 12, color = "#a0d0ff", undead = 1, from = 999, px8 = "mon_ghoststudent", h = 44},
 	s_vine = {name = "덩굴 채찍", hp = 34, spd = 8, r = 13, dmg = 9, atk = "melee", onhit = "slow", xp = 10, color = "#60a040", from = 999, px8 = "mon_vine", h = 40},
+	# 묘지(본야드) 모드 전용
+	g_flameskel = {name = "불타는 해골", hp = 22, spd = 66, r = 12, dmg = 8, atk = "melee", onhit = "burn", xp = 7, color = "#ff8a3d", undead = 1, from = 999, px8 = "mon_flameskel", spr = "skel", tint = "#ffa060", h = 46},
+	g_skelwar = {name = "해골 전사", hp = 30, spd = 58, r = 13, dmg = 10, atk = "melee", xp = 8, color = "#d8cdb0", undead = 1, from = 999, spr = "skel", h = 50, tint = "#e0c890"},
+	g_rotzombie = {name = "썩은 좀비", hp = 40, spd = 40, r = 14, dmg = 10, atk = "melee", onhit = "poison", xp = 8, color = "#8faa50", undead = 1, from = 999, spr = "zombie", h = 48, tint = "#a0c060"},
+	g_rotarcher = {name = "부패한 궁수", hp = 18, spd = 50, r = 12, dmg = 7, atk = "arrow", range = 300, cd = 2.2, onhit = "poison", xp = 8, color = "#a0c070", undead = 1, from = 999, spr = "archer", h = 48, tint = "#b0d080"},
+	g_flameskull = {name = "불타는 두개골", hp = 12, spd = 130, r = 10, dmg = 6, atk = "melee", erratic = 1, xp = 5, color = "#ff7a30", undead = 1, from = 999, px8 = "mon_flameskull", h = 34},
+	g_eye = {name = "이상한 눈", hp = 26, spd = 45, r = 13, dmg = 8, atk = "orb", range = 300, cd = 2.6, xp = 12, color = "#b070d0", from = 999, px8 = "mon_strangeeye", h = 42},
+	g_banshee = {name = "밴시", hp = 24, spd = 92, r = 12, dmg = 8, atk = "melee", onhit = "slow", xp = 10, color = "#a0c8ff", undead = 1, from = 999, px8 = "mon_banshee", h = 46},
+	g_homunculus = {name = "호문쿨루스", hp = 26, spd = 55, r = 13, dmg = 7, atk = "melee", split = "g_homunculus_s", xp = 9, color = "#b08890", from = 999, px8 = "mon_homunculus", h = 40},
+	g_homunculus_s = {name = "작은 호문쿨루스", hp = 8, spd = 90, r = 9, dmg = 4, atk = "melee", xp = 2, color = "#b08890", from = 999, px8 = "mon_homunculus", h = 26},
+	g_maggot = {name = "구더기", hp = 6, spd = 85, r = 8, dmg = 3, atk = "melee", xp = 1, color = "#e8e0c8", from = 999, px8 = "mon_maggot", h = 26},
+	g_imp = {name = "불폭탄 악마", hp = 30, spd = 60, r = 13, dmg = 10, atk = "fireball", blast = 30, range = 270, cd = 2.8, xp = 14, color = "#ff5030", from = 999, px8 = "mon_imp_demon", h = 44},
+	g_wiz_fire = {name = "화염 마법사", hp = 20, spd = 48, r = 12, dmg = 9, atk = "fireball", range = 290, cd = 2.6, shield = 20, xp = 14, color = "#ff7040", from = 999, px8 = "mon_darkwizard", h = 46, tint = "#ff9060"},
+	g_wiz_frost = {name = "냉기 마법사", hp = 20, spd = 48, r = 12, dmg = 8, atk = "orb", orb = "ice", range = 300, cd = 2.4, shield = 20, xp = 14, color = "#90c8ff", from = 999, px8 = "mon_darkwizard", h = 46, tint = "#a0d0ff"},
+	g_wiz_poison = {name = "독 마법사", hp = 20, spd = 48, r = 12, dmg = 7, atk = "orb", onhit = "poison", range = 290, cd = 2.4, shield = 20, xp = 14, color = "#90e060", from = 999, px8 = "mon_darkwizard", h = 46, tint = "#a8e880"},
+	g_wiz_storm = {name = "번개 마법사", hp = 20, spd = 52, r = 12, dmg = 9, atk = "orb", range = 310, cd = 2.0, shield = 20, xp = 14, color = "#ffe070", from = 999, px8 = "mon_darkwizard", h = 46, tint = "#fff090"},
+	g_mageslayer = {name = "마법사 사냥꾼", hp = 50, spd = 125, r = 13, dmg = 13, atk = "melee", shield = 30, xp = 24, color = "#6a5a8a", from = 999, px8 = "mon_mageslayer", h = 48},
+	g_bonemaster = {name = "뼈의 주인", hp = 70, spd = 50, r = 16, dmg = 12, atk = "skull", range = 320, cd = 2.6, shield = 60, xp = 40, color = "#e8e0d0", undead = 1, from = 999, px8 = "mon_bonemaster", h = 56},
+	g_butcher = {name = "악명 높은 도살자", hp = 110, spd = 62, r = 18, dmg = 18, atk = "melee", xp = 45, color = "#c04040", from = 999, px8 = "mon_butcher", h = 60},
+	g_darklord = {name = "암흑 군주", hp = 95, spd = 56, r = 17, dmg = 16, atk = "melee", shield = 80, xp = 55, color = "#802020", from = 999, px8 = "mon_darklord", h = 60},
 }
 const BOSSES := {
 	5: {id = "golem", name = "묘지기 미노타우로스", hp = 650, r = 30, spd = 42, color = "#9b927f", dmg = 16},
@@ -444,6 +464,13 @@ const STORY_POOL := {
 	f11 = ["skel", "zombie", "s_crow", "archer", "s_ghost"], d09 = ["skel", "zombie", "archer", "mage", "s_ghost", "skel_knight"],
 	d10 = ["s_senior", "s_ghost", "skel_knight", "lich_adept", "s_ink_p"],
 }
+# 묘지 모드 맵별 몬스터: [종류, 이 웨이브부터]. 보스 웨이브는 맵 보스
+const GRAVE_POOL := [
+	[["skel", 1], ["zombie", 1], ["g_maggot", 1], ["archer", 2], ["g_flameskull", 3], ["g_skelwar", 4], ["g_rotzombie", 5], ["g_banshee", 6], ["g_flameskel", 7], ["g_wiz_frost", 9], ["g_mageslayer", 12]],
+	[["g_rotzombie", 1], ["g_maggot", 1], ["g_banshee", 1], ["g_rotarcher", 2], ["g_homunculus", 3], ["skel_knight", 4], ["g_eye", 5], ["g_wiz_poison", 6], ["g_wiz_frost", 8], ["plague", 9], ["g_mageslayer", 10]],
+	[["g_flameskull", 1], ["g_flameskel", 1], ["g_imp", 2], ["imp", 1], ["g_wiz_fire", 3], ["g_eye", 4], ["g_wiz_storm", 5], ["fire_archer", 6], ["g_skelwar", 7], ["g_mageslayer", 8], ["demon", 10]],
+]
+const GRAVE_BOSS := ["g_bonemaster", "g_butcher", "g_darklord"]
 static func story_pool(a: Dictionary) -> Array:
 	return STORY_POOL.get(story_set(a), [])
 static var _areas: Array = []

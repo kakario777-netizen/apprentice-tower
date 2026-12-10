@@ -912,7 +912,23 @@ func drop_stone(x: float, y: float, n: int) -> void:
 	for i in n: G.drops.append({id = nid(), x = x, y = y, kind = "stone", t = 0.0, vx = rnd(-70, 70), vy = rnd(-70, 70), h = 0.0, vh = rnd(110, 160)})
 	toast.emit("강화석이 떨어졌다!")
 
+var force_pick := ""
 func pick_type() -> String:
+	if force_pick != "": return force_pick
+	var gvp = G.get("grave")
+	if gvp != null:
+		var gp: Array = []
+		for q in D.GRAVE_POOL[clampi(int(gvp.map), 0, D.GRAVE_POOL.size() - 1)]:
+			if int(gvp.wave) >= q[1]: gp.append(q[0])
+		if gp.size():
+			# 최근에 풀린 몬스터일수록 조금 덜 나오게
+			var tw := 0.0
+			for i in gp.size(): tw += 1.0 / (1.0 + .12 * i)
+			var rr := randf() * tw
+			for i in gp.size():
+				rr -= 1.0 / (1.0 + .12 * i)
+				if rr <= 0: return gp[i]
+			return gp[0]
 	var sp: Array = D.story_pool(s_area()) if story() else []
 	if sp.size():
 		var tw := 0.0
@@ -998,6 +1014,8 @@ const PX_BOSS := {"베개 유령": ["boss_pillow_ghost", false], "치즈 대왕"
 	"식인 꽃 여왕": ["boss_flower_queen", true], "까마귀 왕": ["boss_crow_king", false], "문지기 석상": ["boss_gate_statue", true],
 	"수석 조교": ["boss_head_ta", true], "흑마법사 벨로르": ["boss_dark_wizard", false]}
 static func px_of(e: Dictionary) -> Array:
+	var p8 := String(e.d.get("px8", ""))
+	if p8 != "" and not e.get("guard", false) and ResourceLoader.exists("res://art/px8/%s.png" % p8): return [p8, enemy_h(e) * .9, false, true]
 	var b8 := ""
 	if e.get("guard", false): b8 = "mon_guardian"
 	elif e.isBoss and e.boss != "" and not PX_BOSS.has(e.name): b8 = "mon_final" if e.get("pk", "") == "final" else String(PX8_BOSS.get(e.boss, ""))
@@ -1390,6 +1408,8 @@ func _melee_hit(e: Dictionary) -> void:
 			"poison":
 				P.poisonT = 4.0; P.poisonDps = max(P.poisonDps, e.dmg * .4)
 			"slow": P.slowT = .7
+			"burn":
+				P.poisonT = max(P.poisonT, 2.5); P.poisonDps = max(P.poisonDps, e.dmg * .5)
 
 func in_stasis(o: Dictionary) -> bool:
 	for z in G.zones:
@@ -1928,7 +1948,10 @@ func _grave_next_wave() -> void:
 		var kinds := ["named", "sub", "tier"]
 		var p = _grave_pos(gv.ang, 330, 380)
 		if p != null:
-			var b := spawn_floor_boss(kinds[mini(w / 5, 2)] if w >= 5 else "named", p.x, p.y); _grave_buff(b); b.hp *= .3; b.max *= .3; G.bossMax = b.max
+			force_pick = D.GRAVE_BOSS[clampi(int(gv.map), 0, D.GRAVE_BOSS.size() - 1)]
+			var b := spawn_floor_boss("named", p.x, p.y); force_pick = ""
+			b.name = D.MONSTERS[b.type].name if w < 10 else "%s %s" % [pick(NAMED_PRE), D.MONSTERS[b.type].name]
+			_grave_buff(b); b.hp *= .3; b.max *= .3; G.bossMax = b.max
 			if "boss" in gv.perks: b.xp = int(b.xp * 1.5)
 			G.banner = {text = "웨이브 %d · %s" % [w, b.name], t = 3.0}; sfx.emit("roar")
 	else:
