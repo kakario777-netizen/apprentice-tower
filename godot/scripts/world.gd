@@ -153,7 +153,19 @@ void fragment() {
 		float m = texture(pmask, wp.xz / map_size).r;
 		float n1 = texture(pnoise, wp.xz * .085).r; float n2 = texture(pnoise, wp.xz * .31 + vec2(.37, .71)).r;
 		float mm = m * 1.25 - .12 + (n1 - .5) * .75 + (n2 - .5) * .35;
-		c = mix(c, texture(tex2, uv), smoothstep(.3, .7, mm));
+		// 높이 섞기: 길 돌의 밝은 윗면이 먼저 드러나고, 돌 틈부터 풀이 덮인다(선 없이 묻혀 들어가는 경계)
+		vec4 pth = texture(tex2, uv);
+		float w2 = clamp(mm, 0.0, 1.0); float w1 = 1.0 - w2;
+		float hp = dot(pth.rgb, vec3(.3, .55, .15)) * .9;                       // 돌 윗면 = 밝은 곳
+		float hg = dot(c.rgb, vec3(.3, .55, .15)) * .6 + texture(pnoise, wp.xz * 1.45 + vec2(.13, .57)).r * .45;   // 풀 잎 덩이
+		float dp = .22;
+		float ma = max(hg + w1, hp + w2) - dp;
+		float b1 = max(hg + w1 - ma, 0.0); float b2 = max(hp + w2 - ma, 0.0);
+		// 경계 가운데쯤은 살짝 닳은 흙빛(풀이 밟혀 성긴 자리)
+		float band = 1.0 - smoothstep(0.0, .3, abs(mm - .5));
+		vec3 dirt = mix(c.rgb, pth.rgb, .5) * vec3(1.03, .95, .83) * .9;
+		vec3 g2 = mix(c.rgb, dirt, band * .45);
+		c.rgb = (g2 * b1 + pth.rgb * b2) / (b1 + b2);
 	}
 	float f = texture(fog, wp.xz / map_size).r;
 	float h = dot(c.rgb, vec3(.3, .59, .11));
@@ -904,6 +916,13 @@ func _build_story_dress() -> void:
 			var r0: float = 1.45 if pi == 0 else 1.0
 			var rv: PackedFloat32Array = mg.path_r[pi] if pi < mg.path_r.size() else PackedFloat32Array()
 			if false: _flat_ribbon(pl, r0, bw, 1.0, amat_a(en), 4.0, .015, rv)     # 가장자리 띠는 안 씀(경계는 바닥 섞기로)
+			# 경계 잡동사니: 길 가장자리를 따라 작은 풀덤불·돌멩이 장식을 드문드문(선이 안 보이게)
+			for k in range(0, pl.size(), 3):
+				if rng.randf() > .4: continue
+				var d0: Vector2 = (pl[mini(pl.size() - 1, k + 1)] - pl[maxi(0, k - 1)]).normalized(); var nn := Vector2(-d0.y, d0.x)
+				var rr: float = rv[k] if k < rv.size() else r0
+				var sd: float = 1.0 if rng.randf() < .5 else -1.0
+				_decal("dec_%s_%d" % [ss, rng.randi() % 8], pl[k] + nn * sd * (rr + rng.randf_range(-.35, .25)), rng.randf_range(.55, .9), rng.randf() * TAU)
 		# 북쪽 경계 띠: 열린 땅의 위쪽 가장자리를 이어 부드럽게 다듬은 선 위에 세운다
 		var chains: Array = []; var last := {}
 		var keep_off: Array = [Vector2(mg.start.x, mg.start.y) / 32.0]
