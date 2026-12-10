@@ -253,7 +253,23 @@ func _quad_floor(st: SurfaceTool, x: float, y: float, uv: Rect2, ao: Array) -> v
 		var a: float = ao[k]
 		st.set_color(Color(a, a, a)); st.set_uv(t[k]); st.set_normal(Vector3.UP); st.add_vertex(p[k])
 
+# 스토리 필드: 칸마다 어둡게 하면 계단 모양이 생겨서, 꼭짓점마다 주변 4×4칸의 트인 정도로 부드럽게
+var _vopen := PackedFloat32Array()
+func _soft_ao(i: int, j: int) -> Array:
+	if _vopen.size() != (mg.MW + 1) * (mg.MH + 1):
+		_vopen.resize((mg.MW + 1) * (mg.MH + 1))
+		for vj in mg.MH + 1:
+			for vi in mg.MW + 1:
+				var o := 0
+				for dj in range(-2, 2):
+					for di in range(-2, 2):
+						if mg.at(vi + di, vj + dj) == 0: o += 1
+				var f: float = o / 16.0
+				_vopen[vj * (mg.MW + 1) + vi] = lerpf(.74, 1.0, f * f * (3.0 - 2.0 * f))
+	var W := mg.MW + 1
+	return [_vopen[j * W + i], _vopen[j * W + i + 1], _vopen[(j + 1) * W + i + 1], _vopen[(j + 1) * W + i]]
 func _ao(i: int, j: int) -> Array:
+	if mg.town != null and STORY_SET.begins_with("f"): return _soft_ao(i, j)
 	# 벽과 닿은 모서리를 어둡게(벽 밑 그늘)
 	var c = func(dx: int, dy: int) -> float:
 		var n = 0
@@ -338,7 +354,7 @@ func _build_ground() -> void:
 						_quad_floor(sf, i, j, _uv(h % 16, 16), _ao(i, j)); nf += 1
 					elif town != null:
 						# 마을 바깥 숲 바닥(조금 어둡게)
-						_quad_floor(sp2, i, j, _uv(h % 16, 16), [.62, .62, .62, .62]); nf2 += 1
+						_quad_floor(sp2, i, j, _uv(h % 16, 16), _soft_ao(i, j) if STORY_SET.begins_with("f") else [.62, .62, .62, .62]); nf2 += 1
 			if nf: _add_mesh(sf, mf)
 			if np: _add_mesh(sp, mp)
 			if nf2: _add_mesh(sp2, mforest)
@@ -931,6 +947,8 @@ func _build_story_dress() -> void:
 			var nl := {}
 			for j in range(1, mg.MH - 1):
 				if mg.at(i, j) != 0 or mg.at(i, j - 1) != 1: continue
+				# 진짜 바깥 숲 가장자리만(땅 안의 작은 숲·바위 덩어리 앞에는 세우지 않음)
+				if mg.groves.has((j - 1) * mg.MW + i) or mg.at(i, j - 2) != 1 or mg.at(i, j - 3) != 1 or mg.at(i, j - 4) != 1: continue
 				var bad := false
 				for q in keep_off:
 					if Vector2(i + .5, j).distance_to(q) < 5.0: bad = true
@@ -999,13 +1017,19 @@ func _build_story_dress() -> void:
 						_flat_ribbon(pts2, bw * .5, bw, 1.0 if sd == 1 else -1.0, amat_a(wb), 4.0, .012)
 						run2 = PackedVector2Array()
 					else: run2 = PackedVector2Array()
-		# 둥근 기둥(홀로 선 벽 칸) · 안쪽 모서리 기둥
+		# 홀로 선 벽 칸 = 벽 그림을 감은 굵은 원기둥(네모 블록 대신)
+		var cm := StandardMaterial3D.new(); cm.albedo_texture = tex("res://art/tile_s_%s_wall_front.png" % ss)
+		cm.uv1_scale = Vector3(2.0, 1.0, 1.0); cm.roughness = .9; cm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		var tm := StandardMaterial3D.new(); tm.albedo_texture = tex("res://art/tile_s_%s_wall_top.png" % ss); tm.roughness = .9
 		for j in range(1, mg.MH - 1):
 			for i in range(1, mg.MW - 1):
-				if _lone_wall(i, j): _stand("sp_%s_pillar" % ss, Vector2(i + .5, j + .8), WALLZ * 1.6)
-				elif mg.at(i, j) == 0 and mg.at(i, j - 1) == 1 and not _lone_wall(i, j - 1):
-					if mg.at(i - 1, j) == 1 and not mg.near_alcove(Vector2(i * 32.0, j * 32.0), 50): _stand("sp_%s_corner" % ss, Vector2(i + .12, j + .1), WALLZ * 1.12)
-					if mg.at(i + 1, j) == 1 and not mg.near_alcove(Vector2((i + 1) * 32.0, j * 32.0), 50): _stand("sp_%s_corner" % ss, Vector2(i + .88, j + .1), WALLZ * 1.12)
+				if not _lone_wall(i, j): continue
+				var col := MeshInstance3D.new(); var cy := CylinderMesh.new()
+				cy.top_radius = .47; cy.bottom_radius = .5; cy.height = WALLZ; cy.radial_segments = 20; cy.cap_top = false
+				col.mesh = cy; col.material_override = cm; col.position = Vector3(i + .5, WALLZ / 2.0, j + .5); add_child(col)
+				var cap := MeshInstance3D.new(); var cq := CylinderMesh.new(); cq.top_radius = .5; cq.bottom_radius = .5; cq.height = .08; cq.radial_segments = 20
+				cap.mesh = cq; cap.material_override = tm; cap.position = Vector3(i + .5, WALLZ + .04, j + .5); add_child(cap)
+				fog_nodes.append([col, (i + .5) * 32.0, (j + .5) * 32.0]); fog_nodes.append([cap, (i + .5) * 32.0, (j + .5) * 32.0])
 		# 계단 굴 입구 아치
 		var A: Dictionary = Actor.art()
 		if A.has("sp_%s_arch" % ss):
@@ -1017,6 +1041,6 @@ func _build_story_dress() -> void:
 		for r in mg.rooms:
 			for k in rng.randi_range(2, 4):
 				var p := Vector2(r.x + rng.randf_range(1.5, r.w - 1.5), r.y + rng.randf_range(1.8, r.h - 1.2))
-				if mg.at(int(p.x), int(p.y)) != 0 or mg.near_alcove(p * 32.0, 60): continue
+				if mg.at(int(p.x), int(p.y)) != 0 or mg.near_alcove(p * 32.0, 60) or _lone_wall(int(p.x), int(p.y)): continue
 				var idx: int = rng.randi() % 8
 				_decal("dec_%s_%d" % [ss, idx], p, rng.randf_range(1.4, 2.0) if idx < 2 else rng.randf_range(1.0, 1.6), rng.randf() * TAU if idx >= 2 else rng.randf_range(-.2, .2))

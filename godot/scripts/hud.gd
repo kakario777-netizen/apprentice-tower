@@ -146,13 +146,14 @@ func _process(dt: float) -> void:
 	# 지도 자리 = 새 틀 안쪽(352×197 비율), 지도는 비율 그대로 가운데
 	var fkm: float = mw / 352.0
 	mini.size = Vector2(mw, 197.0 * fkm)
-	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 6 + 77 * fkm)
-	# 설정·가방: 지도 틀 아래, 오른쪽 끝에 맞춰 나란히. 마법 버튼은 그 아래로
-	var frr: float = mini.position.x - 43 * fkm + 440 * fkm - 14 * fkm     # 지도 틀 오른쪽 끝
-	var bty: float = ins.t + 6 + 320 * fkm + 12                          # 틀 아래로 조금 띄워서
-	bag_b.position = Vector2(frr - 40, bty)
-	pause_b.position = Vector2(frr - 40 - 48, bty)
-	save_l.position = Vector2(mini.position.x - 43 * fkm - save_l.size.x - 10, ins.t + 10)
+	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 14 + 77 * fkm)
+	
+	# 설정·가방: 지도 틀 왼쪽에 조금 띄워 세로로(위 설정, 아래 가방), 틀 높이 가운데
+	var frl: float = mini.position.x - 43 * fkm + 16 * fkm               # 지도 틀 왼쪽 끝(보이는 곳)
+	var bty: float = ins.t + 14 + (320 * fkm - 88) / 2.0
+	pause_b.position = Vector2(frl - 12 - 40, bty)
+	bag_b.position = Vector2(frl - 12 - 40, bty + 48)
+	save_l.position = Vector2(pause_b.position.x - save_l.size.x - 10, ins.t + 14)
 	if game.G != null and game.mg.dirty: _upd_minimap()
 	draw.queue_redraw()
 
@@ -217,7 +218,8 @@ func _arc_skills() -> void:
 		var b: Control = btns[i]; b.size = b.custom_minimum_size
 		var a: float = lerpf(a0, a1, float(i) / max(1, n - 1)) if n > 1 else a0
 		b.position = c + Vector2(cos(a), sin(a)) * R - b.size / 2
-	if act != null:
+	if act != null: act.visible = false     # 주 마법 이름은 맨 위 줄에 이미 있음(떠 있는 글자 없앰)
+	if false:
 		act.reset_size()
 		# 주 마법 이름: 부채꼴 맨 왼쪽 버튼의 왼쪽(위쪽 설정·가방과 안 겹치게)
 		act.position = Vector2(c.x - R - 27 - 8 - act.size.x, c.y + 6 - act.size.y / 2) if n > 0 else Vector2(c.x - STICKR * 1.15 - 8 - act.size.x, c.y - act.size.y / 2)
@@ -536,7 +538,7 @@ class HudDraw extends Control:
 
 	func stick(c: Vector2, n: String, a: float) -> void:
 		var r: float = Hud.STICKR * 1.15
-		var t: Texture2D = hud.v2("hud_stick" if n == "ui_hud_stick_base" else "hud_skill_ring")
+		var t: Texture2D = hud.v2("hud_skill_ring")      # 양쪽 스틱 같은 모양
 		draw_texture_rect(t, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a))
 
 	func tknob(o: Vector2, c: Vector2, n: String) -> void:

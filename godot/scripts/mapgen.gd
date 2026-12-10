@@ -695,7 +695,7 @@ func gen_floor(fl: int, boss: bool, want_door := false, big := false) -> void:
 				elif q < .9 and r.w >= 11 and r.h >= 9: _shape_round(r)
 		# 네모 방이 안 되게: 동·서·남쪽 벽을 들쭉날쭉하게, 가끔 옆으로 붙은 작은 곁방
 		for r in rooms:
-			if r.get("shape", "") != "pillars" and randf() < .8: _shape_ragged(r)
+			pass      # 들쭉날쭉 벽(계단 블록)은 마인크래프트처럼 보여서 끔
 			if randf() < .45: _shape_annex(r)
 		for e in edges: corridor_adj(e[0].room, e[1].room, e[0].gy == e[1].gy)
 		# 올라온 계단: 벽을 팔 수 있는 방을 시작 방으로 삼고, 그 북쪽 벽 계단 앞에서 시작 — 다시 내려갈 수 있다
@@ -1402,6 +1402,9 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if p.distance_to(q) < 70: return false
 		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p, s = .8}); obst.append({x = p.x, y = p.y - 4, r = r})
 		placed.append(p); return true
+	# 필드 소품: 장소에 맞는 것만(길가용·빈터용). 담장 토막·맨홀처럼 혼자 있으면 뜬금없는 건 안 씀
+	const FROAD := {f01 = [1, 3], f02 = [2, 1], f03 = [2], f04 = [1, 3], f05 = [2, 3], f06 = [1, 3], f07 = [3], f08 = [3], f09 = [0, 2, 3], f10 = [2], f11 = [3]}
+	const FOPEN := {f01 = [0], f02 = [0, 3], f03 = [3, 0], f04 = [2, 0], f05 = [1, 0], f06 = [2, 0], f07 = [0, 2, 1], f08 = [0, 1, 2], f09 = [1], f10 = [0, 1], f11 = [0, 1]}
 	if sset.begins_with("f") and town != null:
 		# 큰길: 출구에서 거리 지도를 거꾸로 따라 출발점까지, 폭 3칸
 		var cur := Vector2i(int(goal.x / T), int(goal.y / T))
@@ -1509,12 +1512,14 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			var side: float = 1.0 if (k / 22) % 2 == 0 else -1.0
 			for off in [2.8, 3.6]:
 				var p: Vector2 = (pl0[k] + nrm * side * off) * T
-				if put.call(1 if k % 3 else 2, p, 14.0): break
+				var rl: Array = FROAD.get(sset, [1])
+				if put.call(rl[(k / 22) % rl.size()], p, 14.0): break
 		# 빈터: 나머지 소품을 드문드문
 		for k in int(open_cells.size() / 120):
 			var c: Vector2i = open_cells[randi() % open_cells.size()]
 			if town.path[c.y * MW + c.x] == 1: continue
-			put.call([0, 0, 3, 2, 1][randi() % 5], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
+			var ol: Array = FOPEN.get(sset, [0])
+			put.call(ol[randi() % ol.size()], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
 	elif sset.begins_with("d"):
 		# 방마다 가구 무리: 큰 가구는 북쪽 모서리에 벽에서 조금 떨어뜨려 놓고 옆에 작은 물건,
 		# 옆벽에 하나씩, 큰 방만 가운데 섬 하나. 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김
