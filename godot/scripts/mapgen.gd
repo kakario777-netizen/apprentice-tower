@@ -1486,7 +1486,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 						var d: float = Vector2((px + .5) / 4.0, (py + .5) / 4.0).distance_to(q)
 						# 가장자리 울퉁불퉁: 굵은 물결 + 잔 알갱이
 						var nz: float = .22 * sin(px * .41 + py * .17) * sin(py * .33 - px * .12) + float(hash2(px, py) % 100) / 100.0 * .22 - .08
-						var v: int = int(clampf((rr + nz - d) / .55, 0.0, 1.0) * 255)
+						var v: int = int(clampf((rr + nz - d) / .9, 0.0, 1.0) * 255)
 						if v > pmask[py * MW * 4 + px]: pmask[py * MW * 4 + px] = v
 		for j in MH:
 			for i in MW:

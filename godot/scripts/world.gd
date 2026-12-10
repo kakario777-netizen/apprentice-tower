@@ -139,6 +139,7 @@ uniform float bump = .35;
 uniform sampler2D tex2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pmask : filter_linear;
 uniform float use2 = 0.0;
+uniform sampler2D pnoise : filter_linear, repeat_enable;
 varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
@@ -147,7 +148,13 @@ void fragment() {
 	if (hrep <= 0.0) uv = wp.xz * scale;
 	else uv = vec2((abs(wn.z) > .5 ? wp.x : wp.z) / urep, clamp(1.0 - wp.y / hrep, .002, .998));
 	vec4 c = texture(tex, uv);
-	if (use2 > 0.5) c = mix(c, texture(tex2, uv), smoothstep(.25, .75, texture(pmask, wp.xz / map_size).r));
+	if (use2 > 0.5) {
+		// 길과 풀 경계: 큰 물결(풀이 길로 파고든 자리) + 잔 얼룩(돌 틈 풀)으로 자연스럽게 섞기, 테두리·그림자 없음
+		float m = texture(pmask, wp.xz / map_size).r;
+		float n1 = texture(pnoise, wp.xz * .085).r; float n2 = texture(pnoise, wp.xz * .31 + vec2(.37, .71)).r;
+		float mm = m * 1.25 - .12 + (n1 - .5) * .75 + (n2 - .5) * .35;
+		c = mix(c, texture(tex2, uv), smoothstep(.3, .7, mm));
+	}
 	float f = texture(fog, wp.xz / map_size).r;
 	float h = dot(c.rgb, vec3(.3, .59, .11));
 	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
@@ -271,6 +278,9 @@ func _build_ground() -> void:
 			bm.set_shader_parameter("tex2", tex("res://art/tile_s_%s_path.png" % STORY_SET))
 			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
 			bm.set_shader_parameter("use2", 1.0)
+			var nt := NoiseTexture2D.new(); nt.seamless = true; nt.width = 256; nt.height = 256
+			var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 3; fn.seed = mg.MW * 31 + mg.MH; nt.noise = fn
+			bm.set_shader_parameter("pnoise", nt)
 			mf = bm; mp = bm; mforest = bm
 	elif town != null:
 		mf = amat("tile_meadow_grass" if meadow else "tile_town_grass"); mp = amat("tile_town_path")
@@ -813,6 +823,7 @@ void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec4 c = texture(tex, UV);
 	float f = texture(fog, wp.xz / map_size).r;
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);   // 앞·뒷면 상관없이 바닥처럼 위에서 빛을 받게(뒷면이 시커멓게 되던 문제)
 	ALBEDO = c.rgb * tint * f * 1.06;
 	ALPHA = c.a * COLOR.a;
 	ROUGHNESS = .9; SPECULAR = .1;
@@ -892,7 +903,7 @@ func _build_story_dress() -> void:
 			var pl: PackedVector2Array = mg.paths[pi]
 			var r0: float = 1.45 if pi == 0 else 1.0
 			var rv: PackedFloat32Array = mg.path_r[pi] if pi < mg.path_r.size() else PackedFloat32Array()
-			for side in [1.0, -1.0]: _flat_ribbon(pl, r0, bw, side, amat_a(en), 4.0, .015, rv)
+			if false: _flat_ribbon(pl, r0, bw, 1.0, amat_a(en), 4.0, .015, rv)     # 가장자리 띠는 안 씀(경계는 바닥 섞기로)
 		# 북쪽 경계 띠: 열린 땅의 위쪽 가장자리를 이어 부드럽게 다듬은 선 위에 세운다
 		var chains: Array = []; var last := {}
 		var keep_off: Array = [Vector2(mg.start.x, mg.start.y) / 32.0]
