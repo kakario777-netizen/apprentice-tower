@@ -144,11 +144,11 @@ func _process(dt: float) -> void:
 	var fkm: float = mw / 352.0
 	mini.size = Vector2(mw, 197.0 * fkm)
 	mini.position = Vector2(vs.x - ins.r - 12 - mw - 45 * fkm, ins.t + 6 + 77 * fkm)
-	# 설정·가방: 지도 틀 바로 아래, 틀 가운데에 나란히. 마법 버튼은 그 아래로
-	var fcx: float = mini.position.x - 43 * fkm + 220 * fkm
-	var bty: float = ins.t + 6 + 300 * fkm
-	pause_b.position = Vector2(fcx - 46, bty)
-	bag_b.position = Vector2(fcx + 6, bty)
+	# 설정·가방: 지도 틀 아래, 오른쪽 끝에 맞춰 나란히. 마법 버튼은 그 아래로
+	var frr: float = mini.position.x - 43 * fkm + 440 * fkm - 14 * fkm     # 지도 틀 오른쪽 끝
+	var bty: float = ins.t + 6 + 320 * fkm + 12                          # 틀 아래로 조금 띄워서
+	bag_b.position = Vector2(frr - 40, bty)
+	pause_b.position = Vector2(frr - 40 - 48, bty)
 	skills.position.y = bty + 48
 	save_l.position = Vector2(mini.position.x - 43 * fkm - save_l.size.x - 10, ins.t + 10)
 	if game.G != null and game.mg.dirty: _upd_minimap()
