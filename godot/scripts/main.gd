@@ -687,6 +687,9 @@ func _run_uishot() -> void:
 		ui.hide_all(); game.set_state("play"); game.G.portal = {x = game.P.x + 90, y = game.P.y - 10, born = -9.0}; game.place_portal(); await _frames(30); await _snap("s_portal")
 		game.G.floor = 1; game.gen_floor(); game.set_state("play"); await _frames(20)
 		game.G.portal = {x = game.P.x - 70, y = game.P.y, resume = 1, way = true, born = -9.0}; game.place_portal(); await _frames(30); await _snap("s_portal_field")
+		for c in game.G.chests:
+			game.P.x = c.x - 70; game.P.y = c.y + 60; game.mg.reveal(game.P.x, game.P.y); game.mg.dirty = true; await _frames(20); await _snap("s_chest_" + String(c.get("kind", "x")))
+		game.P.x = game.mg.start.x; game.P.y = game.mg.start.y; await _frames(5)
 		game.G.portal = null; game.G.sb = {god = true, mana = true, nocd = true, still = true}
 		game.P.rp["prim:storm"] = 5; game.P.active = "storm"; game.recalc(); hud.build_buttons()
 		for i in 4: game.spawn_enemy("s_slime", game.P.x + 120 + i * 40, game.P.y - 20 + (i % 2) * 40)

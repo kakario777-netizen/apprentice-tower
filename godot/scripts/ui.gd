@@ -1906,6 +1906,14 @@ func _book(active := "", tabspace := false) -> Array:
 	if active != "":
 		_book_tabs(root_, active, k, H)
 	return [root_, pages[0], pages[1]]
+# 책갈피 닫기 아이콘: 새 그림(ui_close_x) 있으면 그것, 없으면 코드로 그린 X
+func _x_icon(s: float) -> Control:
+	var t: Texture2D = v2tex("ui_close_x")
+	if t == null: return _x_mark(s)
+	var at := AtlasTexture.new(); at.atlas = t; at.region = Rect2(38, 38, 180, 180)
+	var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var isz: float = 84.0 * s; ic.size = Vector2(isz, isz); ic.position = Vector2(75.0 * s - isz / 2, 72.0 * s - isz / 2); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return ic
 # 책갈피 닫기 버튼 위의 X 표시(금빛 두 획 + 어두운 테두리)
 func _x_mark(s: float) -> Control:
 	var c = Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1925,7 +1933,7 @@ func _book_close_tab(root_: Control, fn: Callable) -> void:
 	var sh: StyleBoxTexture = st.duplicate(); sh.modulate_color = Color(1.12, 1.08, 1.05)
 	b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st); b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.size = Vector2(bw, bh); b.position = Vector2(2322.0 * k - bw / 2, H * .99 - bh)
-	b.add_child(_x_mark(s))
+	b.add_child(_x_icon(s))
 	b.pressed.connect(func(): main.snd.play("click"); fn.call())
 	b.set_meta("key", "tab:close"); root_.add_child(b)
 # 책 오른쪽 위 모서리의 큰 X(닫기) — 지금은 안 씀: 창이 화면을 꽉 채워도 나가는 곳이 바로 보이게
@@ -1958,7 +1966,7 @@ func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 		b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st)
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		b.size = Vector2(bw, bh); b.position = Vector2(2322.0 * k - bw / 2, y0 + i * (bh + gap))
-		if id == "close": b.add_child(_x_mark(s))
+		if id == "close": b.add_child(_x_icon(s))
 		else:
 			var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 38, 38, 180, 180)
 			var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -2149,8 +2157,13 @@ func _tab_skills(body: Control) -> void:
 	# ---- 계열 탭 띠(예전 모양 그대로): 좌우 작은 화살표로 한 칸씩, 띠는 손가락·마우스로 밀어서 넘김
 	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 4); v.add_child(top)
 	var arrow := func(t: String, d: int) -> Button:
-		var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(26, 34)
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(30, 36)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var atx: Texture2D = v2tex("ui_arrow_l" if d < 0 else "ui_arrow")
+		if atx != null:
+			b.icon = atx; b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_constant_override("icon_max_width", 30)
+		else: b.text = t
 		for st_ in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st_, StyleBoxEmpty.new())
 		b.add_theme_font_override("font", display); b.add_theme_font_size_override("font_size", 16)
 		b.add_theme_color_override("font_color", P_MUTED); b.add_theme_color_override("font_hover_color", P_INK); b.add_theme_color_override("font_pressed_color", P_INK); b.add_theme_color_override("font_focus_color", P_INK)
@@ -2159,7 +2172,7 @@ func _tab_skills(body: Control) -> void:
 	top.add_child(arrow.call("◀", -1))
 	var strip = ScrollContainer.new(); strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	strip.custom_minimum_size.y = 40; top.add_child(strip)
+	strip.custom_minimum_size.y = 42; top.add_child(strip)
 	var chips = HBoxContainer.new(); chips.add_theme_constant_override("separation", 6); strip.add_child(chips)
 	var sel_chip: Control = null
 	for t in tabs:
@@ -2169,6 +2182,18 @@ func _tab_skills(body: Control) -> void:
 			if sk_drag.moved: return
 			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
 		cb.mouse_filter = Control.MOUSE_FILTER_PASS
+		var ctx: Texture2D = v2tex("ui_tab_chip_on" if t == sk_tab else "ui_tab_chip")
+		if ctx != null:
+			# 양피지 띠지 그림(모서리만 장식, 가운데만 늘어남)
+			var sbt := StyleBoxTexture.new(); sbt.texture = ctx
+			sbt.texture_margin_left = 14; sbt.texture_margin_right = 14; sbt.texture_margin_top = 12; sbt.texture_margin_bottom = 12
+			sbt.content_margin_left = 14; sbt.content_margin_right = 14; sbt.content_margin_top = 6; sbt.content_margin_bottom = 8
+			if t != sk_tab: sbt.modulate_color = Color(.82, .78, .72)
+			var sbh: StyleBoxTexture = sbt.duplicate(); sbh.modulate_color = Color(1, .97, .9)
+			for k in ["normal", "focus"]: cb.add_theme_stylebox_override(k, sbt)
+			cb.add_theme_stylebox_override("hover", sbh); cb.add_theme_stylebox_override("pressed", sbh)
+			cb.custom_minimum_size.y = 38
+			for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: cb.add_theme_color_override(k, P_INK if t == sk_tab else P_MUTED)
 		if t == sk_tab: sel_chip = cb
 	top.add_child(arrow.call("▶", 1))
 	# 띠 밀기: 손가락·마우스로 끌면 옆으로 움직이고, 끈 뒤에 손을 떼면 누른 것으로 치지 않음
