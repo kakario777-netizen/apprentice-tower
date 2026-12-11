@@ -1481,6 +1481,13 @@ func lv_bonus() -> float: return floor(1.5 * (P.lv - 1))
 func attack_of(id: String) -> Dictionary:
 	var lvb: float = lv_bonus()
 	var L: Dictionary = P.ep; var might: float = (1 + .12 * P["pass"].get("might", 0)) * (1 + P.st.dmg); var thrift: float = 1 - .1 * P["pass"].get("thrift", 0)
+	if D.PRIMARIES.has(id) and story():
+		# 스토리: 네 계열 모두 기본은 볼트(한 발짜리 탄). 유도는 '끈질긴 추적', 폭발은 '폭발', 연쇄는 '연쇄'를 배워야 붙는다
+		var bd: Dictionary = D.RPG_BOLT[id]; var lb: float = L.get(id, 0)
+		var ab = {id = id, kind = "shot", color = D.PRIMARIES[id].color, els = {id: true}, name = bd.name, bolt = true}
+		ab.dmg = [(bd.dmg[0] * lb + bd.dmg[1] + lvb) * might, (bd.dmg[2] * lb + bd.dmg[3] + lvb) * might]
+		ab.mana = (bd.mana[0] + bd.mana[1] * lb) * thrift; ab.cd = bd.cd; ab.speed = float(bd.spd); ab.homing = 3.2 if (id == "arcane" and P.es.get("seek", 0) > 0) else 0.0; ab.r = float(bd.r)      # 비전: '끈질긴 추적'을 배우면 유도
+		return ab
 	if D.PRIMARIES.has(id):
 		var d: Dictionary = D.PRIMARIES[id]; var l: float = L.get(id, 0)
 		var a = {id = id, kind = d.kind, color = d.color, els = {id: true}, name = d.name}
@@ -1532,7 +1539,7 @@ func fire(dt: float, ang: float) -> void:
 			var an = ang + (i - (n - 1) / 2.0) * .2
 			# 지팡이(왼손) 끝에서 나간다: 앞으로 7, 왼쪽으로 11
 			G.shots.append({id = nid(), x = P.x + cos(an) * 7 + sin(ang) * 11, y = P.y + sin(an) * 7 - cos(ang) * 11, vx = cos(an) * a.speed, vy = sin(an) * a.speed, speed = a.speed,
-				dmg = sdm, r = a.r, life = 1.6, homing = a.homing, els = a.els, color = a.color, seek = P.es.get("seek", 0) if a.els.has("arcane") else 0, hitSet = {}})
+				dmg = sdm, r = a.r, life = 1.6, homing = a.homing, els = a.els, color = a.color, seek = P.es.get("seek", 0) if a.els.has("arcane") else 0, hitSet = {}, bolt = a.get("bolt", false)})
 		return
 	var cost: float = a.manaps * dt
 	if P.mp < cost: return
@@ -1625,7 +1632,9 @@ func shot_hit(s: Dictionary, e: Dictionary) -> bool:
 	if s.els.has("arcane") and P.es.get("siphon", 0): P.mp = min(P.maxmp, P.mp + 1.2 * P.es.siphon)
 	if s.els.has("fire"):
 		var bl: int = P.es.get("blast", 0); var rad: float = 26.0 + 18 * bl      # 화염 = 묵직한 한 방 + 기본 작은 폭발
-		sfx.emit("boom"); fire_explode(s.x, s.y, 1.0 + .25 * bl)
+		if s.get("bolt", false) and bl == 0: rad = 0.0                          # 파이어 볼트: '폭발'을 배우기 전엔 맞은 적만
+		if rad > 0: sfx.emit("boom"); fire_explode(s.x, s.y, 1.0 + .25 * bl)
+		else: fx_anim("fx_spark_orange", s.x, s.y + 8, 26, 0.0, 0.0, shot_h * .8)
 		if rad:
 			ring(s.x, s.y, 6, rad, .25, "#ffb05a")
 			for o in G.enemies:
@@ -1636,12 +1645,13 @@ func shot_hit(s: Dictionary, e: Dictionary) -> bool:
 	if s.els.has("storm"):
 		fx_anim("fx_lightning_hit", e.x, e.y, 80, .4, 0.0, .5)
 		var from = e; var hit = {e.id: true}
-		for i in 1 + P.es.get("chain", 0):
+		for i in (P.es.get("chain", 0) if s.get("bolt", false) else 1 + P.es.get("chain", 0)):
 			var n = nearest_enemy(from.x, from.y, 120, false, null)
 			if n == null or hit.has(n.id): break
 			hit[n.id] = true
 			G.bolts.append({pts = jag(from.x, from.y, n.x, n.y, 6), color = "#9fe8ff", life = .12}); damage_enemy(n, dmg * .5, s.els, true); fx_anim("fx_lightning_hit", n.x, n.y, 60, .35, 0.0, .5); from = n
 	if s.els.has("frost"):
+		if s.get("bolt", false): e.slowT = max(float(e.get("slowT", 0.0)), 1.4)
 		burst(s.x, s.y, "#cdf2ff", 6, 90, .3, 2, shot_h * .8); fx_anim("fx_spark_blue", s.x, s.y + 8, 26, 0.0, 0.0, shot_h * .8)
 	if s.els.has("arcane") and not s.els.has("fire") and not s.els.has("frost"): fx_anim("fx_spark_orange", s.x, s.y + 8, 22, 0.0, 0.0, shot_h * .8)
 	if s.seek > 0:
@@ -1801,7 +1811,7 @@ func rpg_spent(tab: String) -> int:
 # 스킬 종류별 정보: [이름, 최대 단계(원래 게임), 처음 배울 수 있는 레벨]
 func rpg_info(kind: String, id: String) -> Dictionary:
 	match kind:
-		"prim": return {name = D.PRIMARIES[id].name, max = 10, base = 1, desc = D.PRIMARIES[id].desc, icon = {t = "el", el = id}}
+		"prim": return {name = D.RPG_BOLT[id].name, max = 10, base = 1, desc = D.RPG_BOLT[id].desc, icon = {t = "el", el = id}}
 		"sub":
 			for sd in D.SUBS:
 				if sd.id == id: return {name = sd.name, max = sd.max, base = 3, desc = sd.desc, of = sd.of, icon = {t = "sub", el = sd.of, id = id}}
@@ -2698,7 +2708,7 @@ func update(dt: float) -> void:
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.redPortal.x, ty = G.redPortal.y - 4, what = "cow", dur = 1.1}
 	for k in P.secCd.keys(): P.secCd[k] = max(0.0, P.secCd[k] - dt)
 	var stas = in_stasis(P)
-	P.mp = min(P.maxmp, P.mp + (.45 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
+	P.mp = min(P.maxmp, P.mp + (.32 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
 	P.hp = min(P.maxhp, P.hp + (.4 + (4 if stas else 0)) * dt)
 	if P.poisonT > 0:
 		P.poisonT -= dt; P.hp = max(1.0, P.hp - P.poisonDps * dt)

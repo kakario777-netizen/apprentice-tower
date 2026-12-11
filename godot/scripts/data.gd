@@ -34,6 +34,14 @@ const PRIMARIES := {
 	frost = {name = "냉기 숨결", color = "#cdf2ff", kind = "cone", desc = "앞쪽으로 냉기를 뿜어 여러 적을 크게 느리게 만든다(움직임·공격 모두).", range = 138},
 }
 const PRIM_ORDER := ["arcane", "fire", "storm", "frost"]
+# 스토리 모드 기본 공격 = 디아블로식 볼트 4종(한 방씩 쏘는 작은 탄). 유도·폭발·연쇄·광역은 트리에서 배워야 붙는다
+# dmg = [최소 a·단계+b, 최대 c·단계+d], mana = 기본 + 단계당, spd = 탄 속도, r = 탄 크기
+const RPG_BOLT := {
+	arcane = {name = "매직 볼트", desc = "곧게 날아가는 작은 마력탄 한 발. 가볍고 마나가 가장 적게 든다.", dmg = [3, 2, 4, 4], mana = [2.5, .3], cd = .5, spd = 330, r = 5},
+	fire = {name = "파이어 볼트", desc = "작은 불덩이 한 발. 맞은 적만 태운다(폭발은 '폭발'을 배워야).", dmg = [4, 3, 5, 6], mana = [3.0, .4], cd = .55, spd = 300, r = 6},
+	storm = {name = "라이트닝 볼트", desc = "빠른 전격 한 발. 피해가 들쭉날쭉하다(옆 적으로 튀는 건 '연쇄'를 배워야).", dmg = [1, 1, 8, 9], mana = [3.0, .4], cd = .55, spd = 560, r = 4},
+	frost = {name = "아이스 볼트", desc = "얼음 조각 한 발. 피해는 약하지만 맞은 적을 잠깐 느리게 한다.", dmg = [3, 2, 4, 4], mana = [2.8, .35], cd = .55, spd = 280, r = 6},
+}
 
 static func prim_dmg(id: String, l: float) -> Array:
 	match id:
@@ -58,7 +66,7 @@ static func prim_manaps(id: String, l: float) -> float:
 
 const SUBS := [
 	{id = "multi", of = "arcane", name = "다중 시전", desc = "비전 계열 탄을 한 번에 1발 더 쏜다(발이 늘수록 한 발 피해는 줄어듦).", max = 4},
-	{id = "seek", of = "arcane", name = "끈질긴 추적", desc = "적을 맞힌 탄이 다음 적을 다시 쫓는다. 레벨당 1회.", max = 3},
+	{id = "seek", of = "arcane", name = "끈질긴 추적", desc = "비전탄이 적을 쫓아가고, 맞힌 뒤엔 다음 적을 다시 쫓는다. 레벨당 1회.", max = 3},
 	{id = "siphon", of = "arcane", name = "마력 흡수", desc = "비전 계열 탄이 명중하면 마나를 조금 되찾는다.", max = 3},
 	{id = "blast", of = "fire", name = "폭발", desc = "화염 계열 탄이 주변까지 터진다. 레벨마다 반경 증가.", max = 4},
 	{id = "embers", of = "fire", name = "불씨", desc = "터진 자리에 불씨가 남아 밟은 적을 태운다.", max = 3},
