@@ -1178,7 +1178,10 @@ func _run_padtest() -> void:
 	for i in 6: await _press("down")
 	_fo("sand ↓x6"); await _press("a"); await _frames(6); _fo("sand A(같은 칩)"); await _snap("p10_sand")
 	await _press("start"); await _frames(4); _fo("start → play")
-	ui.hide_all(); G.pendingLv = 0; game.set_state("play"); P.prim.fire = 2; P.active = "fire"; game.enter_tower(1); hud.build_buttons(); hud.set_pad(true); await _frames(10); await _snap("p11_play_hints")
+	ui.hide_all(); G.pendingLv = 0; game.set_state("play"); P.prim.fire = 2; P.active = "fire"; game.enter_tower(1)
+	for k in ["ward", "nova", "blink"]:
+		if not P.secOrder.has(k) and D.SKILLS.has(k): P.sec[k] = 1; P.secOrder.append(k)
+	hud.build_buttons(); hud.set_pad(true); await _frames(10); await _snap("p11_play_hints")
 	game.set_state("pause"); ui.open_pause(); await _frames(4); await _snap("p12_pause_focus")
 	test_pad = null
 	get_tree().quit()
