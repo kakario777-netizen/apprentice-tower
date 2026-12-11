@@ -81,8 +81,8 @@ func _ready() -> void:
 	_hint(pause_b, "ST"); pause_b.get_node("hint").position = Vector2(20, 24)
 	bag_b.custom_minimum_size = Vector2(38, 38); _hint(bag_b, "SEL"); bag_b.get_node("hint").position = Vector2(24, 26)
 	_hint(mini, "L3 지도"); mini.get_node("hint").position = Vector2(-4, -6)
-	toast_l.add_theme_stylebox_override("normal", Ui.sb(Color(.1, .08, .14, .92), 16, Color("#e3b04b"), 1, Vector4(18, 8, 18, 8)))
-	toast_l.add_theme_font_size_override("font_size", 16); toast_l.add_theme_font_override("font", Ui.bold); toast_l.add_theme_color_override("font_color", Color("#fff3d6")); toast_l.modulate.a = 0; toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast_l.add_theme_stylebox_override("normal", Ui.parch_box(Vector4(28, 12, 28, 14)))      # 알림도 양피지 창(시스템 창 느낌 없이)
+	toast_l.add_theme_font_size_override("font_size", 16); toast_l.add_theme_font_override("font", Ui.display); toast_l.add_theme_color_override("font_color", Color("#3a1d10")); toast_l.modulate.a = 0; toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(toast_l)
 	save_l.text = "자동 저장 중 …"; save_l.add_theme_font_size_override("font_size", 13); save_l.add_theme_color_override("font_color", Color(1, .95, .8))
 	save_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8)); save_l.add_theme_constant_override("outline_size", 4)
@@ -104,6 +104,31 @@ func show_saving() -> void:
 	if game.no_save: return
 	save_t = 1.6
 
+# 튜토리얼 도움말: 양피지 창(대화창과 같은 그림)에 잉크 글씨, 아래 가운데
+var tip_p: PanelContainer = null
+var tip_l: Label = null
+func _tip_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
+	var G = game.G
+	var on: bool = G != null and G.get("tip") != null and G.tip.t > 0 and G.state == "play"
+	if tip_p == null:
+		if not on: return
+		tip_p = PanelContainer.new(); tip_p.add_theme_stylebox_override("panel", Ui.parch_box(Vector4(30, 14, 30, 16))); tip_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tip_l = Label.new(); tip_l.add_theme_font_override("font", Ui.display); tip_l.add_theme_font_size_override("font_size", 16)
+		tip_l.add_theme_color_override("font_color", Color("#3a1d10")); tip_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tip_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tip_p.add_child(tip_l); add_child(tip_p)
+	if not on:
+		tip_p.modulate.a = move_toward(tip_p.modulate.a, 0.0, dt * 4.0); tip_p.visible = tip_p.modulate.a > 0.01; return
+	G.tip.t -= dt
+	if tip_l.text != G.tip.text:
+		tip_l.text = G.tip.text; tip_p.modulate.a = 0.0
+	tip_p.visible = true
+	tip_p.modulate.a = minf(1.0, minf(tip_p.modulate.a + dt * 4.0, G.tip.t * 2.0))
+	var f: Font = Ui.display; var maxw: float = minf(vs.x * .62, 720.0)
+	var tw: float = minf(maxw, f.get_string_size(tip_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
+	tip_l.custom_minimum_size = Vector2(tw, 0); tip_p.reset_size()
+	tip_p.position = Vector2((vs.x - tip_p.size.x) / 2, vs.y - ins.b - tip_p.size.y - vs.y * .2)
+
 func show_toast(msg: String) -> void:
 	toast_l.text = msg; toast_t = 1.4
 
@@ -111,6 +136,7 @@ func playing() -> bool: return game.G != null and game.G.state == "play"
 
 func _process(dt: float) -> void:
 	var vs = get_viewport().get_visible_rect().size; var ins = inset()
+	_tip_update(dt, vs, ins)
 	toast_t -= dt
 	save_t -= dt
 	save_l.modulate.a = clamp(save_t * 2.0, 0, 1) * (.55 + .15 * sin(Time.get_ticks_msec() / 160.0))
@@ -588,28 +614,6 @@ class HudDraw extends Control:
 				var tp := sp + Vector2(0, bob - 8)
 				draw_colored_polygon(PackedVector2Array([tp + Vector2(-17, -22), tp + Vector2(17, -22), tp + Vector2(0, 2)]), Color("#2a1406"))
 				draw_colored_polygon(PackedVector2Array([tp + Vector2(-12, -19), tp + Vector2(12, -19), tp + Vector2(0, -3)]), Color("#ffd76a"))
-		# 튜토리얼 도움말: 아래 가운데 한 줄(필요하면 두 줄)
-		if G.get("tip") != null and G.tip.t > 0 and G.state == "play":
-			G.tip.t -= 1.0 / 60.0
-			var ta: float = clampf(G.tip.t * 2.0, 0.0, 1.0) * clampf((G.tip.max - G.tip.t) * 4.0, 0.0, 1.0)
-			var tf: Font = dfont(); var tsz := 16
-			var lines_: PackedStringArray = [G.tip.text]
-			var maxw: float = vs.x * .62
-			if tf.get_string_size(G.tip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x > maxw:
-				var cut: int = G.tip.text.find(" · ")
-				if cut < 0: cut = G.tip.text.find(", ")
-				if cut < 0: cut = G.tip.text.length() / 2
-				lines_ = [G.tip.text.left(cut).strip_edges(), G.tip.text.substr(cut).lstrip(" ·,").strip_edges()]
-			var tw2 := 0.0
-			for l in lines_: tw2 = maxf(tw2, tf.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x)
-			var th2: float = lines_.size() * (tsz + 8) + 16
-			var ty: float = vs.y - ins.b - th2 - vs.y * .2
-			var rr := Rect2(vs.x / 2 - tw2 / 2 - 22, ty, tw2 + 44, th2)
-			var bx := StyleBoxFlat.new(); bx.bg_color = Color(.09, .05, .03, .86 * ta); bx.border_color = Color(.89, .69, .29, .9 * ta); bx.set_border_width_all(2); bx.set_corner_radius_all(10)
-			bx.shadow_color = Color(0, 0, 0, .4 * ta); bx.shadow_size = 6
-			draw_style_box(bx, rr)
-			for i in lines_.size():
-				text(Vector2(vs.x / 2, ty + 8 + tsz + i * (tsz + 8)), lines_[i], tsz, Color(1, .93, .78, ta), HORIZONTAL_ALIGNMENT_CENTER, tf, 3, Color(.1, .05, .02, ta))
 		# 배너
 		if G.banner.t > 0:
 			var a: float = min(1.0, G.banner.t); var by = vs.y * .24
