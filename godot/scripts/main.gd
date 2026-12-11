@@ -691,8 +691,8 @@ func _run_uishot() -> void:
 		game.P.rp["prim:storm"] = 5; game.P.active = "storm"; game.recalc(); hud.build_buttons()
 		for i in 4: game.spawn_enemy("s_slime", game.P.x + 120 + i * 40, game.P.y - 20 + (i % 2) * 40)
 		game.P.face = 0.0
-		for i in 40:
-			game.P.firing = true; game.P.face = 0.0; await get_tree().process_frame
+		test_inp = {mx = 0.0, my = 0.0, firing = true, ang = 0.0}
+		await _frames(25)
 		await _snap("s_storm_fight")
 		get_tree().quit(); return
 	if OS.get_environment("HUDONLY") != "":
