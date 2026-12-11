@@ -1520,7 +1520,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		placed.append(p); return true
 	# 필드 소품: 장소에 맞는 것만(길가용·빈터용). 담장 토막·맨홀처럼 혼자 있으면 뜬금없는 건 안 씀
 	const FROAD := {f01 = [1, 3], f02 = [2, 1], f03 = [2], f04 = [1, 3], f05 = [2, 3], f06 = [1, 3], f07 = [3], f08 = [3], f09 = [0, 2, 3], f10 = [2], f11 = [3]}
-	const FOPEN := {f01 = [0], f02 = [0, 3], f03 = [3, 0], f04 = [2, 0], f05 = [1, 0], f06 = [2, 0], f07 = [0, 2, 1], f08 = [0, 1, 2], f09 = [1], f10 = [0, 1], f11 = [0, 1]}
+	const FOPEN := {f01 = [], f02 = [0, 3], f03 = [3, 0], f04 = [2, 0], f05 = [1, 0], f06 = [2, 0], f07 = [0, 2, 1], f08 = [0, 1, 2], f09 = [1], f10 = [0, 1], f11 = [0, 1]}
 	if sset.begins_with("f") and town != null:
 		# 큰길: 출구에서 거리 지도를 거꾸로 따라 출발점까지, 폭 3칸
 		var cur := Vector2i(int(goal.x / T), int(goal.y / T))
@@ -1603,6 +1603,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			var c: Vector2i = open_cells[randi() % open_cells.size()]
 			if town.path[c.y * MW + c.x] == 1: continue
 			var ol: Array = FOPEN.get(sset, [0])
+			if ol.is_empty(): break                 # 정문 길: 화분에 심은 막대 나무는 빈터에 안 둔다(풀밭 한가운데 어색)
 			put.call(ol[randi() % ol.size()], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
 		declutter_paths()
 	elif sset.begins_with("d"):
