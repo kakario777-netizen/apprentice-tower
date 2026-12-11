@@ -559,7 +559,7 @@ func sync(dt: float) -> void:
 		var age: float = G.time - G.portal.get("born", -9.0)
 		var k: float = ease(clamp(age / .5, 0.0, 1.0), .4)
 		if G.portal.has("close_at"): k *= 1.0 - clamp((G.time - G.portal.close_at) / .5, 0.0, 1.0)
-		portal_node.scale = Vector3.ONE * max(k, .001)
+		portal_node.scale = Vector3.ONE * max(k, .001) * (1.5 if G.floor > 0 else 1.0)     # 필드·던전 포탈은 1.5배
 		if randf() < .4 * k: G.fx.append({x = G.portal.x + Game.rnd(-16, 16), y = G.portal.y + Game.rnd(-4, 6), vx = 0.0, vy = -20.0, life = .7, max = .7, color = "#a8d8ff", size = 1.8, h = Game.rnd(.3, 1.8)})
 	_sync_fx(G, P)
 

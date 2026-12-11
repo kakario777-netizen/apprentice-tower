@@ -348,9 +348,11 @@ func gen_town(mode := "tower") -> void:
 # 건물 그림 뒤(북쪽)에 가려지는 자리인지: 사람·물건을 둘 때 피한다
 func behind_bld(p: Vector2) -> bool:
 	for d in decor:
-		if d.kind != "bld": continue
-		var q: Vector2 = d.pos
-		if absf(p.x - q.x) < 120 and p.y < q.y + 6 and p.y > q.y - 230: return true
+		var q: Vector2 = d.get("pos", Vector2(-9999, -9999))
+		if d.kind == "bld":
+			if absf(p.x - q.x) < 120 and p.y < q.y + 6 and p.y > q.y - 230: return true
+		elif d.kind == "prop" and String(d.get("p", "")).substr(0, 3) in ["oak", "bir", "pin"]:      # 큰 나무 뒤도 가려진다
+			if absf(p.x - q.x) < 70 and p.y < q.y + 10 and p.y > q.y - 200: return true
 	return false
 
 # ---------------- 토끼 동산(디아블로 카우 레벨) ----------------

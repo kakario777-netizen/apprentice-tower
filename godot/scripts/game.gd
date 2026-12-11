@@ -330,7 +330,7 @@ func go_town(first: bool) -> void:
 		# 포탈로 왔으면 마을에도 돌아가는 포탈이 서 있다(디아블로3처럼)
 		var fo: Vector2 = mg.town.fountain
 		G.portal = {x = fo.x - 120, y = fo.y + 96, back = true, resume = int(G.townRet.floor), born = G.time}
-		if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = fo.x - 80
+		if G.portal != null: place_portal()
 		if not first:
 			P.x = G.portal.x; P.y = G.portal.y + 40           # 포탈에서 걸어 나온다
 	if G.cowQ >= 3 and mg.town.has("redp"): G.redPortal = {x = mg.town.redp.x, y = mg.town.redp.y, born = G.time - 1.0, red = true}
@@ -467,6 +467,7 @@ func gen_floor() -> void:
 		if not G.floor in G.waypoints:
 			G.waypoints.append(G.floor); toast.emit("웨이포인트가 열렸어요 · 마을 탑 문에서 %d층으로 바로 올 수 있어요" % G.floor)
 		G.portal = {x = P.x - 70, y = P.y, resume = G.floor, way = true}
+		if G.portal != null: place_portal()
 		if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y)
 	level_changed = true
@@ -726,6 +727,7 @@ func _story_enter(sa: Dictionary) -> void:
 			if not G.floor in G.waypoints:
 				G.waypoints.append(G.floor)
 			G.portal = {x = P.x - 70, y = P.y, resume = G.floor, way = true}
+			if G.portal != null: place_portal()
 			if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	else:
 		G.banner = {text = floor_name(G.floor), t = 2.4}
@@ -750,6 +752,7 @@ func gen_cow() -> void:
 	P.x = mg.start.x; P.y = mg.start.y
 	# 돌아가는 붉은 포탈(출발점 옆)
 	G.portal = {x = P.x - 60, y = P.y - 10, resume = 0, red = true, born = G.time - 1.0}
+	if G.portal != null: place_portal()
 	if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 60
 	# 무리: 여러 마리가 붙어 다닌다
 	G.herds = []
@@ -836,6 +839,29 @@ func _story_mob_ref() -> Vector2:
 	var lf: int = lvf()
 	var f: float = (1 + .25 * (lf - 1)) * diff_d().hp * (1 + .03 * (P.lv - 1))
 	return Vector2(14.0 * f * .55, 5.0 * (1 + .07 * (lf - 1)) * diff_d().dmg * (1 + .02 * (P.lv - 1)))
+
+# 포탈은 탁 트인 자리에: 벽·의자·화로·나무 같은 물건과 겹치면 가까운 빈자리로 옮긴다
+func place_portal() -> void:
+	var p0 := Vector2(G.portal.x, G.portal.y)
+	if _portal_ok(p0): return
+	for d in range(24, 260, 12):
+		for k in 16:
+			var a: float = k * TAU / 16.0
+			var q: Vector2 = p0 + Vector2(cos(a), sin(a) * .8) * d
+			if _portal_ok(q): G.portal.x = q.x; G.portal.y = q.y; return
+func _portal_ok(q: Vector2) -> bool:
+	if mg.hits(q.x, q.y, 34) or mg.hits(q.x, q.y - 40, 24): return false
+	for d in mg.decor:
+		if not d.has("pos"): continue
+		var k: String = d.get("kind", "")
+		if k == "prop" and not String(d.get("p", "")).substr(0, 3) in ["oak", "bir", "pin", "roc", "shr"]: continue
+		var r: float = 110.0 if k in ["fountain", "stall", "bld"] else 56.0
+		if (d.pos as Vector2).distance_to(q) < r: return false
+	for t in mg.torches:
+		if not t.get("wall", false) and (t.pos as Vector2).distance_to(q) < 50: return false
+	for n in G.get("npcs", []):
+		if Vector2(n.x, n.y).distance_to(q) < 50: return false
+	return true
 
 func spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
 	var f: int = G.floor
@@ -1206,6 +1232,7 @@ func kill_enemy(e: Dictionary) -> void:
 		G.cowQ = 2; G.eshots = []
 		G.portal = {x = e.x, y = e.y - 10, resume = G.floor, born = G.time}
 		if mg.hits(G.portal.x, G.portal.y, 14): G.portal = {x = P.x, y = P.y - 50, resume = G.floor, born = G.time}
+		if G.portal != null: place_portal()
 		G.banner = {text = "괴생물을 처치했다! 포탈이 열렸다", t = 3.0}
 		toast.emit("마을로 돌아가 루멘 교수에게 알려 주세요")
 		for i in 2: drop_item(e.x + rnd(-14, 14), e.y + rnd(-6, 6), roll_rarity(5.0, "magic"))
@@ -1254,6 +1281,7 @@ func boss_cleared() -> void:
 	if not G.floor in G.cleared: G.cleared.append(G.floor)
 	mg.open_boss_stairs(); level_changed = true
 	if G.floor < D.LAST_FLOOR and G.floor % 10 == 0: G.portal = {x = r.cx - 70, y = r.cy, resume = G.floor + 1}
+	if G.portal != null: place_portal()
 	G.eshots = []
 	for e in G.enemies:
 		if not e.dead: kill_enemy(e)
@@ -2560,6 +2588,7 @@ func use_pot(id: String) -> void:
 		if G.floor == 0: return
 		P.pot.scroll -= 1
 		G.portal = {x = P.x + cos(P.face) * 50, y = P.y + sin(P.face) * 50, resume = G.floor, tp = true, ox = P.x, oy = P.y, born = G.time}
+		if G.portal != null: place_portal()
 		if mg.hits(G.portal.x, G.portal.y, 12):
 			G.portal.x = P.x; G.portal.y = P.y + 40
 		ring(G.portal.x, G.portal.y, 4, 40, .5, "#7fb2ff"); sfx.emit("portal"); toast.emit("마을로 가는 포탈이 열렸어요"); ui.emit("belt"); save(); return

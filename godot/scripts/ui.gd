@@ -2201,7 +2201,7 @@ func _tab_skills(body: Control) -> void:
 	var rows: int = 0
 	for n in nodes: rows = maxi(rows, int(n.r) + 1)
 	var PH: float = body.get_parent().size.y
-	var chh: float = clampf((PH - 132.0) / float(max(1, rows)), 72.0, SK_CH)     # 책장 높이에 맞춰 줄 간격을 줄인다(그래도 모자라면 장 안에서 스크롤)
+	var chh: float = clampf((PH - 70.0) / float(max(1, rows)), 72.0, SK_CH)     # 책장 높이에 맞춰 줄 간격을 줄인다(그래도 모자라면 장 안에서 스크롤)
 	# ---- 트리(선 + 노드): 책장 폭에 맞춰 세 칸, 길면 아래로(책장 안에서 스크롤)
 	var tree = Control.new(); tree.custom_minimum_size = Vector2(cw * 3, (rows - 1) * chh + 72); tree.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tree.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(tree)
