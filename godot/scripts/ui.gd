@@ -2177,7 +2177,7 @@ func _tab_skills(body: Control) -> void:
 	var sel_chip: Control = null
 	for t in tabs:
 		var tt: String = t
-		var nm: String = "융합" if t == "fusion" else ("공용 %d" % game.rpg_spent("common") if t == "common" else "%s %d" % [D.PRIMARIES[t].name, game.rpg_spent(t)])
+		var nm: String = "융합" if t == "fusion" else ("공용 %d" % game.rpg_spent("common") if t == "common" else "%s %d" % [game.rpg_info("prim", t).name, game.rpg_spent(t)])
 		var cb := _chip(chips, nm, func():
 			if sk_drag.moved: return
 			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
