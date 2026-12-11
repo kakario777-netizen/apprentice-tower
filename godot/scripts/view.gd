@@ -9,6 +9,7 @@ const UP := World.STAND / 32.0     # 세운 그림에서 웹 px 높이 → 3D �
 var game: Game
 var world: World
 var player: Actor
+var ghost: Sprite3D
 var npcs := {}          # id → Actor
 var enemies := {}       # id → Actor
 var corpses := {}       # id → Actor
@@ -60,6 +61,19 @@ static func w3(x: float, y: float, h := 0.0) -> Vector3: return Vector3(x * S, h
 
 func _ready() -> void:
 	player = Actor.new(); add_child(player); player.setup_px8("hero_girl", 40)
+	# 가려졌을 때 보이는 실루엣: 나무·집·벽 뒤로 들어가면 가린 부분에만 푸른 윤곽을 그린다(디아블로식)
+	ghost = Sprite3D.new(); ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gm := ShaderMaterial.new(); gm.shader = Shader.new()
+	gm.shader.code = """shader_type spatial;
+render_mode unshaded, depth_test_inverted, depth_draw_never, cull_disabled, blend_mix;
+uniform sampler2D tex : source_color, filter_nearest;
+void fragment() {
+	vec4 c = texture(tex, UV);
+	if (c.a < .5) discard;
+	ALBEDO = mix(vec3(.45, .7, 1.0), c.rgb, .25);
+	ALPHA = .55;
+}"""
+	ghost.material_override = gm; add_child(ghost)
 	mm_add_glow = _mm(World.glow_tex(), true)
 	mm_add_dot = _mm(dot_tex(), true)
 	mm_mix_dot = _mm(dot_tex(), false)
@@ -335,6 +349,12 @@ func sync(dt: float) -> void:
 	player.set_anim(P.anim); player.at = P.at
 	player.casting = P.firing and P.active != null and G.floor > 0 and G.state == "play"
 	player.tick(0)
+	var ps: Sprite3D = player.spr
+	ghost.texture = ps.texture; ghost.region_enabled = ps.region_enabled; ghost.region_rect = ps.region_rect; ghost.centered = ps.centered
+	ghost.pixel_size = ps.pixel_size; ghost.flip_h = ps.flip_h; ghost.offset = ps.offset
+	ghost.global_transform = ps.global_transform; ghost.global_position += Vector3(0, 0, .04)     # 제 몸에는 안 겹치게 살짝 앞
+	ghost.visible = player.visible and ps.visible and not climbing
+	(ghost.material_override as ShaderMaterial).set_shader_parameter("tex", ps.texture)
 	var blink: bool = P.inv > 0 and int(G.time * 30) % 2 == 1
 	player.spr.modulate = Color(2.2, 2.2, 2.2) if blink else Color.WHITE
 	P.tip = {x = P.x + cos(P.face) * 16, y = P.y - 30 + sin(P.face) * 6}
@@ -477,7 +497,8 @@ func sync(dt: float) -> void:
 			if act.px8 != "":
 				act.face = PI / 2                     # 묶인 모습·환호는 정면(남쪽)
 				var freed: bool = e.done or e.get("follow", false)
-				if not freed: act.set_anim("hit"); act.at = fmod(G.time, .35)   # 묶여서 버둥(반복)
+				act.tied = not freed
+				if not freed: act.set_anim("hit"); act.at = G.time   # 묶여서 버둥(묶인 장면만 반복)
 				elif e.k == "rescue": act.set_anim("attack"); act.at = fmod(G.time - float(e.get("doneT", G.time)), .45)   # 환호(반복)
 			act.tick(0)
 		for nm in ["aura", "auraL"]:

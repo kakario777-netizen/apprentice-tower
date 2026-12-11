@@ -312,6 +312,16 @@ func _build_ground() -> void:
 			mf = bm; mp = bm; mforest = bm
 	elif town != null:
 		mf = amat("tile_meadow_grass" if meadow else "tile_town_grass"); mp = amat("tile_town_path")
+		if mg.pmask.size() == mg.MW * mg.MH * 16 and not meadow:
+			# 마을 길도 필드처럼: 풀밭 한 장에 돌길 그림을 마스크로 섞는다(칸 모양 계단 없이)
+			var bm2: ShaderMaterial = (mf as ShaderMaterial).duplicate()
+			bm2.set_shader_parameter("tex2", tex("res://art/tile_town_path.png"))
+			bm2.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
+			bm2.set_shader_parameter("use2", 1.0)
+			var nt2 := NoiseTexture2D.new(); nt2.seamless = true; nt2.width = 256; nt2.height = 256
+			var fn2 := FastNoiseLite.new(); fn2.frequency = .02; fn2.fractal_octaves = 3; fn2.seed = 977; nt2.noise = fn2
+			bm2.set_shader_parameter("pnoise", nt2)
+			mf = bm2; mp = bm2
 	elif mg.terrace: mf = amat("tile_roof_floor" if mg.floor_no > 99 else "tile_terrace_floor")
 	else: mf = amat(art_tile("floor_a"))
 	var wood := {}     # 숙소 방: 나무 바닥

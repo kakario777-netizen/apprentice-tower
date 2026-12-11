@@ -247,7 +247,6 @@ func switch_tier(t: int) -> void:
 	G.tiers[str(t)] = tier_snap()
 	P.hp = P.maxhp; P.mp = P.maxmp
 	go_town(false)
-	G.banner = {text = "%s · 마법학교 앞마당" % tier_name(), t = 3.0}
 
 func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 	no_save = false
@@ -295,7 +294,6 @@ func load_game(sv: Dictionary, slot_i := -1, want_tier := -1) -> void:
 	if fl > 0:
 		# 껐다 켜도 그 층에서 다시 시작(같은 시드라 같은 구조)
 		G.floor = fl; gen_floor(); ui.emit("buttons"); set_state("play")
-		G.banner = {text = "%d층에서 이어서" % fl, t = 2.2}
 	else: go_town(false)
 
 func clear_level() -> void:
@@ -313,7 +311,7 @@ func go_town(first: bool) -> void:
 	G.npcs = [
 		{id = "guide", name = "루멘 교수", x = t.guide.x, y = t.guide.y, trim = "#e3b04b"},
 		{id = "shop", name = "상인 미라", x = t.shop.x, y = t.shop.y, trim = "#ffd27a"},
-		{id = "smith", spr = "smith", name = "카엘 교수", x = t.smith.x, y = t.smith.y, trim = "#ff9a8a"},
+		{id = "smith", spr = "smith", name = "카엘 교수", x = t.smith.x - 74, y = t.smith.y + 58, trim = "#ff9a8a"},     # 마법진 옆에 따로(마법진 빛에 묻히지 않게)
 	]
 	# 돌아다니는 주민(말 걸면 한두 마디)
 	var VL := [
@@ -336,7 +334,6 @@ func go_town(first: bool) -> void:
 		if not first:
 			P.x = G.portal.x; P.y = G.portal.y + 40           # 포탈에서 걸어 나온다
 	if G.cowQ >= 3 and mg.town.has("redp"): G.redPortal = {x = mg.town.redp.x, y = mg.town.redp.y, born = G.time - 1.0, red = true}
-	G.banner = {text = "마법학교 앞마당" if first else "마을로 돌아왔다", t = 2.4}
 	P.hp = P.maxhp; P.mp = P.maxmp
 	level_changed = true
 	set_state("play"); ui.emit("buttons"); save()
@@ -422,9 +419,7 @@ func gen_floor() -> void:
 		else:
 			var b := spawn_floor_boss(kind, r.cx, (r.y + 5) * T)
 			if not sa.is_empty() and sa.bname != "": b.name = sa.bname
-			if not sa.is_empty():       # 스토리 보스: 체력·공격력·속도 완화(자동 플레이 테스트 기준), 걸어서 따돌릴 수 있게
-				G.bossMax -= b.max * (1.0 - STORY_BOSS_K.hp); b.hp *= STORY_BOSS_K.hp; b.max *= STORY_BOSS_K.hp
-				b.dmg *= STORY_BOSS_K.dmg; b.spd = min(b.spd, P.speed * .8)
+			if not sa.is_empty(): story_boss_tune(b)
 			if sa.get("bname", "") in ["식인 꽃 여왕", "문지기 석상"]: b.spd = 0.0     # 고정형 보스
 			if BOSS_SUM.has(sa.get("bname", "")): b.sum = BOSS_SUM[sa.bname].duplicate(); b.sumT = 6.0
 			G.banner = {text = ("%s · %s" % [sa.name, b.name]) if not sa.is_empty() else ("%d층 · %s" % [G.floor, b.name]), t = 3.0}
@@ -540,9 +535,8 @@ func gen_field(sa: Dictionary) -> void:
 			var a := j * TAU / 4.0 + rnd(-.3, .3)
 			spawn_enemy(t2, c.x + cos(a) * rnd(50, 80), c.y + sin(a) * rnd(40, 60))
 		_field_chest(c + Vector2(0, -40))
-	# 남은 샛길 끝은 숨은 상자, 그리고 먼 곳 몇 개
-	for c in spots: _field_chest(c)
-	for k in 2: _field_chest(mg.far_cell(mg.start, 700.0))
+	# 남은 샛길 끝에 숨은 상자 하나(상자는 엘리트 자리 + 이것 하나 정도로 드물게)
+	if spots.size() and randf() < .7: _field_chest(spots[0])
 	# 보물 도깨비: 금빛 박쥐가 도망다님(잡으면 금화·아이템 잔뜩)
 	if randf() < .7:
 		var tc: Vector2 = mg.far_cell(mg.start, 600.0)
@@ -561,11 +555,13 @@ func gen_field(sa: Dictionary) -> void:
 
 func _field_chest(c: Vector2) -> void:
 	if mg.hits(c.x, c.y, 18) or hyp(c.x - mg.stairs.x, c.y - mg.stairs.y) < 80: return
+	if mg._near_line(mg.road_line, c / T, 4.5): return      # 큰길 한가운데엔 두지 않음
 	G.chests.append({x = c.x, y = c.y, open = false, t = 0.0, id = nid()})
 	mg.obst.append({x = c.x, y = c.y + 2, r = 16.0})
 
 func _add_ev(k: String, p: Vector2) -> void:
 	if mg.hits(p.x, p.y, 20) or hyp(p.x - mg.start.x, p.y - mg.start.y) < 200: return
+	if k != "ambush" and mg._near_line(mg.road_line, p / T, 3.5): return      # 성소·구출 자리가 큰길을 막지 않게
 	for e in G.sev:
 		if hyp(e.x - p.x, e.y - p.y) < 160: return
 	G.sev.append({k = k, x = p.x, y = p.y, done = false, id = nid()})
@@ -819,6 +815,25 @@ func cow_talk_done(key: String) -> void:
 const NAMED_PRE := ["피에 굶주린", "썩은 왕관의", "검은 안개의", "울부짖는", "저주받은", "뼈를 씹는", "불타는 눈의", "굶주린 그림자"]
 
 # 층 보스: 네임드(강화된 일반 몬스터) · 준보스 · 계층 보스 · 최종
+# 스토리 보스: 같은 구역 일반 몹 기준으로 체력·공격력·속도를 직접 정한다(초반엔 일반 몹과 차이가 덜 나게)
+# 체력 = 일반 몹 12배(첫 보스) → 40배(1장 끝), 공격력 = 일반 몹 1.6배 → 2.6배, 속도 = 내 속도 55% → 75%
+func story_boss_tune(b: Dictionary) -> void:
+	var k: float = clampf((G.floor - 1) / float(max(1, D.story_n() - 1)), 0.0, 1.0)
+	var ref := _story_mob_ref()
+	var mob_hp: float = ref.x; var mob_dmg: float = ref.y
+	var hp: float = mob_hp * lerpf(12.0, 40.0, k)
+	G.bossMax += hp - b.max; b.hp = hp; b.max = hp
+	b.dmg = mob_dmg * lerpf(1.6, 2.6, k)
+	b.spd = min(b.spd, P.speed * lerpf(.55, .75, k))
+	b.shield = min(float(b.get("shield", 0.0)), hp * .3); b.shieldMax = b.shield
+	b.early = 1.0 - k
+
+# 스토리 일반 몹 한 마리의 대략적인 체력(x)·공격력(y): 보스·유니크 세기를 이것 기준으로 정한다
+func _story_mob_ref() -> Vector2:
+	var lf: int = lvf()
+	var f: float = (1 + .25 * (lf - 1)) * diff_d().hp * (1 + .03 * (P.lv - 1))
+	return Vector2(14.0 * f * .55, 5.0 * (1 + .07 * (lf - 1)) * diff_d().dmg * (1 + .02 * (P.lv - 1)))
+
 func spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
 	var f: int = G.floor
 	if kind == "named":
@@ -866,6 +881,18 @@ func spawn_elite(t: String, x: float, y: float) -> Dictionary:
 	e.cd = e.cd * .55; e.tint = pick(ELITE_COL)
 	boss_setup(e, "elite", .9 + G.floor / 120.0)
 	give_traits(e)
+	if story() and G.get("grave") == null:
+		# 스토리 유니크: 초반엔 일반 몹 6~10배 체력, 나보다 확실히 느리게(따돌릴 수 있게)
+		var k: float = clampf((G.floor - 1) / float(max(1, D.story_n() - 1)), 0.0, 1.0)
+		var hk: float = .55 * lerpf(.3, .6, k)
+		e.hp *= hk; e.max *= hk; e.shield *= hk; e.shieldMax *= hk
+		e.dmg *= lerpf(.6, .85, k); e.spd = min(e.spd, P.speed * lerpf(.62, .8, k)); e.early = 1.0 - k
+		# 몸이 큰 종류(미믹 등)·특성(광폭 등)이 겹쳐도 넘지 않는 상한: 일반 몹 기준 체력 12→25배, 공격 2→3배
+		var ref := _story_mob_ref()
+		var hcap: float = ref.x * lerpf(12.0, 25.0, k)
+		if e.max > hcap:
+			var r2: float = hcap / e.max; e.hp *= r2; e.max *= r2; e.shield *= r2; e.shieldMax *= r2
+		e.dmg = min(e.dmg, ref.y * lerpf(2.0, 3.0, k))
 	return e
 
 # 엘리트 특성(솔로몬킵·디아블로식): 이름 앞에 붙고, 층이 높을수록 개수가 늘어남
@@ -2421,7 +2448,6 @@ func portal_back() -> void:
 		P.x = r.px; P.y = r.py; P.vx = 0.0; P.vy = 0.0
 		G.portal = {x = r.px, y = r.py - 34, vis = true, born = G.time, close_at = G.time + 1.0}
 		mg.dirty = true; mg.build_flow(P.x, P.y); level_changed = true
-		G.banner = {text = "%s · 포탈로 돌아왔다" % ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)), t = 2.0}
 	else:
 		G.floor = int(r.floor); gen_floor()
 	ring(P.x, P.y, 4, 40, .5, "#7fb2ff")
@@ -2554,8 +2580,8 @@ func _wander_npcs(dt: float) -> void:
 		if d < 6:
 			n.wait = rnd(1.5, 4.5)
 			var a := randf() * TAU; var r := rnd(60, 220)
-			n.tx = n.hx + cos(a) * r; n.ty = n.hy + sin(a) * r * .7
-			if mg.solid_at(n.tx, n.ty): n.tx = n.hx; n.ty = n.hy
+			n.tx = n.hx + cos(a) * r; n.ty = n.hy + absf(sin(a)) * r * .7      # 집 앞(남쪽)으로만 돌아다님
+			if mg.solid_at(n.tx, n.ty) or mg.behind_bld(Vector2(n.tx, n.ty)) or mg.hits(n.tx, n.ty, 14): n.tx = n.hx; n.ty = n.hy
 			continue
 		var sp := 34.0
 		var nx: float = n.x + dx / d * sp * dt; var ny: float = n.y + dy / d * sp * dt
@@ -2590,7 +2616,7 @@ func update(dt: float) -> void:
 		var gd: String = mg.town.get("gdir", "n") if mg.town != null else "n"
 		var gv: Vector2 = {n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[gd]
 		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
-			sfx.emit("door")
+			sfx.emit("portal")
 			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}
 	for c in G.chests:
 		if c.open:
@@ -2682,7 +2708,7 @@ func update(dt: float) -> void:
 					if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
 					continue
 				if hyp(P.x - st.x, P.y - st.y) < rr:
-					sfx.emit("door")
+					sfx.emit("step" if st.get("road", false) else "door")
 					G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x + st.dx * 46, ty = st.y + st.dy * 46, what = o[1], dur = 1.0, face = atan2(st.dy, st.dx)}
 					return
 				continue
@@ -2987,7 +3013,7 @@ func boss_setup(e: Dictionary, pool: String, lvl: float) -> void:
 	e.cast = 0.0; e.dash = null; e.spin = null; e.last = ""; e.q = []; e.stun = 0.0; e.pullT = 0.0
 
 func _tt(e: Dictionary, k := 1.0) -> float:
-	return max(.55, 1.05 - .09 * float(e.lvl)) * k
+	return max(.55, 1.05 - .09 * float(e.lvl)) * k * (1.0 + .35 * float(e.get("early", 0.0)))     # 초반 보스는 예고가 더 길다
 
 # 예고 장판 하나. shape: circle(r) · donut(r0,r) · line(ang,len,w) · fan(ang,half,len) · safe(spots,sr)
 func tele(shape: String, x: float, y: float, delay: float, dmg: float, ex := {}) -> Dictionary:
@@ -3074,7 +3100,7 @@ func boss_pat(e: Dictionary, dt: float) -> bool:
 		e.vx = cos(ds.ang) * ds.spd * .2; e.vy = sin(ds.ang) * ds.spd * .2
 		if randf() < dt * 25: smoke(e.x, e.y + 6, 1, "#4a4038")
 		if not ds.hit and hyp(P.x - e.x, P.y - e.y) < e.r + P.r + 8:
-			ds.hit = true; hurt_player(min(ds.dmg, P.maxhp * .45)); mg.move(P, cos(ds.ang) * 30, sin(ds.ang) * 30)
+			ds.hit = true; hurt_player(min(ds.dmg, P.maxhp * (.45 - .2 * float(e.get("early", 0.0))))); mg.move(P, cos(ds.ang) * 30, sin(ds.ang) * 30)
 		var moved := hyp(e.x - ox, e.y - oy)
 		if ds.t <= 0 or moved < step * .3:
 			e.dash = null
@@ -3252,7 +3278,7 @@ func _pat_then(e: Dictionary, it: Dictionary) -> void:
 	if e.dead: return
 	match it.k:
 		"dash":
-			e.dash = {ang = it.ang, t = .85, spd = 470.0 + 30 * float(e.lvl), hit = false, dmg = e.dmg * 1.7, n = it.n}
+			e.dash = {ang = it.ang, t = .85, spd = (470.0 + 30 * float(e.lvl)) * (1.0 - .3 * float(e.get("early", 0.0))), hit = false, dmg = e.dmg * 1.7, n = it.n}
 			sfx.emit("roar")
 		"recharge":
 			var a := atan2(P.y - e.y, P.x - e.x); var tt := _tt(e, .75)

@@ -72,6 +72,7 @@ func setup_px(file: String, h_px: float, front := false) -> void:
 # ---- 8방향 픽셀 주인공(PixelLab): 줄 = 동작×8방향(동·남동·남·남서·서·북서·북·북동), 칸 = 장면
 var px8 := ""
 var p8: Dictionary = {}
+var tied := false          # 묶인 사람: hit 동작의 앞 두 장(풀린 모습)은 빼고 묶인 장면만 천천히 반복
 func setup_px8(file: String, h_px: float) -> void:
 	var f = FileAccess.open("res://art/px8/%s.json" % file, FileAccess.READ)
 	if f == null: setup_px("hero_apprentice", h_px); return
@@ -113,6 +114,7 @@ func _apply_px8() -> void:
 	var n: int = int(A.n[d])
 	var t: float = at / dur
 	var k: int = (int(t * n) % n) if loop else mini(n - 1, int(t * n))
+	if tied and nm == "hit" and n > 3: k = 2 + int(at / 1.4 * (n - 2)) % (n - 2)
 	var c: float = px_cell
 	spr.region_rect = Rect2(k * c, (int(A.row) + d) * c, c, c)
 	spr.flip_h = false

@@ -1153,7 +1153,7 @@ func open_end() -> void:
 		box.add_child(stats([["묘지", "%s · %s" % [Game.GRAVE_MAPS[gv.map].name, Game.GRAVE_DIFFS[gv.diff].name]], ["캐릭터", Game.grave_char(gv.char).name], ["레벨", P.lv], ["처치", G.kills], ["얻은 묘지 금화", gv.get("earned", 0)]]))
 		box.add_child(row([btn("묘지로 돌아가기", func(): hide_all(); game.start_grave_town(); main.hud.build_buttons()), btn("처음 화면으로", func(): main.to_title(false), true)]))
 		_focus_first(); return
-	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌습니다"))
+	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "당신은 죽었습니다"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
 		var nt = label("%s 단계가 열렸어요 · 몬스터 레벨이 %d층부터 다시 시작돼요" % [game.tier_name(int(G.tier) + 1), 101 + 100 * int(G.tier)], 17, Color(D.TIERS[int(G.tier) + 1].color), display)
 		nt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(nt)
@@ -1902,8 +1902,25 @@ func _book(active := "") -> Array:
 		sc.position = r.position * k; sc.size = r.size * k; root_.add_child(sc)
 		var pv = VBoxContainer.new(); pv.custom_minimum_size.x = r.size.x * k - 8; pv.add_theme_constant_override("separation", 8); pv.set_meta("paper", true); sc.add_child(pv)
 		pages.append(pv)
-	if active != "": _book_tabs(root_, active, k, H)
+	root_.set_meta("k", k)
+	if active != "":
+		_book_tabs(root_, active, k, H)
+		_book_x(root_, k, close_bag)
 	return [root_, pages[0], pages[1]]
+# 책 오른쪽 위 모서리의 큰 X(닫기): 창이 화면을 꽉 채워도 나가는 곳이 바로 보이게
+func _book_x(root_: Control, k: float, fn: Callable) -> void:
+	var sz: float = max(44.0, 118.0 * k)
+	var b = Button.new(); b.focus_mode = Control.FOCUS_NONE; b.text = "✕"
+	var st := StyleBoxFlat.new(); st.bg_color = Color("#5a2a22"); st.border_color = Color("#e0b060"); st.set_border_width_all(max(2, int(sz * .06)))
+	st.set_corner_radius_all(int(sz / 2)); st.shadow_color = Color(0, 0, 0, .45); st.shadow_size = int(sz * .08)
+	var sh: StyleBoxFlat = st.duplicate(); sh.bg_color = Color("#7a382c")
+	b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", sh); b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_font_size_override("font_size", int(sz * .5))
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, Color("#fff0c8"))
+	b.size = Vector2(sz, sz); b.position = Vector2(2185.0 * k - sz / 2, 62.0 * k - sz / 2)
+	b.pressed.connect(func(): main.snd.play("click"); fn.call())
+	b.set_meta("key", "xclose")
+	root_.add_child(b)
 # 오른쪽 표지 띠 위 세로 버튼(가죽 버튼 + 리본 꼬리, 150×180) — 탭 5개 + 맨 아래 닫기
 func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 	var ids: Array = TABS.map(func(t): return t[0]) + ["close"]
@@ -2101,28 +2118,55 @@ const SK_CW := 118.0
 const SK_CH := 92.0
 func _tab_skills(body: Control) -> void:
 	var P = game.P
-	if not Game.RPG_TREE.has(sk_tab) and sk_tab != "fusion": sk_tab = "fire"
-	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); body.add_child(v)
-	# 계열 탭 + 남은 포인트
-	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 6); v.add_child(top)
-	for t in D.PRIM_ORDER:
-		var tt: String = t
-		_chip(top, "%s %d" % [D.PRIMARIES[t].name, game.rpg_spent(t)], func():
-			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
-	_chip(top, "공용 %d" % game.rpg_spent("common"), func():
-		sk_tab = "common"; sk_sel = ""; _rerender("magic"), sk_tab == "common", false)
-	_chip(top, "융합", func():
-		sk_tab = "fusion"; _rerender("magic"), sk_tab == "fusion", false)
-	var sp_ = Control.new(); sp_.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp_)
-	var pl = label("스킬 포인트 %d" % P.sp, 16, GOLD if P.sp > 0 else MUTED, bold); pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(pl)
+	var R: Control = body.get_meta("R")
+	var tabs: Array = Array(D.PRIM_ORDER) + ["common", "fusion"]
+	if not tabs.has(sk_tab): sk_tab = "fire"
+	var PW: float = body.custom_minimum_size.x
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.mouse_filter = Control.MOUSE_FILTER_PASS; body.add_child(v)
+	# ---- 계열 넘기기: ◀ 이름 ▶ (밀어서 넘겨도 됨) + 아래 점
+	var ti: int = tabs.find(sk_tab)
+	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 8); top.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(top)
+	var arrow := func(t: String, d: int) -> Button:
+		var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(48, 44)
+		b.add_theme_stylebox_override("normal", chip_box(false)); b.add_theme_stylebox_override("hover", chip_box(false, true)); b.add_theme_stylebox_override("pressed", chip_box(true))
+		b.add_theme_stylebox_override("focus", chip_box(true))
+		b.add_theme_font_override("font", display); b.add_theme_font_size_override("font_size", 20)
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, P_INK)
+		b.pressed.connect(func(): main.snd.play("book"); _sk_step(d))
+		b.set_meta("key", "skarrow%d" % d); return b
+	top.add_child(arrow.call("◀", -1))
+	var tname: String = "융합" if sk_tab == "fusion" else ("공용" if sk_tab == "common" else D.PRIMARIES[sk_tab].name)
+	var tl = label(tname if sk_tab == "fusion" else "%s  %d" % [tname, game.rpg_spent(sk_tab)], 20, P_INK, display)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(tl)
+	top.add_child(arrow.call("▶", 1))
+	var dots = label(" ".join(tabs.map(func(t): return "●" if t == sk_tab else "○")), 12, P_MUTED)
+	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(dots)
+	# 밀어서 넘기기(손가락·마우스): 가로로 60px 넘게 밀면 다음/이전 계열
+	var drag := {x = 0.0, on = false}
+	v.gui_input.connect(func(ev: InputEvent):
+		if (ev is InputEventScreenTouch) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
+			drag.on = ev.pressed; drag.x = 0.0
+		elif drag.on and ((ev is InputEventScreenDrag) or (ev is InputEventMouseMotion)):
+			drag.x += ev.relative.x
+			if absf(drag.x) > 60.0:
+				drag.on = false; main.snd.play("book"); _sk_step(-1 if drag.x > 0 else 1))
+	# ---- 오른쪽 장: 스킬 포인트 + 고른 것 설명
+	var rv = VBoxContainer.new(); rv.add_theme_constant_override("separation", 10); R.add_child(rv)
+	var pl = label("남은 스킬 포인트  %d" % P.sp, 18, GOLD if P.sp > 0 else P_MUTED, display); pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(pl)
 	if sk_tab == "fusion":
-		_skill_fusion(v); return
+		_skill_fusion(v, rv); return
 	var nodes: Array = Game.RPG_TREE[sk_tab]
-	if sk_sel == "": sk_sel = "%s:%s" % [nodes[0].k, nodes[0].id]
-	var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h)
-	# ---- 트리(선 + 노드)
-	var tree = Control.new(); tree.custom_minimum_size = Vector2(SK_CW * 3, SK_CH * 3 - 10); h.add_child(tree)
-	var ctr = func(n: Dictionary) -> Vector2: return Vector2((n.c + .5) * SK_CW, n.r * (SK_CH - (12 if sk_tab == "common" else 0)) + 26)
+	if sk_sel == "" or not nodes.any(func(n): return "%s:%s" % [n.k, n.id] == sk_sel): sk_sel = "%s:%s" % [nodes[0].k, nodes[0].id]
+	var cw: float = minf(SK_CW, (PW - 6) / 3.0)
+	var rows: int = 0
+	for n in nodes: rows = maxi(rows, int(n.r) + 1)
+	var PH: float = body.get_parent().size.y
+	var chh: float = clampf((PH - 132.0) / float(max(1, rows)), 72.0, SK_CH)     # 책장 높이에 맞춰 줄 간격을 줄인다(그래도 모자라면 장 안에서 스크롤)
+	# ---- 트리(선 + 노드): 책장 폭에 맞춰 세 칸, 길면 아래로(책장 안에서 스크롤)
+	var tree = Control.new(); tree.custom_minimum_size = Vector2(cw * 3, (rows - 1) * chh + 72); tree.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tree.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(tree)
+	var ctr = func(n: Dictionary) -> Vector2: return Vector2((n.c + .5) * cw, n.r * chh + 26)
 	tree.draw.connect(func():
 		for n in nodes:
 			if not n.has("req"): continue
@@ -2130,8 +2174,7 @@ func _tab_skills(body: Control) -> void:
 			var pn: Dictionary = game.rpg_node(pk[0], pk[1])
 			var ok: bool = game.rpg_lv(pk[0], pk[1]) >= int(n.req[1])
 			var a: Vector2 = ctr.call(pn); var b: Vector2 = ctr.call(n)
-			var col := Color("#e3b04b") if ok else Color(.36, .31, .42)
-			# 디아블로처럼 꺾인 선: 이름 아래에서 내려와 옆으로, 다시 아래로
+			var col := Color("#b07a2a") if ok else Color(.45, .38, .34, .6)
 			var y0: float = a.y + 43; var y1: float = b.y - 27; var ym: float = (y0 + y1) * .5; var w := 3.0 if ok else 2.0
 			tree.draw_line(Vector2(a.x, y0), Vector2(a.x, ym), col, w)
 			tree.draw_line(Vector2(a.x, ym), Vector2(b.x, ym), col, w)
@@ -2150,7 +2193,6 @@ func _tab_skills(body: Control) -> void:
 		t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 4; t.offset_top = 4; t.offset_right = -4; t.offset_bottom = -4; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if l == 0: t.modulate = Color(.42, .42, .46) if not can else Color(.75, .75, .75)
 		b.add_child(t)
-		# 단계 배지(오른쪽 아래)
 		var bd = label(str(l), 12, Color("#1b1206") if l > 0 else INK, bold); bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bd.add_theme_stylebox_override("normal", sb(Color("#e3b04b") if l > 0 else Color(.2, .17, .25), 8, Color("#2a1606"), 1, Vector4(4, 0, 4, 0)))
 		bd.position = Vector2(34, 36); bd.custom_minimum_size = Vector2(22, 16); b.add_child(bd)
@@ -2161,58 +2203,75 @@ func _tab_skills(body: Control) -> void:
 			sk_sel = key; _rerender("magic"))
 		tree.add_child(b)
 		var ntx: String = inf.name
-		if n.has("lv") and l == 0 and game.P.lv < int(n.lv): ntx = "Lv %d" % int(n.lv)      # 공용: 열리는 레벨
-		var nl = label(ntx, 11, INK if l > 0 or can else MUTED); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nl.position = ctr.call(n) + Vector2(-SK_CW * .5, 27); nl.custom_minimum_size = Vector2(SK_CW, 14); nl.clip_text = true; tree.add_child(nl)
-	# ---- 고른 스킬 정보
+		if n.has("lv") and l == 0 and game.P.lv < int(n.lv): ntx = "Lv %d" % int(n.lv)
+		var nl = label(ntx, 11, P_INK if l > 0 or can else P_MUTED); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.position = ctr.call(n) + Vector2(-cw * .5, 27); nl.custom_minimum_size = Vector2(cw, 14); nl.size = Vector2(cw, 14); nl.clip_text = true; tree.add_child(nl)
+	# ---- 오른쪽 장: 고른 스킬 정보
 	var sp: PackedStringArray = sk_sel.split(":")
 	var sinf: Dictionary = game.rpg_info(sp[0], sp[1]); var sl: int = game.rpg_lv(sp[0], sp[1]); var swhy: String = game.rpg_block(sp[0], sp[1])
-	var pn = PanelContainer.new(); pn.add_theme_stylebox_override("panel", _pnl()); pn.size_flags_horizontal = Control.SIZE_EXPAND_FILL; pn.custom_minimum_size.x = 260; h.add_child(pn)
-	var dv = VBoxContainer.new(); dv.add_theme_constant_override("separation", 8); pn.add_child(dv)
-	var hd = HBoxContainer.new(); hd.add_theme_constant_override("separation", 10); dv.add_child(hd)
-	var big = TextureRect.new(); big.texture = load(icon_path(sinf.icon)); big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; big.custom_minimum_size = Vector2(60, 60); hd.add_child(big)
-	var hv = VBoxContainer.new(); hv.add_theme_constant_override("separation", 2); hv.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hd.add_child(hv)
-	hv.add_child(label(sinf.name, 19, GOLD, display))
-	hv.add_child(label("%d / %d 단계" % [sl, game.RPG_MAX], 14, INK, bold))
-	var dl = label(sinf.desc, 13, INK); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dv.add_child(dl)
+	var hd = HBoxContainer.new(); hd.add_theme_constant_override("separation", 12); rv.add_child(hd)
+	var big = TextureRect.new(); big.texture = load(icon_path(sinf.icon)); big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; big.custom_minimum_size = Vector2(72, 72); hd.add_child(big)
+	var hv = VBoxContainer.new(); hv.add_theme_constant_override("separation", 2); hv.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hd.add_child(hv)
+	hv.add_child(label(sinf.name, 22, P_INK, display))
+	hv.add_child(label("%d / %d 단계" % [sl, game.RPG_MAX], 15, P_MUTED, bold))
+	var dl = label(sinf.desc, 15, P_INK); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dl.custom_minimum_size.x = R.custom_minimum_size.x - 10; rv.add_child(dl)
 	var snd: Dictionary = game.rpg_node(sp[0], sp[1])
 	var rq := "필요 레벨 %d" % game.rpg_need_lv(sp[0], sp[1])
 	if snd.has("req"):
 		var pk2: PackedStringArray = String(snd.req[0]).split(":")
 		rq += " · %s %d단계" % [game.rpg_info(pk2[0], pk2[1]).name, int(snd.req[1])]
-	if sl < game.RPG_MAX: dv.add_child(label(rq, 12, GOLD if swhy == "" else Color("#ff8a7a")))
+	if sl < game.RPG_MAX:
+		var rl = label(rq, 14, Color("#7a5a18") if swhy == "" else Color("#a0382a")); rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rv.add_child(rl)
 	var lb = btn("배우기  +1" if swhy == "" else swhy, func():
 		if game.rpg_learn(sp[0], sp[1]): main.snd.play("levelup")
 		_rerender("magic"))
-	lb.disabled = swhy != ""; lb.custom_minimum_size.y = 44; lb.set_meta("key", "sklearn"); dv.add_child(lb)
+	lb.disabled = swhy != ""; lb.custom_minimum_size.y = 48; lb.set_meta("key", "sklearn"); rv.add_child(lb)
+	var hint = label("아이콘을 한 번 더 눌러도 배워요", 12, P_MUTED); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(hint)
 
-# 융합 탭: 여섯 가지를 모두 보여 주고, 조건(레벨·두 주 마법 단계)을 채운 것만 고를 수 있음
-func _skill_fusion(v: VBoxContainer) -> void:
+func _sk_step(d: int) -> void:
+	var tabs: Array = Array(D.PRIM_ORDER) + ["common", "fusion"]
+	sk_tab = tabs[posmod(tabs.find(sk_tab) + d, tabs.size())]; sk_sel = ""
+	open_tab("magic")
+
+# 융합 탭: 왼쪽 장에 여섯 가지를 한 줄씩(길면 책장 안에서 아래로), 오른쪽 장에 고른 것 자세히
+var sk_fsel := ""
+func _skill_fusion(v: VBoxContainer, rv: VBoxContainer) -> void:
 	var P = game.P
-	var hd = label("융합 — 두 주 마법을 하나로 합친 공격 (하나만 선택)" if P.fusion == null else "융합 완료: %s" % D.FUSIONS[P.fusion].name, 14, GOLD, display)
-	hd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(hd)
-	var g = GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); v.add_child(g)
-	for key in D.FUSIONS.keys():
+	var keys: Array = D.FUSIONS.keys()
+	if P.fusion != null: sk_fsel = P.fusion
+	if not keys.has(sk_fsel): sk_fsel = keys[0]
+	var hd = label("두 주 마법을 하나로 (하나만 고를 수 있어요)" if P.fusion == null else "융합 완료", 14, P_MUTED, bold)
+	hd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(hd)
+	for key in keys:
 		var kk: String = key; var f: Dictionary = D.FUSIONS[kk]; var st: Dictionary = game.rpg_fuse_state(kk)
-		var mine: bool = P.fusion == kk
-		var pn = PanelContainer.new(); pn.add_theme_stylebox_override("panel", _pnl(Vector4(10, 8, 10, 8))); pn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if P.fusion != null and not mine: pn.modulate = Color(.55, .55, .6)
-		var dv = VBoxContainer.new(); dv.add_theme_constant_override("separation", 4); pn.add_child(dv)
-		var hh = HBoxContainer.new(); hh.add_theme_constant_override("separation", 8); dv.add_child(hh)
-		var ic = TextureRect.new(); ic.texture = load(icon_path({t = "fusion", a = st.a, b = st.b})); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; ic.custom_minimum_size = Vector2(44, 44); hh.add_child(ic)
-		var nl = label(f.name, 15, GOLD if (st.ok or mine) else INK, display); nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hh.add_child(nl)
-		# 조건 체크
-		for rq in [[D.PRIMARIES[st.a].name, st.la], [D.PRIMARIES[st.b].name, st.lb]]:
-			var okq: bool = int(rq[1]) >= Game.RPG_FUSE_PRIM
-			dv.add_child(label("%s %s %d/%d" % ["✔" if okq else "·", rq[0], mini(int(rq[1]), Game.RPG_FUSE_PRIM), Game.RPG_FUSE_PRIM], 12, Color("#8fe08a") if okq else MUTED))
-		var okl: bool = P.lv >= Game.RPG_FUSE_LV
-		dv.add_child(label("%s 레벨 %d/%d" % ["✔" if okl else "·", mini(P.lv, Game.RPG_FUSE_LV), Game.RPG_FUSE_LV], 12, Color("#8fe08a") if okl else MUTED))
-		if mine: dv.add_child(label("사용 중", 13, GOLD, bold))
-		elif P.fusion == null:
-			var fb = _sbtn("융합하기" if st.ok else "조건 부족", func():
-				game.rpg_fuse(kk); _rerender("magic"), false, 13)
-			fb.disabled = not st.ok; fb.add_theme_stylebox_override("disabled", _small(btn_box(false, -.3))); dv.add_child(fb)
-		g.add_child(pn)
+		var mine: bool = P.fusion == kk; var sel: bool = sk_fsel == kk
+		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(0, 56); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_stylebox_override("normal", chip_box(sel)); b.add_theme_stylebox_override("hover", chip_box(sel, true)); b.add_theme_stylebox_override("pressed", chip_box(true)); b.add_theme_stylebox_override("focus", chip_box(true))
+		if P.fusion != null and not mine: b.modulate = Color(1, 1, 1, .55)
+		var hh = HBoxContainer.new(); hh.add_theme_constant_override("separation", 10); hh.set_anchors_preset(Control.PRESET_FULL_RECT); hh.offset_left = 8; hh.offset_right = -8; hh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(hh)
+		var ic = TextureRect.new(); ic.texture = load(icon_path({t = "fusion", a = st.a, b = st.b})); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; ic.custom_minimum_size = Vector2(44, 44); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; hh.add_child(ic)
+		var nl = label(f.name, 16, P_INK, display); nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nl.mouse_filter = Control.MOUSE_FILTER_IGNORE; hh.add_child(nl)
+		var tag = label("사용 중" if mine else ("가능" if st.ok else ""), 13, Color("#7a5a18"), bold); tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER; tag.mouse_filter = Control.MOUSE_FILTER_IGNORE; hh.add_child(tag)
+		b.set_meta("key", "fu:" + kk)
+		b.pressed.connect(func(): main.snd.play("click"); sk_fsel = kk; _rerender("magic"))
+		v.add_child(b)
+	# 오른쪽 장: 고른 융합
+	var f2: Dictionary = D.FUSIONS[sk_fsel]; var st2: Dictionary = game.rpg_fuse_state(sk_fsel)
+	var h2b = HBoxContainer.new(); h2b.add_theme_constant_override("separation", 12); rv.add_child(h2b)
+	var big = TextureRect.new(); big.texture = load(icon_path({t = "fusion", a = st2.a, b = st2.b})); big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; big.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; big.custom_minimum_size = Vector2(72, 72); h2b.add_child(big)
+	var nm = label(f2.name, 22, P_INK, display); nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h2b.add_child(nm)
+	if f2.has("desc"):
+		var dl = label(f2.desc, 15, P_INK); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dl.custom_minimum_size.x = rv.get_parent().custom_minimum_size.x - 10; rv.add_child(dl)
+	for rq in [[D.PRIMARIES[st2.a].name, st2.la], [D.PRIMARIES[st2.b].name, st2.lb]]:
+		var okq: bool = int(rq[1]) >= Game.RPG_FUSE_PRIM
+		rv.add_child(label("%s %s %d/%d단계" % ["✔" if okq else "·", rq[0], mini(int(rq[1]), Game.RPG_FUSE_PRIM), Game.RPG_FUSE_PRIM], 15, Color("#3f7a2a") if okq else P_MUTED))
+	var okl: bool = P.lv >= Game.RPG_FUSE_LV
+	rv.add_child(label("%s 레벨 %d/%d" % ["✔" if okl else "·", mini(P.lv, Game.RPG_FUSE_LV), Game.RPG_FUSE_LV], 15, Color("#3f7a2a") if okl else P_MUTED))
+	if P.fusion == sk_fsel: rv.add_child(label("지금 쓰는 융합이에요", 15, Color("#7a5a18"), bold))
+	elif P.fusion == null:
+		var fb = btn("융합하기" if st2.ok else "조건 부족", func():
+			game.rpg_fuse(sk_fsel); _rerender("magic"))
+		fb.disabled = not st2.ok; fb.custom_minimum_size.y = 48; rv.add_child(fb)
 
 # 다시 그려도 보던 자리(스크롤) 유지
 func _rerender(id: String) -> void:
@@ -2429,9 +2488,13 @@ func _render_sand() -> void:
 	var sv = scroll.scroll_vertical
 	_begin("sand", .88, BoxContainer.ALIGNMENT_BEGIN)
 	var G = game.G; var P = game.P
-	box.add_child(h2("샌드박스"))
-	var hp = hl("테스트 전용 설정이에요. 닫으면 바로 게임으로 돌아갑니다.", 12, MUTED); hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(hp)
-	var body_ = VBoxContainer.new(); body_.add_theme_constant_override("separation", 14); _center(body_, 560); box.add_child(body_)
+	# 다른 창처럼 책 한 권: 왼쪽 장(치트·이동·레벨·마법), 오른쪽 장(강화·보조·장비·소환). 길면 장 안에서 아래로
+	var bk := _book(); box.add_child(bk[0])
+	_book_x(bk[0], float(bk[0].get_meta("k")), func(): main.resume())
+	var body_: VBoxContainer = bk[1]; var rbody: VBoxContainer = bk[2]
+	body_.add_theme_constant_override("separation", 14); rbody.add_theme_constant_override("separation", 14)
+	body_.add_child(_sec_title("샌드박스"))
+	var hp = hl("테스트 전용 설정이에요. X를 누르면 바로 게임으로 돌아갑니다.", 12, MUTED); hp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body_.add_child(hp)
 	var c = _chips(_grp(body_, "치트"))
 	for kv in [["무적", "god"], ["무한 마나", "mana"], ["보조 마법 쿨타임 없음", "nocd"], ["적 멈춤", "still"]]:
 		var key: String = kv[1]
@@ -2467,6 +2530,7 @@ func _render_sand() -> void:
 				if not P.prim[k]: P.prim[k] = 1
 			P.fusion = key; P.active = key
 		_chip(c, D.FUSIONS[key].name, fz, P.fusion == key)
+	body_ = rbody
 	g = _grp(body_, "계열 강화")
 	for s in D.SUBS: _lvrow(g, "%s · %s" % [s.name, D.PRIMARIES[s.of].name], P.subs.get(s.id, 0), s.max, func(v): P.subs[s.id] = v)
 	g = _grp(body_, "보조 마법 (칸 제한 무시)")
@@ -2492,11 +2556,16 @@ func _render_sand() -> void:
 	for f in D.BOSSES.keys(): _chip(c, D.BOSSES[f].name, func(): game.sand_boss(f))
 	_chip(c, "적 모두 제거", func():
 		G.enemies = []; G.eshots = []; G.bossMax = 0.0)
-	box.add_child(row([btn("닫고 계속하기", func(): main.resume())]))
 	main.hud.build_buttons()
 	_focus_first()
+	var scs: Array = [bk[1].get_parent(), bk[2].get_parent()]
 	await get_tree().process_frame
 	scroll.scroll_vertical = sv
+	for i in 2:
+		if is_instance_valid(scs[i]): scs[i].scroll_vertical = sand_sv[i]
+		scs[i].scroll_ended.connect(func(): sand_sv[i] = scs[i].scroll_vertical)
+		scs[i].get_v_scroll_bar().value_changed.connect(func(v): sand_sv[i] = int(v))
+var sand_sv := [0, 0]
 
 # 뒤로(안드로이드 뒤로 버튼·패드 B)
 func back() -> bool:

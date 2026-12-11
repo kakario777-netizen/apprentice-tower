@@ -49,6 +49,7 @@ var sim_start := 1
 var sim_limit := 1500.0
 var gravetest := false
 var uishot := false
+var bossstat := false
 var lvtest := false
 var fxtest := false
 var tiertest := false
@@ -102,6 +103,7 @@ func _ready() -> void:
 		elif a == "--gravetest": gravetest = true
 		elif a == "--uishot": uishot = true
 		elif a == "--bosstest": bosstest = true
+		elif a == "--bossstat": bossstat = true
 		elif a.begins_with("--seed="): seed(int(a.substr(7)))
 	add_child(game)
 	World.set_fog(PackedByteArray())
@@ -134,6 +136,7 @@ func _ready() -> void:
 	if townshot: _run_townshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
+	if bossstat: _run_bossstat(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -675,6 +678,15 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
+	if OS.get_environment("SKONLY") != "":
+		ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); hud.build_buttons(); game.set_state("play"); await _frames(20)
+		game.P.lv = 14; game.P.sp = 3; game.recalc()
+		for t in ["fire", "common", "fusion"]:
+			ui.sk_tab = t; ui.sk_sel = ""; ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("s_%s" % t); ui.audit_overflow("s_" + t)
+		ui.hide_all(); ui.open_tab("settings"); await _frames(3); await _snap("s_settings")
+		ui.hide_all(); ui.open_tab("bag"); await _frames(3); await _snap("s_bag")
+		ui.hide_all(); ui.open_sand(); await _frames(4); await _snap("s_sand"); ui.audit_overflow("s_sand")
+		get_tree().quit(); return
 	if OS.get_environment("HUDONLY") != "":
 		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud"); get_tree().quit(); return
 	ui.open_modes(); await _frames(3); await _snap("u1_modes"); ui.audit_overflow("u1_modes")
@@ -738,7 +750,9 @@ func _run_graveshot() -> void:
 func _run_townshot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10)
-	for md in ["tower", "rpg", "grave"]:
+	var mds: Array = ["tower", "rpg", "grave"]
+	if OS.get_environment("TMODES") != "": mds = OS.get_environment("TMODES").split(",")
+	for md in mds:
 		ui.hide_all()
 		if md == "grave": game.start_grave_town()
 		else: game.next_mode = md; game.new_game("norm")
@@ -752,6 +766,9 @@ func _run_townshot() -> void:
 			P.x = ep.x + off.x; P.y = ep.y + off.y; game.set_state("play"); await _frames(20); await _snap("t_%s_%s" % [md, nm])
 		for q in [t.shop + Vector2(0, 80), t.smith + Vector2(0, 90), t.guide + Vector2(0, 70)]:
 			P.x = q.x; P.y = q.y; await _frames(20); await _snap("t_%s_%d" % [md, int(q.x)])
+		var ni := 0
+		for n in game.G.npcs:
+			P.x = n.x + 50; P.y = n.y + 60; await _frames(16); await _snap("t_%s_npc%d" % [md, ni]); ni += 1
 	get_tree().quit()
 
 func _run_gravetest() -> void:
@@ -1188,6 +1205,27 @@ func _run_padtest() -> void:
 	get_tree().quit()
 
 # 보스 패턴·감옥·드랍 확인(개발용): --samples=DIR --bosstest
+# 스토리 보스·유니크 세기 표: 같은 구역 일반 몹과 체력·공격·속도 비교
+func _run_bossstat() -> void:
+	await _frames(5)
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); game.set_state("play")
+	var G = game.G; var P = game.P
+	for ai in D.story_areas().size():
+		var f: int = ai + 1
+		P.lv = 1 + f * 20 / 39; game.recalc()
+		G.floor = f; G.cleared = []; G.fcache = {}; game.gen_floor()
+		var mob_hp := 0.0; var mob_dmg := 0.0; var n := 0
+		var lines: Array = []
+		for e in G.enemies:
+			if not e.isBoss and not e.get("elite", false) and not e.get("treasure", false): mob_hp += e.max; mob_dmg += e.dmg; n += 1
+		if n == 0: mob_hp = 1; mob_dmg = 1; n = 1
+		mob_hp /= n; mob_dmg /= n
+		for e in G.enemies:
+			if e.isBoss or e.get("elite", false):
+				lines.append("%s%s hp=%d(x%.1f) dmg=%.1f(x%.1f) spd=%d/%d" % ["BOSS " if e.isBoss else "UNIQ ", e.get("name", e.type), e.max, e.max / mob_hp, e.dmg, e.dmg / mob_dmg, e.spd, P.speed])
+		print("F%d %s lv%d mob hp=%.0f dmg=%.1f n=%d | %s" % [f, D.story_areas()[ai].name, P.lv, mob_hp, mob_dmg, n, " ; ".join(lines)])
+	get_tree().quit()
+
 func _run_bosstest() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir)
 	await _frames(10)
