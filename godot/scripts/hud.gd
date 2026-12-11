@@ -148,12 +148,14 @@ func _process(dt: float) -> void:
 			talk_b.custom_minimum_size = Vector2(150, 56); talk_b.reset_size()
 			talk_b.position = Vector2((vs.x - talk_b.size.x) / 2, vs.y - ins.b - 28 - talk_b.size.y)   # 아래 가운데(마법 버튼·조이스틱과 안 겹치게)
 		_upd_cooldowns()
-	var mw: float = min(100.0, vs.x * .12)      # 지도 조금 작게(해상도에 따라 오른쪽이 잘리지 않게)
+	# 지도: 평소 크기 그대로, 화면이 좁거나 낮아서 틀이 잘릴 만한 해상도에서만 줄인다
+	var mw: float = min(120.0, vs.x * .15, vs.y * .2)
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
 	# 지도 자리 = 새 틀 안쪽(352×197 비율), 지도는 비율 그대로 가운데
 	var fkm: float = mw / 352.0
 	mini.size = Vector2(mw, 197.0 * fkm)
-	mini.position = Vector2(vs.x - ins.r - 30 - mw - 45 * fkm, ins.t + 14 + 77 * fkm)     # 틀 오른쪽 끝을 화면 끝에서 30 띄움
+	var rm: float = max(14.0, vs.x * .012)      # 틀 오른쪽 끝과 화면 끝 사이
+	mini.position = Vector2(vs.x - ins.r - rm - mw - 45 * fkm, ins.t + 14 + 77 * fkm)
 	
 	# 설정·가방: 지도 틀 왼쪽에 조금 띄워 세로로(위 설정, 아래 가방), 틀 높이 가운데
 	if _frame_l < 0.0:
