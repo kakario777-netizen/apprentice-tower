@@ -54,7 +54,7 @@ func _ready() -> void:
 	add_child(root)
 	draw.hud = self; draw.set_anchors_preset(Control.PRESET_FULL_RECT); draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(draw)
-	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mini.modulate.a = .85
 	root.add_child(mini)
 	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
@@ -153,7 +153,7 @@ func _process(dt: float) -> void:
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
 	# 지도 자리 = 새 틀 안쪽(352×197 비율), 지도는 비율 그대로 가운데
 	var fkm: float = mw / 352.0
-	mini.size = Vector2(mw, 197.0 * fkm)
+	mini.custom_minimum_size = Vector2.ZERO; mini.size = Vector2(mw, 197.0 * fkm)     # 큰 필드 지도 그림이 칸을 키워 틀이 오른쪽으로 삐져나가던 것 막기
 	var rm: float = max(14.0, vs.x * .012)      # 틀 오른쪽 끝과 화면 끝 사이
 	mini.position = Vector2(vs.x - ins.r - rm - mw - 45 * fkm, ins.t + 14 + 77 * fkm)
 	
