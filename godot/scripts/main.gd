@@ -681,11 +681,12 @@ func _run_uishot() -> void:
 	if OS.get_environment("SKONLY") != "":
 		ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); hud.build_buttons(); game.set_state("play"); await _frames(20)
 		game.P.lv = 14; game.P.sp = 3; game.recalc()
-		for t in ["fire", "common", "fusion"]:
+		for t in ["fire", "storm", "fusion"]:
 			ui.sk_tab = t; ui.sk_sel = ""; ui.hide_all(); ui.open_tab("magic"); await _frames(4); await _snap("s_%s" % t); ui.audit_overflow("s_" + t)
 		ui.hide_all(); ui.open_tab("settings"); await _frames(3); await _snap("s_settings")
 		ui.hide_all(); ui.open_tab("bag"); await _frames(3); await _snap("s_bag")
 		ui.hide_all(); ui.open_sand(); await _frames(4); await _snap("s_sand"); ui.audit_overflow("s_sand")
+		ui.hide_all(); game.set_state("play"); game.G.portal = {x = game.P.x + 90, y = game.P.y - 10, born = -9.0}; await _frames(30); await _snap("s_portal")
 		get_tree().quit(); return
 	if OS.get_environment("HUDONLY") != "":
 		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud"); get_tree().quit(); return

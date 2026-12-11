@@ -342,6 +342,7 @@ func gen_town(mode := "tower") -> void:
 			gate + ({n = Vector2(-90, 90), e = Vector2(-120, -60), s = Vector2(-70, -120)}[gd] as Vector2), gate + ({n = Vector2(90, 90), e = Vector2(-120, 60), s = Vector2(70, -120)}[gd] as Vector2)]:
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	_paint_paths(pradii)
+	declutter_paths()
 	build_flow(start.x, start.y)
 
 # 건물 그림 뒤(북쪽)에 가려지는 자리인지: 사람·물건을 둘 때 피한다
@@ -475,6 +476,51 @@ func _paint_paths(radii: Array) -> void:
 		for i in MW:
 			if pmask[(j * 4 + 2) * MW * 4 + i * 4 + 2] > 127 and at(i, j) == 0: town.path[j * MW + i] = 1
 
+# 길 위 진열 정리(상식): 길 마스크 위에 놓인 화로·등불·의자·통·바위 같은 물건은 길 바로 옆(풀밭 가장자리)으로 옮기고,
+# 옮길 자리가 없으면 뺀다. 작은 풀·꽃은 길 위에서 그냥 뺀다. 분수·가판대·마법진처럼 길 위가 제자리인 것은 그대로
+func path_v(p: Vector2) -> int:
+	if pmask.size() != MW * MH * 16: return 0
+	var px := int(p.x / T * 4.0); var py := int(p.y / T * 4.0)
+	if px < 0 or py < 0 or px >= MW * 4 or py >= MH * 4: return 0
+	return pmask[py * MW * 4 + px]
+func _off_path(p: Vector2, r: float) -> Vector2:
+	for d in range(16, 130, 8):
+		for k in 16:
+			var a: float = k * TAU / 16.0
+			var q: Vector2 = p + Vector2(cos(a), sin(a) * .8) * d
+			if path_v(q) < 30 and path_v(q + Vector2(r, 0)) < 30 and path_v(q - Vector2(r, 0)) < 30 and path_v(q + Vector2(0, r)) < 30 and not solid_at(q.x, q.y):
+				return q
+	return Vector2(-1, -1)
+func _move_obst(o: Vector2, n: Vector2) -> void:
+	for ob in obst:
+		if absf(ob.x - o.x) < 3.0 and absf(ob.y - o.y) < 10.0: ob.x += n.x - o.x; ob.y += n.y - o.y
+func _drop_obst(o: Vector2) -> void:
+	for i in range(obst.size() - 1, -1, -1):
+		if absf(obst[i].x - o.x) < 3.0 and absf(obst[i].y - o.y) < 10.0: obst.remove_at(i)
+func declutter_paths() -> void:
+	if pmask.size() != MW * MH * 16: return
+	const SMALL := ["flower1", "flower2", "fern1", "leaf1", "grass1", "grass3"]
+	var keep: Array = []
+	for d in decor:
+		var k: String = d.get("kind", "")
+		if not k in ["model", "prop", "bld"] or not d.has("pos"): keep.append(d); continue
+		if k == "bld" and String(d.get("id", "")).begins_with("bld_") and not String(d.id) in ["bld_well", "bld_cart", "bld_sign"]: keep.append(d); continue   # 집·가게는 그대로
+		var p: Vector2 = d.pos
+		if path_v(p) < 90: keep.append(d); continue
+		if k == "prop" and String(d.get("p", "")) in SMALL: continue          # 길 위 풀·꽃은 뺀다
+		var q := _off_path(p, 14.0)
+		if q.x < 0: _drop_obst(p); continue
+		_move_obst(p, q); d.pos = q; keep.append(d)
+	decor = keep
+	for t in torches:
+		if t.get("wall", false): continue
+		var p: Vector2 = t.pos
+		if path_v(p) < 60: continue
+		var q := _off_path(p, 10.0)
+		if q.x >= 0: _move_obst(p, q); t.pos = q
+		else: t.pos = Vector2(-9999, -9999)
+	torches = torches.filter(func(t): return t.pos.x > -9000)
+
 # ---------------- 스토리 필드: 디아블로식 넓은 야외 ----------------
 # 가로로 길게 구불구불 이어지는 큰 길 + 옆으로 뻗은 샛길과 공터. 둘레는 들쭉날쭉(정사각형 아님)
 var road_end := Vector2i(-1, -1)   # 필드: 큰 길이 오른쪽 끝으로 빠져나가는 칸(옆길 출구)
@@ -506,7 +552,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 	if gentle:
 		for p in _fillet(pts, 5.0, .8):
 			line.append(p)
-			dig.call(p.x, p.y, 3.2 + 1.6 * (.5 + .5 * sin(p.x * .11 + p.y * .07)) + rnd(0, .5))
+			dig.call(p.x, p.y, 4.4 + 1.8 * (.5 + .5 * sin(p.x * .11 + p.y * .07)) + rnd(0, .5))     # 큰길은 넓게(샛길보다 확실히 굵은 중심 길)
 	for k in (0 if gentle else cols):
 		var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
 		var n := int(a.distance_to(b) * 1.2)
@@ -551,7 +597,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 		dig.call(p.x + rnd(-5, 5), p.y + rnd(-5, 5), rnd(6, 10))
 	# 샛길: 길에서 옆으로 뻗어 막다른 공터(보물·이벤트 자리)
 	var ends: Array = []
-	for k in (ri(2, 3) if gentle else ri(5, 8)):      # 스토리 필드: 샛길은 두세 개만(큰길에 집중)
+	for k in ri(5, 8):
 		var p: Vector2 = line[ri(int(line.size() * .1), int(line.size() * .9))]
 		var dir := Vector2(rnd(-.5, .5), pick([-1.0, 1.0])).normalized()
 		var L := rnd(16, 34); var q := p
@@ -597,7 +643,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 			# 큰길 위에는 덩어리를 두지 않는다(길이 막히지 않게)
 			var cc := Vector2(ci + gw * .5, cj + gh * .5); var onr := false
 			for k2 in range(0, line.size(), 2):
-				if cc.distance_to(line[k2]) < 7.5: onr = true; break
+				if cc.distance_to(line[k2]) < 9.0: onr = true; break
 			if onr: continue
 		for dj in gh:
 			for di in gw:
@@ -1509,7 +1555,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			var main := _resample(rl, .5)
 			paths = [main]
 			var bls: Array = branch_lines.duplicate(); bls.shuffle()
-			for bl in bls.slice(0, 2): paths.append(_resample(bl, .5))
+			for bl in bls.slice(0, 4): paths.append(_resample(bl, .5))
 		else:
 			paths = [_smooth_route(route)]
 		var ends2: Array = wild_ends.duplicate(); ends2.shuffle()
@@ -1529,7 +1575,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				if bn == cur2: break
 				cur2 = bn
 			if br.size() > 10 and road_line.size() <= 10: br.append(cur2); paths.append(_smooth_route(br))
-		_paint_paths([1.5, 1.05])
+		_paint_paths([2.1, 1.0])
 		if OS.get_environment("PMASK") != "":
 			var im := Image.create_from_data(MW * 4, MH * 4, false, Image.FORMAT_L8, pmask)
 			var dbg := Image.create(MW, MH, false, Image.FORMAT_RGB8)
@@ -1546,7 +1592,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		for k in range(12, pl0.size() - 12, 22):
 			var dir: Vector2 = (pl0[k + 1] - pl0[k - 1]).normalized(); var nrm := Vector2(-dir.y, dir.x)
 			var side: float = 1.0 if (k / 22) % 2 == 0 else -1.0
-			for off in [2.8, 3.6]:
+			for off in [3.5, 4.3]:
 				var p: Vector2 = (pl0[k] + nrm * side * off) * T
 				var rl: Array = FROAD.get(sset, [1])
 				if put.call(rl[(k / 22) % rl.size()], p, 14.0): break
@@ -1556,6 +1602,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if town.path[c.y * MW + c.x] == 1: continue
 			var ol: Array = FOPEN.get(sset, [0])
 			put.call(ol[randi() % ol.size()], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
+		declutter_paths()
 	elif sset.begins_with("d"):
 		# 방마다 가구 무리: 큰 가구는 북쪽 모서리에 벽에서 조금 떨어뜨려 놓고 옆에 작은 물건,
 		# 옆벽에 하나씩, 큰 방만 가운데 섬 하나. 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김

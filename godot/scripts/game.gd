@@ -526,6 +526,8 @@ func gen_field(sa: Dictionary) -> void:
 	# 엘리트 무리: 샛길 끝 공터나 먼 곳 2~3곳(엘리트 + 호위 + 상자)
 	G.chests = []
 	var spots: Array = mg.wild_ends.duplicate(); spots.shuffle()
+	# 필드 상자는 두 개뿐: 유니크(보스) 하나를 지키는 보스 상자 + 샛길 끝 코인 상자 하나
+	var boss_chest := false
 	for k in (1 if sa.ch == 0 else ri(2, 3)):
 		var c: Vector2 = spots.pop_back() if spots.size() else mg.far_cell(mg.start, 900.0)
 		if mg.hits(c.x, c.y, 18) or c.distance_to(best) < 150: continue
@@ -534,9 +536,9 @@ func gen_field(sa: Dictionary) -> void:
 		for j in 4:
 			var a := j * TAU / 4.0 + rnd(-.3, .3)
 			spawn_enemy(t2, c.x + cos(a) * rnd(50, 80), c.y + sin(a) * rnd(40, 60))
-		_field_chest(c + Vector2(0, -40))
-	# 남은 샛길 끝에 숨은 상자 하나(상자는 엘리트 자리 + 이것 하나 정도로 드물게)
-	if spots.size() and randf() < .7: _field_chest(spots[0])
+		if not boss_chest and _field_chest(c + Vector2(0, -40), "boss"): boss_chest = true
+	for c in spots:
+		if _field_chest(c, "coin"): break
 	# 보물 도깨비: 금빛 박쥐가 도망다님(잡으면 금화·아이템 잔뜩)
 	if randf() < .7:
 		var tc: Vector2 = mg.far_cell(mg.start, 600.0)
@@ -545,7 +547,7 @@ func gen_field(sa: Dictionary) -> void:
 			tg.name = "보물 도깨비"; tg.d = tg.d.duplicate(); tg.d.tint = "#ffd24a"
 	# 숨은 상자 하나는 저주 상자
 	for c in G.chests:
-		if not c.has("elite_spot") and randf() < .35: c.cursed = true; break
+		if not c.has("elite_spot") and c.get("kind", "") == "" and randf() < .35: c.cursed = true; break
 	# 이벤트(넓으니 더 많이)
 	G.sev = []
 	for k in (2 if sa.ch == 0 else ri(3, 4)): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
@@ -553,11 +555,12 @@ func gen_field(sa: Dictionary) -> void:
 	for k in ri(1, 2): _add_ev("rescue", mg.far_cell(mg.start, 700.0))
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
 
-func _field_chest(c: Vector2) -> void:
-	if mg.hits(c.x, c.y, 18) or hyp(c.x - mg.stairs.x, c.y - mg.stairs.y) < 80: return
-	if mg._near_line(mg.road_line, c / T, 4.5): return      # 큰길 한가운데엔 두지 않음
-	G.chests.append({x = c.x, y = c.y, open = false, t = 0.0, id = nid()})
+func _field_chest(c: Vector2, kind := "") -> bool:
+	if mg.hits(c.x, c.y, 18) or hyp(c.x - mg.stairs.x, c.y - mg.stairs.y) < 80: return false
+	if mg._near_line(mg.road_line, c / T, 5.5): return false      # 큰길 한가운데엔 두지 않음
+	G.chests.append({x = c.x, y = c.y, open = false, t = 0.0, id = nid(), kind = kind})
 	mg.obst.append({x = c.x, y = c.y + 2, r = 16.0})
+	return true
 
 func _add_ev(k: String, p: Vector2) -> void:
 	if mg.hits(p.x, p.y, 20) or hyp(p.x - mg.start.x, p.y - mg.start.y) < 200: return
@@ -2320,6 +2323,15 @@ func open_chest(c: Dictionary) -> void:
 			var a := i * TAU / n; var x: float = c.x + cos(a) * rnd(120, 180); var y: float = c.y + sin(a) * rnd(90, 140)
 			if not mg.hits(x, y, 14): var m := spawn_enemy(pick_type(), x, y); m.aggro = true
 		drop_item(c.x, c.y, "", 2.5)
+	var ck: String = c.get("kind", "")
+	if ck == "coin" or ck == "boss":
+		# 필드 상자: 코인 상자는 금화 한 무더기 + 가끔 마법 장비, 보스 상자는 금화 더 많이 + 장비 하나는 꼭
+		var nn: int = ri(6, 10) if ck == "coin" else ri(12, 18)
+		var vv: int = max(1, int(round((6 + lvf() * 3) * diff_d().reward * GOLD_RATE * rnd(.8, 1.2))))
+		for i in nn: G.drops.append({id = nid(), x = c.x, y = c.y + 6, kind = "gold", v = vv, t = .5, vx = rnd(-130, 130), vy = rnd(-40, 150), h = 8.0, vh = rnd(140, 220)})
+		if ck == "boss": drop_item(c.x, c.y, "", 2.0)
+		elif randf() < .4: drop_item(c.x, c.y, "", 1.5)
+		return
 	# 금화: 한두 닢부터 우르르까지 들쭉날쭉(대부분 조금, 가끔 많이)
 	var rr := randf(); var n: int = ri(1, 2) if rr < .45 else (ri(3, 5) if rr < .8 else (ri(6, 10) if rr < .95 else ri(12, 18)))
 	if randf() < .15: n = 0
@@ -2616,7 +2628,7 @@ func update(dt: float) -> void:
 		var gd: String = mg.town.get("gdir", "n") if mg.town != null else "n"
 		var gv: Vector2 = {n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[gd]
 		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
-			sfx.emit("portal")
+			sfx.emit("step")
 			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}
 	for c in G.chests:
 		if c.open:
@@ -2708,7 +2720,7 @@ func update(dt: float) -> void:
 					if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
 					continue
 				if hyp(P.x - st.x, P.y - st.y) < rr:
-					sfx.emit("step" if st.get("road", false) else "door")
+					sfx.emit("step")
 					G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x + st.dx * 46, ty = st.y + st.dy * 46, what = o[1], dur = 1.0, face = atan2(st.dy, st.dx)}
 					return
 				continue
@@ -2718,7 +2730,7 @@ func update(dt: float) -> void:
 				continue
 			if near and (st.get("alcove", false) or o[1] == "stairs"):
 				var stair: bool = o[1] == "stairs" or o[1] == "down"
-				sfx.emit("stairs" if stair else "door")
+				sfx.emit("step")
 				G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x, ty = st.y - (58 if stair else 24), what = o[1], dur = 1.6 if stair else 1.0}
 				return
 	if G.floor > 0 and G.get("sev", []).size(): _story_events(); _mis_tick(dt)

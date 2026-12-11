@@ -1886,11 +1886,11 @@ var tab := "bag"
 # 펼친 마법서(book_spread3 2400×1080, 오른쪽 x 2250~ 은 책갈피 자리): 화면 가득.
 # 글 자리 왼쪽 장 x 180~1060, 오른쪽 장 1190~2085, 위아래 y 115~915
 const TAB_ICON := {stats = 0, bag = 1, magic = 2, record = 3, settings = 4, close = 5}
-func _book(active := "") -> Array:
+func _book(active := "", tabspace := false) -> Array:
 	var vs := uvs(); var ins: Dictionary = main.hud.inset()
 	var avh: float = vs.y - 16 - ins.t - ins.b
 	# 책(2250) + 튀어나온 책갈피(선택 탭 끝까지 ≈ 2560) 이 화면에 들어가게
-	var foot: float = 2400.0 if active != "" else 2260.0
+	var foot: float = 2400.0 if (active != "" or tabspace) else 2260.0
 	var k: float = min((vs.x - 12 - ins.l - ins.r) / foot, avh / 1080.0)
 	var W: float = 2400.0 * k; var H: float = 1080.0 * k
 	var root_ = Control.new(); root_.custom_minimum_size = Vector2(foot * k, H); root_.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1905,9 +1905,30 @@ func _book(active := "") -> Array:
 	root_.set_meta("k", k)
 	if active != "":
 		_book_tabs(root_, active, k, H)
-		_book_x(root_, k, close_bag)
 	return [root_, pages[0], pages[1]]
-# 책 오른쪽 위 모서리의 큰 X(닫기): 창이 화면을 꽉 채워도 나가는 곳이 바로 보이게
+# 책갈피 닫기 버튼 위의 X 표시(금빛 두 획 + 어두운 테두리)
+func _x_mark(s: float) -> Control:
+	var c = Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var isz: float = 80.0 * s; c.size = Vector2(isz, isz); c.position = Vector2(75.0 * s - isz / 2, 72.0 * s - isz / 2)
+	c.draw.connect(func():
+		var m: float = isz * .2; var e: float = isz - m
+		for pass_ in [[Color("#2a140c"), isz * .2], [Color("#f2d38a"), isz * .12]]:
+			c.draw_line(Vector2(m, m), Vector2(e, e), pass_[0], pass_[1], true)
+			c.draw_line(Vector2(e, m), Vector2(m, e), pass_[0], pass_[1], true))
+	return c
+# 탭 없는 책(샌드박스 등): 오른쪽 띠 맨 아래에 닫기 책갈피 하나만
+func _book_close_tab(root_: Control, fn: Callable) -> void:
+	var k: float = float(root_.get_meta("k")); var H: float = 1080.0 * k
+	var s: float = k * .92; var bw: float = 150.0 * s; var bh: float = 180.0 * s
+	var b = Button.new(); b.focus_mode = Control.FOCUS_ALL
+	var st := StyleBoxTexture.new(); st.texture = v2tex("bk_tabbtn")
+	var sh: StyleBoxTexture = st.duplicate(); sh.modulate_color = Color(1.12, 1.08, 1.05)
+	b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st); b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.size = Vector2(bw, bh); b.position = Vector2(2322.0 * k - bw / 2, H * .99 - bh)
+	b.add_child(_x_mark(s))
+	b.pressed.connect(func(): main.snd.play("click"); fn.call())
+	b.set_meta("key", "tab:close"); root_.add_child(b)
+# 책 오른쪽 위 모서리의 큰 X(닫기) — 지금은 안 씀: 창이 화면을 꽉 채워도 나가는 곳이 바로 보이게
 func _book_x(root_: Control, k: float, fn: Callable) -> void:
 	var sz: float = max(44.0, 118.0 * k)
 	var b = Button.new(); b.focus_mode = Control.FOCUS_NONE; b.text = "✕"
@@ -1937,11 +1958,13 @@ func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 		b.add_theme_stylebox_override("normal", st); b.add_theme_stylebox_override("hover", sh); b.add_theme_stylebox_override("pressed", st)
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		b.size = Vector2(bw, bh); b.position = Vector2(2322.0 * k - bw / 2, y0 + i * (bh + gap))
-		var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 38, 38, 180, 180)
-		var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var isz: float = 84.0 * s; ic.size = Vector2(isz, isz); ic.position = Vector2(75.0 * s - isz / 2, 72.0 * s - isz / 2)
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; ic.modulate = Color.WHITE if on else Color(.85, .82, .8)
-		b.add_child(ic)
+		if id == "close": b.add_child(_x_mark(s))
+		else:
+			var at := AtlasTexture.new(); at.atlas = icons; at.region = Rect2(256 * TAB_ICON[id] + 38, 38, 180, 180)
+			var ic = TextureRect.new(); ic.texture = at; ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			var isz: float = 84.0 * s; ic.size = Vector2(isz, isz); ic.position = Vector2(75.0 * s - isz / 2, 72.0 * s - isz / 2)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; ic.modulate = Color.WHITE if on else Color(.85, .82, .8)
+			b.add_child(ic)
 		if id == "close":
 			b.pressed.connect(func(): main.snd.play("click"); close_bag())
 		else:
@@ -1950,7 +1973,7 @@ func _book_tabs(root_: Control, active: String, k: float, H: float) -> void:
 				if id == "bag": want_key = "bag:0"
 				open_tab(id))
 		b.set_meta("key", "tab:" + id)
-		if not on: b.self_modulate = Color(.7, .66, .66)   # 고른 버튼만 밝게
+		if not on and id != "close": b.self_modulate = Color(.7, .66, .66)   # 고른 버튼만 밝게(닫기는 늘 밝게)
 		root_.add_child(b)
 
 # 비어 있는 책장에 잉크 낙서(별·탑) 장식
@@ -2123,34 +2146,50 @@ func _tab_skills(body: Control) -> void:
 	if not tabs.has(sk_tab): sk_tab = "fire"
 	var PW: float = body.custom_minimum_size.x
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.mouse_filter = Control.MOUSE_FILTER_PASS; body.add_child(v)
-	# ---- 계열 넘기기: ◀ 이름 ▶ (밀어서 넘겨도 됨) + 아래 점
-	var ti: int = tabs.find(sk_tab)
-	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 8); top.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(top)
+	# ---- 계열 탭 띠(예전 모양 그대로): 좌우 작은 화살표로 한 칸씩, 띠는 손가락·마우스로 밀어서 넘김
+	var top = HBoxContainer.new(); top.add_theme_constant_override("separation", 4); v.add_child(top)
 	var arrow := func(t: String, d: int) -> Button:
-		var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(48, 44)
-		b.add_theme_stylebox_override("normal", chip_box(false)); b.add_theme_stylebox_override("hover", chip_box(false, true)); b.add_theme_stylebox_override("pressed", chip_box(true))
-		b.add_theme_stylebox_override("focus", chip_box(true))
-		b.add_theme_font_override("font", display); b.add_theme_font_size_override("font_size", 20)
-		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, P_INK)
+		var b = Button.new(); b.text = t; b.focus_mode = Control.FOCUS_ALL; b.custom_minimum_size = Vector2(26, 34)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		for st_ in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st_, StyleBoxEmpty.new())
+		b.add_theme_font_override("font", display); b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_color_override("font_color", P_MUTED); b.add_theme_color_override("font_hover_color", P_INK); b.add_theme_color_override("font_pressed_color", P_INK); b.add_theme_color_override("font_focus_color", P_INK)
 		b.pressed.connect(func(): main.snd.play("book"); _sk_step(d))
 		b.set_meta("key", "skarrow%d" % d); return b
 	top.add_child(arrow.call("◀", -1))
-	var tname: String = "융합" if sk_tab == "fusion" else ("공용" if sk_tab == "common" else D.PRIMARIES[sk_tab].name)
-	var tl = label(tname if sk_tab == "fusion" else "%s  %d" % [tname, game.rpg_spent(sk_tab)], 20, P_INK, display)
-	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(tl)
+	var strip = ScrollContainer.new(); strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	strip.custom_minimum_size.y = 40; top.add_child(strip)
+	var chips = HBoxContainer.new(); chips.add_theme_constant_override("separation", 6); strip.add_child(chips)
+	var sel_chip: Control = null
+	for t in tabs:
+		var tt: String = t
+		var nm: String = "융합" if t == "fusion" else ("공용 %d" % game.rpg_spent("common") if t == "common" else "%s %d" % [D.PRIMARIES[t].name, game.rpg_spent(t)])
+		var cb := _chip(chips, nm, func():
+			if sk_drag.moved: return
+			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
+		cb.mouse_filter = Control.MOUSE_FILTER_PASS
+		if t == sk_tab: sel_chip = cb
 	top.add_child(arrow.call("▶", 1))
-	var dots = label(" ".join(tabs.map(func(t): return "●" if t == sk_tab else "○")), 12, P_MUTED)
-	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(dots)
-	# 밀어서 넘기기(손가락·마우스): 가로로 60px 넘게 밀면 다음/이전 계열
-	var drag := {x = 0.0, on = false}
-	v.gui_input.connect(func(ev: InputEvent):
+	# 띠 밀기: 손가락·마우스로 끌면 옆으로 움직이고, 끈 뒤에 손을 떼면 누른 것으로 치지 않음
+	strip.gui_input.connect(func(ev: InputEvent):
 		if (ev is InputEventScreenTouch) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
-			drag.on = ev.pressed; drag.x = 0.0
-		elif drag.on and ((ev is InputEventScreenDrag) or (ev is InputEventMouseMotion)):
-			drag.x += ev.relative.x
-			if absf(drag.x) > 60.0:
-				drag.on = false; main.snd.play("book"); _sk_step(-1 if drag.x > 0 else 1))
+			if ev.pressed: sk_drag.on = true; sk_drag.moved = false; sk_drag.acc = 0.0
+			else:
+				sk_drag.on = false
+				if sk_drag.moved: (func(): sk_drag.moved = false).call_deferred()
+		elif sk_drag.on and ((ev is InputEventScreenDrag) or (ev is InputEventMouseMotion)):
+			sk_drag.acc += absf(ev.relative.x)
+			if sk_drag.acc > 8.0: sk_drag.moved = true
+			strip.scroll_horizontal = int(strip.scroll_horizontal - ev.relative.x); sk_strip_x = strip.scroll_horizontal)
+	get_tree().process_frame.connect(func():
+		if not is_instance_valid(strip): return
+		strip.scroll_horizontal = sk_strip_x
+		if sel_chip != null:
+			var x0: float = sel_chip.position.x; var x1: float = x0 + sel_chip.size.x
+			if x0 < strip.scroll_horizontal: strip.scroll_horizontal = int(x0)
+			elif x1 > strip.scroll_horizontal + strip.size.x: strip.scroll_horizontal = int(x1 - strip.size.x)
+			sk_strip_x = strip.scroll_horizontal, CONNECT_ONE_SHOT)
 	# ---- 오른쪽 장: 스킬 포인트 + 고른 것 설명
 	var rv = VBoxContainer.new(); rv.add_theme_constant_override("separation", 10); R.add_child(rv)
 	var pl = label("남은 스킬 포인트  %d" % P.sp, 18, GOLD if P.sp > 0 else P_MUTED, display); pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(pl)
@@ -2228,6 +2267,8 @@ func _tab_skills(body: Control) -> void:
 	lb.disabled = swhy != ""; lb.custom_minimum_size.y = 48; lb.set_meta("key", "sklearn"); rv.add_child(lb)
 	var hint = label("아이콘을 한 번 더 눌러도 배워요", 12, P_MUTED); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(hint)
 
+var sk_drag := {on = false, moved = false, acc = 0.0}
+var sk_strip_x := 0
 func _sk_step(d: int) -> void:
 	var tabs: Array = Array(D.PRIM_ORDER) + ["common", "fusion"]
 	sk_tab = tabs[posmod(tabs.find(sk_tab) + d, tabs.size())]; sk_sel = ""
@@ -2489,12 +2530,12 @@ func _render_sand() -> void:
 	_begin("sand", .88, BoxContainer.ALIGNMENT_BEGIN)
 	var G = game.G; var P = game.P
 	# 다른 창처럼 책 한 권: 왼쪽 장(치트·이동·레벨·마법), 오른쪽 장(강화·보조·장비·소환). 길면 장 안에서 아래로
-	var bk := _book(); box.add_child(bk[0])
-	_book_x(bk[0], float(bk[0].get_meta("k")), func(): main.resume())
+	var bk := _book("", true); box.add_child(bk[0])
+	_book_close_tab(bk[0], func(): main.resume())
 	var body_: VBoxContainer = bk[1]; var rbody: VBoxContainer = bk[2]
 	body_.add_theme_constant_override("separation", 14); rbody.add_theme_constant_override("separation", 14)
 	body_.add_child(_sec_title("샌드박스"))
-	var hp = hl("테스트 전용 설정이에요. X를 누르면 바로 게임으로 돌아갑니다.", 12, MUTED); hp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body_.add_child(hp)
+	var hp = hl("테스트 전용 설정이에요. 오른쪽 아래 X를 누르면 게임으로 돌아갑니다.", 12, MUTED); hp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body_.add_child(hp)
 	var c = _chips(_grp(body_, "치트"))
 	for kv in [["무적", "god"], ["무한 마나", "mana"], ["보조 마법 쿨타임 없음", "nocd"], ["적 멈춤", "still"]]:
 		var key: String = kv[1]

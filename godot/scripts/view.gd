@@ -217,7 +217,7 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 void fragment() {
 	vec2 p = (UV - .5) * vec2(2.0, 2.0);
-	float r = length(p * vec2(1.0, .62));
+	float r = length(p);      // 사각 그림 안에 꼭 맞는 타원(위아래가 잘리지 않게)
 	if (r > 1.0) discard;
 	float a = atan(p.y, p.x);
 	float sw = a + r * 5.0 - TIME * 2.6;
