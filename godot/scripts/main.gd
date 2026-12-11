@@ -687,6 +687,13 @@ func _run_uishot() -> void:
 		ui.hide_all(); game.set_state("play"); game.G.portal = {x = game.P.x + 90, y = game.P.y - 10, born = -9.0}; game.place_portal(); await _frames(30); await _snap("s_portal")
 		game.G.floor = 1; game.gen_floor(); game.set_state("play"); await _frames(20)
 		game.G.portal = {x = game.P.x - 70, y = game.P.y, resume = 1, way = true, born = -9.0}; game.place_portal(); await _frames(30); await _snap("s_portal_field")
+		game.G.portal = null; game.G.sb = {god = true, mana = true, nocd = true, still = true}
+		game.P.rp["prim:storm"] = 5; game.P.active = "storm"; game.recalc(); hud.build_buttons()
+		for i in 4: game.spawn_enemy("s_slime", game.P.x + 120 + i * 40, game.P.y - 20 + (i % 2) * 40)
+		game.P.face = 0.0
+		for i in 40:
+			game.P.firing = true; game.P.face = 0.0; await get_tree().process_frame
+		await _snap("s_storm_fight")
 		get_tree().quit(); return
 	if OS.get_environment("HUDONLY") != "":
 		ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); hud.build_buttons(); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud"); get_tree().quit(); return

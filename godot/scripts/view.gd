@@ -866,14 +866,19 @@ func _sync_sprite_fx(G) -> void:
 			var zf: int = min(zn - 1, int((1.0 - z.life / max(.01, z.max)) * zn)) if z.kind == "scorch" else int(G.time * 10 + z.x) % zn
 			adda.call(zid, z.x, z.y, z.r * 2.6, 0.0, zf, clampf(z.life * 2.0, 0.0, 1.0) * (.85 if z.kind != "warn" else .7), .04)
 	if AR.has("fx_lightning_beam"):
+		# 픽셀랩 번개 줄기: 시작점~끝점을 정사각 조각으로 나눠 이어 붙인다(그림을 늘리지 않게). 조각마다 다른 장 → 지지직
 		var bn: int = int(AR.fx_lightning_beam.n)
 		for b in G.bolts:
-			var pts: Array = b.pts
-			for i in range(pts.size() - 1):
-				var p0: Vector2 = pts[i]; var p1: Vector2 = pts[i + 1]; var ln: float = p0.distance_to(p1)
-				if ln < 4: continue
-				var mid := (p0 + p1) / 2
-				addf.call("@fx_lightning_beam", mid.x, mid.y, ln, max(18.0, ln * .22), atan2(p1.y - p0.y, p1.x - p0.x), int(G.time * 20 + i) % bn, bn, .95, 0.0, 0.0)
+			if b.has("beam"): continue
+			var p0: Vector2 = b.pts[0]; var p1: Vector2 = b.pts[-1]
+			if b.get("from_p", 0): p0 = Vector2(game.P.x, game.P.y - 6)
+			var ln: float = p0.distance_to(p1)
+			if ln < 6: continue
+			var pc: int = maxi(1, int(round(ln / 60.0))); var w: float = ln / pc
+			var ang: float = atan2(p1.y - p0.y, p1.x - p0.x)
+			for i in pc:
+				var mid: Vector2 = p0.lerp(p1, (i + .5) / pc)
+				addf.call("@fx_lightning_beam", mid.x, mid.y, w * 1.06, w, ang, (int(G.time * 24) + i * 3 + int(b.pts.size())) % bn, bn, 1.0, 0.0, 0.0)
 				lists["@fx_lightning_beam"][-1].append(shot_h)
 	if G.get("cone") != null and AR.has("fx_frost_breath") and G.time - float(G.cone.t) < .12:
 		var cn: Dictionary = G.cone; var fn: int = int(AR.fx_frost_breath.n)
@@ -1033,7 +1038,9 @@ func _disc(im: ImmediateMesh, x: float, y: float, r: float, c: Color, h := .05) 
 			im.surface_set_color(c); im.surface_add_vertex(w3(p.x, p.y, h))
 	im.surface_end()
 
+static var BEAM_ART: bool = false
 func _sync_lines(G, P) -> void:
+	BEAM_ART = Actor.art().has("fx_lightning_beam")
 	lines_add.clear_surfaces(); lines_mix.clear_surfaces()
 	var cam := get_viewport().get_camera_3d()
 	if cam: cam_fwd = -cam.global_transform.basis.z
@@ -1045,6 +1052,8 @@ func _sync_lines(G, P) -> void:
 		if b.get("from_p", 0) or b.has("beam"): p3[0] = tip3
 		if b.has("beam"):
 			_line3(lines_add, p3, 24, Color(c, .25)); _line3(lines_add, p3, 11, Color(c, .6)); _line3(lines_add, p3, 4, Color(1, 1, 1, .9))
+		elif BEAM_ART:
+			_line3(lines_add, [p3[0], p3[-1]], 14, Color(c, .08))      # 픽셀 번개 그림 밑에 은은한 번짐만
 		elif b.has("elec"):
 			# 전기: 매 프레임 새로 꺾이는 두 가닥 + 잔가지 + 넓은 푸른 번짐
 			var a3: Vector3 = p3[0]; var b3: Vector3 = p3[-1]

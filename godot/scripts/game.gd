@@ -1562,6 +1562,8 @@ func fire(dt: float, ang: float) -> void:
 			if cur == null: break
 			G.bolts.append({pts = [from, Vector2(cur.x, cur.y)], color = a.color, life = .06, elec = 1, from_p = 1 if i == 0 else 0})
 			if randf() < .6: G.fx.append({x = cur.x, y = cur.y, vx = rnd(-70, 70), vy = rnd(-70, 70), life = .22, max = .22, color = "#e8fbff", size = 2.2, h = shot_h})
+			if G.time - float(cur.get("zapT", -9.0)) > .32:       # 픽셀 번개 맞는 그림(같은 적에겐 0.32초마다)
+				cur.zapT = G.time; fx_anim("fx_lightning_hit", cur.x, cur.y, 70, .32, 0.0, .5)
 			damage_enemy(cur, a.dps * dt * mult, a.els, true); hit[cur.id] = true
 			from = Vector2(cur.x, cur.y); mult *= .8
 			var nx = null; var nd = 150.0
