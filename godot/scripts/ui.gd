@@ -235,6 +235,19 @@ var talk_page := 0
 var bag_sel = null        # {from, i|slot}
 var bag_new_first := true
 var pad_swap := false
+var focus_ring: Panel
+func _process(_dt: float) -> void:
+	if focus_ring == null: return
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	var on: bool = main.hud.pad_on and fo != null and fo.is_visible_in_tree() and root.visible and root.is_ancestor_of(fo)
+	focus_ring.visible = on
+	if not on: return
+	var r: Rect2 = fo.get_global_rect()
+	var sc: float = root.get_global_transform().get_scale().x if root.get_global_transform().get_scale().x > 0 else 1.0
+	focus_ring.scale = Vector2.ONE * sc
+	focus_ring.global_position = r.position - Vector2(6, 6) * sc
+	focus_ring.size = r.size / sc + Vector2(12, 12)
+	focus_ring.modulate.a = .75 + .25 * sin(Time.get_ticks_msec() / 180.0)
 
 func _ready() -> void:
 	layer = 2
@@ -259,6 +272,12 @@ func _ready() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL; box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.alignment = BoxContainer.ALIGNMENT_CENTER; box.add_theme_constant_override("separation", 14)
 	center.add_child(box)
+	# 패드로 고를 때 보이는 고리: 어떤 창이든 지금 고른 칸을 밝은 금빛 테두리로 감싼다(바탕과 같은 색이라 안 보이던 문제)
+	focus_ring = Panel.new(); focus_ring.name = "focusring"; focus_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE; focus_ring.top_level = true
+	var fr := StyleBoxFlat.new(); fr.bg_color = Color(1, .95, .6, .10); fr.border_color = Color("#fff2a8"); fr.set_border_width_all(4); fr.set_corner_radius_all(12)
+	fr.shadow_color = Color(1, .8, .25, .75); fr.shadow_size = 10
+	focus_ring.add_theme_stylebox_override("panel", fr); focus_ring.visible = false
+	add_child(focus_ring)
 	hide_all()
 
 func hide_all() -> void:
@@ -707,14 +726,15 @@ func open_slots(for_new: bool) -> void:
 		if not for_new and (sv == null or (slot_mode != "" and String(sv.P.get("mode", "tower")) != slot_mode)): continue
 		var p = PanelContainer.new(); p.add_theme_stylebox_override("panel", inset_box(Vector4(12, 8, 10, 8)))
 		var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 8); p.add_child(h)
+		var bcol = VBoxContainer.new(); bcol.add_theme_constant_override("separation", 6); bcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 버튼은 세로로(책장 폭을 넘지 않게)
 		var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 1); h.add_child(nv)
 		var si: int = i
 		if sv == null:
 			nv.add_child(label("%d번 칸 · 비어 있음" % (i + 1), 16, MUTED, display))
-			h.add_child(_sbtn("새 캐릭터", func(): open_new(si), false))
+			bcol.add_child(_sbtn("새 캐릭터", func(): open_new(si), false))
 		else:
 			nv.add_child(label("%d번 · %s" % [i + 1, String(sv.P.get("name", "견습생"))], 17, GOLD, display))
-			nv.add_child(label(_slot_line(sv), 12, MUTED))
+			var sl_ = label(_slot_line(sv), 12, MUTED); sl_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; nv.add_child(sl_)
 			var t := int(sv.get("at", 0))
 			if t > 0: nv.add_child(label("마지막 저장 %s" % Time.get_datetime_string_from_unix_time(t + 9 * 3600, true).substr(0, 16), 11, MUTED))
 			if for_new:
@@ -723,15 +743,16 @@ func open_slots(for_new: bool) -> void:
 						del_ask = -1; Game.delete_slot(si); open_new(si)
 					else:
 						del_ask = si; open_slots(true)
-				h.add_child(_sbtn("덮어쓰고 새로" if del_ask == i else "이 칸에", owf, true))
+				bcol.add_child(_sbtn("덮어쓰고 새로" if del_ask == i else "이 칸에", owf, true))
 			else:
-				h.add_child(_sbtn("이어하기", func(): main.continue_game(si), false))
+				bcol.add_child(_sbtn("이어하기", func(): main.continue_game(si), false))
 				var delf = func():
 					if del_ask == si:
 						del_ask = -1; Game.delete_slot(si); open_slots(false)
 					else:
 						del_ask = si; open_slots(false)
-				h.add_child(_sbtn("정말 지울까요?" if del_ask == i else "지우기", delf, true, 13))
+				bcol.add_child(_sbtn("정말 지울까요?" if del_ask == i else "지우기", delf, true, 13))
+		h.add_child(bcol)
 		col.add_child(p)
 	var backf = func():
 		del_ask = -1

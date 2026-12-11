@@ -342,6 +342,7 @@ func _dz(v: Vector2, d: float) -> Vector2:
 	if m < d: return Vector2()
 	return v / m * min(1.0, (m - d) / (1 - d))
 
+var trig_rest := {}
 func _pad_state() -> Dictionary:
 	var st = {on = false, l = Vector2(), r = Vector2(), b = {}}
 	if test_pad != null:
@@ -357,8 +358,12 @@ func _pad_state() -> Dictionary:
 		select = JOY_BUTTON_BACK, start = JOY_BUTTON_START, l3 = JOY_BUTTON_LEFT_STICK, r3 = JOY_BUTTON_RIGHT_STICK,
 		up = JOY_BUTTON_DPAD_UP, down = JOY_BUTTON_DPAD_DOWN, left = JOY_BUTTON_DPAD_LEFT, right = JOY_BUTTON_DPAD_RIGHT}
 	for k in B.keys(): st.b[k] = Input.is_joy_button_pressed(d, B[k])
-	st.b.lt = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > .4
-	st.b.rt = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT) > .4
+	# 트리거: 기기마다 손 뗀 값이 0이 아닌 경우가 있다(-1 또는 1에 머묾) → 처음 읽은 값을 '쉬는 값'으로 잡고, 거기서 충분히 움직여야 눌림
+	var lt_v: float = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT); var rt_v: float = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT)
+	if not trig_rest.has(d): trig_rest[d] = Vector2(lt_v, rt_v)
+	var tr: Vector2 = trig_rest[d]
+	st.b.lt = absf(lt_v - tr.x) > .45
+	st.b.rt = absf(rt_v - tr.y) > .45
 	if pad_swap:
 		var t = st.b.a; st.b.a = st.b.b; st.b.b = t
 		t = st.b.x; st.b.x = st.b.y; st.b.y = t
@@ -367,7 +372,7 @@ func _pad_state() -> Dictionary:
 func _pad_frame() -> Dictionary:
 	var st = _pad_state()
 	if st.on != pad_was:
-		pad_was = st.on
+		pad_was = st.on; trig_rest.clear()
 		hud.show_toast("컨트롤러가 연결됐어요" if st.on else "컨트롤러 연결이 끊겼어요")
 		if not st.on and game.G != null and game.G.state == "play": open_pause()
 	var hit = func(k: String) -> bool: return st.b.get(k, false) and not pad_prev.get(k, false)
@@ -448,9 +453,30 @@ func _read_input(st: Dictionary) -> void:
 var tscale := 1.0
 func slow_resume() -> void: tscale = min(tscale, .15)
 
+# 회전 잠금을 켜 둬도 가로 화면은 위아래(정방향↔뒤집힌 가로)만 기울기 센서로 돌려 준다
+# 화면 기준 가속도: 똑바로 들면 y가 음수(중력이 화면 아래). 0.5초 넘게 y가 크게 양수면 화면이 뒤집힌 것 → 반대 가로로
+var flip_t := 0.0; var flip_sgn := 1.0; var flip_last := -99.0; var flip_off := false
+func _auto_flip(dt: float) -> void:
+	if OS.get_name() != "Android" or flip_off: return
+	var a: Vector3 = Input.get_accelerometer()
+	if a.length() < 4.0: return
+	if a.y * flip_sgn > 6.0 and absf(a.z) < 7.0: flip_t += dt
+	else: flip_t = 0.0
+	if flip_t < .5: return
+	flip_t = 0.0
+	var now: float = Time.get_ticks_msec() / 1000.0
+	if now - flip_last < 2.0:
+		# 바로 또 뒤집히려 하면 부호를 거꾸로 짚은 것: 한 번 바로잡고, 그래도 안 되면 끈다
+		if flip_sgn > 0: flip_sgn = -1.0
+		else: flip_off = true
+	flip_last = now
+	var cur: int = DisplayServer.screen_get_orientation()
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_REVERSE_LANDSCAPE if cur != DisplayServer.SCREEN_REVERSE_LANDSCAPE else DisplayServer.SCREEN_LANDSCAPE)
+
 func _process(dt: float) -> void:
 	if simtest: return
 	dt = min(dt, .05)
+	_auto_flip(dt)
 	var st = _pad_frame()
 	var G = game.G
 	if G != null and G.state == "play":

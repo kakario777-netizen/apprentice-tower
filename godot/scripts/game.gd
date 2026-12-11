@@ -1276,13 +1276,13 @@ func kill_enemy(e: Dictionary) -> void:
 		G.drops.append({x = e.x + rnd(-8, 8), y = e.y + rnd(-8, 8), kind = "gold", v = max(1, int(round((300 + lvf() * 30 if e.isBoss else (ri(2, 6) + lvf()) * 4) * diff_d().reward * (1 + P.st.gold) * GOLD_RATE))), t = 0.0, vx = rnd(-90, 90), vy = rnd(-90, 90), h = 0.0, vh = rnd(70, 120), id = nid()})
 	if not e.isBoss and lvf() >= 20 and randf() < (.006 if lvf() >= 50 else .003): drop_stone(e.x, e.y, 1)
 	# 한 층을 다 돌아야 3~4개 주울까 말까
-	var ip: float = (.35 if G.get("grave") != null else 1.0) * (.022 if (e.type == "demon" or e.type == "mage") else .013) * (.7 if lvf() < 5 else 1.0) * (2.2 if P.get("mode", "tower") == "rpg" else 1.3)
+	var ip: float = (.35 if G.get("grave") != null else 1.0) * (.022 if (e.type == "demon" or e.type == "mage") else .013) * (.7 if lvf() < 5 else 1.0) * (1.1 if P.get("mode", "tower") == "rpg" else 1.3)
 	if not e.isBoss and not e.get("elite", false) and e.xp > 1 and randf() < ip: drop_item(e.x, e.y)
 	if e.get("elite", false):
 		# 유니크 몬스터: 장비 1~2개(좋은 등급 쪽으로) + 낮은 확률로 강화석
 		drop_item(e.x - 8, e.y, roll_rarity(3.0 if lvf() >= 5 else 1.0, "magic"))
 		if lvf() >= 5 and randf() < .2: drop_item(e.x + 8, e.y, "", 2.0)
-		if P.get("mode", "tower") == "rpg": drop_item(e.x, e.y + 8, "", 1.5)
+		if P.get("mode", "tower") == "rpg" and randf() < .5: drop_item(e.x, e.y + 8, "", 1.5)
 		var ep: float = .08 if lvf() < 10 else (.3 if lvf() < 30 else .45)
 		if randf() < ep: drop_stone(e.x, e.y, 2 if (lvf() >= 40 and randf() < .2) else 1)
 	if e.get("cowq", false):
@@ -2771,7 +2771,7 @@ func update(dt: float) -> void:
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.redPortal.x, ty = G.redPortal.y - 4, what = "cow", dur = 1.1}
 	for k in P.secCd.keys(): P.secCd[k] = max(0.0, P.secCd[k] - dt)
 	var stas = in_stasis(P)
-	P.mp = min(P.maxmp, P.mp + (.32 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
+	P.mp = min(P.maxmp, P.mp + (.16 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
 	P.hp = min(P.maxhp, P.hp + (.4 + (4 if stas else 0)) * dt)
 	if P.poisonT > 0:
 		P.poisonT -= dt; P.hp = max(1.0, P.hp - P.poisonDps * dt)
