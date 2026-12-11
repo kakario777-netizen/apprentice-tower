@@ -262,6 +262,7 @@ func _ready() -> void:
 	hide_all()
 
 func hide_all() -> void:
+	_intro_clear()
 	cur = ""; root.visible = false
 
 # 종이(양피지·책장) 위 글씨를 먹색으로: 가장 가까운 바탕이 종이인 글씨만 바꿈
@@ -929,6 +930,101 @@ func open_new(slot_i := -1) -> void:
 	box.add_child(row([btn("돌아가기", func(): open_title(), true)]))
 	_focus_first()
 
+# ================= 스토리 첫 장면: 비명 → 조용한 학교 → 이름 =================
+var intro_page := 0
+func open_intro() -> void:
+	intro_page = 0; _render_intro()
+func _intro_clear() -> void:
+	var o = root.get_node_or_null("introlay")
+	if o: root.remove_child(o); o.queue_free()
+# 말풍선: 굵은 테두리 흰 풍선 + 꼬리. side: 1 = 화면 오른쪽 밖에서 들리는 소리(기울고 흔들림), -1 = 내 혼잣말(왼쪽)
+func _bubble(lay: Control, t: String, fs: int, side: int, pos: Vector2, shake: bool) -> Control:
+	var pc = PanelContainer.new()
+	var st := StyleBoxFlat.new(); st.bg_color = Color("#fffaf0"); st.border_color = Color("#2a1406"); st.set_border_width_all(5)
+	st.set_corner_radius_all(40); st.content_margin_left = 34; st.content_margin_right = 34; st.content_margin_top = 18; st.content_margin_bottom = 22
+	st.shadow_color = Color(0, 0, 0, .45); st.shadow_size = 10
+	pc.add_theme_stylebox_override("panel", st)
+	var l = label(t, fs, Color("#2a1406"), display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pc.add_child(l)
+	lay.add_child(pc); pc.reset_size(); pc.position = pos - pc.size / 2
+	pc.pivot_offset = pc.size / 2; pc.rotation = deg_to_rad(-6.0 * side)
+	# 꼬리(소리가 난 쪽을 가리킴)
+	var tail = Polygon2D.new(); var w: float = pc.size.x; var h: float = pc.size.y
+	var bx: float = w * (.78 if side > 0 else .22)
+	tail.polygon = PackedVector2Array([Vector2(bx - 22, h - 6), Vector2(bx + 22, h - 6), Vector2(bx + 46 * side, h + 46)])
+	tail.color = Color("#fffaf0"); pc.add_child(tail); tail.show_behind_parent = false
+	var tl = Line2D.new(); tl.points = PackedVector2Array([Vector2(bx - 22, h - 4), Vector2(bx + 46 * side, h + 46), Vector2(bx + 22, h - 4)]); tl.width = 5; tl.default_color = Color("#2a1406"); pc.add_child(tl)
+	pc.scale = Vector2(.2, .2); pc.modulate.a = 0.0
+	var tw := create_tween(); tw.set_parallel(true)
+	tw.tween_property(pc, "scale", Vector2.ONE, .28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pc, "modulate:a", 1.0, .15)
+	if shake:
+		var base: Vector2 = pc.position
+		var sh := create_tween().set_loops(6)
+		sh.tween_property(pc, "position", base + Vector2(7, -3), .05); sh.tween_property(pc, "position", base + Vector2(-6, 4), .05); sh.tween_property(pc, "position", base, .05)
+	return pc
+func _render_intro() -> void:
+	_no_title_grad(); _begin("intro", .93 if intro_page < 2 else .62, BoxContainer.ALIGNMENT_END)
+	_intro_clear()
+	var vs := uvs()
+	var lay = Control.new(); lay.name = "introlay"; lay.set_anchors_preset(Control.PRESET_FULL_RECT); lay.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(lay)
+	var narr := func(t: String) -> Control:
+		var l = label(t, 18, Color("#f3e6c8"), display); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(min(760.0, vs.x - 80), 0); l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		return l
+	var next := func():
+		main.snd.play("click"); intro_page += 1; _render_intro()
+	match intro_page:
+		0:
+			main.snd.play("roar")
+			_bubble(lay, "꺄아아아악——!!", 46, 1, Vector2(vs.x * .74, vs.y * .34), true)
+			box.add_child(narr.call("어디선가 비명이 들렸다."))
+		1:
+			box.add_child(narr.call("입학식 날 아침. 늦잠을 잔 나는 숨이 턱에 차도록 학교 앞마당까지 달려왔다."))
+			box.add_child(narr.call("그런데… 학교가 이상하게 조용하다. 방금 그 비명은 뭐였지?"))
+		2:
+			_bubble(lay, "누, 누구 없어요?!", 26, -1, Vector2(vs.x * .3, vs.y * .3), false)
+			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(26, 18, 26, 18))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			var cv = VBoxContainer.new(); cv.add_theme_constant_override("separation", 12); card.add_child(cv)
+			var hl_ = label("(참, 내 이름은…)", 16, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
+			var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 8); nr.alignment = BoxContainer.ALIGNMENT_CENTER; cv.add_child(nr)
+			var le = LineEdit.new(); le.text = String(game.P.get("name", "견습생")); le.max_length = 12; le.custom_minimum_size = Vector2(240, 44)
+			le.placeholder_text = "이름"; le.add_theme_font_override("font", display); le.add_theme_font_size_override("font_size", 18); le.select_all_on_focus = true
+			nr.add_child(le)
+			nr.add_child(_sbtn("무작위", func():
+				le.text = Game.pick(["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"]), true, 13))
+			var done := func(_t = ""):
+				# 휴대폰 글자판을 먼저 내리고(검은 화면으로 멈추던 문제) 다음으로
+				le.release_focus(); DisplayServer.virtual_keyboard_hide()
+				var nm: String = le.text.strip_edges()
+				if nm != "": game.P.name = nm.left(12)
+				_intro_clear(); hide_all(); game.P.tut = 1; game.set_state("play"); main.hud.build_buttons()
+				game.tip(game.tut_move_text(), 99.0); game.P.tutf = {move = 1}; game.save()
+			le.text_submitted.connect(done)
+			var ok = btn("확인", done); ok.custom_minimum_size = Vector2(160, 46); ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cv.add_child(ok)
+			box.add_child(card); _focus_first(); return
+	var nb = btn("▶ 계속", next); nb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; nb.custom_minimum_size = Vector2(180, 46); box.add_child(nb)
+	# 화면 아무 데나 눌러도 다음으로
+	var tap = Button.new(); tap.flat = true; tap.set_anchors_preset(Control.PRESET_FULL_RECT); tap.focus_mode = Control.FOCUS_NONE; tap.pressed.connect(next)
+	for k in ["normal", "hover", "pressed", "focus"]: tap.add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	lay.add_child(tap); lay.mouse_filter = Control.MOUSE_FILTER_PASS
+	_focus_first()
+
+# 루멘 교수(튜토리얼): 볼트 고르기
+func open_bolt_pick() -> void:
+	_no_title_grad(); _begin("first")
+	box.add_child(h2("첫 마법"))
+	box.add_child(hlead("가장 자신 있는 볼트 하나를 고르세요. 다른 계열은 레벨이 오르면 스킬 책에서 배울 수 있어요."))
+	var opts: Array = []
+	for id in D.PRIM_ORDER:
+		var d: Dictionary = D.RPG_BOLT[id]; opts.append({icon = {t = "el", el = id}, tag = "볼트", title = d.name, desc = d.desc, color = D.PRIMARIES[id].color, id = id})
+	box.add_child(cards(opts, func(o):
+		var P = game.P
+		P.prim[o.id] = 1; P.active = o.id; P.rp["prim:" + o.id] = 1; game.recalc()
+		hide_all(); game.P.tut = 2; game.set_state("play"); main.hud.build_buttons()
+		game.tip("%s! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자" % D.RPG_BOLT[o.id].name, 6.0); game.save(), 980.0))
+	_focus_first()
+
 func open_first() -> void:
 	_no_title_grad(); _begin("first")
 	box.add_child(h2("이름과 첫 마법"))
@@ -1230,6 +1326,12 @@ func _render_talk() -> void:
 	var lines: Array = n.lines if n.has("lines") else (D.TALK[ckey] if ckey != "" else D.TALK[n.id])
 	if n.id == "guide" and game.P.mode == "grave":
 		lines = ["묘지에 가려고? 그 몸으로는 금방 쓰러질 거야. 내 마법을 빌려 줄 테니, 누구의 힘을 빌릴지 골라 보렴."]
+	var tutl: bool = n.id == "guide" and game.story() and int(game.P.get("tut", 99)) == 1
+	if tutl:
+		lines = ["자네! 거기 신입생! …휴, 깨어 있는 사람이 또 있었군. 나는 루멘 교수일세.",
+			"입학식 도중에 누군가 학교에 저주를 걸었어. 선생도 학생도 그 자리에서 전부 잠들어 버렸다네.",
+			"방금 그 비명은 정문 쪽이야. 실습실에서 풀려난 마법 생물들이 학교를 돌아다니고 있지.",
+			"맨손으론 위험해. %s, 자네도 볼트 하나쯤은 쏠 줄 알겠지? 가장 자신 있는 걸 골라 보게." % String(game.P.get("name", "견습생"))]
 	if n.id != "shop" and n.id != "smith": box.alignment = BoxContainer.ALIGNMENT_END
 	var vs := uvs(); var TW: float = min(780.0, vs.x - 40); var TH := 150.0
 	lines = _paginate(lines, int((TW - 200.0) / 15.5 * 3 * .85))
@@ -1273,13 +1375,15 @@ func _render_talk() -> void:
 		btns.append(btn("그만 볼게요", close_talk))
 	else:
 		if talk_page < lines.size() - 1:
-			btns.append(btn("그만 들을게요", close_talk, true))
+			if not tutl: btns.append(btn("그만 들을게요", close_talk, true))
 			var nb = btn("다음", func():
 				talk_page += 1; _render_talk())
 			nb.set_meta("def", true); btns.append(nb)
 		else:
 			game.G.talkSeen[n.id] = 1
-			if ckey == "cow_q" or ckey == "cow_open":
+			if tutl:
+				btns.append(btn("볼트 고르기", func(): talk_npc = null; open_bolt_pick()))
+			elif ckey == "cow_q" or ckey == "cow_open":
 				btns.append(btn("알겠습니다", func():
 					game.cow_talk_done(ckey); close_talk()))
 			else: btns.append(btn("알겠습니다", close_talk))
@@ -2640,7 +2744,10 @@ func back() -> bool:
 		"slots":
 			del_ask = -1; open_title(); return true
 		"start": return false
-		"first": main.first_back(); return true
+		"intro": return true
+		"first":
+			if game.story() and int(game.P.get("tut", 99)) == 1: return true      # 튜토리얼 볼트 고르기는 꼭 하나 골라야
+			main.first_back(); return true
 		"talk": close_talk(); return true
 		"bag": close_bag(); return true
 		"sand", "pause": main.resume(); return true

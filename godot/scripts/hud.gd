@@ -526,6 +526,7 @@ class HudDraw extends Control:
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave
 			wh = "%s · 웨이브 %d · 처치 %d · 금화 %d" % [game.GRAVE_MAPS[gv.map].name, gv.wave, G.kills, G.gold]
+		if G.floor == 0 and game.tut_goal() != "": wh = "1-1 늦잠 · " + game.tut_goal()
 		var info = "%s%s" % [wh, " · 샌드박스" if G.sb != null else ""]      # 주 마법·금화는 빼서 짧게
 		if G.get("grave") != null: info = wh
 		if hud.main.show_fps: text(Vector2(ins.l + 100, Tp + 12), "%d FPS" % Engine.get_frames_per_second(), 11, Color(1, 1, 1, .7), HORIZONTAL_ALIGNMENT_LEFT)
@@ -578,6 +579,37 @@ class HudDraw extends Control:
 				draw_circle(Vector2(), 14, Color(.89, .69, .29, .25))
 				draw_colored_polygon(PackedVector2Array([Vector2(12, 0), Vector2(-6, -8), Vector2(-2, 0), Vector2(-6, 8)]), Color("#ffd76a"))
 				draw_set_transform(Vector2(), 0)
+		# 튜토리얼: 가야 할 곳 위에 통통 튀는 금빛 화살표
+		var mk = game.tut_marker()
+		if mk != null and G.state == "play":
+			var sp: Vector2 = wp(mk.x, mk.y, 96)
+			if sp.x > -1000:
+				var bob: float = sin(G.time * 5.0) * 6.0
+				var tp := sp + Vector2(0, bob - 8)
+				draw_colored_polygon(PackedVector2Array([tp + Vector2(-17, -22), tp + Vector2(17, -22), tp + Vector2(0, 2)]), Color("#2a1406"))
+				draw_colored_polygon(PackedVector2Array([tp + Vector2(-12, -19), tp + Vector2(12, -19), tp + Vector2(0, -3)]), Color("#ffd76a"))
+		# 튜토리얼 도움말: 아래 가운데 한 줄(필요하면 두 줄)
+		if G.get("tip") != null and G.tip.t > 0 and G.state == "play":
+			G.tip.t -= 1.0 / 60.0
+			var ta: float = clampf(G.tip.t * 2.0, 0.0, 1.0) * clampf((G.tip.max - G.tip.t) * 4.0, 0.0, 1.0)
+			var tf: Font = dfont(); var tsz := 16
+			var lines_: PackedStringArray = [G.tip.text]
+			var maxw: float = vs.x * .62
+			if tf.get_string_size(G.tip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x > maxw:
+				var cut: int = G.tip.text.find(" · ")
+				if cut < 0: cut = G.tip.text.find(", ")
+				if cut < 0: cut = G.tip.text.length() / 2
+				lines_ = [G.tip.text.left(cut).strip_edges(), G.tip.text.substr(cut).lstrip(" ·,").strip_edges()]
+			var tw2 := 0.0
+			for l in lines_: tw2 = maxf(tw2, tf.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x)
+			var th2: float = lines_.size() * (tsz + 8) + 16
+			var ty: float = vs.y - ins.b - th2 - vs.y * .2
+			var rr := Rect2(vs.x / 2 - tw2 / 2 - 22, ty, tw2 + 44, th2)
+			var bx := StyleBoxFlat.new(); bx.bg_color = Color(.09, .05, .03, .86 * ta); bx.border_color = Color(.89, .69, .29, .9 * ta); bx.set_border_width_all(2); bx.set_corner_radius_all(10)
+			bx.shadow_color = Color(0, 0, 0, .4 * ta); bx.shadow_size = 6
+			draw_style_box(bx, rr)
+			for i in lines_.size():
+				text(Vector2(vs.x / 2, ty + 8 + tsz + i * (tsz + 8)), lines_[i], tsz, Color(1, .93, .78, ta), HORIZONTAL_ALIGNMENT_CENTER, tf, 3, Color(.1, .05, .02, ta))
 		# 배너
 		if G.banner.t > 0:
 			var a: float = min(1.0, G.banner.t); var by = vs.y * .24

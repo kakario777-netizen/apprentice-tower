@@ -72,6 +72,62 @@ func fresh_g(diff: String) -> Dictionary:
 		runSeed = randi() % 1000000, waypoints = [1], killsBy = {}, shop = [], stash = null, pull = null, townRet = null, cleared = [], fcache = {}, fcacheOrder = []}
 
 # 몬스터·드랍이 쓰는 '레벨 층': 단계마다 +100(나이트메어 1층 = 노말 101층 몬스터). 토끼 동산은 그 단계의 85층쯤
+# ---------------- 스토리 튜토리얼 ----------------
+# P.tut: 0 첫 장면 · 1 루멘 교수 찾기 · 2 정문으로 · 3 첫 필드(상황별 도움말) · 9 끝
+# P.tutf: 한 번씩만 띄우는 도움말 표시
+func tip(t: String, dur := 6.0) -> void:
+	G.tip = {text = t, t = dur, max = dur}
+func tut_once(k: String, t: String, dur := 6.0) -> void:
+	if not story() or int(P.get("tut", 99)) >= 9: return
+	if not P.has("tutf"): P.tutf = {}
+	if P.tutf.has(k): return
+	P.tutf[k] = 1; tip(t, dur)
+func ctl() -> String:      # 조작 장치: touch / pad / key
+	var m = get_parent()
+	if m.hud.pad_on: return "pad"
+	if m.hud.touch_ui: return "touch"
+	return "key"
+func tut_move_text() -> String:
+	return {touch = "왼쪽 원을 끌어서 움직여요", pad = "왼쪽 스틱으로 움직여요", key = "WASD(방향키)로 움직여요"}[ctl()]
+func tut_fire_text() -> String:
+	return {touch = "오른쪽 원을 끌면 그쪽으로 볼트를 쏴요 · 짧게 누르면 가까운 적을 노려요", pad = "오른쪽 스틱으로 겨누고 RT로 볼트를 쏴요", key = "마우스로 겨누고 왼쪽 버튼으로 볼트를 쏴요"}[ctl()]
+func tut_marker() -> Variant:      # 지금 가야 할 곳(머리 위 화살표)
+	if not story() or G.floor != 0: return null
+	var tu: int = int(P.get("tut", 99))
+	if tu == 1:
+		for n in G.npcs:
+			if n.id == "guide": return Vector2(n.x, n.y)
+	if tu == 2 and mg.gate != null: return Vector2(mg.gate.x, mg.gate.y)
+	return null
+func tut_goal() -> String:
+	match int(P.get("tut", 99)):
+		1: return "분수 옆 루멘 교수에게 무슨 일인지 물어보자"
+		2: return "정문으로 나가 비명이 난 곳으로"
+	return ""
+func tut_tick(dt: float) -> void:
+	if not story(): return
+	var tu: int = int(P.get("tut", 99))
+	if tu >= 9: return
+	if tu == 1 and G.floor == 0:
+		G.tutMv = float(G.get("tutMv", 0.0)) + hyp(P.vx, P.vy) * dt
+		if G.tutMv < 240: tut_once("move", tut_move_text(), 99.0)
+		elif P.get("tutf", {}).get("move", 0) == 1:
+			P.tutf.move = 2; tip("좋아요! 분수 옆 루멘 교수에게 다가가 말을 걸어요", 5.0)
+	if G.floor >= 1 and tu < 3: P.tut = 3
+	if G.floor >= 1:
+		tut_once("fire", tut_fire_text(), 7.0)
+		if P.hp < P.maxhp * .5: tut_once("hp", "생명이 절반 아래예요! 빨간 물약을 눌러 마셔요", 5.0)
+		if P.mp < 4: tut_once("mp", "마나가 바닥났어요. 잠깐 기다리면 차오르고, 파란 물약으로도 채울 수 있어요", 5.5)
+		for c in G.chests:
+			if not c.open and hyp(P.x - c.x, P.y - c.y) < 260: tut_once("chest", "상자가 있어요! 다가가면 저절로 열려요", 4.5)
+		for e in G.get("sev", []):
+			if e.k == "rescue" and not e.done and hyp(P.x - e.x, P.y - e.y) < 300:
+				tut_once("rescue", "묶인 학생이에요! 근처 몬스터를 쓰러뜨리고 다가가서 풀어 줘요", 5.5)
+		if mg.stairs != null and hyp(P.x - mg.stairs.x, P.y - mg.stairs.y) < 380:
+			tut_once("stairs", "길 끝 빛나는 곳으로 가면 다음 지역이에요", 4.5)
+		if P.lv >= 2: tut_once("lvup", "레벨이 올랐어요! 가방을 열고 마법 책갈피에서 스킬 포인트를 써요", 6.0)
+		if G.floor >= 3 and P.tutf.size() >= 5: P.tut = 9
+
 func story() -> bool: return P != null and P.get("mode", "tower") == "rpg" and G.get("grave") == null
 func s_area() -> Dictionary: return D.story_area(G.floor) if story() else {}
 func lvf() -> int:
@@ -158,8 +214,10 @@ func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
 	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; P.hero = next_hero; recalc()
-	if P.mode == "rpg": P.next = xp_story(1)
+	if P.mode == "rpg": P.next = xp_story(1); P.tut = 0; P.tutf = {}
 	go_town(true)
+	if story() and int(P.get("tut", 99)) == 0:
+		set_state("intro"); ui.emit("intro")        # 스토리 첫 장면: 비명 → 이름 → 루멘 교수 찾기
 
 # 묘지(본야드) 모드도 마을에서 시작: 남쪽 묘지 문으로 나가면 준비 화면, 루멘 교수에게 말 걸어도 준비(캐릭터·퍽 = 마법 빌리기)
 func start_grave_town() -> void:
@@ -170,7 +228,7 @@ func start_grave_town() -> void:
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp"]:
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf"]:
 		if P.has(k): pd[k] = P[k]
 	pd.hero = P.get("hero", "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
@@ -337,7 +395,7 @@ func go_town(first: bool) -> void:
 	P.hp = P.maxhp; P.mp = P.maxmp
 	level_changed = true
 	set_state("play"); ui.emit("buttons"); save()
-	if first and not G.talkSeen.has("guide"):
+	if first and not G.talkSeen.has("guide") and int(P.get("tut", 99)) >= 9:
 		get_tree().create_timer(2.6).timeout.connect(func():
 			if G != null and G.floor == 0 and G.state == "play": toast.emit("루멘 교수에게 말을 걸어 보세요"))
 
@@ -2664,11 +2722,16 @@ func update(dt: float) -> void:
 	var spd = hyp(P.vx, P.vy); P.walk += spd * dt * .11
 	if spd > 60 and randf() < dt * 9:
 		G.fx.append({x = P.x + rnd(-4, 4), y = P.y + P.r, vx = rnd(-12, 12), vy = rnd(-14, -4), life = .4, max = .4, color = "#5a4a6a" if G.floor else "#6a7a5a", size = rnd(1.5, 2.6), dust = 1})
+	tut_tick(dt)
 	if G.floor == 0 and mg.gate != null and G.pull == null:
 		# 탑 문: 계단처럼 걸어 들어간다(보랏빛 속으로)
 		var gd: String = mg.town.get("gdir", "n") if mg.town != null else "n"
 		var gv: Vector2 = {n = Vector2(0, -1), e = Vector2(1, 0), s = Vector2(0, 1)}[gd]
-		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
+		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50) and story() and int(P.get("tut", 99)) < 2:
+			# 튜토리얼: 마법을 받기 전엔 못 나간다
+			P.x -= gv.x * 50; P.y -= gv.y * 50; P.vx = 0.0; P.vy = 0.0
+			tip("맨손으로 나가긴 무서워… 먼저 분수 옆 루멘 교수에게 가 보자", 3.5)
+		elif hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
 			sfx.emit("step")
 			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}
 	for c in G.chests:

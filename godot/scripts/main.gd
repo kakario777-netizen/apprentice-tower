@@ -177,6 +177,7 @@ func _on_ui(what: String) -> void:
 		"levelup": ui.open_level()
 		"end": ui.open_end()
 		"gate": ui.open_gate()
+		"intro": ui.open_intro()
 		"grave_lobby": ui.open_grave_lobby(func(): ui.hide_all(); game.set_state("play"))
 		"state":
 			if game.G.state == "first": ui.open_first()
@@ -678,6 +679,32 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
+	if OS.get_environment("FLOWONLY") != "":
+		# 스토리 새 게임 흐름: 첫 장면 → 이름 → 루멘 → 볼트 → 정문 → 첫 필드
+		game.next_mode = "rpg"; new_game("norm", 0); await _frames(20); await _snap("f1_intro0")
+		print("FLOW state=", game.G.state, " ui=", ui.cur)
+		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1")
+		ui.intro_page = 2; ui._render_intro(); await _frames(20); await _snap("f3_name")
+		var ok_b: Button = null
+		for b in ui.box.find_children("*", "Button", true, false):
+			if b.text == "확인": ok_b = b
+		ok_b.pressed.emit(); await _frames(30); await _snap("f4_town")
+		print("FLOW after name state=", game.G.state, " tut=", game.P.tut)
+		var gd = null
+		for n in game.G.npcs:
+			if n.id == "guide": gd = n
+		game.P.x = gd.x + 40; game.P.y = gd.y + 70; await _frames(20); await _snap("f5_near_lumen")
+		ui.open_talk(gd); await _frames(5); await _snap("f6_talk")
+		ui.talk_page = 3; ui._render_talk(); await _frames(5); await _snap("f7_talk_last")
+		for b in ui.box.find_children("*", "Button", true, false):
+			if b.text == "볼트 고르기": b.pressed.emit()
+		await _frames(10); await _snap("f8_pick")
+		ui.hide_all(); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.recalc(); game.P.tut = 2; game.set_state("play"); hud.build_buttons()
+		game.tip("매직 볼트! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자", 6.0)
+		game.P.x = game.mg.gate.x; game.P.y = game.mg.gate.y + 200; await _frames(30); await _snap("f9_gate")
+		game.enter_tower(); await _frames(40); await _snap("f10_field")
+		print("FLOW end state=", game.G.state, " floor=", game.G.floor, " tut=", game.P.tut)
+		get_tree().quit(); return
 	if OS.get_environment("SKONLY") != "":
 		ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); hud.build_buttons(); game.set_state("play"); await _frames(20)
 		game.P.lv = 14; game.P.sp = 3; game.recalc()
