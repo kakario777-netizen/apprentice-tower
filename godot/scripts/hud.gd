@@ -228,7 +228,12 @@ func _arc_skills() -> void:
 			var b2: Control = btns[i]; b2.size = b2.custom_minimum_size
 			x -= b2.size.x; b2.position = Vector2(x, vs2.y - ins2.b - 18 - b2.size.y); x -= 12
 		skills.modulate.a = .72
-		if act != null: act.visible = false
+		if act != null:
+			# 컨트롤러: 주 마법 이름(LT로 바꾸기)을 보조 마법 줄 맨 앞에
+			act.visible = true; act.reset_size()
+			x -= act.size.x; act.position = Vector2(x, vs2.y - ins2.b - 18 - 27 - act.size.y / 2)
+			var hh = act.get_node_or_null("hint")
+			if hh: hh.position = Vector2(act.size.x - 16, -10)
 		return
 	skills.modulate.a = 1.0
 	var R: float = STICKR * 1.15 + 40.0
