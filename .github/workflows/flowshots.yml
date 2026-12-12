@@ -40,13 +40,13 @@ jobs:
           cd $GITHUB_WORKSPACE/godot
           ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import > /dev/null 2>&1 || true
           mkdir -p $GITHUB_WORKSPACE/shots
-          FLOWONLY=1 timeout 30m xvfb-run -a -s "-screen 0 ${{ matrix.res }}x24" ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-driver opengl3 -- --uishot --samples=$GITHUB_WORKSPACE/shots 2>&1 | tee flow.log | grep -E "^FLOW|OVERFLOW|SCRIPT ERROR" || true
+          FLOWONLY=1 timeout 30m xvfb-run -a -s "-screen 0 ${{ matrix.res }}x24" ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-driver opengl3 -- --uishot --samples=$GITHUB_WORKSPACE/shots 2>&1 | tee flow.log | grep -E "^FLOW|OVERFLOW|OVERLAP|SCRIPT ERROR" || true
           echo "### ${{ matrix.res }}" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           grep -E "^FLOW" flow.log >> $GITHUB_STEP_SUMMARY || true
           echo "찍은 장면: $(ls $GITHUB_WORKSPACE/shots | wc -l)" >> $GITHUB_STEP_SUMMARY
           echo "-- 글자 넘침/겹침 --" >> $GITHUB_STEP_SUMMARY
-          grep OVERFLOW flow.log | sort | uniq | head -60 >> $GITHUB_STEP_SUMMARY || true
+          grep -E "OVERFLOW|OVERLAP" flow.log | sort | uniq | head -60 >> $GITHUB_STEP_SUMMARY || true
           echo "-- 스크립트 오류 --" >> $GITHUB_STEP_SUMMARY
           grep -A2 "SCRIPT ERROR" flow.log | sort | uniq -c | sort -rn | head -20 >> $GITHUB_STEP_SUMMARY || true
           echo '```' >> $GITHUB_STEP_SUMMARY

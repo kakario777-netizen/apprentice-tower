@@ -513,9 +513,20 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 	if cur_dark: im.material = _grade_mat_soft()
 	clip.add_child(im)
 	var hd := _head(a) + Vector2(0, float(a.sh.hgt) * S * zoom() * .35)
-	var right: bool = hd.x < v.x * .5
-	var pos := Vector2(hd.x + 46 if right else hd.x - 46 - w, hd.y - h * .8)
-	pos.x = clamp(pos.x, 16, v.x - w - 16); pos.y = clamp(pos.y, v.y * .07, v.y - h - 20)
+	# 자리 후보: 머리 오른쪽 위 → 왼쪽 위 → 오른쪽 아래 → 왼쪽 아래. 떠 있는 말풍선과 안 겹치는 첫 자리
+	var texts: Array = []
+	for t in shown:
+		if t.placed and is_instance_valid(t.node) and (t.node as Control).visible: texts.append(Rect2((t.node as Control).position, (t.node as Control).size).grow(8))
+	var first_right: bool = hd.x < v.x * .5
+	var pos := Vector2.ZERO; var right := first_right
+	for cand in [[first_right, -.8], [not first_right, -.8], [first_right, -.25], [not first_right, -.25], [first_right, -1.3]]:
+		right = cand[0]
+		pos = Vector2(hd.x + 46 if right else hd.x - 46 - w, hd.y + h * float(cand[1]))
+		pos.x = clamp(pos.x, 16, v.x - w - 16); pos.y = clamp(pos.y, v.y * .07, v.y - h - 20)
+		var me := Rect2(pos, Vector2(w, h)).grow(8); var ok := true
+		for r in texts:
+			if me.intersects(r): ok = false; break
+		if ok: break
 	box.position = pos
 	var near: float = 18.0 if right else w - 18.0
 	var tip := hd - pos
@@ -738,6 +749,28 @@ func audit(tag: String) -> void:
 			var ir: Rect2 = r.intersection(o.get_global_rect())
 			if ir.size.x > 12 and ir.size.y > 12: print("OVERFLOW ", tag, " | 겹침: ", _txt_of(n), " ↔ ", _txt_of(o))
 		on.append(n)
+	# 그림 팝업과 글이 겹치는지
+	for pp in pops.get_children():
+		if not (pp is Control) or pp is Label or pp.modulate.a < .5: continue
+		var pr: Rect2 = (pp as Control).get_global_rect()
+		if not vr.encloses(pr): print("OVERFLOW ", tag, " | 팝업 화면 밖 ", pr)
+		for o in on:
+			var ir: Rect2 = pr.intersection(o.get_global_rect())
+			if ir.size.x > 12 and ir.size.y > 12: print("OVERFLOW ", tag, " | 팝업↔글 겹침: ", _txt_of(o))
+	# 인물끼리 겹쳐 서 있는지, 인물이 소품 속에 박혀 있는지(발 위치 기준)
+	var ids: Array = acts.keys()
+	for i in ids.size():
+		var pa: Vector2 = (acts[ids[i]].n as Node2D).position
+		for j in range(i + 1, ids.size()):
+			var pb: Vector2 = (acts[ids[j]].n as Node2D).position
+			if abs(pa.x - pb.x) < T * .45 and abs(pa.y - pb.y) < T * .3: print("OVERLAP ", tag, " | 인물 겹침: ", ids[i], " ↔ ", ids[j])
+		for sp in ysort.get_children():
+			if not (sp is Sprite2D): continue
+			var tex: Texture2D = (sp as Sprite2D).texture
+			var sc: float = (sp as Sprite2D).scale.x
+			var hw: float = tex.get_width() * sc * .32
+			var q: Vector2 = (sp as Sprite2D).position
+			if abs(pa.x - q.x) < hw and pa.y < q.y + T * .15 and pa.y > q.y - T * .55: print("OVERLAP ", tag, " | 인물이 소품에 박힘: ", ids[i], " ↔ ", tex.resource_path.get_file())
 func _txt_of(n: Node) -> String:
 	for l in n.find_children("*", "Label", true, false): return (l as Label).text.substr(0, 20)
 	return "?"
