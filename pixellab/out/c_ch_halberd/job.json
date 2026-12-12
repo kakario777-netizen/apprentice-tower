@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "e07e5deb-d9f5-440b-ab5b-0bb57e014e0d",
+ "status": "completed",
+ "created_at": "2026-12-12T14:10:02.408114+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "acc4feac-390c-412d-b8fe-ba27957f8b78",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/acc4feac-390c-412d-b8fe-ba27957f8b78/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "chibi anime pixel art with ONE single oversized he",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Heavy foot soldier: bulky full plate armor, closed great helm with a narrow eye slit, holding a tall halberd with both hands."
+ }
+}
