@@ -1282,7 +1282,7 @@ func _run_bossstat() -> void:
 	var G = game.G; var P = game.P
 	for ai in D.story_areas().size():
 		var f: int = ai + 1
-		P.lv = 1 + f * 20 / 39; game.recalc()
+		P.lv = 1 + f * 20 / 39; P.prim["arcane"] = 1; P.active = "arcane"; P.ep["arcane"] = max(1, P.lv / 2); game.recalc()
 		G.floor = f; G.cleared = []; G.fcache = {}; game.gen_floor()
 		var mob_hp := 0.0; var mob_dmg := 0.0; var n := 0
 		var lines: Array = []
@@ -1294,6 +1294,24 @@ func _run_bossstat() -> void:
 			if e.isBoss or e.get("elite", false):
 				lines.append("%s%s hp=%d(x%.1f) dmg=%.1f(x%.1f) spd=%d/%d" % ["BOSS " if e.isBoss else "UNIQ ", e.get("name", e.type), e.max, e.max / mob_hp, e.dmg, e.dmg / mob_dmg, e.spd, P.speed])
 		print("F%d %s lv%d mob hp=%.0f dmg=%.1f n=%d | %s" % [f, D.story_areas()[ai].name, P.lv, mob_hp, mob_dmg, n, " ; ".join(lines)])
+		# 플탐 추정: 몹 전체 체력, 시작→계단 길이(칸), 지속 화력(마나 포함)
+		var tot := 0.0; var all := 0
+		for e in G.enemies: tot += e.max; all += 1
+		var mg = game.mg; var st0 := Vector2i(int(mg.start.x / 32), int(mg.start.y / 32)); var sx = mg.stairs.get("x", mg.start.x) if mg.stairs is Dictionary else mg.start.x; var sy = mg.stairs.get("y", mg.start.y) if mg.stairs is Dictionary else mg.start.y; var go := Vector2i(int(sx / 32), int(sy / 32))
+		var openset := {}
+		for c in mg.open_cells: openset[c] = true
+		var dist := {st0: 0}; var q := [st0]; var qi := 0; var plen := -1
+		while qi < q.size():
+			var c: Vector2i = q[qi]; qi += 1
+			if c.distance_to(go) < 2.5: plen = dist[c]; break
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nc: Vector2i = c + d
+				if openset.has(nc) and not dist.has(nc): dist[nc] = dist[c] + 1; q.append(nc)
+		var ab: Dictionary = game.attack_of(P.active)
+		var avg: float = (ab.dmg[0] + ab.dmg[1]) / 2.0
+		var regen: float = .16 * (8 * (1 + P.st.regen) + .3 * P.lv)
+		var dps_cast: float = avg / max(ab.cd / (1 + P.st.cast), .1); var dps_mana: float = regen / max(ab.mana, .1) * avg
+		print("  PT all=%d hp_tot=%.0f open=%d path=%d tiles spd=%.0f | bolt avg=%.1f cd=%.2f mana=%.1f maxmp=%.0f regen=%.2f/s dps_cast=%.1f dps_mana=%.1f" % [all, tot, mg.open_cells.size(), plen, P.speed, avg, ab.cd, ab.mana, P.maxmp, regen, dps_cast, dps_mana])
 	get_tree().quit()
 
 func _run_bosstest() -> void:
