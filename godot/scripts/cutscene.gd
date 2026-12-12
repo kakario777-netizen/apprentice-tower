@@ -219,7 +219,7 @@ func _show_stage(c: Dictionary) -> void:
 var troops: Array = []     # [{n, frames, fw, t}]
 func _troop(list: Array, dark: bool) -> void:
 	var v := vs()
-	var px: float = v.y * .22 / 84.0          # 도트 한 칸 크기를 모두 같게
+	var px: float = v.y * .5 / 84.0           # 도트 한 칸 크기를 모두 같게(병사 키 ≈ 화면 1/4)
 	var i := 0
 	for id in list:
 		var tex: Texture2D = _art("troop_" + String(id))
@@ -231,9 +231,9 @@ func _troop(list: Array, dark: bool) -> void:
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.size = Vector2(fw, fh) * px; tr.z_index = 0
 		if dark: tr.material = _grade_mat()
-		var lane: float = [.0, .05, .025, .07][i % 4]
+		var lane: float = [.0, .04, .02, .06][i % 4] - .04
 		var y: float = v.y * (.9 - lane) - tr.size.y
-		var x0: float = v.x + 40 + i * v.x * .11 + randf_range(0, 30)
+		var x0: float = v.x + 40 + i * v.x * .15 + randf_range(0, 40)
 		tr.position = Vector2(x0, y)
 		stage.add_child(tr); stage.move_child(tr, 1)          # 배경 바로 위, 인물 뒤
 		var sp: float = v.x * (.42 if String(id) in ["rider", "captain"] else .3)     # 초당 이동 거리
@@ -362,6 +362,7 @@ func _show_panel(c: Dictionary) -> void:
 	holder.set_meta("img", im)
 	add_child(holder)
 	var target := holder.position
+	holder.set_meta("target", target)
 	holder.position = target + Vector2(0, v.y * .7); holder.modulate.a = 0.0
 	var ti := create_tween(); ti.set_parallel(true)
 	ti.tween_property(holder, "position", target, .5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -381,8 +382,12 @@ func _shake(n: Control, base: Vector2) -> void:
 func _fx(kd: String) -> void:
 	match kd:
 		"shake":
+			# 컷은 미끄러져 들어온 뒤 제자리(목표 위치) 기준으로 흔든다
 			var t: Control = panel if panel else stage
-			if t: _shake(t, t.position)
+			if t:
+				var base: Vector2 = t.get_meta("target", t.position)
+				var tw := create_tween(); tw.tween_interval(.5 if t == panel else 0.0)
+				tw.tween_callback(func(): if is_instance_valid(t): _shake(t, base))
 		"thunder":
 			flash.color = Color(.85, .9, 1, .8); create_tween().tween_property(flash, "color:a", 0.0, .5)
 		"light":
@@ -407,7 +412,7 @@ func _lines(c: Dictionary) -> void:
 			"t":
 				node = _box(t, Color(0, 0, 0, 0), Color("#ffffff"), 19, 0, false)
 				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a1420")); lb.add_theme_constant_override("outline_size", 7)
-				pos = area.position + Vector2(area.size.x * .5, area.size.y * (.16 + n * .14))
+				pos = area.position + Vector2(area.size.x * (.62 if panel == null else .5), area.size.y * (.2 + n * .14))     # 무대에선 가운데 인물 옆으로
 			"x":
 				node = _box(t, Color(0, 0, 0, 0), Color("#fff1c9"), 42, 0, false); pos = area.position + Vector2(area.size.x * .6, area.size.y * .3)
 				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a0c06")); lb.add_theme_constant_override("outline_size", 10)
