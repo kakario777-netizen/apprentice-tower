@@ -710,7 +710,7 @@ func _run_uishot() -> void:
 		game.next_mode = "rpg"; new_game("norm", 0); await _frames(30)
 		var cs = ui.get_node_or_null("cutlayer/cutscene")
 		print("FLOW cut=", cs != null)
-		for k in [2, 5, 7, 11, 17, 21, 23, 26]:
+		for k in [15, 17, 18]:
 			cs.idx = k - 1; cs._next(); cs.dur = 99.0; await _frames(120); await _snap("c%02d" % k)
 		if OS.get_environment("CUTONLY") != "": get_tree().quit(); return
 		cs._finish(); await _frames(20); await _snap("f1_intro0")
