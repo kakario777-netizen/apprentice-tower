@@ -228,7 +228,7 @@ func start_grave_town() -> void:
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf"]:
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf", "cut_pro"]:
 		if P.has(k): pd[k] = P[k]
 	pd.hero = P.get("hero", "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0

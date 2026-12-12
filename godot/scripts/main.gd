@@ -707,7 +707,12 @@ func _run_uishot() -> void:
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
 	if OS.get_environment("FLOWONLY") != "":
 		# 스토리 새 게임 흐름: 첫 장면 → 이름 → 루멘 → 볼트 → 정문 → 첫 필드
-		game.next_mode = "rpg"; new_game("norm", 0); await _frames(20); await _snap("f1_intro0")
+		game.next_mode = "rpg"; new_game("norm", 0); await _frames(30)
+		var cs = ui.get_node_or_null("cutlayer/cutscene")
+		print("FLOW cut=", cs != null)
+		for k in [2, 8, 19, 24, 30]:
+			cs.idx = k - 1; cs._next(); await _frames(60); await _snap("c%02d" % k)
+		cs._finish(); await _frames(20); await _snap("f1_intro0")
 		print("FLOW state=", game.G.state, " ui=", ui.cur)
 		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1")
 		ui.intro_page = 2; ui._render_intro(); await _frames(20); await _snap("f3_name")
