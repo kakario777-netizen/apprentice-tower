@@ -1,10 +1,10 @@
 {
  "tasks": [
   {
-   "name": "c_ch_spear",
+   "name": "c_cs_serena",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier spearman: round silver helmet with a short red plume, holding a long spear pointed forward, small round shield on the other arm.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. noble lady Serena, 18 years old: long wavy ash-rose pink hair to the waist, violet eyes, deep navy blue long gown with silver embroidery, a small silver rose brooch on the left chest, elegant posture",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -15,24 +15,26 @@
    "save": true
   },
   {
-   "name": "kn_spear_run",
+   "name": "cs_serena_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_spear",
+    "character_id": "@c_cs_serena",
     "mode": "pixminimax",
     "directions": [
+     "south",
+     "east",
+     "north",
      "west"
     ],
-    "action_description": "running forward fast, chasing someone, spear held forward. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
+    "template_action": "walking"
    },
    "save": true
   },
   {
-   "name": "c_ch_torch",
+   "name": "c_cs_leonard",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier torchbearer: silver kettle helmet, one hand raises a burning wooden torch with bright orange flame, other hand holds a short sword.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. young noble man Leonard: short silver-grey hair, cold blue-grey eyes, white formal military coat with gold epaulettes, long royal blue cape",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -43,80 +45,26 @@
    "save": true
   },
   {
-   "name": "kn_torch_run",
+   "name": "cs_leonard_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_torch",
+    "character_id": "@c_cs_leonard",
     "mode": "pixminimax",
     "directions": [
+     "south",
+     "east",
+     "north",
      "west"
     ],
-    "action_description": "running forward fast, chasing someone, torch raised high, flame flickering. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
+    "template_action": "walking"
    },
    "save": true
   },
   {
-   "name": "c_ch_rider",
+   "name": "c_cs_maid",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Mounted knight riding a brown horse with a red caparison cloth, the knight wears a full silver helmet with red plume and holds a long lance raised. Horse and rider together as one figure.",
-    "n_directions": 8,
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "kn_rider_run",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_ch_rider",
-    "mode": "pixminimax",
-    "directions": [
-     "west"
-    ],
-    "action_description": "the horse gallops forward fast, legs stretching, rider leaning forward with lance, chasing someone. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
-   },
-   "save": true
-  },
-  {
-   "name": "c_ch_captain",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape flowing, sword raised high. Horse and rider together as one figure.",
-    "n_directions": 8,
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "view": "low top-down"
-   },
-   "save": true
-  },
-  {
-   "name": "kn_captain_run",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "@c_ch_captain",
-    "mode": "pixminimax",
-    "directions": [
-     "west"
-    ],
-    "action_description": "the black horse gallops forward fast, cape flowing, captain points sword forward, chasing someone. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
-   },
-   "save": true
-  },
-  {
-   "name": "c_ch_archer",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier archer: leather cap with a small red feather, light chainmail under the tabard, a longbow in one hand and a quiver of arrows on the back.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. young maid: brown hair in a low ponytail, white frilly headband, black long dress with a white apron",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -127,24 +75,26 @@
    "save": true
   },
   {
-   "name": "kn_archer_run",
+   "name": "cs_maid_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_archer",
+    "character_id": "@c_cs_maid",
     "mode": "pixminimax",
     "directions": [
+     "south",
+     "east",
+     "north",
      "west"
     ],
-    "action_description": "running forward fast, chasing someone, bow held low. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
+    "template_action": "walking"
    },
    "save": true
   },
   {
-   "name": "c_ch_halberd",
+   "name": "c_cs_martha",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Heavy foot soldier: bulky full plate armor, closed great helm with a narrow eye slit, holding a tall halberd with both hands.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. old head maid Martha: grey hair in a bun, kind wrinkled face, dark brown long dress with a worn white apron",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -155,24 +105,26 @@
    "save": true
   },
   {
-   "name": "kn_halberd_run",
+   "name": "cs_martha_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_halberd",
+    "character_id": "@c_cs_martha",
     "mode": "pixminimax",
     "directions": [
+     "south",
+     "east",
+     "north",
      "west"
     ],
-    "action_description": "marching forward heavily and quickly, chasing someone, halberd held across the body. keep the character's colors and equipment unchanged",
-    "animation_name": "run"
+    "template_action": "walking"
    },
    "save": true
   },
   {
-   "name": "c_ch_banner",
+   "name": "c_cs_father",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier standard bearer: open-face silver helmet, carries a tall pole with a crimson banner showing a gold lion, short sword on the belt.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. noble count, Serena's father: ash-blond hair with grey streaks, short beard, violet eyes, wrinkled navy noble coat, iron shackles on both wrists",
     "n_directions": 8,
     "image_size": {
      "width": 64,
@@ -183,16 +135,304 @@
    "save": true
   },
   {
-   "name": "kn_banner_run",
+   "name": "cs_father_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_banner",
+    "character_id": "@c_cs_father",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_lady_a",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. noble lady: red hair in a tall updo, wine red ball gown, pearl necklace, holding an open feather fan near her mouth",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_lady_a_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_lady_a",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_lady_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. noble lady: light brown braided updo, pale green ball gown, holding an open lace fan near her mouth",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_lady_b_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_lady_b",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_noble",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. noble gentleman guest: neat black hair, dark green tailcoat, white cravat, holding a wine glass",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_noble_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_noble",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_villager",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. angry village man: messy brown hair, rough brown tunic and hooded cloak, holding a burning torch",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_villager_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_villager",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_villager_b",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. angry village woman: headscarf, patched grey dress, holding a stone in a raised hand",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_villager_b_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_villager_b",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "template_action": "walking"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_serena",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "action_description": "runs away fast in panic, holding up the long gown skirt with one hand. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_fall",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_serena",
     "mode": "pixminimax",
     "directions": [
      "west"
     ],
-    "action_description": "running forward fast, chasing someone, banner flapping behind. keep the character's colors and equipment unchanged",
+    "action_description": "stumbles and falls down onto her knees, one hand on the ground, exhausted. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "fall"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_burst",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_serena",
+    "mode": "pixminimax",
+    "directions": [
+     "south"
+    ],
+    "action_description": "clutches the brooch on her chest, then throws both arms out as bright white magic light bursts around her. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "burst"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_martha_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_martha",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "action_description": "hurries forward quickly, pulling someone by the hand. keep the character's colors, outfit and hair unchanged",
     "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_maid_shout",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_maid",
+    "mode": "pixminimax",
+    "directions": [
+     "east",
+     "west"
+    ],
+    "action_description": "points forward with one arm and shouts in shock. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "shout"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_leonard_scorn",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_leonard",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "lifts his chin and crosses his arms with a cold scornful look. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "scorn"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_father_struggle",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_father",
+    "mode": "pixminimax",
+    "directions": [
+     "east"
+    ],
+    "action_description": "being dragged away, struggling and looking back over his shoulder shouting. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "struggle"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_villager_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_villager",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "north",
+     "west"
+    ],
+    "action_description": "runs forward angrily waving the torch. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_villager_b_throw",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_villager_b",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "throws the stone forward hard. keep the character's colors, outfit and hair unchanged",
+    "animation_name": "throw"
    },
    "save": true
   }
