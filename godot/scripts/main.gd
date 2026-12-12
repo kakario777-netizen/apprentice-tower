@@ -710,31 +710,49 @@ func _run_uishot() -> void:
 		game.next_mode = "rpg"; new_game("norm", 0); await _frames(30)
 		var cs = ui.get_node_or_null("cutlayer/cutscene")
 		print("FLOW cut=", cs != null)
-		for k in [15, 17, 18]:
-			cs.idx = k - 1; cs._next(); cs.dur = 99.0; await _frames(120); await _snap("c%02d" % k)
+		# 컷신을 실제 속도로 끝까지 재생하며 비트마다 두 번(시작 1.6초 뒤 · 넘어가기 직전) 찍고 글자 검사
+		var last := -1; var t0 := Time.get_ticks_msec()
+		while is_instance_valid(cs) and cs.idx < cs.cuts.size():
+			if cs.idx != last:
+				last = cs.idx
+				await get_tree().create_timer(1.6).timeout
+				if not is_instance_valid(cs): break
+				await _snap("c%02d_a" % last); cs.audit("c%02d_a" % last)
+				while is_instance_valid(cs) and cs.idx == last and cs.t_cut < cs.dur - .35: await get_tree().process_frame
+				if is_instance_valid(cs) and cs.idx == last: await _snap("c%02d_b" % last); cs.audit("c%02d_b" % last)
+			await get_tree().process_frame
+		print("FLOW cutscene done sec=", (Time.get_ticks_msec() - t0) / 1000.0)
 		if OS.get_environment("CUTONLY") != "": get_tree().quit(); return
-		cs._finish(); await _frames(20); await _snap("f1_intro0")
+		await _frames(20); await _snap("f1_intro0"); ui.audit_overflow("f1")
 		print("FLOW state=", game.G.state, " ui=", ui.cur)
-		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1")
-		ui.intro_page = 2; ui._render_intro(); await _frames(20); await _snap("f3_name")
+		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1"); ui.audit_overflow("f2")
+		ui.intro_page = 2; ui._render_intro(); await _frames(20)
+		for le in ui.box.find_children("*", "LineEdit", true, false): (le as LineEdit).text = "세린"; (le as LineEdit).text_changed.emit("세린")
+		await _frames(5); await _snap("f3_name"); ui.audit_overflow("f3")
 		var ok_b: Button = null
 		for b in ui.box.find_children("*", "Button", true, false):
 			if b.text == "확인": ok_b = b
-		ok_b.pressed.emit(); await _frames(30); await _snap("f4_town")
+		ok_b.pressed.emit(); await _frames(30); await _snap("f4_town"); ui.audit_overflow("f4")
+		print("FLOW name=", game.P.get("name", "?"))
 		print("FLOW after name state=", game.G.state, " tut=", game.P.tut)
 		var gd = null
 		for n in game.G.npcs:
 			if n.id == "guide": gd = n
 		game.P.x = gd.x + 40; game.P.y = gd.y + 70; await _frames(20); await _snap("f5_near_lumen")
-		ui.open_talk(gd); await _frames(5); await _snap("f6_talk")
-		ui.talk_page = 3; ui._render_talk(); await _frames(5); await _snap("f7_talk_last")
+		ui.open_talk(gd); await _frames(5); await _snap("f6_talk"); ui.audit_overflow("f6")
+		for tp in range(1, 4):
+			ui.talk_page = tp; ui._render_talk(); await _frames(5); await _snap("f7_talk%d" % tp); ui.audit_overflow("f7_%d" % tp)
 		for b in ui.box.find_children("*", "Button", true, false):
 			if b.text == "볼트 고르기": b.pressed.emit()
-		await _frames(10); await _snap("f8_pick")
+		await _frames(10); await _snap("f8_pick"); ui.audit_overflow("f8")
 		ui.hide_all(); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.recalc(); game.P.tut = 2; game.set_state("play"); hud.build_buttons()
 		game.tip("매직 볼트! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자", 6.0)
 		game.P.x = game.mg.gate.x; game.P.y = game.mg.gate.y + 200; await _frames(30); await _snap("f9_gate")
 		game.enter_tower(); await _frames(40); await _snap("f10_field")
+		# 첫 필드에서 잠깐 싸워 보기(모션·타격·팁 확인)
+		for k in 4:
+			await _fight(90); await _snap("f11_fight%d" % k)
+		hud.queue_redraw(); await _frames(5); ui.audit_overflow("f11")
 		print("FLOW end state=", game.G.state, " floor=", game.G.floor, " tut=", game.P.tut)
 		get_tree().quit(); return
 	if OS.get_environment("SKONLY") != "":

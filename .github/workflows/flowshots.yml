@@ -1,0 +1,56 @@
+name: 화면 흐름 테스트
+
+# 새 스토리 시작 → 프롤로그 컷신(실제 속도) → 비명·이름 → 마을·루멘 → 볼트 → 정문 → 첫 필드 전투까지
+# 화면을 찍어 올리고, 글자가 칸·화면 밖으로 나가거나 겹치는 곳(OVERFLOW)과 스크립트 오류를 요약에 남긴다.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: flowshots
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        res: ['2340x1080', '1280x720']
+    steps:
+      - uses: actions/checkout@v4
+      - name: 고도 엔진 캐시
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-4.5.1-stable
+      - name: 고도 엔진 받기
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          curl -sSLo editor.zip https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+      - name: 화면 준비
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+      - name: 흐름 찍기
+        run: |
+          cd ~/godot-dl && unzip -oq editor.zip && chmod +x Godot_v4.5.1-stable_linux.x86_64
+          cd $GITHUB_WORKSPACE/godot
+          ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --import > /dev/null 2>&1 || true
+          mkdir -p $GITHUB_WORKSPACE/shots
+          FLOWONLY=1 timeout 30m xvfb-run -a -s "-screen 0 ${{ matrix.res }}x24" ~/godot-dl/Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-driver opengl3 -- --uishot --samples=$GITHUB_WORKSPACE/shots 2>&1 | tee flow.log | grep -E "^FLOW|OVERFLOW|SCRIPT ERROR" || true
+          echo "### ${{ matrix.res }}" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E "^FLOW" flow.log >> $GITHUB_STEP_SUMMARY || true
+          echo "찍은 장면: $(ls $GITHUB_WORKSPACE/shots | wc -l)" >> $GITHUB_STEP_SUMMARY
+          echo "-- 글자 넘침/겹침 --" >> $GITHUB_STEP_SUMMARY
+          grep OVERFLOW flow.log | sort | uniq | head -60 >> $GITHUB_STEP_SUMMARY || true
+          echo "-- 스크립트 오류 --" >> $GITHUB_STEP_SUMMARY
+          grep -A2 "SCRIPT ERROR" flow.log | sort | uniq -c | sort -rn | head -20 >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cp flow.log $GITHUB_WORKSPACE/shots/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.res }}
+          path: shots

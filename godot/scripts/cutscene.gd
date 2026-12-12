@@ -265,8 +265,11 @@ func _set_face(n: Control, id: String, face: String, dark: bool) -> void:
 	var tex: Texture2D = _art("ch_%s_%s" % [base, face]) if face != "" else null
 	if tex == null: tex = _art("ch_" + base)
 	if tex:
-		var im := TextureRect.new(); im.texture = tex; im.size = n.size; im.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# 그림 비율 그대로(늘리지 않음), 발은 바닥선에, 가운데 맞춤
+		var im := TextureRect.new(); im.texture = tex; im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_SCALE
+		var asp: float = float(tex.get_width()) / max(1.0, float(tex.get_height()))
+		im.size = Vector2(n.size.y * asp, n.size.y); im.position = Vector2((n.size.x - im.size.x) / 2, 0)
 		if dark: im.material = _grade_mat()
 		n.add_child(im)
 	else:
@@ -506,3 +509,20 @@ void fragment(){
 }
 """
 	return _fog_sh
+
+# 테스트용: 지금 화면의 글이 화면 밖으로 나가거나 보이는 말풍선끼리 겹치는지
+func audit(tag: String) -> void:
+	if txt == null: return
+	var vr := Rect2(Vector2.ZERO, vs()).grow(1)
+	var shown: Array = []
+	for n in txt.get_children():
+		if not (n is Control) or n.modulate.a < .5: continue
+		var r: Rect2 = n.get_global_rect()
+		if not vr.encloses(r): print("OVERFLOW ", tag, " | 화면 밖: ", _txt_of(n), " ", r)
+		for o in shown:
+			var ir: Rect2 = r.intersection(o.get_global_rect())
+			if ir.size.x > 12 and ir.size.y > 12: print("OVERFLOW ", tag, " | 겹침: ", _txt_of(n), " ↔ ", _txt_of(o))
+		shown.append(n)
+func _txt_of(n: Node) -> String:
+	for l in n.find_children("*", "Label", true, false): return (l as Label).text.substr(0, 20)
+	return "?"
