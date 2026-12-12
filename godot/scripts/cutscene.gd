@@ -92,7 +92,7 @@ const PROLOGUE := [
 	# 4장. 뒷문 — 하인 복도
 	{map = "corridor", dark = true, cam = [10.0, 4.0], put = [["serena", 9.0, 4.4, "east"], ["martha", 20.5, 4.4, "west"]],
 		cmds = [[0.0, "move", "martha", 10.4, 4.4, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
-	{cmds = [[0.3, "pop", "martha", "p_grip", 2.2]],
+	{cmds = [[0.2, "pop", "martha", "p_grip", 1.0]],
 		lines = [["s", "martha", "이게 로웬가의 전부예요. 언젠가… 누군가는 알아줄 거예요."], ["s", "serena", "뭘…? 마사, 뭘 알아준다는 거야?"]]},
 	{cam = "serena", cmds = [[0.2, "move", "martha", 11.6, 4.4, "walk", true], [0.9, "move", "serena", 1.6, 3.0, "run"], [2.9, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
 	{cam = "knight", put = [["knight", 20.5, 4.0, "west"], ["knight2", 21.4, 4.9, "west"]],
