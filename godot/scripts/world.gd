@@ -488,7 +488,7 @@ const ART_PROP := {
 	barrel1 = "prop_barrel_a", barrel2 = "prop_barrel_b", dcrate1 = "prop_crate_a", dcrate2 = "prop_crate_b",
 	lectern1 = "prop_lib_stand", chain1 = "prop_chain", brazier = "prop_brazier",
 	oak1 = "nat_oak_a", oak2 = "nat_oak_b", oak3 = "nat_oak_c", oak4 = "nat_oak_a", birch1 = "nat_oak_c", birch3 = "nat_oak_b",
-	pine1 = "nat_pine_a", pine2 = "nat_pine_b", fpine = ["nat_pine_a", "nat_pine_b", "nat_pine_c"], foak = ["nat_oak_a", "nat_oak_b", "nat_oak_c"],
+	pine1 = "nat_pine_a", pine2 = "nat_pine_a", fpine = ["nat_pine_a"], foak = ["nat_oak_a", "nat_oak_b", "nat_oak_c"],
 	flower1 = "nat_flower_a", flower2 = "nat_flower_b", fern1 = "nat_bush_c", leaf1 = "nat_grass_b", grass1 = "nat_grass_a",
 	grass2 = "nat_grass_b", grass3 = "nat_grass_c", rock1 = "nat_rock_a", rock2 = "nat_rock_b",
 	shrub1 = "nat_bush_a", shrub2 = "nat_bush_b", shrub3 = "nat_bush_c", fountain = "bld_fountain", stall = "bld_stall"}
@@ -498,7 +498,7 @@ const ART_MODEL := {
 	Cauldron = "prop_lab_cauldron", BookStand = "prop_lib_stand", CandleStick_Stand = "prop_candle_stand",
 	Bed_Twin1 = "prop_dorm_bed", Bed_Twin2 = "prop_dorm_bed_messy", Nightstand_Shelf = "prop_dorm_nightstand", Stool = "prop_dorm_trunk",
 	Bookcase_2 = "prop_lib_bookcase", Shelf_Arch = "prop_lib_bookcase", BookGroup_Medium_1 = "prop_lib_books", BookGroup_Medium_2 = "prop_lib_books",
-	Book_Stack_1 = "prop_lib_books", Pot_1 = "prop_jar_a", Vase_2 = "prop_jar_b", Rope_1 = "prop_sack_a", Bag = "prop_sack_b",
+	Book_Stack_1 = "prop_lib_books", Pot_1 = "prop_jar_a", Vase_2 = "prop_jar_b", Planter = "bld_flowerpot", Rope_1 = "prop_sack_a", Bag = "prop_sack_b",
 	Barrel_Holder = "prop_store_shelf", WeaponStand = "prop_armory_rack", Shield_Wooden = "prop_armory_shield", Dummy = "prop_armory_dummy",
 	Anvil = "bld_anvil", Vase_Rubble_Medium = "prop_jar_broken", Rock_Medium_1 = "prop_rubble", Rock_Medium_2 = "prop_rubble",
 	Bench = "bld_bench", Workbench = "prop_lab_table", Chair_1 = "prop_meet_chair"}
@@ -530,7 +530,7 @@ func art_sprite(id: String, p: Vector2, sc := 1.0, flip := false, z_off := 0.0) 
 	s.centered = true; s.flip_h = flip
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	s.shaded = true
+	s.shaded = not (mg != null and mg.town != null)      # 밝은 마을: 그림 그대로(조명 음영 끔) · 필드·던전: 어둠이 조명으로 표현되니 켬
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var foot: float = float(m.b[0][3])         # 그림이 바닥에 닿는 줄
 	s.position = Vector3(p.x / 32.0, (foot - m.h / 2.0) * s.pixel_size, p.y / 32.0 + z_off)
@@ -566,7 +566,7 @@ func add_prop(n: String, p: Vector2, sc := 1.0) -> Node3D:
 	s.centered = true
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	s.shaded = true
+	s.shaded = not (mg != null and mg.town != null)      # 밝은 마을: 그림 그대로(조명 음영 끔) · 필드·던전: 어둠이 조명으로 표현되니 켬
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if mg.town == null: fog_nodes.append([s, p.x, p.y])
 	s.position = Vector3(p.x / 32.0 + (m.w / 2.0 - m.ax) * s.pixel_size, (m.ay - m.h / 2.0) * s.pixel_size, p.y / 32.0)
@@ -590,7 +590,10 @@ func _build_props() -> void:
 		elif d.kind == "model" and art_model(d) != "":
 			var k: float = clampf(float(d.s) / .74, .7, 1.3) if mg.town == null else 1.0
 			if mg.town == null and d.name in ["Barrel", "Barrel_Apples", "Crate_Wooden", "Crate_Metal", "FarmCrate_Apple", "Bucket_Wooden_1", "Pot_1", "Vase_2", "Rope_1", "Bag", "Book_Stack_1", "BookGroup_Medium_1", "BookGroup_Medium_2", "Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Stool", "Shield_Wooden"]: k *= 1.35      # 작은 물건은 캐릭터 키에 맞게 조금 크게
-			art_sprite(art_model(d), d.pos, k, false)
+			# 그림은 왼쪽 아래를 보고 있다 → 오른쪽을 봐야 하는 물건(의자·벤치)은 뒤집고, 정면(회전 0)은 자리마다 섞는다
+			var fr: float = sin(float(d.get("rot", 0.0)))
+			var fl: bool = fr > .15 if abs(fr) > .15 else (MapGen.hash2(int(d.pos.x), int(d.pos.y)) % 2 == 0)
+			art_sprite(art_model(d), d.pos, k, fl)
 		elif d.kind == "model" and mg.town == null and d.name in ["Bottle_1", "Potion_1", "Potion_2", "Potion_4", "Book_5", "Scroll_2", "Candle_1", "SmallBottles_1", "Shelf_Small_Bottles", "Table_Plate", "Mug", "Chalice", "Table_Spoon"]:
 			pass
 		elif d.kind == "model":
@@ -833,7 +836,13 @@ func _entrance_sparkle(cx: float, zf: float, col: Color, k: float) -> void:
 func _build_torches() -> void:
 	for t in mg.torches:
 		var p: Vector2 = t.pos / 32.0
-		if t.lamp:
+		if t.lamp and mg.town != null and Actor.art().has("bld_lamp"):
+			# 마을 길가: 땅바닥 화로 대신 가로등(불빛은 등 머리 높이)
+			var lp := art_sprite("bld_lamp", t.pos + Vector2(0, 2), .9)
+			var A: Dictionary = Actor.art()["bld_lamp"]; var top: float = (float(A.b[0][3]) - float(A.b[0][1])) * ART_PS * .9
+			var g = glow_quad(Color(1, .78, .45, .9), .7); g.position = Vector3(p.x, top * .92, p.y + .06); add_child(g)
+			add_light(Vector3(p.x, top, p.y + .3), Color(1, .72, .45), 6.0, 1.2)
+		elif t.lamp:
 			add_prop("brazier", t.pos + Vector2(0, 2), .55)
 			var g = glow_quad(Color(1, .6, .25, .9), .9); g.position = Vector3(p.x, 1.12, p.y + .06); add_child(g)
 			add_light(Vector3(p.x, 1.5, p.y + .3), Color(1, .66, .38), 6.0, 1.4)

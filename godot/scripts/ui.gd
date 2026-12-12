@@ -958,6 +958,8 @@ func open_new(slot_i := -1) -> void:
 var intro_page := 0
 func open_intro() -> void:
 	intro_page = 0
+	var test_run: bool = OS.get_cmdline_user_args().size() > 0 and OS.get_environment("FLOWONLY") == ""     # 개발용 촬영·테스트는 프롤로그 건너뜀
+	if test_run: return
 	if not bool(game.P.get("cut_pro", false)):
 		open_prologue(); return
 	_render_intro()

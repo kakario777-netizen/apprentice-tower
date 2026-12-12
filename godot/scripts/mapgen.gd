@@ -290,7 +290,7 @@ func gen_town(mode := "tower") -> void:
 	mdl.call("Barrel_Apples", shop + Vector2(52, 20), 0.0, .85, 13.0)
 	mdl.call("Crate_Wooden", shop + Vector2(78, 6), .3, .75, 13.0)
 	mdl.call("Bag", merchant + Vector2(-34, -10), .8, .9, 0.0)
-	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Vase_2", ex_n + Vector2(-110, 60), 0.0], ["Vase_2", ex_n + Vector2(110, 60), 0.0]]:
+	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Planter", ex_n + Vector2(-130, 60), 0.0], ["Planter", ex_n + Vector2(130, 60), 0.0]]:
 		var qp: Vector2 = q[1]
 		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
 	# 우물·수레·표지판
@@ -338,8 +338,8 @@ func gen_town(mode := "tower") -> void:
 		var a := k * TAU / 8 + .3; var fp := fountain + Vector2(cos(a) * 190, sin(a) * 130)
 		if not solid_at(fp.x, fp.y) and not path[int(fp.y / T) * MW + int(fp.x / T)]: decor.append({kind = "prop", p = pick(["flower1", "flower2", "shrub1"]), pos = fp, s = .8})
 	# 등불: 길가를 따라(열린 출구 쪽은 더 밝게)
-	for q in [fountain + Vector2(-130, -50), fountain + Vector2(130, 70), shop + Vector2(-150, 70), guide + Vector2(60, -40), smith + Vector2(80, 60),
-			gate + ({n = Vector2(-90, 90), e = Vector2(-120, -60), s = Vector2(-70, -120)}[gd] as Vector2), gate + ({n = Vector2(90, 90), e = Vector2(-120, 60), s = Vector2(70, -120)}[gd] as Vector2)]:
+	for q in [fountain + Vector2(-215, -45), fountain + Vector2(215, -45), shop + Vector2(-150, 70), guide + Vector2(60, -40), smith + Vector2(80, 60),
+			gate + ({n = Vector2(-115, 90), e = Vector2(-120, -118), s = Vector2(-115, -120)}[gd] as Vector2), gate + ({n = Vector2(115, 90), e = Vector2(-120, 118), s = Vector2(115, -120)}[gd] as Vector2)]:      # 출구 길 양쪽 가장자리(길 위 X)
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	_paint_paths(pradii)
 	declutter_paths()
@@ -485,6 +485,11 @@ func path_v(p: Vector2) -> int:
 	var px := int(p.x / T * 4.0); var py := int(p.y / T * 4.0)
 	if px < 0 or py < 0 or px >= MW * 4 or py >= MH * 4: return 0
 	return pmask[py * MW * 4 + px]
+# 물건 발치 둘레까지 길에 걸치는지(가운데 한 점만 보면 가장자리가 길을 덮음)
+func path_near(p: Vector2, r: float) -> int:
+	var m := path_v(p)
+	for o in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r * .6), Vector2(0, -r * .6)]: m = max(m, path_v(p + o))
+	return m
 func _off_path(p: Vector2, r: float) -> Vector2:
 	for d in range(16, 130, 8):
 		for k in 16:
@@ -508,7 +513,7 @@ func declutter_paths() -> void:
 		if not k in ["model", "prop", "bld"] or not d.has("pos"): keep.append(d); continue
 		if k == "bld" and String(d.get("id", "")).begins_with("bld_") and not String(d.id) in ["bld_well", "bld_cart", "bld_sign"]: keep.append(d); continue   # 집·가게는 그대로
 		var p: Vector2 = d.pos
-		if path_v(p) < 90: keep.append(d); continue
+		if path_near(p, 22.0) < 90: keep.append(d); continue
 		if k == "prop" and String(d.get("p", "")) in SMALL: continue          # 길 위 풀·꽃은 뺀다
 		var q := _off_path(p, 14.0)
 		if q.x < 0: _drop_obst(p); continue
@@ -517,8 +522,8 @@ func declutter_paths() -> void:
 	for t in torches:
 		if t.get("wall", false): continue
 		var p: Vector2 = t.pos
-		if path_v(p) < 60: continue
-		var q := _off_path(p, 10.0)
+		if path_near(p, 18.0) < 60: continue
+		var q := _off_path(p, 18.0)
 		if q.x >= 0: _move_obst(p, q); t.pos = q
 		else: t.pos = Vector2(-9999, -9999)
 	torches = torches.filter(func(t): return t.pos.x > -9000)

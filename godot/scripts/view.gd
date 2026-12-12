@@ -181,7 +181,7 @@ func rebuild() -> void:
 
 func _sprite(tex: Texture2D) -> Sprite3D:
 	var s = Sprite3D.new(); s.texture = tex; s.centered = true
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS; s.shaded = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS; s.shaded = game.mg.town == null
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return s
 
