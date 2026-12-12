@@ -1,0 +1,1 @@
+{"cell": 84, "dirs": ["south", "west", "east", "north"], "anims": {"idle": {"row": 0, "n": [1, 1, 1, 1]}, "walk": {"row": 4, "n": [8, 8, 8, 8]}}, "foot": 71, "hgt": 59}

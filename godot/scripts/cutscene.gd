@@ -1,86 +1,139 @@
 extends Control
 class_name Cutscene
-# 조작 없는 컷신 — "무대 + 웹툰 컷" 섞기.
-#  무대(stage): 배경 한 장 위에 캐릭터 스탠딩이 등장·이동·표정 변화·흔들림으로 연기하고 말풍선을 주고받는다.
-#               같은 배경이 이어지면 무대를 그대로 두고 캐릭터만 바뀐다.
-#  컷(panel):   결정적인 순간만 흰 테두리 웹툰 칸 한 장이 크게 미끄러져 들어온다.
+# 쯔꾸르(RPG 만들기)식 컷신 — 진짜 맵 위에서 픽셀 인물들이 걷고 뛰며 연기한다.
+#  맵: 바닥·벽 타일을 깔고 소품을 세운 작은 장면(MAPS). 같은 맵이 이어지면 인물은 그대로 남아 이어서 움직인다.
+#  인물: art/cs/<시트>.png(+json) — 줄 = 동작×방향(남·서·동·북), 칸 = 장면. 주인공 소녀는 art/px8/hero_girl.
+#  말풍선은 말하는 인물 머리 위에 붙어 따라다니고, 그림(일러스트)은 인물에게서 작은 팝업 말풍선으로 잠깐만 뜬다.
 # 칸마다 저절로 넘어감 · 누르면 다음 · 길게 누르면(0.8초) 전체 건너뛰기 · 패드 A 다음 / B 길게 건너뛰기.
-# 어두운 장면(dark): 그림은 채도 낮춤+푸른 회색, 화면 위에 흐르는 안개·비·가장자리 어둡게 막을 덮는다.
-# 그림 파일(없으면 임시 그림):
-#   배경   res://art/cut/<bg>.png        (예: bg_ballroom)
-#   인물   res://art/cut/ch_<id>_<face>.png → 없으면 ch_<id>.png
-#   컷     res://art/cut/<panel>.png     (예: p_teacup)
-
-# 비트 하나 = 화면 하나.
-#  무대: {bg, dark, rain, actors = [[id, x(0~1), face, anim], ...], lines, fx}
-#        anim: "" 그대로/스르르 · in_l/in_r 옆에서 들어옴 · out_l/out_r 나감 · shake 흔들림 · fall 쓰러짐 · back 움찔 물러남 · hop 깡충
-#  컷:   {panel, dark, rain, ph, lines, fx}
-# 줄: ["n", 글] 내레이션 · ["t", 글] 속마음 · ["x", 글] 효과음 · ["c", 글] 군중 · ["s", 인물id, 글] 대사
-# fx: shake · thunder · light · white
+# 어두운 장면(dark): 모든 그림 채도 낮춤+푸른 회색, 위에 흐르는 안개·비·가장자리 어둡게.
+#
+# 비트 = 한 장면: {map, dark, rain, put, rm, cmds, lines, fx, cam, crowd, lead}
+#  put:  [[id, x, y, 방향, 동작?], ...]  — 바로 그 자리에 세움(없으면 만듦). 좌표 단위 = 타일 한 칸.
+#  rm:   [id, ...]                         — 치움
+#  cmds: [[초, "move", id, x, y, "walk"/"run", 뒷걸음?], [초, "face", id, 방향], [초, "anim", id, 동작, "loop"/"hold"/"rev"],
+#         [초, "pop", id, 그림, 보일 초], [초, "emote", id, "!"], [초, "fx", 종류], [초, "topple", 소품이름], [초, "rm", id],
+#         [초, "troop", [시트...], y, 시작x, 끝x]]
+#  cam:  [x, y] 고정 · "id" 그 인물 따라가기
+#  줄: ["n", 글] 내레이션 · ["t", 글] 속마음(lead 인물 위) · ["x", 글] 효과음 · ["c", 글] 군중(crowd 인물들 위) · ["s", 인물id, 글] 대사
+#  fx: shake · thunder · light · white
 const NAMES := {serena = "세레나", leonard = "레너드", maid = "하녀", captain = "기사단장", father = "아버지", martha = "마사",
-	girl = "", lady_a = "귀부인", lady_b = "귀부인", knight = "기사", villager = "마을 사람"}
-const PH_COL := {serena = "#c9a0dc", leonard = "#7f9cc8", maid = "#d8c8a8", captain = "#8a8f99", father = "#9a7b5c", martha = "#b8a58c",
-	girl = "#f2b8c6", lady_a = "#d49a9a", lady_b = "#a8c49a", knight = "#7b8088", villager = "#6e655c"}
+	girl = "", lady_a = "귀부인", lady_b = "귀부인", knight = "기사", villager = "마을 사람", noble = "귀족"}
+const SHEET := {serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
+	father = "father", martha = "martha", captain = "kn_captain", knight = "kn_spear", knight2 = "kn_halberd", knight3 = "kn_torch",
+	villager = "villager", villager2 = "villager_b", girl = "px8:hero_girl"}
+
+const T := 96.0            # 타일 한 칸(월드 단위)
+const S := 2.0             # 픽셀 인물 한 점 = 월드 2 (화면 720p에서 2배, 1080p에서 3배로 딱 맞음)
+const VIEW_H := 600.0      # 화면 세로에 보이는 월드 높이(6.25칸)
+
+# 소품 크기(그림 칸 256×512 기준 배율)
+const PSC := {sp_c01_0 = .48, sp_c01_1 = .9, sp_c01_2 = .9, sp_c01_3 = .55, sp_c02_0 = 1.0, sp_c02_1 = .87, sp_c02_2 = .62, sp_c02_3 = .62,
+	sp_c03_0 = .84, sp_c03_1 = .5, sp_c03_2 = .67, sp_c03_3 = .87, sp_c04_0 = .75, sp_c04_1 = .65, sp_c04_2 = .62, sp_c04_3 = .86,
+	sp_c05_0 = 1.35, sp_c05_1 = 1.1, sp_c05_2 = 1.65, sp_c05_3 = .7, sp_c06_0 = .87, sp_c06_1 = 1.45, sp_c06_2 = .75, sp_c06_3 = .68,
+	sp_c07_0 = .58, sp_c07_1 = .77, sp_c07_2 = .84, bld_rowen_gate = .78, dec_c02_rug = .45}
+
+# 맵: w·h 칸, floor 바닥 타일, wall(+top) 위쪽 두 줄 벽, road 길 띠, void 벼랑 아래, props [[그림, x, y, 이름?, 벽?, 뒤집기?]]
+const MAPS := {
+	ballroom = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c01_wall_front", top = "tile_s_c01_wall_top",
+		props = [["sp_c01_2", 1.4, 2.3], ["sp_c01_0", 3.6, 2.25], ["sp_c01_2", 6.2, 2.3], ["sp_c01_1", 9.0, 2.75], ["sp_c01_2", 11.8, 2.3],
+			["sp_c01_0", 14.4, 2.25], ["sp_c01_2", 16.6, 2.3], ["sp_c01_3", .9, 7.6], ["sp_c01_3", 17.1, 7.6]]},
+	parlor = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
+		props = [["dec_c02_rug", 9.0, 5.6, "", true], ["sp_c02_3", 3.2, 2.2], ["sp_c02_0", 9.0, 2.25], ["sp_c01_3", 14.8, 2.3],
+			["sp_c02_1", 6.0, 4.4], ["sp_c02_2", 12.2, 4.3]]},
+	gate = {w = 20, h = 10, floor = "tile_s_c03_ground", sky = 3.2,
+		props = [["sp_c03_0", 1.0, 4.0], ["sp_c03_0", 3.0, 4.0], ["sp_c03_0", 5.0, 4.0], ["bld_rowen_gate", 10.0, 4.3], ["sp_c03_0", 15.0, 4.0],
+			["sp_c03_0", 17.0, 4.0], ["sp_c03_0", 19.0, 4.0], ["sp_c03_2", 6.4, 4.4, "flag"], ["sp_c03_2", 13.6, 4.4, "flag2"],
+			["sp_c03_1", 7.6, 4.9], ["sp_c03_1", 12.4, 4.9], ["sp_c03_3", 2.4, 9.6], ["sp_c03_3", 17.6, 9.6]]},
+	corridor = {w = 20, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
+		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c04_1", 5.4, 2.6], ["sp_c04_2", 9.6, 2.5], ["sp_c04_3", 13.2, 2.45], ["sp_c04_0", 18.4, 2.05, "door_r"],
+			["sp_c04_1", 15.8, 6.8]]},
+	mud = {w = 32, h = 8, floor = "tile_s_c05_ground", road = ["tile_s_c05_path", 3.2, 6.8],
+		props = [["sp_c05_2", 4.0, 2.9], ["sp_c05_1", 7.4, 3.0], ["sp_c05_0", 10.5, 2.6], ["sp_c05_3", 13.0, 3.0], ["sp_c05_1", 16.0, 3.0],
+			["sp_c05_2", 20.0, 2.9], ["sp_c05_1", 23.4, 3.0], ["sp_c05_0", 27.0, 2.6], ["sp_c06_0", 2.0, 7.7], ["sp_c06_0", 12.0, 7.7],
+			["sp_c05_0", 18.0, 7.9], ["sp_c06_0", 25.0, 7.7], ["sp_c05_2", 30.0, 2.9]]},
+	cliff = {w = 20, h = 8, floor = "tile_s_c06_ground", drop = 3.0,
+		props = [["sp_c05_0", 8.0, 2.4], ["sp_c06_1", 15.0, 2.5], ["sp_c06_2", 5.4, 7.3], ["sp_c06_2", 12.0, 7.6], ["sp_c06_3", 17.4, 6.9],
+			["sp_c06_0", 18.6, 3.0]]},
+	attic = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
+		props = [["sp_c07_1", 9.0, 1.75, "", true], ["sp_c07_0", 3.6, 2.35], ["sp_c07_2", 13.6, 2.7], ["sp_c04_1", 16.6, 2.6], ["sp_c04_3", 6.4, 2.45],
+			["dec_c02_rug", 9.0, 5.0, "", true], ["sp_c04_1", 1.4, 6.8], ["sp_c04_2", 16.4, 6.6]]},
+}
 
 const PROLOGUE := [
-	# 1장. 웃는 얼굴 뒤 — 연회장
-	{bg = "bg_ballroom", dark = true, actors = [["serena", .5, "smile", "in_r"]], lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."]]},
-	{bg = "bg_ballroom", dark = true, actors = [["serena", .5, "smile", ""]], lines = [["n", "나는 언제나 귀족다웠다."]]},
-	{bg = "bg_ballroom", dark = true, actors = [["lady_a", .14, "fan", "in_l"], ["serena", .5, "smile", ""], ["lady_b", .86, "fan", "in_r"]],
+	# 1장. 웃는 얼굴 뒤 — 황궁 연회장
+	{map = "ballroom", dark = true, cam = [9.0, 4.4],
+		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"], ["serena", 19.5, 5.2, "west"]],
+		cmds = [[0.2, "move", "serena", 9.6, 5.2, "walk"]], lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."]]},
+	{cmds = [[0.0, "face", "serena", "south"]], lines = [["n", "나는 언제나 귀족다웠다."]]},
+	{crowd = ["lady_a", "lady_b", "lady_a"], cmds = [[0.0, "face", "lady_a", "south"], [0.0, "face", "lady_b", "north"], [2.6, "face", "lady_a", "east"], [2.8, "face", "lady_b", "east"]],
 		lines = [["c", "로웬가 근처에선 겨울에도 꽃이 핀대요."], ["c", "그 집 딸 눈이 가끔 빛난다던데?"], ["c", "요즘 마녀 사냥이 한창인데…"]]},
-	{bg = "bg_ballroom", dark = true, actors = [["lady_a", .14, "fan", ""], ["serena", .5, "endure", ""], ["lady_b", .86, "fan", ""]],
+	{lead = "serena", cmds = [[0.2, "face", "serena", "west"], [1.4, "face", "serena", "south"]],
 		lines = [["t", "아니야. 아니라고 말하고 싶었다."], ["t", "하지만 귀족은 변명하지 않는다."]]},
 	# 2장. 겹쳐 오는 억울함
-	{panel = "p_teacup", dark = true, fx = "shake", ph = "깨지는 찻잔", lines = [["x", "쨍그랑"]]},
-	{bg = "bg_ballroom", dark = true, actors = [["serena", .3, "shock", ""], ["leonard", .72, "cold", "in_r"]],
+	{put = [["leonard", 19.5, 5.2, "west"]], cmds = [[0.0, "face", "serena", "east"], [0.0, "move", "leonard", 11.6, 5.2, "walk"],
+		[2.0, "pop", "leonard", "p_teacup", 1.8], [2.1, "fx", "shake"], [2.2, "emote", "serena", "!"]], lines = [["x", "쨍그랑"]]},
+	{cmds = [[2.6, "anim", "leonard", "scorn", "hold"]],
 		lines = [["s", "leonard", "세레나 영애, 이 약혼은 없던 일로 하지."], ["s", "serena", "…이유를 여쭤봐도 될까요."], ["s", "leonard", "마녀랑 혼인할 생각은 없거든."]]},
-	{bg = "bg_parlor", dark = true, actors = [["serena", .3, "endure", ""], ["maid", .74, "shout", "hop"]],
+	{put = [["maid", -1.0, 6.2, "east"]], cmds = [[0.0, "move", "maid", 7.6, 5.6, "walk"], [1.6, "anim", "maid", "shout", "hold"], [1.6, "face", "serena", "west"]],
 		lines = [["s", "maid", "왕녀 전하의 브로치가… 영애 방에서 나왔어요!"]]},
-	{panel = "p_brooch", dark = true, ph = "세레나 손 위의 은빛 장미 브로치 · 희미한 빛",
+	{crowd = ["lady_a"], cmds = [[0.2, "pop", "serena", "p_brooch", 2.6], [3.2, "face", "lady_a", "east"]],
 		lines = [["s", "serena", "이건… 어머니가 주신 거예요. 왕녀 전하 것이 아니에요."], ["c", "어머, 훔친 것도 모자라 거짓말까지."]]},
-	{bg = "bg_parlor", dark = true, actors = [["serena", .5, "sad", ""]], lines = [["t", "울면 지는 거야. 내일도 웃어야 해."]]},
+	{map = "parlor", dark = true, cam = [9.0, 4.4], lead = "serena", put = [["serena", 9.0, 5.4, "north"]],
+		cmds = [[0.2, "move", "serena", 9.0, 3.6, "walk"]], lines = [["t", "울면 지는 거야. 내일도 웃어야 해."]]},
 	# 3장. 잡으러 오다 — 성문
-	{bg = "bg_gate", dark = true, fx = "shake", actors = [["knight", .7, "", "in_r"], ["captain", .85, "", "in_r"]], lines = [["x", "쾅! 쾅!"]]},
-	{bg = "bg_gate", dark = true, actors = [["serena", .2, "shock", "in_l"], ["knight", .7, "", ""], ["captain", .85, "", ""]],
-		lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"]]},
-	{bg = "bg_gate", dark = true, actors = [["serena", .2, "shock", ""], ["father", .5, "", "out_r"], ["knight", .7, "", ""], ["captain", .85, "", ""]],
+	{map = "gate", dark = true, cam = [10.0, 5.7], put = [["father", 7.4, 6.8, "east"], ["serena", 6.2, 7.3, "east"], ["captain", 23.0, 7.0, "west"], ["knight", 24.0, 6.0, "west"],
+		["knight2", 24.4, 8.0, "west"], ["knight3", 25.6, 6.4, "west"]],
+		cmds = [[0.0, "fx", "shake"], [0.2, "move", "captain", 12.4, 7.0, "run"], [0.4, "move", "knight", 13.6, 6.0, "run"], [0.5, "move", "knight2", 13.8, 8.0, "run"],
+			[0.7, "move", "knight3", 15.0, 6.6, "run"], [1.0, "emote", "serena", "!"], [1.0, "emote", "father", "!"]], lines = [["x", "쾅! 쾅!"]]},
+	{lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"]]},
+	{cmds = [[0.0, "move", "knight2", 8.4, 7.4, "walk"], [1.0, "anim", "father", "struggle", "loop"], [3.0, "move", "father", 12.0, 8.3, "walk", true], [3.0, "move", "knight2", 13.2, 8.3, "walk"],
+		[3.0, "face", "father", "west"], [4.2, "topple", "flag"]],
 		lines = [["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"], ["x", "촤악—"]]},
-	# 4장. 뒷문 — 복도
-	{bg = "bg_corridor", dark = true, actors = [["serena", .35, "shock", ""], ["martha", .62, "", "in_r"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
-	{bg = "bg_corridor", dark = true, actors = [["serena", .4, "sad", ""], ["martha", .58, "", ""]],
+	# 4장. 뒷문 — 하인 복도
+	{map = "corridor", dark = true, cam = [10.0, 4.0], put = [["serena", 9.0, 4.4, "east"], ["martha", 20.5, 4.4, "west"]],
+		cmds = [[0.0, "move", "martha", 10.4, 4.4, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
+	{cmds = [[0.3, "pop", "martha", "p_grip", 2.2]],
 		lines = [["s", "martha", "이게 로웬가의 전부예요. 언젠가… 누군가는 알아줄 거예요."], ["s", "serena", "뭘…? 마사, 뭘 알아준다는 거야?"]]},
-	{bg = "bg_corridor", dark = true, actors = [["serena", .1, "sad", "out_l"], ["martha", .7, "", "back"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
-	{bg = "bg_corridor", dark = true, fx = "shake", actors = [["martha", .55, "", "back"], ["knight", .8, "", "in_r"], ["knight2", .94, "", "in_r"]],
+	{cam = "serena", cmds = [[0.2, "move", "martha", 11.6, 4.4, "walk", true], [0.9, "move", "serena", 1.6, 3.0, "run"], [2.9, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
+	{cam = "knight", put = [["knight", 20.5, 4.0, "west"], ["knight2", 21.4, 4.9, "west"]],
+		cmds = [[0.0, "fx", "shake"], [0.0, "move", "knight", 15.0, 4.0, "run"], [0.2, "move", "knight2", 15.6, 4.9, "run"], [0.6, "face", "martha", "east"], [2.4, "emote", "martha", "!"]],
 		lines = [["x", "쾅!"], ["s", "knight", "저기다! 로웬의 딸이 뒷문으로 빠졌다!"], ["s", "martha", "못 지나가요!"]]},
-	# 5장. 진흙 길
-	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .45, "run", "in_r"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
-	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .22, "run", ""], ["knight", .72, "", "in_r"], ["captain", .88, "", "in_r"]],
-		troop = ["rider", "spear", "torch", "banner", "rider", "spear"],
+	# 5장. 진흙 길(비)
+	{map = "mud", dark = true, rain = true, cam = ["serena", 2.0], put = [["serena", 30.0, 5.0, "west"]],
+		cmds = [[0.0, "move", "serena", 22.0, 5.0, "run"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
+	{lead = "serena", cam = ["serena", 4.0], put = [["captain", 29.5, 4.4, "west"]], cmds = [[0.0, "move", "serena", 13.0, 5.2, "run"],
+		[0.0, "troop", ["kn_rider", "kn_spear", "kn_torch", "kn_banner", "kn_spear"], 5.8, 30.5, 18.5], [0.0, "move", "captain", 17.6, 4.4, "run"]],
 		lines = [["x", "두두두두—"], ["s", "captain", "놓치지 마라! 마녀를 잡아라!"], ["t", "더… 더 빨리…!"]]},
-	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .08, "run", "out_l"], ["knight", .5, "", ""], ["knight2", .66, "", "in_r"], ["captain", .8, "", ""]],
-		troop = ["captain", "halberd", "archer", "torch", "spear", "rider", "torch"],
+	{cam = ["serena", 3.0], put = [["knight", 24.0, 4.0, "west"]], cmds = [[0.0, "move", "serena", 8.0, 5.0, "run"], [0.0, "move", "captain", 13.4, 4.4, "run"], [0.2, "move", "knight", 14.6, 3.8, "run"]],
 		lines = [["s", "knight", "마을 쪽으로 몰아라!"]]},
-	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .3, "shock", "in_r"], ["villager", .6, "", "in_r"], ["villager2", .74, "", "in_r"], ["knight", .9, "", "in_r"]],
+	{crowd = ["villager", "villager2"], cam = ["serena", 0.0], put = [["villager", 2.4, 4.0, "south"], ["villager2", 4.4, 3.4, "south"]],
+		cmds = [[0.0, "move", "villager", 4.0, 4.6, "walk"], [0.0, "move", "villager2", 5.2, 5.6, "walk"], [0.6, "emote", "serena", "!"], [0.6, "face", "serena", "west"],
+			[1.6, "face", "villager", "east"], [1.6, "face", "villager2", "east"]],
 		lines = [["c", "마녀다!"], ["c", "로웬의 마녀를 태워라!"]]},
-	{bg = "bg_mud", dark = true, rain = true, fx = "shake", actors = [["serena", .3, "hurt", "fall"], ["villager", .6, "", ""], ["villager2", .74, "", ""], ["knight", .9, "", ""]],
+	{cmds = [[0.0, "anim", "villager2", "throw", "hold"], [0.6, "anim", "serena", "fall", "hold"], [0.7, "fx", "shake"]],
 		lines = [["s", "serena", "난 마녀가 아니야! 난 아무것도… 아무것도 안 했어!"]]},
-	# 6장. 벼랑
-	{bg = "bg_cliff", dark = true, rain = true, fx = "thunder", actors = [["serena", .18, "hurt", "in_r"]], lines = [["x", "콰르릉!"]]},
-	{bg = "bg_cliff", dark = true, rain = true, actors = [["serena", .18, "hurt", ""], ["knight", .68, "", "in_r"], ["captain", .84, "", "in_r"]],
+	# 6장. 벼랑(비·번개)
+	{map = "cliff", dark = true, rain = true, cam = [6.0, 4.4], put = [["serena", 21.0, 4.6, "west"]],
+		cmds = [[0.0, "fx", "thunder"], [0.0, "move", "serena", 4.4, 4.6, "run"], [3.4, "face", "serena", "east"]], lines = [["x", "콰르릉!"]]},
+	{put = [["captain", 22.0, 4.6, "west"], ["knight", 22.6, 3.4, "west"], ["knight3", 23.0, 5.8, "west"]],
+		cmds = [[0.0, "move", "captain", 9.0, 4.6, "run"], [0.2, "move", "knight", 9.8, 3.4, "run"], [0.3, "move", "knight3", 10.0, 5.8, "run"],
+			[2.6, "move", "serena", 3.9, 4.6, "walk", true]],
 		lines = [["s", "captain", "끝이다, 마녀."], ["s", "serena", "누가… 누가 좀…"]]},
-	{panel = "p_grip", dark = true, rain = true, ph = "브로치를 움켜쥔 손", lines = []},
-	{panel = "p_mouth", dark = true, rain = true, ph = "입만 보이는 클로즈업", lines = [["s", "serena", "살려 줘."]]},
-	{panel = "p_burst", dark = true, fx = "light", ph = "하얀 빛이 터진다 · 한꺼번에 꺼지는 횃불", lines = [["x", "번쩍——!"]]},
-	{bg = "bg_cliff", dark = true, actors = [["serena", .18, "shock", ""], ["knight", .74, "", "back"], ["captain", .9, "", "back"]],
+	{cmds = [[0.2, "pop", "serena", "p_grip", 2.6]], lines = []},
+	{cmds = [[0.2, "pop", "serena", "p_mouth", 2.4]], lines = [["s", "serena", "살려 줘."]]},
+	{cmds = [[0.0, "anim", "serena", "burst", "hold"], [0.9, "fx", "light"], [1.0, "pop", "serena", "p_burst", 1.8]], lines = [["x", "번쩍——!"]]},
+	{cmds = [[0.0, "anim", "serena", "idle"], [0.0, "face", "serena", "south"], [1.4, "move", "knight", 12.0, 3.4, "walk", true], [1.4, "move", "knight3", 12.4, 5.8, "walk", true],
+		[1.6, "move", "captain", 11.0, 4.6, "walk", true]],
 		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"]]},
-	{panel = "p_fall", dark = true, fx = "white", ph = "무너지는 벼랑 · 떨어지는 세레나 · 빛나는 브로치", lines = [["x", "우르르——"]]},
+	{cmds = [[0.0, "fx", "shake"], [0.2, "anim", "serena", "fall", "hold"], [0.8, "pop", "serena", "p_fall", 2.0], [1.4, "fx", "white"]], lines = [["x", "우르르——"]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
-	{bg = "bg_attic", actors = [], lines = [["x", "째깍… 째깍…"]]},
-	{bg = "bg_attic", actors = [["girl", .5, "gasp", "hop"]], lines = [["s", "girl", "하아…! 살아… 있어?"]]},
-	{panel = "p_mirror", ph = "거울 속 처음 보는 열네 살 소녀", lines = [["s", "girl", "이 얼굴… 누구야?"]]},
-	{bg = "bg_attic", actors = [["girl", .4, "brooch", ""]], lines = [["s", "girl", "이건… 왜 여기에…"]]},
-	{panel = "p_window", ph = "창밖 · 빗자루 배달부 · 공중에 뜬 가로등 · 마법 분수", lines = [["s", "girl", "…마법? 저게 전부… 마법이야?"]]},
-	{bg = "bg_attic", actors = [["girl", .62, "card", ""]], lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"]]},
+	{map = "attic", cam = "girl", put = [["girl", 9.0, 4.6, "south", "lie"]], lines = [["x", "째깍… 째깍…"]]},
+	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], lines = [["s", "girl", "하아…! 살아… 있어?"]]},
+	{cmds = [[0.0, "move", "girl", 3.8, 3.3, "walk"], [1.6, "face", "girl", "north"], [1.8, "pop", "girl", "p_mirror", 2.4]], lines = [["s", "girl", "이 얼굴… 누구야?"]]},
+	{cmds = [[0.0, "face", "girl", "south"], [0.3, "pop", "girl", "p_brooch", 2.2]], lines = [["s", "girl", "이건… 왜 여기에…"]]},
+	{cmds = [[0.0, "move", "girl", 9.0, 3.1, "walk"], [1.6, "face", "girl", "north"], [1.8, "pop", "girl", "p_window", 2.6]], lines = [["s", "girl", "…마법? 저게 전부… 마법이야?"]]},
+	{lead = "girl", cmds = [[0.0, "move", "girl", 12.4, 3.6, "walk"], [1.0, "face", "girl", "east"]],
+		lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"]]},
 ]
 
 const HOLD_SKIP := .8
@@ -92,33 +145,54 @@ var hold := 0.0
 var pressing := false
 var done_cb: Callable
 var font: Font
-var stage: Control            # 무대(배경 + 인물)
-var stage_bg := ""
-var bg_img: TextureRect
-var fog: ColorRect            # 무대 위 안개·비 막
-var actors := {}              # id → Control
-var panel: Control            # 지금 떠 있는 웹툰 컷
-var txt: Control              # 이번 비트의 글
+var view: Control           # 맵을 담는 화면(잘라 보임)
+var world: Node2D           # 맵 전체(카메라 = 이 노드 이동)
+var ysort: Node2D           # 인물·소품(발 위치 순서로 겹침)
+var cur_map := ""
+var cur_dark := false
+var map_sz := Vector2.ZERO
+var cam := Vector2.ZERO
+var cam_follow := ""
+var cam_lead := 0.0        # 따라갈 때 인물 오른쪽(뒤쫓는 쪽)으로 비워 둘 칸
+var acts := {}              # id → {n: Node2D, spr: Sprite2D, sh: Dictionary, dir, anim, t, mode, tw}
+var props := {}             # 이름 → Sprite2D
+var pend: Array = []        # 이번 비트에 아직 안 한 명령
+var shown: Array = []       # 이번 비트 글 [{node, at, who, placed}]
+var fog: ColorRect
+var txt: Control
+var pops: Control
 var skip_bar: ProgressBar
 var hint: Label
 var flash: ColorRect
+var shake_t := 0.0
 static var _grade_sh: Shader
 static var _fog_sh: Shader
+static var _sheets := {}
+var _gmat: ShaderMaterial
 
 func play(list: Array, f: Font, on_done: Callable) -> void:
 	cuts = list; font = f; done_cb = on_done
 	set_anchors_preset(Control.PRESET_FULL_RECT); size = vs(); mouse_filter = Control.MOUSE_FILTER_STOP
 	var bgc := ColorRect.new(); bgc.color = Color("#08070c"); bgc.size = vs(); bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bgc)
-	flash = ColorRect.new(); flash.color = Color(1, 1, 1, 0); flash.size = vs(); flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; flash.z_index = 5; add_child(flash)
+	view = Control.new(); view.size = vs(); view.clip_contents = true; view.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(view)
+	fog = ColorRect.new(); fog.size = vs(); fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fm := ShaderMaterial.new(); fm.shader = _fog_shader(); fog.material = fm; add_child(fog)
+	for top in [true, false]:       # 위아래 검은 띠(영화처럼)
+		var bar := ColorRect.new(); bar.color = Color("#08070c"); bar.size = Vector2(vs().x, vs().y * .06); bar.position = Vector2(0, 0 if top else vs().y * .94)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bar)
+	pops = Control.new(); pops.size = vs(); pops.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(pops)
+	txt = Control.new(); txt.size = vs(); txt.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(txt)
+	flash = ColorRect.new(); flash.color = Color(1, 1, 1, 0); flash.size = vs(); flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(flash)
 	hint = Label.new(); hint.text = "누르면 다음 · 길게 누르면 건너뛰기"; hint.add_theme_font_override("font", f); hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, .45)); hint.z_index = 6; hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
-	skip_bar = ProgressBar.new(); skip_bar.show_percentage = false; skip_bar.max_value = 1.0; skip_bar.z_index = 6; skip_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, .45)); hint.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(hint)
+	skip_bar = ProgressBar.new(); skip_bar.show_percentage = false; skip_bar.max_value = 1.0; skip_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fg := StyleBoxFlat.new(); fg.bg_color = Color("#f3e6c8"); var bgs := StyleBoxFlat.new(); bgs.bg_color = Color(1, 1, 1, .12)
 	skip_bar.add_theme_stylebox_override("fill", fg); skip_bar.add_theme_stylebox_override("background", bgs); skip_bar.visible = false; add_child(skip_bar)
 	_next()
 
 func vs() -> Vector2: return get_viewport_rect().size
-func k() -> float: return clamp(vs().y / 620.0, .85, 1.8)      # 글자·인물 크기 배율(화면 높이 기준)
+func k() -> float: return clamp(vs().y / 620.0, .85, 1.8)      # 글자 크기 배율(화면 높이 기준)
+func zoom() -> float: return vs().y / VIEW_H
 
 func _process(dt: float) -> void:
 	var v := vs()
@@ -128,13 +202,10 @@ func _process(dt: float) -> void:
 		hold += dt; skip_bar.visible = hold > .15; skip_bar.value = hold / HOLD_SKIP
 		if hold >= HOLD_SKIP: _finish(); return
 	t_cut += dt
-	var p: float = clamp(t_cut / max(dur, .1), 0.0, 1.0)
-	if panel and panel.has_meta("img"): (panel.get_meta("img") as Control).scale = Vector2.ONE * (1.0 + .06 * p)     # 천천히 다가가기
-	if bg_img: bg_img.scale = Vector2.ONE * (1.04 + .02 * sin(t_cut * .3))
-	for tp in troops.duplicate():
-		if not is_instance_valid(tp.n): troops.erase(tp); continue
-		tp.t += dt
-		(tp.at as AtlasTexture).region.position.x = float(int(tp.t * 10.0) % 6) * tp.fw
+	while pend.size() > 0 and t_cut >= float(pend[0][0]): _cmd(pend.pop_front(), false)
+	for id in acts.keys(): _tick_actor(acts[id], dt)
+	_camera(dt)
+	_tick_lines()
 	if t_cut >= dur: _next()
 
 func _gui_input(e: InputEvent) -> void:
@@ -158,323 +229,420 @@ func _finish() -> void:
 	if cb.is_valid(): cb.call()
 
 func _next() -> void:
+	# 이전 비트에서 못 끝낸 명령은 결과만 바로 적용(이동은 도착 자리로)
+	for c in pend: _cmd(c, true)
+	pend = []
+	for id in acts.keys(): _snap_actor(acts[id])
 	idx += 1
 	if idx >= cuts.size(): _finish(); return
 	var c: Dictionary = cuts[idx]
 	t_cut = 0.0
+	if c.has("map") and (String(c.map) != cur_map or bool(c.get("dark", false)) != cur_dark): _build_map(String(c.map), bool(c.get("dark", false)))
+	var fm := fog.material as ShaderMaterial
+	fm.set_shader_parameter("fog", .3 if cur_dark else 0.0)
+	fm.set_shader_parameter("rain", 1.0 if c.get("rain", false) else 0.0)
+	fm.set_shader_parameter("vig", .55 if cur_dark else .18)
+	if c.has("cam"):
+		cam_lead = 0.0
+		if c.cam is String: cam_follow = c.cam
+		elif c.cam[0] is String: cam_follow = c.cam[0]; cam_lead = float(c.cam[1])
+		else: cam_follow = ""; cam = Vector2(c.cam[0], c.cam[1]) * T
+	for id in c.get("rm", []): _remove(String(id))
+	for p in c.get("put", []): _put(p)
+	pend = c.get("cmds", []).duplicate()
+	pend.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	var cmd_end := 0.0
+	for m in pend: cmd_end = max(cmd_end, float(m[0]) + _cmd_len(m))
 	var chars := 0
-	for l in c.lines: chars += String(l[-1]).length()
-	dur = clamp(2.0 + chars * .06 + c.lines.size() * .5, 2.6, 6.0)
-	if txt: txt.queue_free(); txt = null
-	if c.has("panel"): _show_panel(c)
-	else:
-		_close_panel()
-		_show_stage(c)
+	for l in c.get("lines", []): chars += String(l[-1]).length()
+	var nl: int = c.get("lines", []).size()
+	dur = max(clamp(2.0 + chars * .06 + nl * .5, 2.6, 7.0), max(cmd_end + .8, .4 + (nl - 1) * 1.1 + 2.0))
 	_fx(String(c.get("fx", "")))
 	_lines(c)
+	if idx == 0 or c.has("map"): _camera(10.0)
 
-# ================= 무대 =================
-func _show_stage(c: Dictionary) -> void:
-	var v := vs()
-	var bgid: String = c.bg
-	if stage == null or bgid != stage_bg or bool(c.get("dark", false)) != bool(stage.get_meta("dark", false)):
-		var old := stage
-		stage = Control.new(); stage.size = v; stage.mouse_filter = Control.MOUSE_FILTER_IGNORE; stage.clip_contents = true
-		stage.set_meta("dark", bool(c.get("dark", false)))
-		add_child(stage); move_child(stage, 1)
-		bg_img = TextureRect.new(); bg_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg_img.size = v; bg_img.pivot_offset = v / 2
-		var tex := _art(bgid)
-		bg_img.texture = tex if tex else _ph_bg(bgid, bool(c.get("dark", false)))
-		if c.get("dark", false): bg_img.material = _grade_mat()
-		stage.add_child(bg_img)
-		if tex == null: stage.add_child(_ph_label("[임시 배경] " + bgid, Vector2(16, 12)))
-		fog = ColorRect.new(); fog.size = v; fog.mouse_filter = Control.MOUSE_FILTER_IGNORE; fog.z_index = 2
-		var fm := ShaderMaterial.new(); fm.shader = _fog_shader(); fog.material = fm; stage.add_child(fog)
-		# 위아래 검은 띠(영화처럼)
-		for top in [true, false]:
-			var bar := ColorRect.new(); bar.color = Color("#08070c"); bar.size = Vector2(v.x, v.y * .07); bar.position = Vector2(0, 0 if top else v.y * .93)
-			bar.z_index = 3; bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; stage.add_child(bar)
-		actors = {}
-		stage.modulate.a = 0.0; create_tween().tween_property(stage, "modulate:a", 1.0, .45)
-		if old:
-			var to := create_tween(); to.tween_property(old, "modulate:a", 0.0, .35); to.tween_callback(old.queue_free)
-		stage_bg = bgid
-	var dark := bool(c.get("dark", false))
-	(fog.material as ShaderMaterial).set_shader_parameter("fog", .5 if dark else 0.0)
-	(fog.material as ShaderMaterial).set_shader_parameter("rain", 1.0 if c.get("rain", false) else 0.0)
-	(fog.material as ShaderMaterial).set_shader_parameter("vig", .55 if dark else .18)
-	# 인물: 목록에 있는 인물만 남기고, 새로 온 인물은 등장, 빠진 인물은 퇴장
-	var want := {}
-	for a in c.get("actors", []): want[String(a[0])] = a
-	for id in actors.keys():
-		if not want.has(id):
-			var gone: Control = actors[id]; actors.erase(id)
-			var tw := create_tween(); tw.tween_property(gone, "modulate:a", 0.0, .3); tw.tween_callback(gone.queue_free)
-	for a in c.get("actors", []): _actor(a, dark)
-	if c.has("troop"): _troop(c.troop, dark)
+func _cmd_len(m: Array) -> float:
+	match String(m[1]):
+		"move":
+			var a: Dictionary = acts.get(String(m[2]), {})
+			var from: Vector2 = a.n.position if a.has("n") else Vector2.ZERO
+			for p in cuts[idx].get("put", []):
+				if String(p[0]) == String(m[2]): from = Vector2(p[1], p[2]) * T
+			return from.distance_to(Vector2(m[3], m[4]) * T) / _speed(String(m[5]))
+		"pop": return float(m[4])
+		"anim": return 1.1
+	return 0.0
 
-# 추격대: 픽셀 병사들이 오른쪽에서 왼쪽으로 무리 지어 달려 지나감(인물 뒤쪽 줄)
-var troops: Array = []     # [{n, frames, fw, t}]
-func _troop(list: Array, dark: bool) -> void:
-	var v := vs()
-	var px: float = v.y * .5 / 84.0           # 도트 한 칸 크기를 모두 같게(병사 키 ≈ 화면 1/4)
-	var i := 0
-	for id in list:
-		var tex: Texture2D = _art("troop_" + String(id))
+func _speed(how: String) -> float: return T * (4.6 if how == "run" else 2.2)
+
+# ================= 맵 =================
+func _build_map(id: String, dark: bool) -> void:
+	acts = {}; props = {}
+	if world: world.queue_free()
+	cur_map = id; cur_dark = dark
+	_gmat = _grade_mat() if dark else null
+	var M: Dictionary = MAPS[id]
+	map_sz = Vector2(M.w, M.h) * T
+	world = Node2D.new(); view.add_child(world)
+	var y0 := 0.0
+	if M.has("wall"):
+		_tile(world, String(M.top), Rect2(0, 0, map_sz.x, T), T / 512.0)
+		_tile(world, String(M.wall), Rect2(0, T, map_sz.x, T), 2.0 * T / 512.0)
+		y0 = 2.0 * T
+	_tile(world, String(M.floor), Rect2(0, y0, map_sz.x, map_sz.y - y0), T * 2.0 / 512.0)
+	if M.has("sky"):
+		var sky := ColorRect.new(); sky.color = Color("#1a2030"); sky.size = Vector2(map_sz.x, float(M.sky) * T); world.add_child(sky)
+		if dark: sky.material = _gmat
+	if M.has("road"):
+		var r: Array = M.road
+		var rs := _tile(world, String(r[0]), Rect2(0, 0, float(r[2] - r[1]) * T, map_sz.x), T * 2.0 / 512.0)
+		rs.rotation = -PI / 2; rs.position = Vector2(0, float(r[2]) * T)        # 세로 바퀴 자국 → 가로 길
+	if M.has("drop"):
+		var vw: float = float(M.drop) * T
+		var dk := ColorRect.new(); dk.color = Color("#05060a"); dk.size = Vector2(vw, map_sz.y); world.add_child(dk)
+		var ed := _tile(world, "tile_s_c06_edge", Rect2(0, 0, map_sz.y, T * 1.2), T * 1.2 / 256.0)
+		ed.rotation = PI / 2; ed.position = Vector2(vw + T * .5, 0)        # 바위 면이 풀밭 쪽, 어둠이 바깥쪽
+	var deco := Node2D.new(); world.add_child(deco)
+	ysort = Node2D.new(); ysort.y_sort_enabled = true; world.add_child(ysort)
+	for p in M.get("props", []):
+		var tex := _tex(String(p[0]))
 		if tex == null: continue
-		var fw: float = tex.get_width() / 6.0; var fh: float = tex.get_height()
-		var at := AtlasTexture.new(); at.atlas = tex; at.region = Rect2(0, 0, fw, fh)
-		var tr := TextureRect.new(); tr.texture = at; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tr.size = Vector2(fw, fh) * px; tr.z_index = 0
-		if dark: tr.material = _grade_mat()
-		var lane: float = [.0, .04, .02, .06][i % 4] - .04
-		var y: float = v.y * (.9 - lane) - tr.size.y
-		var x0: float = v.x + 40 + i * v.x * .15 + randf_range(0, 40)
-		tr.position = Vector2(x0, y)
-		stage.add_child(tr); stage.move_child(tr, 1)          # 배경 바로 위, 인물 뒤
-		var sp: float = v.x * (.42 if String(id) in ["rider", "captain"] else .3)     # 초당 이동 거리
-		var go: float = (x0 + tr.size.x + 40) / sp
-		var tw := create_tween(); tw.tween_property(tr, "position:x", -tr.size.x - 40, go)
-		tw.tween_callback(tr.queue_free)
-		troops.append({n = tr, at = at, fw = fw, t = randf() * .5})
-		i += 1
+		var sp := Sprite2D.new(); sp.texture = tex; sp.centered = false
+		var sc: float = PSC.get(String(p[0]), .6)
+		var base: float = 494.0 if tex.get_height() == 512 and tex.get_width() == 256 else 494.0
+		if String(p[0]) == "dec_c02_rug": base = 256.0
+		sp.offset = Vector2(-tex.get_width() / 2.0, -base); sp.scale = Vector2(sc, sc)
+		sp.position = Vector2(p[1], p[2]) * T
+		if p.size() > 5 and p[5]: sp.flip_h = true
+		if dark: sp.material = _gmat
+		if p.size() > 4 and p[4]: deco.add_child(sp)
+		else: ysort.add_child(sp)
+		if p.size() > 3 and String(p[3]) != "": props[String(p[3])] = sp
+	world.scale = Vector2.ONE * zoom()
 
-func _actor_size() -> Vector2:
-	var h: float = vs().y * .74
-	return Vector2(h * .42, h)
+func _tile(parent: Node, tid: String, r: Rect2, sc: float) -> Sprite2D:
+	var sp := Sprite2D.new(); var tex := _tex(tid)
+	sp.texture = tex; sp.centered = false; sp.region_enabled = true
+	sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	sp.region_rect = Rect2(0, 0, r.size.x / sc, r.size.y / sc); sp.scale = Vector2(sc, sc); sp.position = r.position
+	if cur_dark: sp.material = _gmat
+	parent.add_child(sp)
+	return sp
 
-func _actor(a: Array, dark: bool) -> void:
-	var v := vs()
-	var id: String = a[0]; var x: float = a[1]; var face: String = a[2]; var anim: String = a[3] if a.size() > 3 else ""
-	var sz := _actor_size()
-	var target := Vector2(v.x * x - sz.x / 2, v.y * .95 - sz.y)
-	var n: Control = actors.get(id)
-	var fresh := n == null
-	if fresh:
-		n = Control.new(); n.size = sz; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; n.pivot_offset = Vector2(sz.x / 2, sz.y)
-		n.z_index = 1; stage.add_child(n); actors[id] = n
-		n.position = target
-	_set_face(n, id, face, dark)
-	n.set_meta("tx", target.x + sz.x / 2); n.set_meta("ty", target.y)
-	match anim:
-		"in_l", "in_r":
-			n.position = target + Vector2((-1 if anim == "in_l" else 1) * v.x * .45, 0); n.modulate.a = 0.0
-			var tw := create_tween().set_parallel(true)
-			tw.tween_property(n, "position", target, .55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tw.tween_property(n, "modulate:a", 1.0, .3)
-			if face == "run":
-				var bob := create_tween().set_loops(4); bob.tween_property(n, "position:y", target.y - 10, .12); bob.tween_property(n, "position:y", target.y, .12)
-		"out_l", "out_r":
-			# 할 말을 다 하고 나서 나간다
-			var tw := create_tween(); tw.tween_interval(max(1.0, cuts[idx].lines.size() * 1.0 + .6))
-			tw.tween_property(n, "position", target + Vector2((-1 if anim == "out_l" else 1) * v.x * .5, 0), .6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(n, "modulate:a", 0.0, .6)
+func _camera(dt: float) -> void:
+	if world == null: return
+	var z := zoom(); var half := vs() / z / 2.0
+	var want := cam
+	if cam_follow != "" and acts.has(cam_follow): want = (acts[cam_follow].n as Node2D).position + Vector2(cam_lead * T, -T * .5)
+	want.x = map_sz.x / 2 if map_sz.x <= half.x * 2 else clamp(want.x, half.x, map_sz.x - half.x)
+	want.y = map_sz.y / 2 if map_sz.y <= half.y * 2 else clamp(want.y, half.y, map_sz.y - half.y)
+	var cur: Vector2 = world.get_meta("cam", want)
+	cur = cur.lerp(want, clamp(dt * 4.0, 0.0, 1.0))
+	world.set_meta("cam", cur)
+	var off := Vector2.ZERO
+	if shake_t > 0.0:
+		shake_t -= dt; off = Vector2(randf_range(-9, 9), randf_range(-6, 6))
+	world.position = vs() / 2 - cur * z + off
+
+func _to_screen(p: Vector2) -> Vector2: return world.position + p * world.scale.x
+
+# ================= 인물 =================
+func _sheet(name: String) -> Dictionary:
+	if _sheets.has(name): return _sheets[name]
+	var path := "res://art/cs/%s" % name
+	if name.begins_with("px8:"): path = "res://art/px8/%s" % name.substr(4)
+	var f := FileAccess.open(path + ".json", FileAccess.READ)
+	if f == null: return {}
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	d.tex = load(path + ".png")
+	_sheets[name] = d
+	return d
+
+func _put(p: Array) -> void:
+	var id := String(p[0])
+	var a: Dictionary = acts.get(id, {})
+	if a.is_empty():
+		var sh := _sheet(String(_sheets_alias.get(id, SHEET.get(id, id))))
+		if sh.is_empty(): return
+		var n := Node2D.new()
+		var shadow := Sprite2D.new(); shadow.texture = _shadow_tex(); shadow.scale = Vector2(1.0, .45) * (float(sh.hgt) * S / 110.0); shadow.modulate = Color(0, 0, 0, .45)
+		n.add_child(shadow)
+		var spr := Sprite2D.new(); spr.texture = sh.tex; spr.region_enabled = true; spr.centered = false
+		var c: float = float(sh.cell)
+		spr.offset = Vector2(-c / 2.0, -float(sh.foot)); spr.scale = Vector2(S, S); spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if cur_dark: spr.material = _gmat
+		n.add_child(spr)
+		ysort.add_child(n)
+		a = {n = n, spr = spr, sh = sh, dir = "south", anim = "idle", t = 0.0, mode = "loop", tw = null, dest = Vector2.ZERO}
+		acts[id] = a
+		n.modulate.a = 0.0; create_tween().tween_property(n, "modulate:a", 1.0, .3)
+	(a.n as Node2D).position = Vector2(p[1], p[2]) * T
+	a.dest = (a.n as Node2D).position
+	if p.size() > 3: a.dir = String(p[3])
+	a.anim = "idle"; a.mode = "loop"; a.t = 0.0
+	if p.size() > 4 and String(p[4]) == "lie":         # 누워 있음 = 쓰러지기 마지막 장면에 멈춤
+		a.anim = "die"; a.mode = "hold"; a.t = 99.0
+
+func _remove(id: String) -> void:
+	if not acts.has(id): return
+	var n: Node2D = acts[id].n; acts.erase(id)
+	var tw := create_tween(); tw.tween_property(n, "modulate:a", 0.0, .3); tw.tween_callback(n.queue_free)
+
+func _snap_actor(a: Dictionary) -> void:
+	if a.tw and (a.tw as Tween).is_valid(): (a.tw as Tween).kill(); (a.n as Node2D).position = a.dest
+	a.tw = null
+	if a.anim in ["walk", "run"]: a.anim = "idle"; a.mode = "loop"
+
+func _tick_actor(a: Dictionary, dt: float) -> void:
+	a.t = float(a.t) + dt
+	var sh: Dictionary = a.sh
+	var anims: Dictionary = sh.anims
+	var nm: String = a.anim if anims.has(a.anim) else ("walk" if a.anim == "run" and anims.has("walk") else "idle")
+	var A: Dictionary = anims[nm]
+	var dirs: Array = sh.dirs
+	var d: int = max(0, dirs.find(a.dir))
+	var n: int = int(A.n[d])
+	var fps: float = 12.0 if nm == "run" else (9.0 if nm == "walk" else (6.0 if nm == "idle" else 8.0))
+	var f: int = int(float(a.t) * fps)
+	var kf: int
+	match String(a.mode):
+		"hold": kf = mini(n - 1, f)
+		"rev": kf = maxi(0, n - 1 - f)
+		_: kf = f % n
+	var c: float = float(sh.cell)
+	(a.spr as Sprite2D).region_rect = Rect2(kf * c, (int(A.row) + d) * c, c, c)
+
+func _set_anim(a: Dictionary, nm: String, mode: String) -> void:
+	a.anim = nm; a.mode = mode; a.t = 0.0
+
+func _dir_of(v: Vector2) -> String:
+	if abs(v.x) >= abs(v.y): return "east" if v.x > 0 else "west"
+	return "south" if v.y > 0 else "north"
+
+# ================= 명령 =================
+func _cmd(m: Array, instant: bool) -> void:
+	var kind := String(m[1])
+	var id := String(m[2]) if m.size() > 2 and not (m[2] is Array) else ""
+	var a: Dictionary = acts.get(id, {})
+	match kind:
+		"move":
+			if a.is_empty(): return
+			var to := Vector2(m[3], m[4]) * T
+			var n: Node2D = a.n
+			if a.tw and (a.tw as Tween).is_valid(): (a.tw as Tween).kill()
+			a.dest = to
+			if instant: n.position = to; _set_anim(a, "idle", "loop"); return
+			var back: bool = m.size() > 6 and m[6]
+			if not back: a.dir = _dir_of(to - n.position)
+			if String(a.anim) != "struggle": _set_anim(a, String(m[5]), "loop")
+			var tw := create_tween(); tw.tween_property(n, "position", to, n.position.distance_to(to) / _speed(String(m[5])))
 			tw.tween_callback(func():
-				if actors.get(id) == n: actors.erase(id)
-				n.queue_free())
-		"shake":
-			_shake(n, target)
-		"fall":
-			var tw := create_tween(); tw.tween_property(n, "position", target, .2)
-			tw.tween_property(n, "rotation", deg_to_rad(-10), .25).set_trans(Tween.TRANS_BACK)
-			tw.parallel().tween_property(n, "position:y", target.y + sz.y * .12, .25)
-		"back":
-			var tw := create_tween(); tw.tween_property(n, "position", target + Vector2((40 if x > .5 else -40) * k(), 0), .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		"hop":
-			var tw := create_tween(); tw.tween_property(n, "position", target - Vector2(0, 26 * k()), .12); tw.tween_property(n, "position", target, .18).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		_:
-			n.rotation = 0.0
-			if fresh: n.modulate.a = 0.0; create_tween().tween_property(n, "modulate:a", 1.0, .35)
-			else: create_tween().tween_property(n, "position", target, .45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				if String(a.anim) in ["walk", "run"]: _set_anim(a, "idle", "loop"))
+			a.tw = tw
+		"face":
+			if not a.is_empty(): a.dir = String(m[3])
+		"anim":
+			if a.is_empty() or instant: return
+			_set_anim(a, String(m[3]), String(m[4]) if m.size() > 4 else "loop")
+		"rm": _remove(id)
+		"pop":
+			if not instant and not a.is_empty(): _popup(a, String(m[3]), float(m[4]))
+		"emote":
+			if not instant and not a.is_empty(): _emote(a, String(m[3]))
+		"fx":
+			if not instant: _fx(String(m[2]))
+		"topple":
+			var sp: Sprite2D = props.get(id)
+			if sp == null: return
+			if instant: sp.rotation = deg_to_rad(-80); sp.modulate.a = .5; return
+			var tw := create_tween(); tw.tween_property(sp, "rotation", deg_to_rad(-80), .7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(sp, "modulate:a", .5, .4)
+		"troop":
+			if instant: return
+			var i := 0
+			for sid in m[2]:
+				var tid := "tr%d_%d" % [idx, i]
+				var lane: float = float(m[3]) + [0.0, -1.1, .9, -.5, .5][i % 5]
+				var sx: float = float(m[4]) + i * 1.6
+				_put_sheet(tid, String(sid), sx, lane, "west")
+				if not acts.has(tid): continue
+				var t2: Dictionary = acts[tid]
+				var to := Vector2(float(m[5]) + i * 1.4, lane) * T
+				t2.dest = to; _set_anim(t2, "run", "loop")
+				var spd: float = _speed("run") * (1.25 if String(sid) in ["kn_rider", "kn_captain"] else 1.0)
+				var tw := create_tween(); tw.tween_interval(i * .15)
+				tw.tween_property(t2.n, "position", to, (t2.n as Node2D).position.distance_to(to) / spd)
+				tw.tween_callback(func(): _set_anim(t2, "idle", "loop"))
+				t2.tw = tw
+				i += 1
 
-func _set_face(n: Control, id: String, face: String, dark: bool) -> void:
-	var key := id + "|" + face
-	if n.get_meta("key", "") == key: return
-	n.set_meta("key", key)
-	for ch in n.get_children(): ch.queue_free()
-	var base := id.rstrip("0123456789")
-	var tex: Texture2D = _art("ch_%s_%s" % [base, face]) if face != "" else null
-	if tex == null: tex = _art("ch_" + base)
-	if tex:
-		# 그림 비율 그대로(늘리지 않음), 발은 바닥선에, 가운데 맞춤
-		var im := TextureRect.new(); im.texture = tex; im.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_SCALE
-		var asp: float = float(tex.get_width()) / max(1.0, float(tex.get_height()))
-		im.size = Vector2(n.size.y * asp, n.size.y); im.position = Vector2((n.size.x - im.size.x) / 2, 0)
-		if dark: im.material = _grade_mat()
-		n.add_child(im)
-	else:
-		n.add_child(_ph_actor(base, face, n.size, dark))
+# 이름 없는 엑스트라(추격대 병사): 시트를 직접 지정
+var _sheets_alias := {}
+func _put_sheet(id: String, sheet: String, x: float, y: float, dir: String) -> void:
+	_sheets_alias[id] = sheet
+	_put([id, x, y, dir])
 
-# 임시 인물: 머리 + 몸통 실루엣 + 이름·표정 글씨
-func _ph_actor(id: String, face: String, sz: Vector2, dark: bool) -> Control:
-	var root := Control.new(); root.size = sz; root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var col := Color(PH_COL.get(id, "#999999"))
-	if dark: col = col.lerp(Color(col.get_luminance(), col.get_luminance(), col.get_luminance()), .7) * Color(.75, .8, .9)
-	var body := Panel.new(); var bs := StyleBoxFlat.new(); bs.bg_color = col; bs.set_corner_radius_all(int(sz.x * .3)); bs.corner_radius_bottom_left = 6; bs.corner_radius_bottom_right = 6
-	bs.border_color = Color(0, 0, 0, .55); bs.set_border_width_all(3)
-	body.add_theme_stylebox_override("panel", bs); body.size = Vector2(sz.x * .9, sz.y * .7); body.position = Vector2(sz.x * .05, sz.y * .3); body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(body)
-	var head := Panel.new(); var hs := StyleBoxFlat.new(); hs.bg_color = col.lightened(.18); hs.set_corner_radius_all(int(sz.x * .3)); hs.border_color = Color(0, 0, 0, .55); hs.set_border_width_all(3)
-	head.add_theme_stylebox_override("panel", hs); head.size = Vector2(sz.x * .56, sz.x * .6); head.position = Vector2(sz.x * .22, sz.y * .3 - sz.x * .56); head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(head)
-	var nm := String(NAMES.get(id, id)); if nm == "": nm = "나(소녀)"
-	var l := _ph_label(nm + ("\n" + face if face != "" else ""), Vector2(0, sz.y * .45)); l.size = Vector2(sz.x, 40); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(l)
-	return root
+func _shadow_tex() -> Texture2D:
+	var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 1)); g.set_color(1, Color(1, 1, 1, 0))
+	var t := GradientTexture2D.new(); t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(.5, .5); t.fill_to = Vector2(1, .5)
+	t.width = 64; t.height = 64
+	return t
 
-# ================= 웹툰 컷 =================
-func _show_panel(c: Dictionary) -> void:
+# 인물 머리 위 화면 좌표
+func _head(a: Dictionary) -> Vector2:
+	var n: Node2D = a.n
+	return _to_screen(n.position - Vector2(0, float(a.sh.hgt) * S + 6))
+
+# 그림 팝업: 인물 머리 위에 작은 말풍선 모양 그림이 톡 떴다가 사라짐
+func _popup(a: Dictionary, img: String, life: float) -> void:
+	var tex := _art(img)
+	if tex == null: return
 	var v := vs()
-	var old := panel
-	if old:
-		var to := create_tween(); to.set_parallel(true)
-		to.tween_property(old, "position:y", old.position.y - v.y * .9, .45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		to.tween_property(old, "modulate:a", 0.0, .45); to.chain().tween_callback(old.queue_free)
-	var w: float = min(v.x * .72, v.y * 1.45); var h: float = min(v.y * .7, w * .6)
-	var holder := Control.new(); holder.mouse_filter = Control.MOUSE_FILTER_IGNORE; holder.z_index = 4
-	holder.size = Vector2(w, h); holder.position = Vector2((v.x - w) / 2, (v.y - h) / 2 - v.y * .02)
-	holder.pivot_offset = holder.size / 2; holder.rotation = deg_to_rad(randf_range(-1.5, 1.5))
-	# 뒤 무대를 어둡게 눌러 컷에 눈이 가게
-	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, .55); dim.size = v * 2; dim.position = -holder.position - v / 2; dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(dim)
-	var frame := Panel.new(); var fs := StyleBoxFlat.new(); fs.bg_color = Color("#f6f1e6"); fs.border_color = Color("#111"); fs.set_border_width_all(3)
-	fs.shadow_color = Color(0, 0, 0, .6); fs.shadow_size = 14
-	frame.add_theme_stylebox_override("panel", fs); frame.size = holder.size + Vector2(14, 14); frame.position = Vector2(-7, -7); frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(frame)
-	var clip := Control.new(); clip.clip_contents = true; clip.size = holder.size; clip.mouse_filter = Control.MOUSE_FILTER_IGNORE; holder.add_child(clip)
-	var tex: Texture2D = _art(String(c.panel))
-	var im := TextureRect.new(); im.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	im.size = holder.size; im.pivot_offset = holder.size / 2
-	im.texture = tex if tex else _ph_bg(String(c.panel), bool(c.get("dark", false)))
-	if c.get("dark", false): im.material = _grade_mat()
+	var h: float = v.y * .34; var w: float = h * float(tex.get_width()) / max(1.0, float(tex.get_height()))
+	w = min(w, v.x * .42); h = w * float(tex.get_height()) / max(1.0, float(tex.get_width()))
+	var box := Control.new(); box.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.size = Vector2(w, h)
+	var fr := Panel.new(); var fs := StyleBoxFlat.new(); fs.bg_color = Color("#fffaf0"); fs.border_color = Color("#2a1406"); fs.set_border_width_all(4)
+	fs.set_corner_radius_all(18); fs.shadow_color = Color(0, 0, 0, .5); fs.shadow_size = 12
+	fr.add_theme_stylebox_override("panel", fs); fr.size = box.size + Vector2(16, 16); fr.position = Vector2(-8, -8); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(fr)
+	var tail := Polygon2D.new(); tail.color = Color("#fffaf0")
+	box.add_child(tail)
+	var clip := Control.new(); clip.clip_contents = true; clip.size = box.size; clip.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(clip)
+	var im := TextureRect.new(); im.texture = tex; im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	im.size = box.size; im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if cur_dark: im.material = _grade_mat_soft()
 	clip.add_child(im)
-	if c.get("dark", false):
-		var pf := ColorRect.new(); pf.size = holder.size; pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fm := ShaderMaterial.new(); fm.shader = _fog_shader(); fm.set_shader_parameter("fog", .5); fm.set_shader_parameter("vig", .55)
-		fm.set_shader_parameter("rain", 1.0 if c.get("rain", false) else 0.0); pf.material = fm; clip.add_child(pf)
-	if tex == null: clip.add_child(_ph_label("[임시 컷] " + String(c.get("ph", c.panel)), Vector2(14, holder.size.y - 30)))
-	holder.set_meta("img", im)
-	add_child(holder)
-	var target := holder.position
-	holder.set_meta("target", target)
-	holder.position = target + Vector2(0, v.y * .7); holder.modulate.a = 0.0
-	var ti := create_tween(); ti.set_parallel(true)
-	ti.tween_property(holder, "position", target, .5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	ti.tween_property(holder, "modulate:a", 1.0, .35)
-	panel = holder
+	var hd := _head(a) + Vector2(0, float(a.sh.hgt) * S * zoom() * .35)
+	var right: bool = hd.x < v.x * .5
+	var pos := Vector2(hd.x + 46 if right else hd.x - 46 - w, hd.y - h * .8)
+	pos.x = clamp(pos.x, 16, v.x - w - 16); pos.y = clamp(pos.y, v.y * .07, v.y - h - 20)
+	box.position = pos
+	var near: float = 18.0 if right else w - 18.0
+	var tip := hd - pos
+	tail.polygon = PackedVector2Array([Vector2(near, h * .62), Vector2(near, h * .86), tip.lerp(Vector2(near, h * .74), .25)])
+	box.pivot_offset = Vector2(near, h * .74)
+	box.scale = Vector2(.2, .2); box.modulate.a = 0.0
+	pops.add_child(box)
+	var tw := create_tween(); tw.set_parallel(true)
+	tw.tween_property(box, "scale", Vector2.ONE, .28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(box, "modulate:a", 1.0, .15)
+	tw.chain().tween_interval(life)
+	tw.chain().tween_property(box, "modulate:a", 0.0, .3)
+	tw.chain().tween_callback(box.queue_free)
 
-func _close_panel() -> void:
-	if panel == null: return
-	var old := panel; panel = null
-	var to := create_tween(); to.tween_property(old, "modulate:a", 0.0, .3); to.tween_callback(old.queue_free)
+# 머리 위 느낌표(쯔꾸르 말풍선 아이콘)
+func _emote(a: Dictionary, s: String) -> void:
+	var l := Label.new(); l.text = s; l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", int(30 * k()))
+	l.add_theme_color_override("font_color", Color("#ffe066")); l.add_theme_color_override("font_outline_color", Color("#2a1406")); l.add_theme_constant_override("outline_size", 8)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE; pops.add_child(l); l.reset_size()
+	var hd := _head(a); l.position = hd - Vector2(l.size.x / 2, l.size.y + 4)
+	var y := l.position.y
+	var tw := create_tween(); tw.tween_property(l, "position:y", y - 16, .12); tw.tween_property(l, "position:y", y, .18).set_trans(Tween.TRANS_BOUNCE)
+	tw.tween_interval(.8); tw.tween_property(l, "modulate:a", 0.0, .25); tw.tween_callback(l.queue_free)
 
 # ================= 연출 =================
-func _shake(n: Control, base: Vector2) -> void:
-	var sh := create_tween().set_loops(5)
-	sh.tween_property(n, "position", base + Vector2(9, -4), .045); sh.tween_property(n, "position", base + Vector2(-8, 5), .045); sh.tween_property(n, "position", base, .045)
-
 func _fx(kd: String) -> void:
 	match kd:
-		"shake":
-			# 컷은 미끄러져 들어온 뒤 제자리(목표 위치) 기준으로 흔든다
-			var t: Control = panel if panel else stage
-			if t:
-				var base: Vector2 = t.get_meta("target", t.position)
-				var tw := create_tween(); tw.tween_interval(.5 if t == panel else 0.0)
-				tw.tween_callback(func(): if is_instance_valid(t): _shake(t, base))
+		"shake": shake_t = .35
 		"thunder":
 			flash.color = Color(.85, .9, 1, .8); create_tween().tween_property(flash, "color:a", 0.0, .5)
 		"light":
 			flash.color = Color(1, 1, 1, 1); var tw := create_tween(); tw.tween_interval(.15); tw.tween_property(flash, "color:a", 0.0, 1.2)
 		"white":
-			var tw := create_tween(); tw.tween_interval(1.4); tw.tween_property(flash, "color:a", 1.0, 1.2); tw.tween_interval(.4); tw.tween_property(flash, "color:a", 0.0, .8)
+			flash.color = Color(1, 1, 1, 0)
+			var tw := create_tween(); tw.tween_property(flash, "color:a", 1.0, 1.2); tw.tween_interval(.6); tw.tween_property(flash, "color:a", 0.0, .8)
 
 # ================= 글 =================
 func _lines(c: Dictionary) -> void:
+	for ch in txt.get_children(): ch.queue_free()
+	shown = []
 	var v := vs()
-	txt = Control.new(); txt.size = v; txt.mouse_filter = Control.MOUSE_FILTER_IGNORE; txt.z_index = 4; add_child(txt)
-	# 컷이면 컷 안쪽 영역, 무대면 화면 전체(띠 안쪽)
-	var area := Rect2(Vector2(0, v.y * .08), Vector2(v.x, v.y * .84))
-	if panel: area = Rect2(Vector2((v.x - panel.size.x) / 2, (v.y - panel.size.y) / 2 - v.y * .02), panel.size)
-	var n := 0; var crowd := 0; var free_say := 0
-	for l in c.lines:
+	var n := 0; var crowd := 0
+	var crowd_ids: Array = c.get("crowd", [])
+	var lead: String = String(c.get("lead", "serena" if acts.has("serena") else "girl"))
+	for l in c.get("lines", []):
 		var kind: String = l[0]; var t: String = l[-1]
-		var node: Control; var pos := Vector2.ZERO
+		var node: Control; var who := ""; var over := ""
 		match kind:
 			"n":
-				node = _box(t, Color(.06, .05, .08, .86), Color("#f3e6c8"), 17, 4, false); pos = area.position + Vector2(18, 14)
+				node = _box(t, Color(.06, .05, .08, .86), Color("#f3e6c8"), 17, 4, false)
+				node.set_meta("fixed", Vector2(18, v.y * .08))
 			"t":
-				node = _box(t, Color(0, 0, 0, 0), Color("#ffffff"), 19, 0, false)
-				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a1420")); lb.add_theme_constant_override("outline_size", 7)
-				pos = area.position + Vector2(area.size.x * (.62 if panel == null else .5), area.size.y * (.2 + n * .14))     # 무대에선 가운데 인물 옆으로
+				node = _box(t, Color(.12, .1, .18, .55), Color("#ffffff"), 18, 20, false)
+				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a1420")); lb.add_theme_constant_override("outline_size", 6)
+				over = lead
 			"x":
-				node = _box(t, Color(0, 0, 0, 0), Color("#fff1c9"), 42, 0, false); pos = area.position + Vector2(area.size.x * .6, area.size.y * .3)
+				node = _box(t, Color(0, 0, 0, 0), Color("#fff1c9"), 42, 0, false)
 				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a0c06")); lb.add_theme_constant_override("outline_size", 10)
 				lb.autowrap_mode = TextServer.AUTOWRAP_OFF; lb.custom_minimum_size = Vector2.ZERO
-				node.rotation = deg_to_rad(-8)
+				node.rotation = deg_to_rad(-6)
+				node.set_meta("fixed", Vector2(v.x * .56, v.y * .14))
 			"c":
-				node = _box(t, Color(1, 1, 1, .9), Color("#2a1406"), 14, 14, true)
-				pos = area.position + Vector2([.04, .55, .2, .62][crowd % 4] * area.size.x, [.06, .16, .3, .42][crowd % 4] * area.size.y)
-				node.rotation = deg_to_rad([-4.0, 3.0, -2.0, 5.0][crowd % 4]); crowd += 1
+				node = _box(t, Color(1, 1, 1, .9), Color("#2a1406"), 15, 14, true)
+				if crowd_ids.size() > 0: over = String(crowd_ids[crowd % crowd_ids.size()]); who = over
+				else: node.set_meta("fixed", Vector2([.06, .5, .2][crowd % 3] * v.x, [.12, .2, .3][crowd % 3] * v.y))
+				crowd += 1
 			_:
-				var who: String = l[1]
+				who = l[1]
 				var nm := String(NAMES.get(who.rstrip("0123456789"), who))
-				node = _box(t, Color("#fffaf0"), Color("#2a1406"), 18, 22, true, nm)
-				if panel == null and actors.has(who):
-					var a: Control = actors[who]
-					node.set_meta("over", a)
-				else:
-					pos = area.position + Vector2(area.size.x * (.06 if free_say % 2 == 0 else .44), area.size.y * (.6 if free_say % 2 == 0 else .2)); free_say += 1
-				node.set_meta("who", who)
+				node = _box(t, Color("#fffaf0"), Color("#2a1406"), 18, 18, true, nm)
+				over = who
 		node.modulate.a = 0.0; txt.add_child(node); node.reset_size()
-		if node.has_meta("over"):
-			var a: Control = node.get_meta("over")
-			var ax: float = a.get_meta("tx", a.position.x + a.size.x / 2)
-			var ay: float = a.get_meta("ty", a.position.y)
-			pos = Vector2(ax - node.size.x / 2, ay + a.size.y * .04 - node.size.y)
-		pos.x = clamp(pos.x, area.position.x + 6, max(area.position.x + 6, area.end.x - node.size.x - 6))
-		pos.y = clamp(pos.y, area.position.y + 6, max(area.position.y + 6, area.end.y - node.size.y - 6))
-		# 이미 놓인 글(같은 인물의 앞 말풍선은 지워지니 제외)과 겹치면 아래로, 공간이 없으면 위로 비킨다
-		var placed: Array = []
-		for o in txt.get_children():
-			if o == node: continue
-			if node.has_meta("who") and o.has_meta("who") and o.get_meta("who") == node.get_meta("who"): continue
-			placed.append(Rect2(o.position, o.size).grow(6))
-		for it in 10:
-			var me := Rect2(pos, node.size); var hit := false
-			for r in placed:
-				if me.intersects(r):
-					hit = true
-					if r.end.y + node.size.y + 2 <= area.end.y - 6: pos.y = r.end.y + 2
-					elif r.position.y - node.size.y - 2 >= area.position.y + 6: pos.y = r.position.y - node.size.y - 2
-					else: pos.x = clamp(r.end.x + 2, area.position.x + 6, max(area.position.x + 6, area.end.x - node.size.x - 6))
-					break
-			if not hit: break
-		node.position = pos; node.pivot_offset = node.size / 2
-		var tw := create_tween(); tw.tween_interval(.4 + n * 1.0)
-		if node.has_meta("who"):
-			var who2: String = node.get_meta("who")
-			tw.tween_callback(func(): _focus(who2))
-		if node.has_meta("who"):       # 같은 인물의 앞 말풍선은 새 말이 뜰 때 지움(겹침 방지)
-			for prev in txt.get_children():
-				if prev != node and prev.has_meta("who") and prev.get_meta("who") == node.get_meta("who"):
-					tw.tween_callback(func(): if is_instance_valid(prev): prev.modulate.a = .0)
-		tw.tween_property(node, "modulate:a", 1.0, .2)
+		if over != "" and node.get_child_count() > 0 and kind != "t":
+			var tail := Polygon2D.new(); tail.color = Color("#fffaf0") if kind == "s" else Color(1, 1, 1, .9)
+			var w: float = node.size.x
+			tail.polygon = PackedVector2Array([Vector2(w * .5 - 12, node.size.y - 3), Vector2(w * .5 + 12, node.size.y - 3), Vector2(w * .5, node.size.y + 16)])
+			tail.name = "tail"; node.add_child(tail)
+		shown.append({node = node, at = .4 + n * 1.1, who = who, over = over, placed = false, off = Vector2.ZERO})
 		n += 1
 
-# 말하는 인물만 밝게, 나머지는 살짝 어둡게
-func _focus(who: String) -> void:
-	for id in actors:
-		var a: Control = actors[id]
-		if not is_instance_valid(a): continue
-		create_tween().tween_property(a, "self_modulate", Color(1, 1, 1) if id == who else Color(.62, .62, .66), .2)
-		for ch in a.get_children(): create_tween().tween_property(ch, "modulate", Color(1, 1, 1) if id == who else Color(.62, .62, .66), .2)
+func _tick_lines() -> void:
+	var v := vs()
+	var area := Rect2(Vector2(6, v.y * .065), Vector2(v.x - 12, v.y * .87))
+	for s in shown:
+		var node: Control = s.node
+		if not is_instance_valid(node): continue
+		if not s.placed:
+			if t_cut < float(s.at): continue
+			s.placed = true
+			if String(s.who) != "":     # 같은 인물의 앞 말풍선은 새 말이 뜰 때 지움
+				for o in shown:
+					if o != s and o.placed and String(o.who) == String(s.who) and is_instance_valid(o.node): (o.node as Control).visible = false
+			create_tween().tween_property(node, "modulate:a", 1.0, .2)
+		if not node.visible: continue
+		var pos: Vector2
+		if node.has_meta("fixed"): pos = node.get_meta("fixed")
+		elif acts.has(String(s.over)):
+			var hd := _head(acts[s.over])
+			pos = Vector2(hd.x - node.size.x / 2, hd.y - node.size.y - 18)
+		else: pos = Vector2(v.x * .3, v.y * .2)
+		pos += s.off
+		pos.x = clamp(pos.x, area.position.x, max(area.position.x, area.end.x - node.size.x))
+		pos.y = clamp(pos.y, area.position.y, max(area.position.y, area.end.y - node.size.y))
+		# 먼저 뜬 글과 겹치면 위로(자리가 없으면 아래로) 비켜서 그 거리를 기억
+		for it in 8:
+			var me := Rect2(pos, node.size); var hit := false
+			var rs: Array = []
+			for o in shown:
+				if o == s: break
+				if not o.placed or not is_instance_valid(o.node) or not (o.node as Control).visible: continue
+				rs.append(Rect2((o.node as Control).position, (o.node as Control).size).grow(6))
+			for pp in pops.get_children():      # 그림 팝업도 피해 감
+				if pp is Control and not (pp is Label) and pp.modulate.a > .05: rs.append(Rect2(pp.position, pp.size).grow(10))
+			for r in rs:
+				if me.intersects(r):
+					hit = true
+					if r.position.y - node.size.y - 2 >= area.position.y: pos.y = r.position.y - node.size.y - 2
+					elif r.end.y + node.size.y + 2 <= area.end.y: pos.y = r.end.y + 2
+					else: pos.x = clamp(r.end.x + 2, area.position.x, max(area.position.x, area.end.x - node.size.x))
+					break
+			if not hit: break
+		node.position = pos
+		node.pivot_offset = node.size / 2
+		var tail: Node = node.get_node_or_null("tail")
+		if tail and acts.has(String(s.over)):
+			var hx: float = _head(acts[s.over]).x - pos.x
+			(tail as Polygon2D).position.x = clamp(hx - node.size.x * .5, -node.size.x * .5 + 16, node.size.x * .5 - 16)
 
 func _box(t: String, bgc: Color, fc: Color, fs: int, rad: int, border: bool, who := "") -> Control:
 	var pc := PanelContainer.new(); pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -488,50 +656,41 @@ func _box(t: String, bgc: Color, fc: Color, fs: int, rad: int, border: bool, who
 		nl.add_theme_color_override("font_color", Color("#9a4a1c")); nl.mouse_filter = Control.MOUSE_FILTER_IGNORE; vb.add_child(nl)
 	var l := Label.new(); l.text = t
 	l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", int(fs * k())); l.add_theme_color_override("font_color", fc)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(min(380.0 * k(), max(90.0, t.length() * fs * k() * .62)), 0)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(min(360.0 * k(), max(80.0, t.length() * fs * k() * .62)), 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if who == "": pc.add_child(l); vb.queue_free()
 	else: vb.add_child(l); pc.add_child(vb)
 	return pc
 
-# ================= 그림·임시 그림 =================
+# ================= 그림 =================
+func _tex(id: String) -> Texture2D:
+	var p := "res://art/%s.png" % id
+	return load(p) if ResourceLoader.exists(p) else null
+
 func _art(id: String) -> Texture2D:
 	for ext in [".png", ".jpg", ".webp"]:
 		var p := "res://art/cut/%s%s" % [id, ext]
 		if ResourceLoader.exists(p): return load(p)
 	return null
 
-func _ph_bg(id: String, dark: bool) -> Texture2D:
-	var hue: float = float(abs(id.hash()) % 360) / 360.0
-	var g := Gradient.new()
-	if dark: g.set_color(0, Color.from_hsv(hue, .55, .55)); g.set_color(1, Color.from_hsv(fmod(hue + .08, 1.0), .7, .18))
-	else: g.set_color(0, Color("#fff4d6")); g.set_color(1, Color("#9fc8e8"))
-	var t := GradientTexture2D.new(); t.gradient = g; t.width = 256; t.height = 160; t.fill_from = Vector2(.2, 0); t.fill_to = Vector2(.8, 1)
-	return t
-
-func _ph_label(t: String, pos: Vector2) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", 14)
-	l.add_theme_color_override("font_color", Color(1, 1, 1, .6)); l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .6)); l.add_theme_constant_override("outline_size", 4)
-	l.position = pos; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.z_index = 3
-	return l
-
-# 그림 자체: 채도 낮춤 + 푸른 회색
-func _grade_mat() -> ShaderMaterial:
+# 그림 자체: 채도 낮춤 + 푸른 회색 + 조금 어둡게(밤)
+func _grade_mat(sat := .38, tint := Vector3(.62, .68, .84)) -> ShaderMaterial:
 	if _grade_sh == null:
 		_grade_sh = Shader.new()
 		_grade_sh.code = """
 shader_type canvas_item;
-uniform float sat = 0.25;
-uniform vec3 tint = vec3(0.66, 0.73, 0.84);
+uniform float sat = 0.3;
+uniform vec3 tint = vec3(0.58, 0.64, 0.78);
 void fragment(){
 	vec4 c = texture(TEXTURE, UV);
 	float l = dot(c.rgb, vec3(.299, .587, .114));
-	COLOR = vec4(mix(vec3(l), c.rgb, sat) * tint, c.a) * COLOR.a;
-	COLOR.a = c.a * COLOR.a;
+	COLOR = vec4(mix(vec3(l), c.rgb, sat) * tint, c.a * COLOR.a);
 }
 """
 	var m := ShaderMaterial.new(); m.shader = _grade_sh
+	m.set_shader_parameter("sat", sat); m.set_shader_parameter("tint", tint)
 	return m
+func _grade_mat_soft() -> ShaderMaterial: return _grade_mat(.45, Vector3(.8, .84, .92))
 
 # 화면 위 막: 흐르는 안개 + 비 + 가장자리 어둡게(밝은 장면은 가장자리만 살짝)
 static func _fog_shader() -> Shader:
@@ -551,12 +710,12 @@ void fragment(){
 	float f = fbm(UV * vec2(3.0, 2.0) + vec2(t, t * .3)) * .7 + fbm(UV * 6.0 - vec2(t * 1.7, 0.0)) * .3;
 	float edge = smoothstep(.15, .75, length((UV - vec2(.5, .45)) * vec2(1.0, 1.25)));
 	float bottom = smoothstep(.45, 1.0, UV.y);
-	float fa = clamp(f * fog * (.45 + edge * .8 + bottom * .6), 0.0, .8);
+	float fa = clamp(f * fog * (.35 + edge * .8 + bottom * .4), 0.0, .7);
 	vec4 col = vec4(.72, .76, .82, fa);
 	if (rain > 0.5) {
-		vec2 ru = vec2(UV.x * 90.0 + UV.y * 18.0, UV.y * 6.0 + TIME * 9.0);
-		float r = step(.965, h(floor(ru))) * smoothstep(.0, .6, fract(ru.y));
-		col = mix(col, vec4(.9, .93, 1.0, .55), r);
+		vec2 ru = vec2(UV.x * 220.0 + UV.y * 30.0, UV.y * 14.0 + TIME * 14.0);
+		float r = step(.975, h(floor(ru))) * smoothstep(.0, .7, fract(ru.y));
+		col = mix(col, vec4(.85, .9, 1.0, .4), r);
 	}
 	float vg = vig * smoothstep(.35, .95, length(UV - .5) * 1.3);
 	col.rgb = mix(col.rgb, vec3(0.0), vg / max(col.a + vg, .001) * vg);
@@ -568,17 +727,17 @@ void fragment(){
 
 # 테스트용: 지금 화면의 글이 화면 밖으로 나가거나 보이는 말풍선끼리 겹치는지
 func audit(tag: String) -> void:
-	if txt == null: return
 	var vr := Rect2(Vector2.ZERO, vs()).grow(1)
-	var shown: Array = []
-	for n in txt.get_children():
-		if not (n is Control) or n.modulate.a < .5: continue
+	var on: Array = []
+	for s in shown:
+		var n: Control = s.node
+		if not is_instance_valid(n) or not s.placed or not n.visible or n.modulate.a < .5: continue
 		var r: Rect2 = n.get_global_rect()
 		if not vr.encloses(r): print("OVERFLOW ", tag, " | 화면 밖: ", _txt_of(n), " ", r)
-		for o in shown:
+		for o in on:
 			var ir: Rect2 = r.intersection(o.get_global_rect())
 			if ir.size.x > 12 and ir.size.y > 12: print("OVERFLOW ", tag, " | 겹침: ", _txt_of(n), " ↔ ", _txt_of(o))
-		shown.append(n)
+		on.append(n)
 func _txt_of(n: Node) -> String:
 	for l in n.find_children("*", "Label", true, false): return (l as Label).text.substr(0, 20)
 	return "?"
