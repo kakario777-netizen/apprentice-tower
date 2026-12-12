@@ -55,8 +55,10 @@ const PROLOGUE := [
 	# 5장. 진흙 길
 	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .45, "run", "in_r"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
 	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .22, "run", ""], ["knight", .72, "", "in_r"], ["captain", .88, "", "in_r"]],
+		troop = ["rider", "spear", "torch", "banner", "rider", "spear"],
 		lines = [["x", "두두두두—"], ["s", "captain", "놓치지 마라! 마녀를 잡아라!"], ["t", "더… 더 빨리…!"]]},
 	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .08, "run", "out_l"], ["knight", .5, "", ""], ["knight2", .66, "", "in_r"], ["captain", .8, "", ""]],
+		troop = ["captain", "halberd", "archer", "torch", "spear", "rider", "torch"],
 		lines = [["s", "knight", "마을 쪽으로 몰아라!"]]},
 	{bg = "bg_mud", dark = true, rain = true, actors = [["serena", .3, "shock", "in_r"], ["villager", .6, "", "in_r"], ["villager2", .74, "", "in_r"], ["knight", .9, "", "in_r"]],
 		lines = [["c", "마녀다!"], ["c", "로웬의 마녀를 태워라!"]]},
@@ -129,6 +131,10 @@ func _process(dt: float) -> void:
 	var p: float = clamp(t_cut / max(dur, .1), 0.0, 1.0)
 	if panel and panel.has_meta("img"): (panel.get_meta("img") as Control).scale = Vector2.ONE * (1.0 + .06 * p)     # 천천히 다가가기
 	if bg_img: bg_img.scale = Vector2.ONE * (1.04 + .02 * sin(t_cut * .3))
+	for tp in troops.duplicate():
+		if not is_instance_valid(tp.n): troops.erase(tp); continue
+		tp.t += dt
+		(tp.at as AtlasTexture).region.position.x = float(int(tp.t * 10.0) % 6) * tp.fw
 	if t_cut >= dur: _next()
 
 func _gui_input(e: InputEvent) -> void:
@@ -207,6 +213,35 @@ func _show_stage(c: Dictionary) -> void:
 			var gone: Control = actors[id]; actors.erase(id)
 			var tw := create_tween(); tw.tween_property(gone, "modulate:a", 0.0, .3); tw.tween_callback(gone.queue_free)
 	for a in c.get("actors", []): _actor(a, dark)
+	if c.has("troop"): _troop(c.troop, dark)
+
+# 추격대: 픽셀 병사들이 오른쪽에서 왼쪽으로 무리 지어 달려 지나감(인물 뒤쪽 줄)
+var troops: Array = []     # [{n, frames, fw, t}]
+func _troop(list: Array, dark: bool) -> void:
+	var v := vs()
+	var px: float = v.y * .22 / 84.0          # 도트 한 칸 크기를 모두 같게
+	var i := 0
+	for id in list:
+		var tex: Texture2D = _art("troop_" + String(id))
+		if tex == null: continue
+		var fw: float = tex.get_width() / 6.0; var fh: float = tex.get_height()
+		var at := AtlasTexture.new(); at.atlas = tex; at.region = Rect2(0, 0, fw, fh)
+		var tr := TextureRect.new(); tr.texture = at; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.size = Vector2(fw, fh) * px; tr.z_index = 0
+		if dark: tr.material = _grade_mat()
+		var lane: float = [.0, .05, .025, .07][i % 4]
+		var y: float = v.y * (.9 - lane) - tr.size.y
+		var x0: float = v.x + 40 + i * v.x * .11 + randf_range(0, 30)
+		tr.position = Vector2(x0, y)
+		stage.add_child(tr); stage.move_child(tr, 1)          # 배경 바로 위, 인물 뒤
+		var sp: float = v.x * (.42 if String(id) in ["rider", "captain"] else .3)     # 초당 이동 거리
+		var go: float = (x0 + tr.size.x + 40) / sp
+		var tw := create_tween(); tw.tween_property(tr, "position:x", -tr.size.x - 40, go)
+		tw.tween_callback(tr.queue_free)
+		troops.append({n = tr, at = at, fw = fw, t = randf() * .5})
+		i += 1
 
 func _actor_size() -> Vector2:
 	var h: float = vs().y * .74
