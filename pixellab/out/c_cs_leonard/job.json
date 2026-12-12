@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "ed74d6e6-394a-47bd-99ab-79395d157dad",
+ "status": "completed",
+ "created_at": "2026-12-12T15:26:43.375097+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "14e36025-f1be-4841-8901-675d4919123f",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/14e36025-f1be-4841-8901-675d4919123f/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "cute chibi anime pixel art character, 2 heads tall",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. young noble man Leonard: short silver-grey hair, cold blue-grey eyes, white formal military coat with gold epaulettes, long royal blue cape"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 2.0
+ },
+ "id": "5986a747-3e1c-43fc-a702-31a5ef20a69b",
+ "status": "completed",
+ "created_at": "2026-12-12T15:30:59.002325+00:00",
+ "last_response": {
+  "status": "completed",
+  "character_id": "2603337d-31a8-40d0-a8d9-f697d37485ef",
+  "storage_urls": {
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/2603337d-31a8-40d0-a8d9-f697d37485ef/rotations/south-west.png"
+  },
+  "billing_usage": {
+   "type": "generations",
+   "generations": 2.0
+  },
+  "character_name": "cute chibi anime pixel art character, 2 heads tall",
+  "directions_type": "8-directions",
+  "generation_mode": "pixen_v3",
+  "directions_count": 8,
+  "character_description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. young maid: brown hair in a low ponytail, white frilly headband, black long dress with a white apron"
+ }
+}
