@@ -13,8 +13,10 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions: { contents: write }
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         res: ['2340x1080', '1280x720']
     steps:
@@ -49,6 +51,25 @@ jobs:
           grep -A2 "SCRIPT ERROR" flow.log | sort | uniq -c | sort -rn | head -20 >> $GITHUB_STEP_SUMMARY || true
           echo '```' >> $GITHUB_STEP_SUMMARY
           cp flow.log $GITHUB_WORKSPACE/shots/
+      - name: 장면 사진을 test-shots 가지에 올리기(작게)
+        if: always()
+        run: |
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+          python3 -c "
+          import glob,os
+          from PIL import Image
+          for f in glob.glob('shots/*.png'):
+              im=Image.open(f).convert('RGB'); s=960/im.width; im.resize((960,int(im.height*s))).save(f[:-4]+'.jpg',quality=70); os.remove(f)
+          "
+          mkdir -p /tmp/ts && cp shots/*.jpg shots/flow.log /tmp/ts/ 2>/dev/null || true
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git fetch -q origin test-shots || true
+          git switch -q --orphan ts-${{ matrix.res }}
+          git rm -rfq . > /dev/null 2>&1 || true
+          rm -rf * .github 2>/dev/null || true
+          git fetch -q origin test-shots && git checkout -q origin/test-shots -- . 2>/dev/null || true
+          rm -rf "${{ matrix.res }}" && mkdir -p "${{ matrix.res }}" && cp /tmp/ts/* "${{ matrix.res }}/"
+          git add -A && git commit -qm "화면 흐름 ${{ matrix.res }}" && for i in 1 2 3; do git push -q origin HEAD:test-shots -f && break; sleep 5; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

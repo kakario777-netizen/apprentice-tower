@@ -435,6 +435,22 @@ func _lines(c: Dictionary) -> void:
 			pos = Vector2(ax - node.size.x / 2, ay + a.size.y * .04 - node.size.y)
 		pos.x = clamp(pos.x, area.position.x + 6, max(area.position.x + 6, area.end.x - node.size.x - 6))
 		pos.y = clamp(pos.y, area.position.y + 6, max(area.position.y + 6, area.end.y - node.size.y - 6))
+		# 이미 놓인 글(같은 인물의 앞 말풍선은 지워지니 제외)과 겹치면 아래로, 공간이 없으면 위로 비킨다
+		var placed: Array = []
+		for o in txt.get_children():
+			if o == node: continue
+			if node.has_meta("who") and o.has_meta("who") and o.get_meta("who") == node.get_meta("who"): continue
+			placed.append(Rect2(o.position, o.size).grow(6))
+		for it in 10:
+			var me := Rect2(pos, node.size); var hit := false
+			for r in placed:
+				if me.intersects(r):
+					hit = true
+					if r.end.y + node.size.y + 2 <= area.end.y - 6: pos.y = r.end.y + 2
+					elif r.position.y - node.size.y - 2 >= area.position.y + 6: pos.y = r.position.y - node.size.y - 2
+					else: pos.x = clamp(r.end.x + 2, area.position.x + 6, max(area.position.x + 6, area.end.x - node.size.x - 6))
+					break
+			if not hit: break
 		node.position = pos; node.pivot_offset = node.size / 2
 		var tw := create_tween(); tw.tween_interval(.4 + n * 1.0)
 		if node.has_meta("who"):

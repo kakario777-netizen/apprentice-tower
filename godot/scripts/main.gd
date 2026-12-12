@@ -752,7 +752,7 @@ func _run_uishot() -> void:
 		# 첫 필드에서 잠깐 싸워 보기(모션·타격·팁 확인)
 		for k in 4:
 			await _fight(90); await _snap("f11_fight%d" % k)
-		hud.queue_redraw(); await _frames(5); ui.audit_overflow("f11")
+		await _frames(5); ui.audit_overflow("f11")
 		print("FLOW end state=", game.G.state, " floor=", game.G.floor, " tut=", game.P.tut)
 		get_tree().quit(); return
 	if OS.get_environment("SKONLY") != "":
