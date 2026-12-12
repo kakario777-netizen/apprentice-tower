@@ -5,7 +5,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier spearman: round silver helmet with a short red plume, holding a long spear pointed forward, small round shield on the other arm.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
@@ -33,7 +33,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier torchbearer: silver kettle helmet, one hand raises a burning wooden torch with bright orange flame, other hand holds a short sword.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
@@ -61,7 +61,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Mounted knight riding a brown horse with a red caparison cloth, the knight wears a full silver helmet with red plume and holds a long lance raised. Horse and rider together as one figure.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 96,
      "height": 96
@@ -89,7 +89,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape flowing, sword raised high. Horse and rider together as one figure.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 96,
      "height": 96
@@ -117,7 +117,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier archer: leather cap with a small red feather, light chainmail under the tabard, a longbow in one hand and a quiver of arrows on the back.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
@@ -145,7 +145,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Heavy foot soldier: bulky full plate armor, closed great helm with a narrow eye slit, holding a tall halberd with both hands.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
@@ -173,7 +173,7 @@
    "path": "/create-character-v3",
    "body": {
     "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier standard bearer: open-face silver helmet, carries a tall pole with a crimson banner showing a gold lion, short sword on the belt.",
-    "n_directions": 4,
+    "n_directions": 8,
     "image_size": {
      "width": 64,
      "height": 64
