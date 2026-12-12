@@ -1,11 +1,11 @@
 {
  "tasks": [
   {
-   "name": "c_flameskel",
+   "name": "c_ch_spear",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art monster with ONE single oversized head and a tiny short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline, slightly spooky graveyard mood. A single creature alone, no second figure, no companion. burning skeleton warrior: a bone-white skeleton with bright orange-yellow flames burning on its skull and shoulders, glowing ember eyes, charred rusty sword",
-    "n_directions": 8,
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier spearman: round silver helmet with a short red plume, holding a long spear pointed forward, small round shield on the other arm.",
+    "n_directions": 4,
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,105 +15,184 @@
    "save": true
   },
   {
-   "name": "mon_flameskel_idle",
+   "name": "kn_spear_run",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_flameskel",
+    "character_id": "@c_ch_spear",
     "mode": "pixminimax",
     "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
+     "west"
     ],
-    "template_action": "idle breathing"
+    "action_description": "running forward fast, chasing someone, spear held forward. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
    },
-   "save": false
+   "save": true
   },
   {
-   "name": "mon_flameskel_walk",
-   "path": "/animate-character",
+   "name": "c_ch_torch",
+   "path": "/create-character-v3",
    "body": {
-    "character_id": "@c_flameskel",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "template_action": "walking"
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier torchbearer: silver kettle helmet, one hand raises a burning wooden torch with bright orange flame, other hand holds a short sword.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
    },
-   "save": false
+   "save": true
   },
   {
-   "name": "mon_flameskel_attack",
+   "name": "kn_torch_run",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_flameskel",
+    "character_id": "@c_ch_torch",
     "mode": "pixminimax",
     "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
+     "west"
     ],
-    "action_description": "swings the charred sword forward, flames flare up. keep the character's colors and flames unchanged",
-    "animation_name": "attack"
+    "action_description": "running forward fast, chasing someone, torch raised high, flame flickering. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
    },
-   "save": false
+   "save": true
   },
   {
-   "name": "mon_flameskel_hit",
-   "path": "/animate-character",
+   "name": "c_ch_rider",
+   "path": "/create-character-v3",
    "body": {
-    "character_id": "@c_flameskel",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
-    ],
-    "action_description": "gets hit: flinches backward, flames flicker, then recovers",
-    "animation_name": "hit"
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Mounted knight riding a brown horse with a red caparison cloth, the knight wears a full silver helmet with red plume and holds a long lance raised. Horse and rider together as one figure.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 96,
+     "height": 96
+    },
+    "view": "low top-down"
    },
-   "save": false
+   "save": true
   },
   {
-   "name": "mon_flameskel_die",
+   "name": "kn_rider_run",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_flameskel",
+    "character_id": "@c_ch_rider",
     "mode": "pixminimax",
     "directions": [
-     "south",
-     "south-east",
-     "east",
-     "north-east",
-     "north",
-     "north-west",
-     "west",
-     "south-west"
+     "west"
     ],
-    "action_description": "defeated: collapses into a pile of bones, flames die out, lying still",
-    "animation_name": "die"
+    "action_description": "the horse gallops forward fast, legs stretching, rider leaning forward with lance, chasing someone. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "c_ch_captain",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape flowing, sword raised high. Horse and rider together as one figure.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 96,
+     "height": 96
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_captain_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_ch_captain",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "the black horse gallops forward fast, cape flowing, captain points sword forward, chasing someone. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "c_ch_archer",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier archer: leather cap with a small red feather, light chainmail under the tabard, a longbow in one hand and a quiver of arrows on the back.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_archer_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_ch_archer",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "running forward fast, chasing someone, bow held low. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "c_ch_halberd",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Heavy foot soldier: bulky full plate armor, closed great helm with a narrow eye slit, holding a tall halberd with both hands.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_halberd_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_ch_halberd",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "marching forward heavily and quickly, chasing someone, halberd held across the body. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
+   },
+   "save": true
+  },
+  {
+   "name": "c_ch_banner",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Foot soldier standard bearer: open-face silver helmet, carries a tall pole with a crimson banner showing a gold lion, short sword on the belt.",
+    "n_directions": 4,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_banner_run",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_ch_banner",
+    "mode": "pixminimax",
+    "directions": [
+     "west"
+    ],
+    "action_description": "running forward fast, chasing someone, banner flapping behind. keep the character's colors and equipment unchanged",
+    "animation_name": "run"
    },
    "save": true
   }
