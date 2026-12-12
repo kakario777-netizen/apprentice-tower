@@ -1485,6 +1485,9 @@ func _run_simtest() -> void:
 		while P.sp > 0:
 			if not (game.rpg_learn("prim", "fire") or game.rpg_learn("sub", "blast") or game.rpg_learn("sec", "nova")): break
 		while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
+		# 사람처럼 물약 마시기
+		if P.mp < 3 and P.pot.get("potmp", 0) > 0: game.use_pot("potmp")
+		if P.hp < P.maxhp * .35 and P.pot.get("pothp", 0) > 0: game.use_pot("pothp")
 		# 목표 정하기: 가까운 적 → 미션 대상 → 계단
 		var near = null; var nd: float = 1e9
 		for e in G.enemies:
@@ -1562,6 +1565,8 @@ func _run_simtest() -> void:
 			var ln := "%2d %-14s %5.0f초 처치%4d Lv%2d 죽음%d%s" % [cur, a.get("name", "?"), area_t, G.kills - area_k, P.lv, deaths, boss_res]
 			print("SIM ", ln); lines.append(ln)
 			if G.floor < cur: break                    # 마지막 지역 끝(처음으로 돌아감)
+			# 사람처럼: 지역마다 마을에 들러 물약을 채운다(마나 먼저)
+			for pid in ["potmp", "pothp", "potmp", "pothp", "potmp", "pothp", "potmp", "pothp", "potmp", "pothp"]: game.buy(pid)
 			cur = G.floor; _sim_best = 1e9; _sim_prog = total; area_t = 0.0; area_k = G.kills; boss_t = -1.0; boss_res = ""; _sim_dist = PackedInt32Array()
 	var sum := "총 %.1f분 · Lv%d · 죽음 %d · 처치 %d" % [total / 60.0, P.lv, deaths, G.kills]
 	print("SIM DONE ", sum)

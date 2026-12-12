@@ -1402,10 +1402,10 @@ func _render_talk() -> void:
 			var ic = TextureRect.new(); ic.texture = load("res://ui/item_%s.png" % it.id); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.custom_minimum_size = Vector2(34, 34); r.add_child(ic)
 			var nv = VBoxContainer.new(); nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nv.add_theme_constant_override("separation", 0); r.add_child(nv)
 			nv.add_child(label(it.name, 14)); nv.add_child(label("%s · %d/%d개" % [it.desc, game.P.pot.get(it.id, 0), game.pot_max(it.id)], 12, MUTED))
-			var b = btn("금화 %d" % it.price, func():
+			var b = btn("금화 %d" % game.shop_price(it.id), func():
 				game.buy(it.id); _render_talk())
 			b.add_theme_font_size_override("font_size", 13); b.add_theme_stylebox_override("normal", _small(btn_box(false)))
-			b.disabled = game.G.gold < it.price or game.P.pot.get(it.id, 0) >= game.pot_max(it.id)
+			b.disabled = game.G.gold < game.shop_price(it.id) or game.P.pot.get(it.id, 0) >= game.pot_max(it.id)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			r.add_child(b); g.add_child(p)
 		v.add_child(g)
@@ -1495,7 +1495,7 @@ func _render_trade() -> void:
 	for it in D.SHOP:
 		var bf = func():
 			game.buy(it.id); _render_trade()
-		var b := _price_btn("금화 %d" % it.price, bf, G.gold < it.price or P.pot.get(it.id, 0) >= game.pot_max(it.id))
+		var b := _price_btn("금화 %d" % game.shop_price(it.id), bf, G.gold < game.shop_price(it.id) or P.pot.get(it.id, 0) >= game.pot_max(it.id))
 		lv.add_child(_shop_row(load("res://ui/item_%s.png" % it.id), it.name, INK, "%s · %d/%d개" % [it.desc, P.pot.get(it.id, 0), game.pot_max(it.id)], b))
 	var sep = TextureRect.new(); sep.texture = v2tex("divider_ink"); sep.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sep.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sep.custom_minimum_size = Vector2(0, 10); sep.modulate = Color(1, 1, 1, .6); lv.add_child(sep)

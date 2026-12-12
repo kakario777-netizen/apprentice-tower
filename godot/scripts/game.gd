@@ -82,6 +82,12 @@ func tut_once(k: String, t: String, dur := 6.0) -> void:
 	if not P.has("tutf"): P.tutf = {}
 	if P.tutf.has(k): return
 	P.tutf[k] = 1; tip(t, dur)
+# 튜토리얼이 끝난 뒤에도 한 번만 띄우는 안내(스토리)
+func hint_once(k: String, t: String, dur := 7.0) -> void:
+	if not story(): return
+	if not P.has("tutf"): P.tutf = {}
+	if P.tutf.has(k): return
+	P.tutf[k] = 1; tip(t, dur)
 func ctl() -> String:      # 조작 장치: touch / pad / key
 	var m = get_parent()
 	if m.hud.pad_on: return "pad"
@@ -1586,7 +1592,9 @@ func fire(dt: float, ang: float) -> void:
 	if a.kind == "shot":
 		if P.cdShot > 0: return
 		if P.mp < a.mana:
-			P.cdShot = .25; return
+			P.cdShot = .25
+			hint_once("nomp", "마나가 바닥났다! 마나 물약을 마시거나, 마을의 미라에게서 사 두자. 값은 내 레벨에 맞춰 정해진다")
+			return
 		P.mp -= a.mana; P.cdShot = a.cd / quick
 		sfx.emit("fire" if a.els.has("fire") else "arcane")
 		var n: int = 1 + (P.es.get("multi", 0) if a.els.has("arcane") else 0)
@@ -2406,10 +2414,16 @@ func buy_pouch() -> bool:
 		toast.emit("금화가 모자라요"); return false
 	G.gold -= pr; P.potMax = int(P.get("potMax", 5)) + 1; sfx.emit("sell"); save(); toast.emit("물약을 %d개까지 들 수 있어요" % P.potMax); return true
 
+# 물약·주문서 값은 레벨에 맞춰 오른다(초반 약 1/10 → 레벨 40에 원래 값). 금화 드롭이 레벨 따라 느는 것과 맞춤
+func shop_price(id: String) -> int:
+	var base: int = int(D.shop(id).price)
+	var k: float = clampf((float(P.lv) + 3.0) / 43.0, .09, 1.6)
+	return max(10, int(round(base * k / 5.0)) * 5)
+
 func buy(id: String) -> void:
-	var it = D.shop(id)
-	if G.gold < it.price or P.pot.get(id, 0) >= pot_max(id): return
-	G.gold -= it.price; P.pot[id] = P.pot.get(id, 0) + 1; save(); ui.emit("belt"); sfx.emit("sell")
+	var it = D.shop(id); var pr := shop_price(id)
+	if G.gold < pr or P.pot.get(id, 0) >= pot_max(id): return
+	G.gold -= pr; P.pot[id] = P.pot.get(id, 0) + 1; save(); ui.emit("belt"); sfx.emit("sell")
 
 # ================= 층 이동 / 종료 =================
 func open_chest(c: Dictionary) -> void:
