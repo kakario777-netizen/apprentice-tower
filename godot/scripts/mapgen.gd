@@ -290,7 +290,7 @@ func gen_town(mode := "tower") -> void:
 	mdl.call("Barrel_Apples", shop + Vector2(52, 20), 0.0, .85, 13.0)
 	mdl.call("Crate_Wooden", shop + Vector2(78, 6), .3, .75, 13.0)
 	mdl.call("Bag", merchant + Vector2(-34, -10), .8, .9, 0.0)
-	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Planter", ex_n + Vector2(-130, 60), 0.0], ["Planter", ex_n + Vector2(130, 60), 0.0]]:
+	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Planter", ex_n + Vector2(-175, 40), 0.0], ["Planter", ex_n + Vector2(175, 40), 0.0]]:
 		var qp: Vector2 = q[1]
 		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
 	# 우물·수레·표지판
@@ -304,7 +304,7 @@ func gen_town(mode := "tower") -> void:
 		var c := ep + ({n = Vector2(0, 70), e = Vector2(-60, 0), s = Vector2(0, -60)}[d] as Vector2)
 		for k in 7:
 			var rp := c + Vector2(rnd(-70, 70), rnd(-26, 26)) if d != "e" else c + Vector2(rnd(-26, 26), rnd(-70, 70))
-			mdl.call(pick(["Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden", "Barrel"]), rp, 0.0, 1.0, 0.0)
+			mdl.call(pick(["Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden", "Barrel"]), rp, 0.0, 1.0, 0.0); decor[-1]["block"] = true
 		for k in 7:
 			if d == "e": obst.append({x = c.x, y = c.y - 96 + k * 32, r = 24.0})
 			else: obst.append({x = c.x - 96 + k * 32, y = c.y, r = 24.0})
@@ -343,6 +343,7 @@ func gen_town(mode := "tower") -> void:
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	_paint_paths(pradii)
 	declutter_paths()
+	untangle()
 	build_flow(start.x, start.y)
 
 # 건물 그림 뒤(북쪽)에 가려지는 자리인지: 사람·물건을 둘 때 피한다
@@ -504,6 +505,124 @@ func _move_obst(o: Vector2, n: Vector2) -> void:
 func _drop_obst(o: Vector2) -> void:
 	for i in range(obst.size() - 1, -1, -1):
 		if absf(obst[i].x - o.x) < 3.0 and absf(obst[i].y - o.y) < 10.0: obst.remove_at(i)
+# ---- 물건끼리 겹침 정리: 화로가 벤치 위에, 상자가 의자 위에 올라가는 일을 없앤다 ----
+const _SOFT := ["flower1", "flower2", "fern1", "leaf1", "grass1", "grass2", "grass3", "shrub1", "shrub2", "shrub3", "rock1", "rock2"]
+func _lay_items() -> Array:
+	# [decor 사전, 반지름] — 풀·꽃·덤불·나무(숲은 원래 겹침)는 빼고, 놓인 물건만
+	var out: Array = []
+	for d in decor:
+		var k: String = d.get("kind", "")
+		if not d.has("pos") or not k in ["model", "prop", "bld"]: continue
+		var n: String = String(d.get("p", d.get("name", d.get("id", ""))))
+		if k == "prop" and (n in _SOFT or n.begins_with("oak") or n.begins_with("pine") or n.begins_with("birch") or n.begins_with("foak") or n.begins_with("fpine")): continue
+		var r := 22.0
+		if k == "bld": r = 60.0 if n.begins_with("bld_house") or n.begins_with("bld_stall") or n.begins_with("bld_shop") else 30.0
+		if n in ["fountain", "stall"]: r = 70.0
+		out.append([d, r])
+	return out
+func _free_spot(p: Vector2, r: float, items: Array, skip) -> Vector2:
+	for dist in range(24, 200, 12):
+		for k in 16:
+			var a: float = k * TAU / 16.0 + dist * .37
+			var q: Vector2 = p + Vector2(cos(a), sin(a) * .8) * dist
+			if solid_at(q.x, q.y) or path_near(q, r * .8) >= 40: continue
+			var ok := true
+			for it in items:
+				if it[0] == skip: continue
+				if (it[0].pos as Vector2).distance_to(q) < r + float(it[1]): ok = false; break
+			if ok:
+				for t in torches:
+					if t == skip or t.get("wall", false): continue
+					if (t.pos as Vector2).distance_to(q) < r + 20.0: ok = false; break
+			if ok: return q
+	return Vector2(-1, -1)
+func untangle() -> void:
+	var items := _lay_items()
+	# 1) 바닥 등불·화로: 다른 물건과 겹치면 빈자리로
+	for t in torches:
+		if t.get("wall", false): continue
+		var hit := false
+		for it in items:
+			if (it[0].pos as Vector2).distance_to(t.pos) < 20.0 + float(it[1]): hit = true; break
+		if not hit: continue
+		var q := _free_spot(t.pos, 20.0, items, t)
+		if q.x >= 0: _move_obst(t.pos, q); t.pos = q
+		else: t.pos = Vector2(-9999, -9999)
+	# 길 위에 선 등불도 길가로
+	if pmask.size() == MW * MH * 16:
+		for t in torches:
+			if t.get("wall", false) or path_near(t.pos, 16.0) < 60: continue
+			var q := _free_spot(t.pos, 20.0, items, t)
+			if q.x >= 0: _move_obst(t.pos, q); t.pos = q
+			else: t.pos = Vector2(-9999, -9999)
+	torches = torches.filter(func(t): return t.pos.x > -9000)
+	# 1.5) 길 위에 남은 물건(나중에 놓인 것 포함) — 일부러 막은 돌무더기는 그대로
+	if pmask.size() == MW * MH * 16:
+		for it in items:
+			var d: Dictionary = it[0]
+			if d.get("block", false) or float(d.get("h", 0.0)) > .05 or (d.kind == "bld" and float(it[1]) >= 60.0): continue
+			if path_near(d.pos, 18.0) >= 90:
+				var q := _free_spot(d.pos, float(it[1]), items, d)
+				if q.x >= 0: _move_obst(d.pos, q); d.pos = q
+	# 2) 물건끼리: 뒤에 놓인 쪽을 비킨다(집·가게는 그대로)
+	for j in items.size():
+		var dj: Dictionary = items[j][0]; var rj: float = items[j][1]
+		if dj.kind == "bld" and rj >= 60.0: continue
+		for i in j:
+			var di: Dictionary = items[i][0]
+			if (di.pos as Vector2).distance_to(dj.pos) < (rj + float(items[i][1])) * .85:
+				var q := _free_spot(dj.pos, rj, items, dj)
+				if q.x >= 0: _move_obst(dj.pos, q); dj.pos = q
+				break
+const _CLUTTER := ["bones1", "bones2", "bones3", "bones4", "bones5", "skulls", "skeleton1", "skeleton2", "Book_5", "Scroll_2", "Rope_1", "Bag", "Pot_1", "Vase_2", "chain1", "Chain_Coil", "Bucket_Wooden_1", "Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Shield_Wooden", "CandleStick_Stand", "Crate_Wooden", "Crate_Metal", "dcrate1", "dcrate2", "Barrel"]
+func untangle_rooms() -> void:
+	for pass_i in 3: _untangle_rooms_once()
+func _untangle_rooms_once() -> void:
+	var items := _lay_items(); var drop := {}
+	for j in items.size():
+		var dj: Dictionary = items[j][0]
+		if float(dj.get("h", 0.0)) > .05: continue
+		for i in j:
+			var di: Dictionary = items[i][0]
+			if drop.has(di) or float(di.get("h", 0.0)) > .05: continue
+			var dd: float = di.pos.distance_to(dj.pos); var lim: float = (float(items[i][1]) + float(items[j][1])) * .5
+			if dd >= lim: continue
+			var nj := String(dj.get("p", dj.get("name", ""))); var ni := String(di.get("p", di.get("name", "")))
+			if nj == "Chair_1" and ni.begins_with("Table"):
+				# 탁자에 박힌 의자: 탁자에서 바깥쪽으로 밀어냄
+				var dv: Vector2 = (dj.pos - di.pos); if dv.length() < 1: dv = Vector2(0, 1)
+				var q: Vector2 = di.pos + dv.normalized() * 40.0
+				if not solid_at(q.x, q.y): _move_obst(dj.pos, q); dj.pos = q
+				else: drop[dj] = true
+			elif nj in _CLUTTER: drop[dj] = true
+			elif ni in _CLUTTER: drop[di] = true
+			else: drop[dj] = true
+			break
+	for d in drop.keys(): _drop_obst(d.pos)
+	decor = decor.filter(func(d): return not drop.has(d))
+# 개발용: 남은 겹침·길 위 물건 개수
+func layout_issues() -> Dictionary:
+	var items := _lay_items(); var ov := 0; var onp := 0; var tov := 0
+	var det: Array = []
+	for j in items.size():
+		var dj: Dictionary = items[j][0]
+		if float(dj.get("h", 0.0)) > .05: continue          # 탁자 위 소품(그림에 포함)
+		if not dj.get("block", false) and not (dj.kind == "bld" and float(items[j][1]) >= 60.0) and pmask.size() == MW * MH * 16 and path_near(dj.pos, 18.0) >= 90:
+			onp += 1; det.append("길:%s@%d,%d" % [dj.get("p", dj.get("name", dj.get("id", "?"))), int(dj.pos.x), int(dj.pos.y)])
+		for i in j:
+			var di: Dictionary = items[i][0]
+			if float(di.get("h", 0.0)) > .05: continue
+			# 진짜로 포개진 것만(가구 무리처럼 붙여 놓은 건 제외): 반지름 합의 절반보다 가까움
+			if di.pos.distance_to(dj.pos) < (float(items[i][1]) + float(items[j][1])) * .5 and not (float(items[i][1]) >= 60.0 and float(items[j][1]) >= 60.0):
+				ov += 1
+				if det.size() < 6: det.append("겹침:%s+%s" % [di.get("p", di.get("name", di.get("id", "?"))), dj.get("p", dj.get("name", dj.get("id", "?")))])
+	for t in torches:
+		if t.get("wall", false): continue
+		if pmask.size() == MW * MH * 16 and path_near(t.pos, 16.0) >= 60: onp += 1; det.append("등불:%d,%d" % [int(t.pos.x), int(t.pos.y)])
+		for it in items:
+			if (it[0].pos as Vector2).distance_to(t.pos) < 20.0 + float(it[1]): tov += 1
+	return {overlap = ov, on_path = onp, torch_overlap = tov, det = det}
+
 func declutter_paths() -> void:
 	if pmask.size() != MW * MH * 16: return
 	const SMALL := ["flower1", "flower2", "fern1", "leaf1", "grass1", "grass3"]
@@ -1611,6 +1730,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			if ol.is_empty(): break                 # 정문 길: 화분에 심은 막대 나무는 빈터에 안 둔다(풀밭 한가운데 어색)
 			put.call(ol[randi() % ol.size()], Vector2((c.x + .5) * T, (c.y + .7) * T), 16.0)
 		declutter_paths()
+		untangle()
 	elif sset.begins_with("d"):
 		# 방마다 가구 무리: 큰 가구는 북쪽 모서리에 벽에서 조금 떨어뜨려 놓고 옆에 작은 물건,
 		# 옆벽에 하나씩, 큰 방만 가운데 섬 하나. 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김

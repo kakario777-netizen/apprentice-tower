@@ -50,6 +50,7 @@ var sim_limit := 1500.0
 var gravetest := false
 var uishot := false
 var bossstat := false
+var layoutaudit := false
 var lvtest := false
 var fxtest := false
 var tiertest := false
@@ -104,6 +105,7 @@ func _ready() -> void:
 		elif a == "--uishot": uishot = true
 		elif a == "--bosstest": bosstest = true
 		elif a == "--bossstat": bossstat = true
+		elif a == "--layoutaudit": layoutaudit = true
 		elif a.begins_with("--seed="): seed(int(a.substr(7)))
 	add_child(game)
 	World.set_fog(PackedByteArray())
@@ -137,6 +139,7 @@ func _ready() -> void:
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
 	if bossstat: _run_bossstat(); return
+	if layoutaudit: _run_layoutaudit(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -1294,6 +1297,20 @@ func _run_padtest() -> void:
 
 # 보스 패턴·감옥·드랍 확인(개발용): --samples=DIR --bosstest
 # 스토리 보스·유니크 세기 표: 같은 구역 일반 몹과 체력·공격·속도 비교
+# 배치 점검(개발용): 마을 3종 + 스토리 지역 전부에서 겹침·길 위 물건 개수
+func _run_layoutaudit() -> void:
+	await _frames(5)
+	for md in ["tower", "rpg", "grave"]:
+		ui.hide_all()
+		if md == "grave": game.start_grave_town()
+		else: game.next_mode = md; game.new_game("norm")
+		await _frames(3); print("LAYOUT town_", md, " ", game.mg.layout_issues())
+	game.next_mode = "rpg"; game.new_game("norm")
+	for f in range(1, D.story_n() + 1):
+		game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor()
+		print("LAYOUT ", f, " ", D.story_area(f).get("name", ""), " ", game.mg.layout_issues())
+	get_tree().quit()
+
 func _run_bossstat() -> void:
 	await _frames(5)
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); game.set_state("play")
