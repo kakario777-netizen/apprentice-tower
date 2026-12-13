@@ -3,21 +3,21 @@
   "type": "generations",
   "generations": 3.0
  },
- "id": "6e64064c-ea44-47d8-b4d1-d5b336ea52bc",
+ "id": "b42d3032-47f8-474e-998c-83531da5c05f",
  "status": "completed",
- "created_at": "2026-12-12T14:05:11.137885+00:00",
+ "created_at": "2026-12-13T05:40:11.627682+00:00",
  "last_response": {
   "status": "completed",
-  "character_id": "99abe69a-9ef7-436e-8b2e-456edd5f243b",
+  "character_id": "d4efe593-0e8b-4021-9708-6cbb8dcc70e9",
   "storage_urls": {
-   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/east.png",
-   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/west.png",
-   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/north.png",
-   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/south.png",
-   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/north-east.png",
-   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/north-west.png",
-   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/south-east.png",
-   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/99abe69a-9ef7-436e-8b2e-456edd5f243b/rotations/south-west.png"
+   "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/east.png",
+   "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/west.png",
+   "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/north.png",
+   "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/south.png",
+   "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/north-east.png",
+   "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/north-west.png",
+   "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/south-east.png",
+   "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d4efe593-0e8b-4021-9708-6cbb8dcc70e9/rotations/south-west.png"
   },
   "billing_usage": {
    "type": "generations",
@@ -27,6 +27,6 @@
   "directions_type": "8-directions",
   "generation_mode": "pixen_v3",
   "directions_count": 8,
-  "character_description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape flowing, sword raised high. Horse and rider together as one figure."
+  "character_description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape, sword in hand. Horse and rider together as one figure. In the west view the horse is seen exactly from the side in full left profile: horse body perfectly horizontal, head pointing straight left, not diagonal, not three-quarter."
  }
 }
