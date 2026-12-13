@@ -16,9 +16,9 @@ class_name Cutscene
 #  cam:  [x, y] 고정 · "id" 그 인물 따라가기
 #  줄: ["n", 글] 내레이션 · ["t", 글] 속마음(lead 인물 위) · ["x", 글] 효과음 · ["c", 글] 군중(crowd 인물들 위) · ["s", 인물id, 글] 대사
 #  fx: shake · thunder · light · white
-const NAMES := {serena = "세레나", leonard = "레너드", maid = "하녀", captain = "기사단장", father = "아버지", martha = "마사",
+const NAMES := {shadow = "???", granny = "할머니", envoy = "왕실 사자", serena = "세레나", leonard = "레너드", maid = "로라", captain = "기사단장", father = "아버지", martha = "마사",
 	girl = "", lady_a = "귀부인", lady_b = "귀부인", knight = "기사", villager = "마을 사람", noble = "귀족"}
-const SHEET := {g1 = "lady_a", g2 = "noble", g3 = "lady_b", g4 = "noble", g5 = "maid", g6 = "lady_a", v3 = "villager", v4 = "villager_b", serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
+const SHEET := {shadow = "noble", granny = "villager_b", envoy = "kn_banner", g1 = "lady_a", g2 = "noble", g3 = "lady_b", g4 = "noble", g5 = "maid", g6 = "lady_a", v3 = "villager", v4 = "villager_b", serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
 	father = "father", martha = "martha", captain = "kn_captain", knight = "kn_spear", knight2 = "kn_halberd", knight3 = "kn_torch",
 	villager = "villager", villager2 = "villager_b", girl = "px8:hero_girl"}
 
@@ -78,6 +78,28 @@ const MAPS := {
 			["dec_f11_7", 10.0, 6.1, 1.2, "d"], ["dec_f04_4", 6.4, 5.6, 1.3, "d"], ["dec_f01_0", 12.8, 3.9, 1.0, "d"],
 			["nat_rock_a", 6.0, 2.9, .6], ["nat_bush_c", 9.5, 2.8, .7], ["nat_grass_c", 4.6, 6.8, .5], ["nat_rock_b", 8.6, 7.4, .5], ["nat_grass_b", 11.6, 6.9, .45],
 			["dec_f02_7", 5.6, 3.8, 1.0, "d"], ["dec_f11_7", 8.0, 5.3, 1.0, "d"]]},
+	garden = {w = 20, h = 10, floor = "tile_s_c06_ground", sky = 2.4,
+		props = [["sp_c03_0", 1.0, 3.0], ["sp_c03_0", 3.0, 3.0], ["sp_c03_0", 5.0, 3.0], ["bld_rowen_gate", 10.0, 3.3], ["sp_c03_0", 15.0, 3.0], ["sp_c03_0", 17.0, 3.0],
+			["sp_c03_0", 19.0, 3.0], ["sp_c03_3", 4.0, 4.6], ["sp_c03_3", 16.0, 4.6], ["sp_c03_3", 3.6, 9.6], ["sp_c03_3", 16.4, 9.6]],
+		add = [["bld_fountain", 10.6, 6.2, 2.0], ["nat_oak_a", 1.4, 5.8, 3.0], ["nat_oak_b", 18.6, 5.8, 3.0], ["bld_bench", 6.6, 9.0, .9], ["bld_bench", 14.4, 9.0, .9, "f"],
+			["nat_bush_a", 6.0, 4.3, .8], ["nat_bush_b", 14.2, 4.3, .8], ["nat_flower_a", 5.0, 5.6, .45], ["nat_flower_c", 15.4, 5.7, .45], ["nat_flower_b", 12.6, 8.9, .45],
+			["nat_flower_a", 2.6, 7.4, .45], ["nat_flower_c", 17.8, 7.6, .45], ["nat_bush_c", 8.6, 9.5, .6], ["dec_f02_0", 9.0, 7.9, 1.0, "d"], ["dec_f02_4", 13.6, 6.0, 1.2, "d"],
+			["dec_f02_0", 4.6, 8.2, .9, "d"]],
+		grow = ["nat_flower_b", 7.6, 6.3, .5]},
+	market = {w = 20, h = 9, floor = "tile_s_c05_ground", road = ["tile_s_c05_path", 4.4, 8.0],
+		props = [["sp_c05_2", 2.8, 4.0], ["sp_c05_2", 17.4, 4.0], ["sp_c05_3", 12.0, 4.2]],
+		add = [["bld_stall", 7.2, 4.2, 2.3], ["bld_stall", 14.4, 4.2, 2.3, "f"], ["prop_barrel_a", 5.2, 4.3, .8], ["prop_crate_a", 9.6, 4.3, .7], ["prop_sack_a", 10.2, 4.4, .55],
+			["bld_well", 15.6, 8.8, 1.2], ["bld_cart", 4.0, 8.9, 1.5], ["nat_grass_a", 1.0, 8.7, .5], ["nat_grass_b", 19.2, 8.6, .5], ["nat_flower_b", 11.0, 8.8, .4],
+			["dec_f07_2", 12.0, 6.4, 1.0, "d"], ["dec_f04_5", 6.0, 6.8, 1.4, "d"], ["dec_f08_3", 15.0, 5.6, 1.0, "d"]]},
+	study = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
+		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c07_2", 9.0, 3.45], ["sp_c02_3", 15.6, 2.25]],
+		add = [["prop_lib_bookcase", 4.6, 2.45, 2.0], ["prop_lib_bookcase", 6.6, 2.45, 2.0], ["prop_lib_bookcase", 11.6, 2.45, 2.0], ["prop_lib_bookcase", 13.6, 2.45, 2.0],
+			["prop_candle_stand", 7.8, 3.2, 1.2], ["prop_candle_stand", 10.4, 3.2, 1.2], ["dec_c02_rug", 9.0, 5.2, 2.6, "d"], ["prop_dorm_trunk", 16.4, 6.4, .8],
+			["prop_lib_books", 3.4, 6.5, .5], ["prop_banner_b", 9.0, 1.95, 1.3, "w"]]},
+	balcony = {w = 18, h = 7, floor = "tile_s_c01_floor_a", sky = 2.6,
+		props = [["sp_c03_0", 1.0, 2.9], ["sp_c03_0", 3.0, 2.9], ["sp_c03_0", 5.0, 2.9], ["sp_c03_0", 7.0, 2.9], ["sp_c03_0", 9.0, 2.9], ["sp_c03_0", 11.0, 2.9],
+			["sp_c03_0", 13.0, 2.9], ["sp_c03_0", 15.0, 2.9], ["sp_c03_0", 17.0, 2.9], ["sp_c01_3", 3.4, 3.6], ["sp_c01_3", 14.6, 3.6]],
+		add = [["prop_candle_stand", 6.0, 3.4, 1.2], ["prop_candle_stand", 12.0, 3.4, 1.2], ["nat_bush_a", 1.2, 6.6, .8], ["nat_bush_b", 16.8, 6.6, .8], ["dec_f02_0", 9.4, 5.4, .9, "d"]]},
 	attic = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
 		props = [["sp_c07_1", 9.0, 1.75, "", true], ["sp_c07_0", 3.6, 2.35], ["sp_c07_2", 13.6, 2.7], ["sp_c04_3", 6.4, 2.45],
 			["dec_c02_rug", 9.0, 5.0, "", true], ["sp_c04_1", 1.4, 6.8], ["sp_c04_2", 16.4, 6.6]],
@@ -87,25 +109,63 @@ const MAPS := {
 }
 
 const PROLOGUE := [
-	# 1장. 웃는 얼굴 뒤 — 황궁 연회장
+	# ───── 기: 빛나던 날들 ─────
+	# 로웬 저택 정원, 봄 아침
+	{map = "garden", cam = [10.0, 6.0], put = [["serena", 21.5, 7.4, "west"], ["martha", 22.7, 7.6, "west"]],
+		cmds = [[0.2, "move", "serena", 8.0, 7.2, "walk"], [0.6, "move", "martha", 9.3, 7.4, "walk"]],
+		lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."], ["n", "그해 봄까지, 내 세상은 꽃처럼 환했다."]]},
+	{line_at = 2.0, cmds = [[0.0, "move", "serena", 7.6, 7.0, "walk"], [0.6, "face", "serena", "north"], [1.0, "spark", "serena", "#ffd6ef"], [1.2, "grow"], [1.6, "emote", "martha", "!"]],
+		lines = [["t", "…또 피었네."], ["s", "martha", "아, 아가씨! 또…! 누가 보면 어쩌시려고요."], ["s", "serena", "쉿, 마사. 우리 둘만의 비밀이야."]]},
+	{put = [["father", 21.0, 7.0, "west"]], line_at = 2.6, cmds = [[0.0, "move", "father", 9.0, 7.0, "walk"], [1.6, "face", "serena", "east"], [3.8, "pop", "serena", "p_brooch", 2.4]],
+		lines = [["s", "father", "세레나, 생일 축하한다."], ["s", "father", "네 어머니가 꼭 너에게 주라고 했던 브로치란다."], ["s", "serena", "어머니의…. 평생 소중히 할게요, 아버지."]]},
+	{put = [["leonard", 21.0, 6.0, "west"]], line_at = 2.8, cmds = [[0.0, "move", "father", 11.4, 8.4, "walk"], [0.3, "move", "leonard", 9.0, 6.4, "walk"], [2.6, "face", "father", "west"],
+		[1.8, "face", "serena", "east"], [6.0, "emote", "martha", "♪"]],
+		lines = [["s", "leonard", "세레나 영애. 이번 황궁 무도회, 제 팔을 잡아 주시겠습니까?"], ["s", "serena", "…기꺼이요, 레너드 경."]]},
+	# ───── 승: 금이 가다 ─────
+	# 마을 장터, 낮
+	{map = "market", cam = [10.0, 5.6], crowd = ["v3", "v4"], put = [["serena", 21.0, 6.2, "west"], ["martha", 22.2, 6.5, "west"], ["granny", -1.0, 6.6, "east"],
+		["v3", 5.6, 5.3, "south"], ["v4", 16.0, 5.4, "south"]],
+		cmds = [[0.0, "move", "serena", 11.4, 6.2, "walk"], [0.4, "move", "martha", 12.6, 6.5, "walk"], [0.0, "move", "granny", 8.8, 6.6, "walk"], [3.8, "fx", "shake"], [3.8, "emote", "granny", "!"]],
+		line_at = 4.0, lines = [["s", "granny", "아이고, 내 손…!"]]},
+	{crowd = ["v3", "v4"], cmds = [[0.0, "move", "serena", 9.6, 6.6, "run"], [0.5, "face", "serena", "west"], [1.6, "spark", "serena", "#fff1a8"], [3.2, "emote", "v3", "!"], [3.2, "emote", "v4", "!"]],
+		line_at = .6, lines = [["s", "serena", "괜찮으세요? 잠깐만요…"], ["s", "granny", "…어? 하나도 안 아프네?"], ["c", "방금… 손이 빛나지 않았어?"], ["c", "로웬가 아가씨가…?"]]},
+	{lead = "serena", put = [["shadow", 4.6, 4.6, "east"]], cmds = [[0.4, "emote", "shadow", "…"], [2.2, "face", "serena", "west"], [2.6, "move", "shadow", -1.5, 4.6, "walk"], [5.0, "rm", "shadow"]],
+		line_at = 3.0, lines = [["t", "…방금, 누가 보고 있었던 것 같은데."]]},
+	# 아버지 서재, 그날 밤
+	{map = "study", dark = true, cam = [8.0, 4.0], put = [["father", 9.0, 2.9, "south"], ["envoy", 9.0, 5.0, "north"], ["serena", 2.4, 3.3, "east"]],
+		lines = [["s", "envoy", "백작, 요즘 마녀 사냥이 거셉니다. 따님 소문이… 왕실까지 들어갔소."], ["s", "father", "내 딸은 그런 아이가 아니오!"], ["s", "envoy", "몸조심하시오. 이건… 경고요."]]},
+	{lead = "serena", cmds = [[0.2, "emote", "serena", "!"]], lines = [["t", "…마녀 사냥? 나 때문에…?"]]},
+	# 같은 밤, 정원 뒤편
+	{map = "garden", dark = true, cam = [15.0, 6.6], put = [["maid", 14.0, 7.6, "east"], ["shadow", 21.0, 7.4, "west"]],
+		cmds = [[0.0, "move", "shadow", 15.4, 7.4, "walk"], [2.8, "emote", "maid", "!"]],
+		line_at = 2.6, lines = [["s", "shadow", "왕녀 전하의 브로치다. 그 방 화장대 서랍에. …알겠지?"], ["s", "maid", "네, 네… 아가씨, 죄송해요…"]]},
+	{cmds = [[0.4, "move", "shadow", 21.5, 7.0, "walk"], [3.0, "rm", "shadow"], [0.8, "face", "maid", "north"]], lines = [["x", "짤랑"]]},
+	# 황궁 무도회 — 행복의 정점
 	{map = "ballroom", dark = true, cam = [9.0, 4.0],
-		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"], ["serena", 19.5, 5.2, "west"],
-			["g1", 2.0, 4.6, "east"], ["g2", 2.9, 4.9, "west"], ["g3", 15.8, 4.6, "west"], ["g4", 16.6, 5.5, "west"], ["g5", 12.6, 2.95, "south"], ["g6", 11.0, 7.3, "north"]],
-		cmds = [[0.2, "move", "serena", 9.6, 5.2, "walk"]], lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."]]},
-	{cmds = [[0.0, "face", "serena", "south"]], lines = [["n", "나는 언제나 귀족다웠다."]]},
-	{crowd = ["lady_a", "lady_b", "lady_a"], cmds = [[0.0, "face", "lady_a", "south"], [0.0, "face", "lady_b", "north"], [2.6, "face", "lady_a", "east"], [2.8, "face", "lady_b", "east"]],
-		lines = [["c", "로웬가 근처에선 겨울에도 꽃이 핀대요."], ["c", "그 집 딸 눈이 가끔 빛난다던데?"], ["c", "요즘 마녀 사냥이 한창인데…"]]},
-	{lead = "serena", cmds = [[0.2, "face", "serena", "west"], [1.4, "face", "serena", "south"]],
-		lines = [["t", "아니야. 아니라고 말하고 싶었다."], ["t", "하지만 귀족은 변명하지 않는다."]]},
-	# 2장. 겹쳐 오는 억울함
-	{put = [["leonard", 19.5, 5.2, "west"]], cmds = [[0.0, "face", "serena", "east"], [0.0, "move", "leonard", 11.6, 5.2, "walk"],
-		[2.0, "pop", "leonard", "p_teacup", 1.8], [2.1, "fx", "shake"], [2.2, "emote", "serena", "!"]], lines = [["x", "쨍그랑"]]},
-	{cmds = [[2.6, "anim", "leonard", "scorn", "hold"]],
-		lines = [["s", "leonard", "세레나 영애, 이 약혼은 없던 일로 하지."], ["s", "serena", "…이유를 여쭤봐도 될까요."], ["s", "leonard", "마녀랑 혼인할 생각은 없거든."]]},
+		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"],
+			["g1", 2.0, 4.6, "east"], ["g2", 2.9, 4.9, "west"], ["g3", 15.8, 4.6, "west"], ["g4", 16.6, 5.5, "west"], ["g5", 12.6, 2.95, "south"], ["g6", 11.0, 7.3, "north"], ["serena", 19.5, 5.2, "west"], ["leonard", 20.3, 5.0, "west"]],
+		cmds = [[0.2, "move", "serena", 9.6, 5.2, "walk"], [0.2, "move", "leonard", 10.6, 5.0, "walk"]],
+		lines = [["n", "황궁 무도회. 그날 밤, 나는 세상에서 가장 행복한 아가씨였다."]]},
+	{crowd = ["lady_a", "lady_b", "lady_a"], cmds = [[0.0, "face", "lady_a", "south"], [0.0, "face", "lady_b", "north"], [3.0, "face", "lady_a", "east"], [3.2, "face", "lady_b", "east"]],
+		lines = [["c", "장터에서 손이 빛났다던데요?"], ["c", "로웬가 근처에선 겨울에도 꽃이 핀대요."], ["c", "요즘 마녀 사냥이 한창인데…"]]},
+	{lead = "serena", cmds = [[0.2, "face", "serena", "east"], [2.4, "move", "leonard", 22.0, 4.0, "walk"], [5.6, "rm", "leonard"]],
+		lines = [["t", "…괜찮아. 레너드가 곁에 있으니까."], ["s", "leonard", "잠시 바람 좀 쐬고 오겠소."]]},
+	# 발코니 — 밀담
+	{map = "balcony", dark = true, cam = [9.0, 4.0], put = [["leonard", 7.6, 4.6, "east"], ["shadow", 10.4, 4.4, "west"]],
+		lines = [["s", "shadow", "로웬가가 무너지면, 약속대로 영지 절반은 경의 것이오."], ["s", "leonard", "마녀의 약혼자로 끝날 순 없지."], ["s", "shadow", "…그럼, 오늘 밤."]]},
+	# ───── 전: 무너지다 ─────
+	{map = "ballroom", dark = true, cam = [9.0, 4.0], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"],
+			["g1", 2.0, 4.6, "east"], ["g2", 2.9, 4.9, "west"], ["g3", 15.8, 4.6, "west"], ["g4", 16.6, 5.5, "west"], ["g5", 12.6, 2.95, "south"], ["g6", 11.0, 7.3, "north"], ["serena", 9.6, 5.2, "east"], ["leonard", 19.5, 5.2, "west"]],
+		cmds = [[0.0, "move", "leonard", 11.6, 5.2, "walk"], [2.6, "pop", "leonard", "p_teacup", 1.6], [2.7, "fx", "shake"], [2.8, "emote", "serena", "!"]],
+		line_at = 3.0, lines = [["x", "쨍그랑"]]},
+	{cmds = [[0.0, "anim", "leonard", "scorn", "hold"]],
+		lines = [["s", "leonard", "세레나 영애, 이 약혼은 없던 일로 하지."], ["s", "serena", "…레너드? 갑자기 왜…"], ["s", "leonard", "마녀랑 혼인할 생각은 없거든."]]},
 	{put = [["maid", -1.0, 6.2, "east"]], cmds = [[0.0, "move", "maid", 7.6, 5.6, "walk"], [1.6, "anim", "maid", "shout", "hold"], [1.6, "face", "serena", "west"]],
-		lines = [["s", "maid", "왕녀 전하의 브로치가… 영애 방에서 나왔어요!"]]},
-	{crowd = ["lady_a"], cmds = [[0.2, "pop", "serena", "p_brooch", 2.6], [3.2, "face", "lady_a", "east"]],
-		lines = [["s", "serena", "이건… 어머니가 주신 거예요. 왕녀 전하 것이 아니에요."], ["c", "어머, 훔친 것도 모자라 거짓말까지."]]},
+		line_at = 1.8, lines = [["s", "maid", "왕녀 전하의 브로치가… 아가씨 화장대 서랍에서 나왔어요!"], ["s", "serena", "로라…? 네가 왜…"]]},
+	{crowd = ["lady_a"], cmds = [[0.0, "anim", "maid", "idle"], [0.0, "face", "maid", "south"], [0.6, "pop", "serena", "p_brooch", 2.2], [4.4, "face", "lady_a", "east"]],
+		lines = [["s", "serena", "이건 어머니가 주신 거예요! 왕녀 전하 것이 아니에요!"], ["c", "어머, 훔친 것도 모자라 거짓말까지."]]},
+	{put = [["father", 19.5, 5.6, "west"]], cmds = [[0.0, "move", "father", 8.5, 5.6, "run"], [2.6, "face", "father", "west"]],
+		line_at = 2.6, lines = [["s", "father", "내 딸에게서 물러서시오!"]]},
 	{map = "parlor", dark = true, cam = [9.0, 4.4], lead = "serena", put = [["serena", 9.0, 5.4, "north"]],
 		cmds = [[0.2, "move", "serena", 9.0, 3.6, "walk"]], lines = [["t", "울면 지는 거야. 내일도 웃어야 해."]]},
 	# 3장. 잡으러 오다 — 성문
@@ -118,6 +178,8 @@ const PROLOGUE := [
 		[1.0, "move", "father", 12.0, 8.3, "walk", true], [1.0, "move", "knight2", 13.2, 8.3, "walk"], [1.0, "face", "serena", "east"], [3.3, "anim", "father", "idle"], [3.3, "face", "father", "west"]],
 		lines = [["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"]]},
 	{cmds = [[0.2, "topple", "flag"]], lines = [["x", "촤악—"]]},
+	{put = [["shadow", 21.0, 5.4, "west"]], cmds = [[0.0, "move", "shadow", 17.8, 5.4, "walk"], [2.4, "emote", "shadow", "…"], [4.0, "face", "shadow", "east"], [4.4, "move", "shadow", 21.5, 5.4, "walk"], [6.4, "rm", "shadow"]],
+		lines = []},
 	# 4장. 뒷문 — 하인 복도
 	{map = "corridor", dark = true, cam = [10.0, 4.0], put = [["serena", 9.0, 4.4, "east"], ["martha", 20.5, 4.4, "west"]],
 		cmds = [[0.0, "move", "martha", 10.4, 4.4, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
@@ -147,7 +209,7 @@ const PROLOGUE := [
 	{put = [["captain", 22.0, 4.6, "west"], ["knight", 22.6, 3.4, "west"], ["knight3", 23.0, 5.8, "west"]],
 		cmds = [[0.0, "move", "captain", 9.0, 4.6, "run"], [0.2, "move", "knight", 9.8, 3.4, "run"], [0.3, "move", "knight3", 10.0, 5.8, "run"],
 			[2.6, "move", "serena", 3.9, 4.6, "walk", true]],
-		lines = [["s", "captain", "끝이다, 마녀."], ["s", "serena", "누가… 누가 좀…"]]},
+		lines = [["s", "captain", "끝이다, 마녀. 네 약혼자가 직접 증언했다."], ["s", "serena", "레너드가…? 로라도… 그리고…"], ["s", "serena", "누가… 누가 좀…"]]},
 	{cmds = [[0.2, "pop", "serena", "p_grip", 2.6]], lines = []},
 	{cmds = [[0.2, "pop", "serena", "p_mouth", 2.4]], lines = [["s", "serena", "살려 줘."]]},
 	{cmds = [[0.0, "anim", "serena", "burst", "hold"], [0.9, "fx", "light"], [1.0, "pop", "serena", "p_burst", 1.8]], lines = [["x", "번쩍——!"]]},
@@ -365,7 +427,7 @@ func _build_map(id: String, dark: bool) -> void:
 		y0 = 2.0 * T
 	_tile(world, String(M.floor), Rect2(0, y0, map_sz.x, map_sz.y - y0), T * 2.0 / 512.0)
 	if M.has("sky"):
-		var sky := ColorRect.new(); sky.color = Color("#1a2030"); sky.size = Vector2(map_sz.x, float(M.sky) * T); world.add_child(sky)
+		var sky := ColorRect.new(); sky.color = Color("#1a2030") if dark else Color("#a9cdea"); sky.size = Vector2(map_sz.x, float(M.sky) * T); world.add_child(sky)
 		if dark: sky.material = _gmat
 	if M.has("road"):
 		var r: Array = M.road
@@ -409,6 +471,17 @@ func _build_map(id: String, dark: bool) -> void:
 		if dark: sp.material = _gmat
 		if flat or fl.contains("w"): deco.add_child(sp)
 		else: ysort.add_child(sp)
+	if M.has("grow"):
+		var g: Array = M.grow
+		var tex := _tex(String(g[0]))
+		if tex:
+			var ur := _used(tex)
+			var sp := Sprite2D.new(); sp.texture = tex; sp.centered = false
+			var sc: float = float(g[3]) * T / max(1.0, float(ur.size.y))
+			sp.offset = Vector2(-(ur.position.x + ur.size.x / 2.0), -float(ur.end.y)); sp.scale = Vector2(sc, sc) * .55
+			sp.position = Vector2(g[1], g[2]) * T; sp.modulate = Color(.55, .5, .45)
+			if dark: sp.material = _gmat
+			ysort.add_child(sp); props["grow"] = sp; sp.set_meta("sc", sc)
 	world.scale = Vector2.ONE * zoom()
 
 static var _ur_cache := {}
@@ -471,6 +544,7 @@ func _put(p: Array) -> void:
 		var c: float = float(sh.cell)
 		spr.offset = Vector2(-c / 2.0, -float(sh.foot)); spr.scale = Vector2(S, S); spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if cur_dark: spr.material = _gmat
+		if id.begins_with("shadow"): spr.modulate = Color(.05, .04, .08, .97)      # 정체를 알 수 없는 검은 그림자
 		n.add_child(spr)
 		ysort.add_child(n)
 		a = {n = n, spr = spr, sh = sh, dir = "south", anim = "idle", t = 0.0, mode = "loop", tw = null, dest = Vector2.ZERO}
@@ -557,6 +631,16 @@ func _cmd(m: Array, instant: bool) -> void:
 			if instant: sp.rotation = deg_to_rad(-80); sp.modulate.a = .5; return
 			var tw := create_tween(); tw.tween_property(sp, "rotation", deg_to_rad(-80), .7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_property(sp, "modulate:a", .5, .4)
+		"grow":
+			var sp: Sprite2D = props.get("grow")
+			if sp == null: return
+			var full := Vector2.ONE * float(sp.get_meta("sc"))
+			if instant: sp.scale = full; sp.modulate = Color.WHITE; return
+			var tw := create_tween(); tw.set_parallel(true)
+			tw.tween_property(sp, "scale", full, .8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(sp, "modulate", Color.WHITE, .8)
+		"spark":
+			if not instant and not a.is_empty(): _spark(a, Color(String(m[3])) if m.size() > 3 else Color("#fff1a8"))
 		"troop":
 			if instant: return
 			var i := 0
@@ -643,6 +727,22 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 	tw.chain().tween_interval(life)
 	tw.chain().tween_property(box, "modulate:a", 0.0, .3)
 	tw.chain().tween_callback(box.queue_free)
+
+# 손끝에서 반짝이는 빛(꽃을 피우거나 상처를 낫게 할 때)
+func _spark(a: Dictionary, col: Color) -> void:
+	var p := CPUParticles2D.new(); p.one_shot = true; p.amount = 26; p.lifetime = 1.1; p.explosiveness = .7
+	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	for y in 8:
+		for x in 8:
+			var d: float = Vector2(x - 3.5, y - 3.5).length() / 3.5
+			img.set_pixel(x, y, Color(1, 1, 1, clamp(1.0 - d, 0.0, 1.0)))
+	p.texture = ImageTexture.create_from_image(img)
+	p.direction = Vector2(0, -1); p.spread = 70; p.gravity = Vector2(0, -30 * k()); p.initial_velocity_min = 30 * k(); p.initial_velocity_max = 90 * k()
+	p.scale_amount_min = .6 * k(); p.scale_amount_max = 1.4 * k()
+	var g := Gradient.new(); g.set_color(0, col); g.set_color(1, Color(col.r, col.g, col.b, 0)); p.color_ramp = g
+	var hd := _head(a); p.position = hd + Vector2(0, float(a.sh.hgt) * S * zoom() * .55)
+	pops.add_child(p); p.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
 
 # 머리 위 느낌표(쯔꾸르 말풍선 아이콘)
 func _emote(a: Dictionary, s: String) -> void:
