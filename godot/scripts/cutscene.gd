@@ -132,7 +132,7 @@ const PROLOGUE := [
 	{lead = "serena", put = [["shadow", 4.6, 4.6, "east"]], cmds = [[0.4, "emote", "shadow", "…"], [2.2, "face", "serena", "west"], [2.6, "move", "shadow", -1.5, 4.6, "walk"], [5.0, "rm", "shadow"]],
 		line_at = 3.0, lines = [["t", "…방금, 누가 보고 있었던 것 같은데."]]},
 	# 아버지 서재, 그날 밤
-	{map = "study", dark = true, cam = [8.0, 4.0], put = [["father", 9.0, 2.9, "south"], ["envoy", 9.0, 5.0, "north"], ["serena", 2.4, 3.3, "east"]],
+	{map = "study", dark = true, cam = [8.0, 4.0], put = [["father", 9.0, 2.8, "south"], ["envoy", 9.0, 5.0, "north"], ["serena", 2.4, 3.3, "east"]],
 		lines = [["s", "envoy", "백작, 요즘 마녀 사냥이 거셉니다. 따님 소문이… 왕실까지 들어갔소."], ["s", "father", "내 딸은 그런 아이가 아니오!"], ["s", "envoy", "몸조심하시오. 이건… 경고요."]]},
 	{lead = "serena", cmds = [[0.2, "emote", "serena", "!"]], lines = [["t", "…마녀 사냥? 나 때문에…?"]]},
 	# 같은 밤, 정원 뒤편
@@ -178,7 +178,7 @@ const PROLOGUE := [
 		[1.0, "move", "father", 12.0, 8.3, "walk", true], [1.0, "move", "knight2", 13.2, 8.3, "walk"], [1.0, "face", "serena", "east"], [3.3, "anim", "father", "idle"], [3.3, "face", "father", "west"]],
 		lines = [["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"]]},
 	{cmds = [[0.2, "topple", "flag"]], lines = [["x", "촤악—"]]},
-	{put = [["shadow", 21.0, 5.4, "west"]], cmds = [[0.0, "move", "shadow", 17.8, 5.4, "walk"], [2.4, "emote", "shadow", "…"], [4.0, "face", "shadow", "east"], [4.4, "move", "shadow", 21.5, 5.4, "walk"], [6.4, "rm", "shadow"]],
+	{put = [["shadow", 21.0, 5.4, "west"]], cmds = [[0.0, "move", "shadow", 16.2, 5.6, "walk"], [2.4, "emote", "shadow", "…"], [4.0, "face", "shadow", "east"], [4.4, "move", "shadow", 21.5, 5.4, "walk"], [6.4, "rm", "shadow"]],
 		lines = []},
 	# 4장. 뒷문 — 하인 복도
 	{map = "corridor", dark = true, cam = [10.0, 4.0], put = [["serena", 9.0, 4.4, "east"], ["martha", 20.5, 4.4, "west"]],
