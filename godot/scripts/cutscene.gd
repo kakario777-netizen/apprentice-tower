@@ -114,9 +114,10 @@ const PROLOGUE := [
 		cmds = [[0.0, "fx", "shake"], [0.2, "move", "captain", 12.4, 7.0, "run"], [0.4, "move", "knight", 13.6, 6.0, "run"], [0.5, "move", "knight2", 13.8, 8.0, "run"],
 			[0.7, "move", "knight3", 15.0, 6.6, "run"], [1.0, "emote", "serena", "!"], [1.0, "emote", "father", "!"]], lines = [["x", "쾅! 쾅!"]]},
 	{lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"]]},
-	{cmds = [[0.0, "move", "knight2", 8.4, 7.4, "walk"], [1.0, "anim", "father", "struggle", "loop"], [3.0, "move", "father", 12.0, 8.3, "walk", true], [3.0, "move", "knight2", 13.2, 8.3, "walk"],
-		[3.0, "face", "father", "west"], [4.2, "topple", "flag"]],
-		lines = [["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"], ["x", "촤악—"]]},
+	{line_at = 3.6, cmds = [[0.0, "move", "knight2", 8.4, 7.4, "walk"], [0.9, "anim", "father", "struggle", "loop"], [1.0, "face", "father", "west"],
+		[1.0, "move", "father", 12.0, 8.3, "walk", true], [1.0, "move", "knight2", 13.2, 8.3, "walk"], [1.0, "face", "serena", "east"], [3.3, "anim", "father", "idle"], [3.3, "face", "father", "west"]],
+		lines = [["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"]]},
+	{cmds = [[0.2, "topple", "flag"]], lines = [["x", "촤악—"]]},
 	# 4장. 뒷문 — 하인 복도
 	{map = "corridor", dark = true, cam = [10.0, 4.0], put = [["serena", 9.0, 4.4, "east"], ["martha", 20.5, 4.4, "west"]],
 		cmds = [[0.0, "move", "martha", 10.4, 4.4, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
@@ -318,13 +319,21 @@ func _next() -> void:
 	pend.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
 	var cmd_end := 0.0
 	for m in pend: cmd_end = max(cmd_end, float(m[0]) + _cmd_len(m))
-	var chars := 0
-	for l in c.get("lines", []): chars += String(l[-1]).length()
-	var nl: int = c.get("lines", []).size()
-	dur = max(clamp(2.0 + chars * .06 + nl * .5, 2.6, 7.0), max(cmd_end + .8, .4 + (nl - 1) * 1.1 + 2.0))
+	var t_read: float = float(c.get("line_at", .4))
+	for l in c.get("lines", []): t_read += _read_time(l)
+	dur = max(2.4, max(t_read + .3, cmd_end + .7))
 	_fx(String(c.get("fx", "")))
 	_lines(c)
 	if idx == 0 or c.has("map"): _camera(10.0)
+
+# 한 줄을 읽는 데 걸리는 시간(말 속도 기준). 효과음은 짧게, 대사는 글자 수만큼
+func _read_time(l: Array) -> float:
+	var n: int = String(l[-1]).length()
+	match String(l[0]):
+		"x": return .9
+		"c": return 1.0 + n * .06
+		"n": return 1.3 + n * .08
+	return 1.1 + n * .085
 
 func _cmd_len(m: Array) -> float:
 	match String(m[1]):
@@ -672,6 +681,7 @@ func _lines(c: Dictionary) -> void:
 	var n := 0; var crowd := 0
 	var crowd_ids: Array = c.get("crowd", [])
 	var lead: String = String(c.get("lead", "serena" if acts.has("serena") else "girl"))
+	var at: float = float(c.get("line_at", .4))
 	for l in c.get("lines", []):
 		var kind: String = l[0]; var t: String = l[-1]
 		var who := ""; var over := ""; var nm := ""
@@ -693,7 +703,8 @@ func _lines(c: Dictionary) -> void:
 				if over == "": node.set_meta("fixed", Vector2([.06, .5, .2][crowd % 3] * v.x, [.12, .2, .3][crowd % 3] * v.y))
 		if over == "": for nn in ["tail", "dots"]:
 			if node.has_node(nn): node.get_node(nn).visible = false
-		shown.append({node = node, at = .4 + n * 1.1, who = who, over = over, placed = false, off = Vector2.ZERO})
+		shown.append({node = node, at = at, who = who, over = over, placed = false, off = Vector2.ZERO, i = n})
+		at += _read_time(l)
 		n += 1
 
 func _sb(bg: Color, bc: Color, bw: int, rad: int, ml: int, mt: int) -> StyleBoxFlat:
@@ -793,34 +804,29 @@ func _tick_lines() -> void:
 	var area := Rect2(Vector2(6, v.y * .065), Vector2(v.x - 12, v.y * .87))
 	for s in shown:
 		var node: Control = s.node
-		if not is_instance_valid(node): continue
-		if not s.placed:
-			if t_cut < float(s.at): continue
-			s.placed = true
-			if String(s.who) != "":     # 같은 인물의 앞 말풍선은 새 말이 뜰 때 지움
-				for o in shown:
-					if o != s and o.placed and String(o.who) == String(s.who) and is_instance_valid(o.node): (o.node as Control).visible = false
-			var tw := create_tween(); tw.set_parallel(true)
-			tw.tween_property(node, "modulate:a", 1.0, .18)
-			node.scale = Vector2(1.5, 1.5) if node.get_node("bub").get_theme_stylebox("panel") is StyleBoxEmpty else Vector2(.82, .82)
-			tw.tween_property(node, "scale", Vector2.ONE, .26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		if not node.visible: continue
+		if not is_instance_valid(node) or s.placed or t_cut < float(s.at): continue
+		s.placed = true
+		for o in shown:        # 같은 인물의 앞 말, 두 줄 이상 지난 말은 치움(화면에 많아야 두 개)
+			if o == s or not o.placed or not is_instance_valid(o.node): continue
+			if (String(s.who) != "" and String(o.who) == String(s.who)) or int(s.i) - int(o.i) >= 2:
+				var on: Control = o.node
+				if on.visible: var tw0 := create_tween(); tw0.tween_property(on, "modulate:a", 0.0, .15); tw0.tween_callback(func(): on.visible = false)
 		var pos: Vector2
 		if node.has_meta("fixed"): pos = node.get_meta("fixed")
 		elif acts.has(String(s.over)):
 			var hd := _head(acts[s.over])
 			pos = Vector2(hd.x - node.size.x / 2, hd.y - node.size.y - 26 * k())
 		else: pos = Vector2(v.x * .3, v.y * .2)
-		pos += s.off
 		pos.x = clamp(pos.x, area.position.x, max(area.position.x, area.end.x - node.size.x))
 		pos.y = clamp(pos.y, area.position.y, max(area.position.y, area.end.y - node.size.y))
-		# 먼저 뜬 글·그림 팝업과 겹치면 위로(자리가 없으면 아래로) 비킴
+		# 떠 있는 글·그림 팝업과 겹치면 위로(자리가 없으면 아래로) 비킴
 		for it in 8:
 			var me := Rect2(pos, node.size); var hit := false
 			var rs: Array = []
 			for o in shown:
 				if o == s: break
-				if not o.placed or not is_instance_valid(o.node) or not (o.node as Control).visible: continue
+				if not o.placed or not is_instance_valid(o.node) or not (o.node as Control).visible or int(s.i) - int(o.i) >= 2: continue
+				if String(s.who) != "" and String(o.who) == String(s.who): continue
 				rs.append(Rect2((o.node as Control).position, (o.node as Control).size).grow(8))
 			for pp in pops.get_children():
 				if pp is Control and not (pp is Label) and pp.modulate.a > .05: rs.append(Rect2(pp.position, pp.size).grow(10))
@@ -838,6 +844,10 @@ func _tick_lines() -> void:
 			var hx: float = _head(acts[s.over]).x - pos.x
 			for nn in ["tail", "dots"]:
 				if node.has_node(nn): (node.get_node(nn) as Node2D).position.x = clamp(hx, 26.0, node.size.x - 26.0)
+		var tw := create_tween(); tw.set_parallel(true)
+		tw.tween_property(node, "modulate:a", 1.0, .18)
+		node.scale = Vector2(1.4, 1.4) if node.get_node("bub").get_theme_stylebox("panel") is StyleBoxEmpty else Vector2(.9, .9)
+		tw.tween_property(node, "scale", Vector2.ONE, .22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # ================= 그림 =================
 func _tex(id: String) -> Texture2D:

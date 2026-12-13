@@ -1032,14 +1032,21 @@ func _render_intro() -> void:
 			nr.add_child(_sbtn("무작위", func():
 				le.text = Game.pick(["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"]), true, 13))
 			var done := func(_t = ""):
-				# 휴대폰 글자판을 먼저 내리고(검은 화면으로 멈추던 문제) 다음으로
+				# 휴대폰 글자판을 먼저 내리고 화면이 제자리로 돌아올 때까지 잠깐 기다린 뒤 다음으로(검은 화면으로 멈추던 문제)
+				if le.has_meta("done"): return
+				le.set_meta("done", true)
 				le.release_focus(); DisplayServer.virtual_keyboard_hide()
 				var nm: String = le.text.strip_edges()
 				if nm != "": game.P.name = nm.left(12)
+				await get_tree().create_timer(.35).timeout
+				for n in get_children():        # 혹시 남은 컷신 막이 있으면 치움
+					if n is CanvasLayer and String(n.name).begins_with("cutlayer"): n.queue_free()
 				_intro_clear(); hide_all(); game.P.tut = 1; game.set_state("play"); main.hud.build_buttons()
 				game.tip(game.tut_move_text(), 99.0); game.P.tutf = {move = 1}; game.save()
+				print("FLOW name done state=", game.G.state)
 			le.text_submitted.connect(done)
 			var ok = btn("확인", done); ok.custom_minimum_size = Vector2(160, 46); ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			ok.set_meta("def", true)       # 처음엔 확인 버튼에 초점(글자판이 저절로 뜨지 않게, 이름 칸을 누르면 뜸)
 			cv.add_child(ok)
 			box.add_child(card); _focus_first(); return
 	var nb = btn("▶ 계속", next); nb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; nb.custom_minimum_size = Vector2(180, 46); box.add_child(nb)
