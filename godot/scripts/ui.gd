@@ -825,14 +825,19 @@ func open_mode_menu(md: String) -> void:
 	var hh = HBoxContainer.new(); hh.add_theme_constant_override("separation", 30); hh.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; hh.alignment = BoxContainer.ALIGNMENT_CENTER
 	var ph: float = clamp(uvs().y - 170, 200.0, 330.0)
 	var stage = Control.new(); stage.custom_minimum_size = Vector2(ph * .9, ph); stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ped = TextureRect.new(); ped.texture = v2tex("art_pedestal"); ped.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ped.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	ped.size = Vector2(ph * .9, ph * .45); ped.position = Vector2(0, ph * .58); stage.add_child(ped)
+	# 주인공 초상: 아치형 금테 액자(tools/frame_portrait.py로 만든 그림) + 아래 이름 명판
+	var fh: float = ph * .84; var fw: float = fh * 460.0 / 560.0
 	var pt = TextureRect.new(); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pt.size = Vector2(ph * .72, ph * .72); pt.position = Vector2(ph * .09, 0); stage.add_child(pt)
-	var nmL = label("", 18, Color("#f6d98a"), display); nmL.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nmL.size = Vector2(ph * .9, 30); nmL.position = Vector2(0, ph * .74)
+	pt.size = Vector2(fw, fh); pt.position = Vector2((ph * .9 - fw) / 2.0, 0); stage.add_child(pt)
+	var plate = Panel.new(); plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ps := StyleBoxFlat.new(); ps.bg_color = Color("#3a1d14"); ps.border_color = Color("#d6aa5c"); ps.set_border_width_all(2); ps.set_corner_radius_all(6)
+	ps.shadow_color = Color(0, 0, 0, .45); ps.shadow_size = 4; plate.add_theme_stylebox_override("panel", ps)
+	plate.size = Vector2(ph * .62, 34); plate.position = Vector2(ph * .14, fh - 6); stage.add_child(plate)
+	var nmL = label("", 18, Color("#f6d98a"), display); nmL.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nmL.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nmL.size = Vector2(ph * .9, 34); nmL.position = Vector2(0, fh - 6)
 	nmL.add_theme_color_override("font_outline_color", Color("#14080c")); nmL.add_theme_constant_override("outline_size", 5); stage.add_child(nmL)
 	var setpt = func():
-		pt.texture = v2tex("pt_hero_" + game.next_hero); nmL.text = "견습생 · " + ("소녀" if game.next_hero == "girl" else "소년")
+		pt.texture = v2tex("pt_hero_" + game.next_hero + "_frame"); nmL.text = "견습생 · " + ("소녀" if game.next_hero == "girl" else "소년")
 	setpt.call()
 	hh.add_child(stage)
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.alignment = BoxContainer.ALIGNMENT_CENTER
