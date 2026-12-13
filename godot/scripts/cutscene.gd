@@ -52,7 +52,7 @@ const MAPS := {
 			["sp_c03_0", 17.0, 4.0], ["sp_c03_0", 19.0, 4.0], ["sp_c03_2", 6.4, 4.4, "flag"], ["sp_c03_2", 13.6, 4.4, "flag2"],
 			["sp_c03_1", 7.6, 4.9], ["sp_c03_1", 12.4, 4.9], ["sp_c03_3", 2.4, 9.6], ["sp_c03_3", 17.6, 9.6]],
 		add = [["nat_bush_a", 4.0, 4.7, .9], ["nat_bush_b", 16.0, 4.7, .9], ["nat_bush_c", 18.6, 4.8, .7], ["bld_cart", 2.8, 7.8, 1.6], ["prop_barrel_a", 1.2, 6.0, .9],
-			["prop_barrel_b", 1.9, 6.4, .7], ["prop_crate_b", 18.4, 6.4, 1.2], ["prop_crate_a", 17.6, 6.8, .7], ["nat_grass_a", 5.4, 9.0, .5], ["nat_grass_b", 15.0, 9.2, .5],
+			["prop_barrel_b", 1.9, 6.4, .7], ["prop_crate_b", 18.6, 5.2, 1.2], ["prop_crate_a", 17.8, 5.4, .7], ["nat_grass_a", 5.4, 9.0, .5], ["nat_grass_b", 15.0, 9.2, .5],
 			["nat_flower_c", 8.4, 9.6, .45], ["nat_grass_c", 11.6, 9.7, .45], ["dec_f02_7", 11.0, 8.7, 1.0, "d"], ["dec_f10_4", 6.0, 8.6, 1.4, "d"], ["dec_f01_0", 14.2, 5.6, .9, "d"]]},
 	corridor = {w = 20, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
 		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c04_1", 5.4, 2.6], ["sp_c04_2", 9.6, 2.5], ["sp_c04_3", 13.2, 2.45], ["sp_c04_0", 18.4, 2.05, "door_r"],
