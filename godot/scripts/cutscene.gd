@@ -141,7 +141,7 @@ const PROLOGUE := [
 		line_at = 2.6, lines = [["s", "shadow", "왕녀 전하의 브로치다. 그 방 화장대 서랍에. …알겠지?"], ["s", "maid", "네, 네… 아가씨, 죄송해요…"]]},
 	{cmds = [[0.4, "move", "shadow", 21.5, 7.0, "walk"], [3.0, "rm", "shadow"], [0.8, "face", "maid", "north"]], lines = [["x", "짤랑"]]},
 	# 황궁 무도회 — 행복의 정점
-	{map = "ballroom", dark = true, cam = [9.0, 4.0],
+	{map = "ballroom", cam = [9.0, 4.0],
 		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"],
 			["g1", 2.0, 4.6, "east"], ["g2", 2.9, 4.9, "west"], ["g3", 15.8, 4.6, "west"], ["g4", 16.6, 5.5, "west"], ["g5", 12.6, 2.95, "south"], ["g6", 11.0, 7.3, "north"], ["serena", 19.5, 5.2, "west"], ["leonard", 20.3, 5.0, "west"]],
 		cmds = [[0.2, "move", "serena", 9.6, 5.2, "walk"], [0.2, "move", "leonard", 10.6, 5.0, "walk"]],
@@ -218,7 +218,7 @@ const PROLOGUE := [
 		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"]]},
 	{cmds = [[0.0, "fx", "shake"], [0.2, "anim", "serena", "fall", "hold"], [0.8, "pop", "serena", "p_fall", 2.0], [1.4, "fx", "white"]], lines = [["x", "우르르——"]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
-	{map = "attic", cam = "girl", put = [["girl", 9.0, 4.6, "south", "lie"]], lines = [["x", "째깍… 째깍…"]]},
+	{map = "attic", mood = "now", cam = "girl", put = [["girl", 9.0, 4.6, "south", "lie"]], lines = [["x", "째깍… 째깍…"]]},
 	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], lines = [["s", "girl", "하아…! 살아… 있어?"]]},
 	{cmds = [[0.0, "move", "girl", 3.8, 3.3, "walk"], [1.6, "face", "girl", "north"], [1.8, "pop", "girl", "p_mirror", 2.4]], lines = [["s", "girl", "이 얼굴… 누구야?"]]},
 	{cmds = [[0.0, "face", "girl", "south"], [0.3, "pop", "girl", "p_brooch", 2.2]], lines = [["s", "girl", "이건… 왜 여기에…"]]},
@@ -241,6 +241,7 @@ var world: Node2D           # 맵 전체(카메라 = 이 노드 이동)
 var ysort: Node2D           # 인물·소품(발 위치 순서로 겹침)
 var cur_map := ""
 var cur_dark := false
+var cur_mood := "memory"     # memory = 밝은 회상(따뜻하게 바래고 가장자리 흐릿) · dark = 답답한 어둠 · now = 지금(그대로)
 var map_sz := Vector2.ZERO
 var cam := Vector2.ZERO
 var cam_follow := ""
@@ -365,11 +366,13 @@ func _next() -> void:
 	t_cut = 0.0
 	if c.has("map") and (String(c.map) != cur_map or bool(c.get("dark", false)) != cur_dark): _build_map(String(c.map), bool(c.get("dark", false)))
 	var fm := fog.material as ShaderMaterial
-	fm.set_shader_parameter("fog", .3 if cur_dark else 0.0)
+	if c.has("map"): cur_mood = String(c.get("mood", "dark" if cur_dark else "memory"))
+	fm.set_shader_parameter("mode", {"memory": 1.0, "dark": 2.0}.get(cur_mood, 0.0))
+	fm.set_shader_parameter("fog", .28 if cur_dark else 0.0)
 	fm.set_shader_parameter("rain", 0.0)
 	var raining: bool = c.get("rain", false)
 	rain.emitting = raining; splash.emitting = raining; rain_dim.visible = raining
-	fm.set_shader_parameter("vig", .55 if cur_dark else .18)
+	fm.set_shader_parameter("vig", .0 if cur_mood != "now" else .15)
 	if c.has("cam"):
 		cam_lead = 0.0
 		if c.cam is String: cam_follow = c.cam
@@ -416,7 +419,7 @@ func _build_map(id: String, dark: bool) -> void:
 	acts = {}; props = {}
 	if world: world.queue_free()
 	cur_map = id; cur_dark = dark
-	_gmat = _grade_mat() if dark else null
+	_gmat = null
 	var M: Dictionary = MAPS[id]
 	map_sz = Vector2(M.w, M.h) * T
 	world = Node2D.new(); view.add_child(world)
@@ -985,29 +988,58 @@ static func _fog_shader() -> Shader:
 	_fog_sh = Shader.new()
 	_fog_sh.code = """
 shader_type canvas_item;
-uniform float fog = 0.5;
+// 화면 전체 연출: 밑에 그려진 맵·인물을 읽어서 색을 바꿈
+//  mode 1 = 밝은 회상: 따뜻하게 바랜 색, 살짝 뽀얀 빛, 가장자리는 흐릿하게 번지며 크림빛으로 어두워짐, 옛 필름 같은 잔 알갱이
+//  mode 2 = 어두운 장면: 색이 빠지고 차갑게 가라앉음, 대비는 무겁게, 가장자리부터 조여 오는 어둠, 흐르는 안개
+uniform sampler2D scr : hint_screen_texture, filter_linear;
+uniform float mode = 1.0;
+uniform float fog = 0.0;
 uniform float rain = 0.0;
-uniform float vig = 0.55;
+uniform float vig = 0.0;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
 	return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float v = 0.0; float a = .5; for(int i=0;i<4;i++){ v += a*n(p); p *= 2.0; a *= .5; } return v; }
-void fragment(){
-	float t = TIME * .04;
-	float f = fbm(UV * vec2(3.0, 2.0) + vec2(t, t * .3)) * .7 + fbm(UV * 6.0 - vec2(t * 1.7, 0.0)) * .3;
-	float edge = smoothstep(.15, .75, length((UV - vec2(.5, .45)) * vec2(1.0, 1.25)));
-	float bottom = smoothstep(.45, 1.0, UV.y);
-	float fa = clamp(f * fog * (.35 + edge * .8 + bottom * .4), 0.0, .7);
-	vec4 col = vec4(.72, .76, .82, fa);
-	if (rain > 0.5) {
-		vec2 ru = vec2(UV.x * 220.0 + UV.y * 30.0, UV.y * 14.0 + TIME * 14.0);
-		float r = step(.975, h(floor(ru))) * smoothstep(.0, .7, fract(ru.y));
-		col = mix(col, vec4(.85, .9, 1.0, .4), r);
+vec3 blur(vec2 uv, float r){
+	vec3 b = vec3(0.0);
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.785398;
+		b += texture(scr, uv + vec2(cos(a), sin(a)) * r).rgb;
+		b += texture(scr, uv + vec2(cos(a + .39), sin(a + .39)) * r * .5).rgb;
 	}
-	float vg = vig * smoothstep(.35, .95, length(UV - .5) * 1.3);
-	col.rgb = mix(col.rgb, vec3(0.0), vg / max(col.a + vg, .001) * vg);
-	col.a = max(col.a, vg);
-	COLOR = col;
+	return b / 16.0;
+}
+void fragment(){
+	vec2 uv = SCREEN_UV;
+	vec3 c = texture(scr, uv).rgb;
+	float r = length((uv - vec2(.5, .48)) * vec2(1.0, .82));
+	float lum = dot(c, vec3(.299, .587, .114));
+	float grain = h(uv * 900.0 + fract(TIME * 7.0)) - .5;
+	if (mode > .5 && mode < 1.5) {
+		float e = smoothstep(.30, .78, r);
+		c = mix(c, blur(uv, .010 * e + .002), e * .9);
+		lum = dot(c, vec3(.299, .587, .114));
+		c = mix(c, vec3(lum) * vec3(1.10, .99, .82), .30);          // 바랜 세피아
+		c = c * .96 + vec3(.06, .045, .02);                          // 뽀얗게 들뜬 빛
+		c += smoothstep(.55, 1.0, lum) * vec3(.06, .05, .03);         // 밝은 곳 살짝 번짐
+		c = mix(c, vec3(.42, .33, .24), e * .55);                     // 가장자리: 흐릿한 갈색 어둠
+		c += grain * .035;
+	} else if (mode > 1.5) {
+		float e = smoothstep(.22, .80, r);
+		c = mix(c, blur(uv, .006 * e), e * .7);
+		lum = dot(c, vec3(.299, .587, .114));
+		c = mix(vec3(lum), c, .32) * vec3(.74, .82, .90);             // 색이 빠지고 차갑게
+		c = clamp((c - .45) * 1.18 + .38, 0.0, 1.0);                  // 무거운 대비
+		float br = .5 + .5 * sin(TIME * 1.3);
+		c *= 1.0 - e * (.72 + br * .06);                              // 조여 오는 어둠(천천히 숨 쉬듯)
+		float t = TIME * .04;
+		float f = fbm(uv * vec2(3.0, 2.0) + vec2(t, t * .3)) * .7 + fbm(uv * 6.0 - vec2(t * 1.7, 0.0)) * .3;
+		c = mix(c, vec3(.55, .6, .66), clamp(f * fog * (.4 + e * .7), 0.0, .5));
+		c += grain * .045;
+	} else {
+		c *= 1.0 - smoothstep(.45, .95, r) * vig;
+	}
+	COLOR = vec4(c, 1.0);
 }
 """
 	return _fog_sh
