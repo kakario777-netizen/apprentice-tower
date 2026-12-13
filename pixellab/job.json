@@ -1,62 +1,43 @@
 {
  "tasks": [
   {
-   "name": "c_cs_leonard",
+   "name": "c_ch_captain",
    "path": "/create-character-v3",
    "body": {
-    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. Exactly one person alone in the image, nothing next to him, no pet, no doll, no small figure, empty space around him. young noble man Leonard: short silver-grey hair, cold blue-grey eyes, white formal military coat with gold epaulettes, long royal blue cape, hands empty",
+    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape, sword in hand. Horse and rider together as one figure. In the west view the horse is seen exactly from the side in full left profile: horse body perfectly horizontal, head pointing straight left, not diagonal, not three-quarter.",
     "n_directions": 8,
     "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 96,
+     "height": 96
     },
     "view": "low top-down"
    },
    "save": true
   },
   {
-   "name": "cs_leonard_walk",
+   "name": "kn_captain_run",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_cs_leonard",
+    "character_id": "@c_ch_captain",
     "mode": "pixminimax",
     "directions": [
-     "south",
-     "east",
-     "north",
      "west"
     ],
-    "template_action": "walking"
+    "action_description": "the black horse gallops straight left fast, legs stretching, cape flowing, captain points his sword forward. Seen exactly from the side in full left profile, the horse body perfectly horizontal and moving straight to the left, not diagonal, not turned toward the camera. keep the character's colors and equipment unchanged, no other figure",
+    "animation_name": "run"
    },
    "save": true
   },
   {
-   "name": "cs_leonard_scorn",
+   "name": "kn_captain_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_cs_leonard",
+    "character_id": "@c_ch_captain",
     "mode": "pixminimax",
     "directions": [
      "west"
     ],
-    "action_description": "lifts his chin and crosses his arms with a cold scornful look. keep the character's colors, outfit and hair unchanged, no other figure",
-    "animation_name": "scorn"
-   },
-   "save": true
-  },
-  {
-   "name": "cs_villager_walk",
-   "path": "/animate-character",
-   "body": {
-    "character_id": "e026f2d3-c835-45d8-8d5b-2a7baa2360f3",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "east",
-     "north",
-     "west"
-    ],
-    "action_description": "walks forward steadily while holding the burning torch up in one hand, the torch flame stays visible in every frame. keep the character's colors and outfit unchanged",
+    "action_description": "the black horse walks slowly straight left at a calm pace, captain sits upright holding the reins. Seen exactly from the side in full left profile, the horse body perfectly horizontal and moving straight to the left, not diagonal, not turned toward the camera. keep the character's colors and equipment unchanged, no other figure",
     "animation_name": "walk"
    },
    "save": true
