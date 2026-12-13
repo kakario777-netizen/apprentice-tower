@@ -71,5 +71,11 @@ for c in chars:
 for k in ['archer', 'banner', 'captain', 'halberd', 'rider', 'spear', 'torch']:
     anims = {'idle': rot(f'c_ch_{k}')}
     anims.update(load_anims(f'kn_{k}_run'))
-    anims['walk'] = anims['run']
+    if os.path.isdir(f'{OUT}/kn_{k}_walk'): anims.update(load_anims(f'kn_{k}_walk'))
+    if 'walk' not in anims: anims['walk'] = anims['run']
+    if k == 'captain':
+        # 새 기사단장: 달리기 앞 3장은 비스듬한 준비 자세 → 옆모습 6장만, 걷기 그림은 비스듬해서 달리기로, 서 있을 땐 옆모습 첫 장
+        r = anims['run']['west'][3:]
+        anims['run'] = {'west': r}; anims['walk'] = {'west': r}
+        anims['idle']['west'] = [r[0]]; anims['idle'].pop('east', None)
     pack('kn_' + k, anims)
