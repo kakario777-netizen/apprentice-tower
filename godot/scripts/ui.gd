@@ -1002,7 +1002,7 @@ func _bubble(lay: Control, t: String, fs: int, side: int, pos: Vector2, shake: b
 		sh.tween_property(pc, "position", base + Vector2(7, -3), .05); sh.tween_property(pc, "position", base + Vector2(-6, 4), .05); sh.tween_property(pc, "position", base, .05)
 	return pc
 func _render_intro() -> void:
-	_no_title_grad(); _begin("intro", .93 if intro_page < 2 else .62, BoxContainer.ALIGNMENT_END)
+	_no_title_grad(); _begin("intro", .93 if intro_page < 2 else .62, BoxContainer.ALIGNMENT_END if intro_page < 2 else BoxContainer.ALIGNMENT_BEGIN)     # 이름 칸은 위쪽(휴대폰 글자판에 가리지 않게)
 	_intro_clear()
 	var vs := uvs()
 	var lay = Control.new(); lay.name = "introlay"; lay.set_anchors_preset(Control.PRESET_FULL_RECT); lay.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(lay)
@@ -1021,7 +1021,7 @@ func _render_intro() -> void:
 			box.add_child(narr.call("멈춘 자명종은 입학식 시간을 한참 지나 있었다. 일단 낯선 교복을 걸치고 학교 앞마당까지 달려 나왔다."))
 			box.add_child(narr.call("그런데… 학교가 이상하게 조용하다. 방금 그 비명은 뭐였지?"))
 		2:
-			_bubble(lay, "누, 누구 없어요?!", 26, -1, Vector2(vs.x * .3, vs.y * .3), false)
+			_bubble(lay, "누, 누구 없어요?!", 26, -1, Vector2(vs.x * .3, vs.y * .72), false)
 			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(26, 18, 26, 18))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			var cv = VBoxContainer.new(); cv.add_theme_constant_override("separation", 12); card.add_child(cv)
 			var hl_ = label("(이 몸의 이름은… 학생증에 적혀 있었다)", 16, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
