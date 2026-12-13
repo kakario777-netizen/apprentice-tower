@@ -1,1 +1,1 @@
-{"cell": 84, "dirs": ["south", "west", "east", "north"], "anims": {"idle": {"row": 0, "n": [1, 1, 1, 1]}, "run": {"row": 4, "n": [9, 9, 9, 9]}, "walk": {"row": 8, "n": [9, 9, 9, 9]}}, "foot": 71, "hgt": 58}
+{"cell": 88, "dirs": ["south", "west", "east", "north"], "anims": {"idle": {"row": 0, "n": [1, 1, 1, 1]}, "run": {"row": 4, "n": [9, 9, 9, 9]}, "walk": {"row": 8, "n": [7, 9, 9, 9]}}, "foot": 73, "hgt": 58}
