@@ -1,0 +1,12 @@
+{
+ "character_id": "f5834374-fb4a-4f43-870d-21068b90598f",
+ "directions": [
+  "east",
+  "west"
+ ],
+ "animation_group_id": "727d7d5c-5856-46e1-afeb-2ef89a0b000f",
+ "status": "processing",
+ "enhanced_prompt": null,
+ "enhance_usage": null,
+ "note": null
+}
