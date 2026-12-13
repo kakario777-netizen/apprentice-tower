@@ -1,43 +1,307 @@
 {
  "tasks": [
   {
-   "name": "c_ch_captain",
+   "name": "c_cs_shadow",
    "path": "/create-character-v3",
    "body": {
-    "description": "chibi anime pixel art with ONE single oversized head and a short body, cute round shapes, simple flat shading, cute JRPG gacha game style, NOT detailed, NOT realistic, clean dark outline. A single figure alone, no second figure. Medieval royal guard of a kingdom: silver steel armor, crimson red tabard with a small gold lion crest on the chest. Knight captain riding a black war horse with a crimson caparison, no helmet, short black hair, a scar on the cheek, long crimson cape, sword in hand. Horse and rider together as one figure. In the west view the horse is seen exactly from the side in full left profile: horse body perfectly horizontal, head pointing straight left, not diagonal, not three-quarter.",
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. A mysterious hooded figure wrapped head to toe in a long dark charcoal cloak with a deep hood, face completely hidden in shadow, no visible features, slim build, gloved hands, the cloak hem brushing the ground.",
     "n_directions": 8,
     "image_size": {
-     "width": 96,
-     "height": 96
+     "width": 64,
+     "height": 64
     },
     "view": "low top-down"
    },
    "save": true
   },
   {
-   "name": "kn_captain_run",
+   "name": "cs_shadow_walk",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_captain",
+    "character_id": "@c_cs_shadow",
     "mode": "pixminimax",
     "directions": [
-     "west"
+     "south",
+     "west",
+     "east",
+     "north"
     ],
-    "action_description": "the black horse gallops straight left fast, legs stretching, cape flowing, captain points his sword forward. Seen exactly from the side in full left profile, the horse body perfectly horizontal and moving straight to the left, not diagonal, not turned toward the camera. keep the character's colors and equipment unchanged, no other figure",
-    "animation_name": "run"
+    "action_description": "walks slowly and quietly, cloak swaying. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "walk"
    },
    "save": true
   },
   {
-   "name": "kn_captain_walk",
+   "name": "cs_shadow_give",
    "path": "/animate-character",
    "body": {
-    "character_id": "@c_ch_captain",
+    "character_id": "@c_cs_shadow",
     "mode": "pixminimax",
     "directions": [
+     "west",
+     "east"
+    ],
+    "action_description": "extends one gloved hand forward holding out a small leather coin pouch. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "give"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_granny",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. A kind old village grandmother, white hair in a bun, a faded brown headscarf, a simple long brown dress with a cream apron, slightly hunched back, holding a wooden walking cane.",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_granny_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_granny",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ],
+    "action_description": "walks slowly leaning on her wooden cane. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "walk"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_granny_fall",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_granny",
+    "mode": "pixminimax",
+    "directions": [
+     "east",
      "west"
     ],
-    "action_description": "the black horse walks slowly straight left at a calm pace, captain sits upright holding the reins. Seen exactly from the side in full left profile, the horse body perfectly horizontal and moving straight to the left, not diagonal, not turned toward the camera. keep the character's colors and equipment unchanged, no other figure",
+    "action_description": "trips and falls down to sit on the ground, holding her hurt hand in pain. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "fall"
+   },
+   "save": true
+  },
+  {
+   "name": "c_cs_envoy",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. A royal envoy man in a deep crimson and gold royal livery coat with a gold lion crest, a black feathered cap, white gloves, holding a rolled parchment scroll with a red wax seal, stern face.",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_envoy_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_envoy",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ],
+    "action_description": "walks with dignified straight posture, scroll in hand. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "walk"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_cast",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "21f13b64-0611-49f4-8c2b-5fc91cfb17d5",
+    "mode": "pixminimax",
+    "directions": [
+     "north",
+     "west",
+     "east"
+    ],
+    "action_description": "reaches out one hand gently, a soft warm light glowing from her palm. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "cast"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_cry",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "21f13b64-0611-49f4-8c2b-5fc91cfb17d5",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "north"
+    ],
+    "action_description": "sinks to her knees on the floor and cries, covering her face with both hands, shoulders shaking. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "cry"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_serena_hit",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "21f13b64-0611-49f4-8c2b-5fc91cfb17d5",
+    "mode": "pixminimax",
+    "directions": [
+     "west",
+     "east"
+    ],
+    "action_description": "staggers backward after being struck on the forehead, one hand pressed to her forehead. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "hit"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_leonard_kneel",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "973c555a-dce1-46ce-892c-c88a4fa2c9be",
+    "mode": "pixminimax",
+    "directions": [
+     "west",
+     "east"
+    ],
+    "action_description": "kneels down on one knee and courteously offers his hand forward. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "kneel"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_leonard_cold",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "973c555a-dce1-46ce-892c-c88a4fa2c9be",
+    "mode": "pixminimax",
+    "directions": [
+     "west",
+     "east"
+    ],
+    "action_description": "crosses his arms coldly and turns his head away with disdain. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "cold"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_father_give",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "56e7fa3b-6fca-4867-95ba-6590edc75587",
+    "mode": "pixminimax",
+    "directions": [
+     "west",
+     "east"
+    ],
+    "action_description": "gently reaches forward with both hands to pin a small brooch on someone in front of him, warm smile. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "give"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_father_block",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "56e7fa3b-6fca-4867-95ba-6590edc75587",
+    "mode": "pixminimax",
+    "directions": [
+     "east",
+     "west"
+    ],
+    "action_description": "spreads both arms wide to protect someone behind him, firm stance. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "block"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_martha_block",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "f5834374-fb4a-4f43-870d-21068b90598f",
+    "mode": "pixminimax",
+    "directions": [
+     "east",
+     "west"
+    ],
+    "action_description": "spreads both arms wide to block the way, brave stance. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "block"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_martha_gasp",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "f5834374-fb4a-4f43-870d-21068b90598f",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "east",
+     "west"
+    ],
+    "action_description": "covers her mouth with both hands in shock. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "gasp"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_maid_tremble",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "2603337d-31a8-40d0-a8d9-f697d37485ef",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east"
+    ],
+    "action_description": "trembles and bows her head in guilt, hands clasped in front. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "tremble"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_spear_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "3b261219-6bd5-4b02-9fde-dad9a03e78aa",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "north"
+    ],
+    "action_description": "marches forward steadily holding the spear upright. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "walk"
+   },
+   "save": true
+  },
+  {
+   "name": "kn_halberd_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "acc4feac-390c-412d-b8fe-ba27957f8b78",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "north"
+    ],
+    "action_description": "marches forward steadily holding the halberd upright. keep the character's colors, outfit and proportions unchanged, no other figure",
     "animation_name": "walk"
    },
    "save": true
