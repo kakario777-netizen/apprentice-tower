@@ -18,13 +18,13 @@ class_name Cutscene
 #  fx: shake · thunder · light · white
 const NAMES := {serena = "세레나", leonard = "레너드", maid = "하녀", captain = "기사단장", father = "아버지", martha = "마사",
 	girl = "", lady_a = "귀부인", lady_b = "귀부인", knight = "기사", villager = "마을 사람", noble = "귀족"}
-const SHEET := {serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
+const SHEET := {g1 = "lady_a", g2 = "noble", g3 = "lady_b", g4 = "noble", g5 = "maid", g6 = "lady_a", v3 = "villager", v4 = "villager_b", serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
 	father = "father", martha = "martha", captain = "kn_captain", knight = "kn_spear", knight2 = "kn_halberd", knight3 = "kn_torch",
 	villager = "villager", villager2 = "villager_b", girl = "px8:hero_girl"}
 
 const T := 96.0            # 타일 한 칸(월드 단위)
 const S := 2.0             # 픽셀 인물 한 점 = 월드 2 (화면 720p에서 2배, 1080p에서 3배로 딱 맞음)
-const VIEW_H := 600.0      # 화면 세로에 보이는 월드 높이(6.25칸)
+const VIEW_H := 520.0      # 화면 세로에 보이는 월드 높이(약 5.4칸) — 인물이 크게, 빈 바닥이 덜 보이게
 
 # 소품 크기(그림 칸 256×512 기준 배율)
 const PSC := {sp_c01_0 = .48, sp_c01_1 = .9, sp_c01_2 = .9, sp_c01_3 = .55, sp_c02_0 = 1.0, sp_c02_1 = .87, sp_c02_2 = .62, sp_c02_3 = .62,
@@ -36,33 +36,61 @@ const PSC := {sp_c01_0 = .48, sp_c01_1 = .9, sp_c01_2 = .9, sp_c01_3 = .55, sp_c
 const MAPS := {
 	ballroom = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c01_wall_front", top = "tile_s_c01_wall_top",
 		props = [["sp_c01_2", 1.4, 2.3], ["sp_c01_0", 3.6, 2.25], ["sp_c01_2", 6.2, 2.3], ["sp_c01_1", 9.0, 2.75], ["sp_c01_2", 11.8, 2.3],
-			["sp_c01_0", 14.4, 2.25], ["sp_c01_2", 16.6, 2.3], ["sp_c01_3", .9, 7.6], ["sp_c01_3", 17.1, 7.6]]},
+			["sp_c01_0", 14.4, 2.25], ["sp_c01_2", 16.6, 2.3], ["sp_c01_3", .9, 7.6], ["sp_c01_3", 17.1, 7.6]],
+		add = [["prop_banner_a", 5.0, 1.95, 1.5, "w"], ["prop_banner_b", 8.0, 1.95, 1.5, "w"], ["prop_banner_b", 10.0, 1.95, 1.5, "w"],
+			["prop_banner_a", 13.0, 1.95, 1.5, "w"], ["prop_candle_stand", 7.4, 2.7, 1.3], ["prop_candle_stand", 10.6, 2.7, 1.3], ["prop_meet_chair", 2.6, 2.75, 1.0],
+			["prop_meet_chair", 15.4, 2.75, 1.0, "f"], ["prop_dining_table", 2.6, 6.6, 1.0], ["prop_dining_table", 15.4, 6.6, 1.0], ["prop_candle_stand", 4.4, 7.6, 1.2],
+			["prop_candle_stand", 13.6, 7.6, 1.2], ["dec_f02_0", 7.0, 6.4, 1.0, "d"], ["dec_f02_0", 12.0, 7.2, 1.0, "d"], ["dec_f02_0", 4.6, 5.0, .9, "d"]]},
 	parlor = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
 		props = [["dec_c02_rug", 9.0, 5.6, "", true], ["sp_c02_3", 3.2, 2.2], ["sp_c02_0", 9.0, 2.25], ["sp_c01_3", 14.8, 2.3],
-			["sp_c02_1", 6.0, 4.4], ["sp_c02_2", 12.2, 4.3]]},
+			["sp_c02_1", 6.0, 4.4], ["sp_c02_2", 12.2, 4.3]],
+		add = [["prop_dorm_bed", 15.2, 3.7, 1.3], ["prop_dorm_nightstand", 17.1, 3.0, .8], ["prop_lib_bookcase", 5.4, 2.45, 2.0], ["prop_candle_stand", 7.4, 2.6, 1.3],
+			["prop_candle_stand", 10.6, 2.6, 1.3], ["prop_dorm_wardrobe", 1.2, 2.45, 2.1], ["prop_meet_chair", 13.4, 4.6, 1.0], ["prop_dorm_trunk", 16.6, 6.8, .8],
+			["prop_jar_b", 1.4, 7.0, .8], ["prop_lib_books", 3.6, 6.9, .5], ["prop_banner_b", 12.2, 1.95, 1.4, "w"]]},
 	gate = {w = 20, h = 10, floor = "tile_s_c03_ground", sky = 3.2,
 		props = [["sp_c03_0", 1.0, 4.0], ["sp_c03_0", 3.0, 4.0], ["sp_c03_0", 5.0, 4.0], ["bld_rowen_gate", 10.0, 4.3], ["sp_c03_0", 15.0, 4.0],
 			["sp_c03_0", 17.0, 4.0], ["sp_c03_0", 19.0, 4.0], ["sp_c03_2", 6.4, 4.4, "flag"], ["sp_c03_2", 13.6, 4.4, "flag2"],
-			["sp_c03_1", 7.6, 4.9], ["sp_c03_1", 12.4, 4.9], ["sp_c03_3", 2.4, 9.6], ["sp_c03_3", 17.6, 9.6]]},
+			["sp_c03_1", 7.6, 4.9], ["sp_c03_1", 12.4, 4.9], ["sp_c03_3", 2.4, 9.6], ["sp_c03_3", 17.6, 9.6]],
+		add = [["nat_bush_a", 4.0, 4.7, .9], ["nat_bush_b", 16.0, 4.7, .9], ["nat_bush_c", 18.6, 4.8, .7], ["bld_cart", 2.8, 7.8, 1.6], ["prop_barrel_a", 1.2, 6.0, .9],
+			["prop_barrel_b", 1.9, 6.4, .7], ["prop_crate_b", 18.4, 6.4, 1.2], ["prop_crate_a", 17.6, 6.8, .7], ["nat_grass_a", 5.4, 9.0, .5], ["nat_grass_b", 15.0, 9.2, .5],
+			["nat_flower_c", 8.4, 9.6, .45], ["nat_grass_c", 11.6, 9.7, .45], ["dec_f02_7", 11.0, 8.7, 1.0, "d"], ["dec_f10_4", 6.0, 8.6, 1.4, "d"], ["dec_f01_0", 14.2, 5.6, .9, "d"]]},
 	corridor = {w = 20, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
 		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c04_1", 5.4, 2.6], ["sp_c04_2", 9.6, 2.5], ["sp_c04_3", 13.2, 2.45], ["sp_c04_0", 18.4, 2.05, "door_r"],
-			["sp_c04_1", 15.8, 6.8]]},
-	mud = {w = 32, h = 8, floor = "tile_s_c05_ground", road = ["tile_s_c05_path", 3.2, 6.8],
-		props = [["sp_c05_2", 4.0, 2.9], ["sp_c05_1", 7.4, 3.0], ["sp_c05_0", 10.5, 2.6], ["sp_c05_3", 13.0, 3.0], ["sp_c05_1", 16.0, 3.0],
-			["sp_c05_2", 20.0, 2.9], ["sp_c05_1", 23.4, 3.0], ["sp_c05_0", 27.0, 2.6], ["sp_c06_0", 2.0, 7.7], ["sp_c06_0", 12.0, 7.7],
-			["sp_c05_0", 18.0, 7.9], ["sp_c06_0", 25.0, 7.7], ["sp_c05_2", 30.0, 2.9]]},
+			["sp_c04_1", 15.8, 6.8]],
+		add = [["prop_torch_wall", 4.0, 1.85, 1.0, "w"], ["prop_torch_wall", 11.4, 1.85, 1.0, "w"], ["prop_torch_wall", 16.2, 1.85, 1.0, "w"],
+			["prop_barrel_a", 7.2, 2.65, .9], ["prop_barrel_c", 7.9, 2.9, .6], ["prop_crate_b", 11.6, 2.7, 1.1], ["prop_jar_a", 14.6, 2.75, .7],
+			["prop_sack_b", 3.4, 6.7, .7], ["prop_crate_a", 6.2, 6.7, .7], ["prop_barrel_b", 12.6, 6.8, .8], ["prop_jar_b", 9.0, 6.8, .7],
+			["dec_f06_6", 9.6, 6.0, 1.2, "d"], ["dec_f11_7", 14.6, 5.9, 1.0, "d"]]},
+	mud = {w = 32, h = 9, floor = "tile_s_c05_ground", road = ["tile_s_c05_path", 4.2, 8.8],
+		props = [["sp_c05_2", 4.0, 3.9], ["sp_c05_1", 7.4, 4.0], ["sp_c05_0", 10.5, 3.6], ["sp_c05_3", 13.0, 4.0], ["sp_c05_1", 16.0, 4.0],
+			["sp_c05_2", 20.0, 3.9], ["sp_c05_1", 23.4, 4.0], ["sp_c05_0", 27.0, 3.6], ["sp_c06_0", 2.0, 8.7], ["sp_c06_0", 12.0, 8.7],
+			["sp_c05_0", 18.0, 8.9], ["sp_c06_0", 25.0, 8.7], ["sp_c05_2", 30.0, 3.9]],
+		add = [["nat_bush_a", 1.2, 3.9, .9], ["nat_bush_c", 14.6, 4.0, .8], ["prop_barrel_a", 6.2, 4.0, .8], ["prop_crate_a", 22.5, 4.1, .7], ["prop_sack_a", 9.2, 4.0, .6],
+			["bld_cart", 28.0, 8.9, 1.5], ["nat_grass_a", 3.0, 8.5, .5], ["nat_grass_b", 9.0, 8.7, .5], ["nat_grass_c", 15.0, 8.5, .5], ["nat_grass_a", 21.0, 8.6, .5],
+			["nat_grass_b", 30.0, 8.7, .5], ["nat_rock_b", 6.2, 8.9, .5], ["nat_rock_a", 22.4, 8.9, .6], ["nat_flower_b", 26.0, 8.4, .4],
+			["dec_f10_4", 6.0, 6.0, 1.4, "d"], ["dec_f07_0", 14.0, 5.2, 1.3, "d"], ["dec_f01_5", 23.0, 6.6, 1.4, "d"], ["dec_f09_5", 29.0, 5.4, 1.3, "d"],
+			["dec_f08_3", 17.0, 5.9, 1.0, "d"], ["dec_f07_2", 26.0, 6.2, 1.0, "d"], ["dec_f04_5", 10.5, 6.6, 1.4, "d"]]},
 	cliff = {w = 20, h = 8, floor = "tile_s_c06_ground", drop = 3.0,
 		props = [["sp_c05_0", 8.0, 2.4], ["sp_c06_1", 15.0, 2.5], ["sp_c06_2", 5.4, 7.3], ["sp_c06_2", 12.0, 7.6], ["sp_c06_3", 17.4, 6.9],
-			["sp_c06_0", 18.6, 3.0]]},
+			["sp_c06_0", 18.6, 3.0]],
+		add = [["nat_deadtree_b", 11.4, 2.6, 2.2], ["nat_rock_c", 4.0, 2.6, .9], ["nat_grass_a", 6.4, 3.0, .5], ["nat_grass_c", 13.4, 5.2, .5], ["nat_grass_b", 9.0, 7.5, .5],
+			["nat_bush_b", 17.2, 4.6, .8], ["nat_log", 14.6, 7.5, .7], ["nat_stump", 7.0, 6.9, .6], ["nat_rock_b", 15.8, 3.2, .5], ["nat_grass_a", 3.8, 7.2, .5],
+			["dec_f11_7", 10.0, 6.1, 1.2, "d"], ["dec_f04_4", 6.4, 5.6, 1.3, "d"], ["dec_f01_0", 12.8, 3.9, 1.0, "d"],
+			["nat_rock_a", 6.0, 2.9, .6], ["nat_bush_c", 9.5, 2.8, .7], ["nat_grass_c", 4.6, 6.8, .5], ["nat_rock_b", 8.6, 7.4, .5], ["nat_grass_b", 11.6, 6.9, .45],
+			["dec_f02_7", 5.6, 3.8, 1.0, "d"], ["dec_f11_7", 8.0, 5.3, 1.0, "d"]]},
 	attic = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
-		props = [["sp_c07_1", 9.0, 1.75, "", true], ["sp_c07_0", 3.6, 2.35], ["sp_c07_2", 13.6, 2.7], ["sp_c04_1", 16.6, 2.6], ["sp_c04_3", 6.4, 2.45],
-			["dec_c02_rug", 9.0, 5.0, "", true], ["sp_c04_1", 1.4, 6.8], ["sp_c04_2", 16.4, 6.6]]},
+		props = [["sp_c07_1", 9.0, 1.75, "", true], ["sp_c07_0", 3.6, 2.35], ["sp_c07_2", 13.6, 2.7], ["sp_c04_3", 6.4, 2.45],
+			["dec_c02_rug", 9.0, 5.0, "", true], ["sp_c04_1", 1.4, 6.8], ["sp_c04_2", 16.4, 6.6]],
+		add = [["prop_dorm_bed", 16.2, 3.6, 1.3], ["prop_dorm_trunk", 17.0, 5.8, .8], ["prop_lib_books", 11.2, 6.5, .6], ["prop_candle_stand", 11.6, 2.6, 1.2],
+			["prop_jar_a", 2.0, 2.75, .7], ["prop_crate_a", 4.9, 6.7, .7], ["prop_cobweb_l", .7, 2.0, 1.0, "w"], ["prop_cobweb_r", 17.3, 2.0, 1.0, "w"],
+			["dec_f09_0", 6.6, 5.6, .8, "d"]]},
 }
 
 const PROLOGUE := [
 	# 1장. 웃는 얼굴 뒤 — 황궁 연회장
-	{map = "ballroom", dark = true, cam = [9.0, 4.4],
-		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"], ["serena", 19.5, 5.2, "west"]],
+	{map = "ballroom", dark = true, cam = [9.0, 4.0],
+		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 5.9, 5.1, "east"], ["noble", 13.0, 3.6, "south"], ["noble2", 14.1, 3.9, "west"], ["serena", 19.5, 5.2, "west"],
+			["g1", 2.0, 4.6, "east"], ["g2", 2.9, 4.9, "west"], ["g3", 15.8, 4.6, "west"], ["g4", 16.6, 5.5, "west"], ["g5", 12.6, 2.95, "south"], ["g6", 11.0, 7.3, "north"]],
 		cmds = [[0.2, "move", "serena", 9.6, 5.2, "walk"]], lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."]]},
 	{cmds = [[0.0, "face", "serena", "south"]], lines = [["n", "나는 언제나 귀족다웠다."]]},
 	{crowd = ["lady_a", "lady_b", "lady_a"], cmds = [[0.0, "face", "lady_a", "south"], [0.0, "face", "lady_b", "north"], [2.6, "face", "lady_a", "east"], [2.8, "face", "lady_b", "east"]],
@@ -99,15 +127,15 @@ const PROLOGUE := [
 		cmds = [[0.0, "fx", "shake"], [0.0, "move", "knight", 15.0, 4.0, "run"], [0.2, "move", "knight2", 15.6, 4.9, "run"], [0.6, "face", "martha", "east"], [2.4, "emote", "martha", "!"]],
 		lines = [["x", "쾅!"], ["s", "knight", "저기다! 로웬의 딸이 뒷문으로 빠졌다!"], ["s", "martha", "못 지나가요!"]]},
 	# 5장. 진흙 길(비)
-	{map = "mud", dark = true, rain = true, cam = ["serena", 2.0], put = [["serena", 30.0, 5.0, "west"]],
-		cmds = [[0.0, "move", "serena", 22.0, 5.0, "run"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
-	{lead = "serena", cam = ["serena", 4.0], put = [["captain", 29.5, 4.4, "west"]], cmds = [[0.0, "move", "serena", 13.0, 5.2, "run"],
-		[0.0, "troop", ["kn_rider", "kn_spear", "kn_torch", "kn_banner", "kn_spear"], 5.8, 30.5, 18.5], [0.0, "move", "captain", 17.6, 4.4, "run"]],
+	{map = "mud", dark = true, rain = true, cam = ["serena", 2.0], put = [["serena", 30.0, 6.0, "west"]],
+		cmds = [[0.0, "move", "serena", 22.0, 6.0, "run"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
+	{lead = "serena", cam = ["serena", 4.0], put = [["captain", 29.5, 5.4, "west"]], cmds = [[0.0, "move", "serena", 13.0, 6.2, "run"],
+		[0.0, "troop", ["kn_rider", "kn_spear", "kn_torch", "kn_banner", "kn_spear"], 6.8, 30.5, 18.5], [0.0, "move", "captain", 17.6, 5.4, "run"]],
 		lines = [["x", "두두두두—"], ["s", "captain", "놓치지 마라! 마녀를 잡아라!"], ["t", "더… 더 빨리…!"]]},
-	{cam = ["serena", 3.0], put = [["knight", 24.0, 4.0, "west"]], cmds = [[0.0, "move", "serena", 8.0, 5.0, "run"], [0.0, "move", "captain", 13.4, 4.4, "run"], [0.2, "move", "knight", 14.6, 3.8, "run"]],
+	{cam = ["serena", 3.0], put = [["knight", 24.0, 5.0, "west"]], cmds = [[0.0, "move", "serena", 8.0, 6.0, "run"], [0.0, "move", "captain", 13.4, 5.4, "run"], [0.2, "move", "knight", 14.6, 4.8, "run"]],
 		lines = [["s", "knight", "마을 쪽으로 몰아라!"]]},
-	{crowd = ["villager", "villager2"], cam = ["serena", 0.0], put = [["villager", 2.4, 4.0, "south"], ["villager2", 4.4, 3.4, "south"]],
-		cmds = [[0.0, "move", "villager", 4.0, 4.6, "walk"], [0.0, "move", "villager2", 5.2, 5.6, "walk"], [0.6, "emote", "serena", "!"], [0.6, "face", "serena", "west"],
+	{crowd = ["villager", "villager2", "v3"], cam = ["serena", 0.0], put = [["villager", 2.4, 5.0, "south"], ["villager2", 4.4, 4.4, "south"], ["v3", 1.0, 6.6, "east"], ["v4", 6.8, 4.3, "south"]],
+		cmds = [[0.0, "move", "villager", 4.0, 5.6, "walk"], [0.0, "move", "villager2", 5.2, 6.6, "walk"], [0.6, "emote", "serena", "!"], [0.6, "face", "serena", "west"],
 			[1.6, "face", "villager", "east"], [1.6, "face", "villager2", "east"]],
 		lines = [["c", "마녀다!"], ["c", "로웬의 마녀를 태워라!"]]},
 	{cmds = [[0.0, "anim", "villager2", "throw", "hold"], [0.6, "anim", "serena", "fall", "hold"], [0.7, "fx", "shake"]],
@@ -165,6 +193,39 @@ var skip_bar: ProgressBar
 var hint: Label
 var flash: ColorRect
 var shake_t := 0.0
+var rain: CPUParticles2D
+var splash: CPUParticles2D
+var rain_dim: ColorRect
+
+# 비: 기울어진 가는 빗줄기(굵기·길이·밝기 제각각) + 땅에 튀는 작은 물방울 고리 + 화면 살짝 어둡게
+func _make_rain() -> void:
+	var v := vs()
+	rain_dim = ColorRect.new(); rain_dim.color = Color(.05, .07, .12, .22); rain_dim.size = v; rain_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE; rain_dim.visible = false; add_child(rain_dim)
+	var img := Image.create(4, 48, false, Image.FORMAT_RGBA8)
+	for y in 48:
+		var a: float = pow(float(y) / 47.0, 1.6)
+		for x in 4: img.set_pixel(x, y, Color(1, 1, 1, a * (1.0 if x in [1, 2] else .35)))
+	rain = CPUParticles2D.new(); rain.texture = ImageTexture.create_from_image(img)
+	rain.amount = 380; rain.lifetime = .6; rain.preprocess = 1.0; rain.local_coords = false
+	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; rain.emission_rect_extents = Vector2(v.x * .65, 8)
+	rain.position = Vector2(v.x * .58, -40); rain.direction = Vector2(-.2, 1); rain.spread = 1.5; rain.gravity = Vector2.ZERO
+	rain.initial_velocity_min = v.y * 1.7; rain.initial_velocity_max = v.y * 2.3; rain.particle_flag_align_y = true
+	rain.scale_amount_min = .45 * k(); rain.scale_amount_max = 1.0 * k()
+	var g := Gradient.new(); g.set_color(0, Color(.75, .82, .95, .16)); g.set_color(1, Color(.85, .9, 1.0, .5))
+	rain.color_initial_ramp = g; rain.emitting = false; add_child(rain)
+	var ring := Image.create(32, 14, false, Image.FORMAT_RGBA8)
+	for y in 14:
+		for x in 32:
+			var d: float = Vector2((x - 15.5) / 15.5, (y - 6.5) / 6.5).length()
+			ring.set_pixel(x, y, Color(1, 1, 1, clamp(1.0 - abs(d - .8) * 6.0, 0.0, 1.0)))
+	splash = CPUParticles2D.new(); splash.texture = ImageTexture.create_from_image(ring)
+	splash.amount = 70; splash.lifetime = .35; splash.preprocess = .5; splash.local_coords = false
+	splash.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; splash.emission_rect_extents = Vector2(v.x * .5, v.y * .3)
+	splash.position = Vector2(v.x * .5, v.y * .64); splash.gravity = Vector2.ZERO; splash.initial_velocity_min = 0; splash.initial_velocity_max = 0
+	var cv := Curve.new(); cv.add_point(Vector2(0, .25)); cv.add_point(Vector2(1, 1.0)); splash.scale_amount_curve = cv
+	splash.scale_amount_min = .7 * k(); splash.scale_amount_max = 1.2 * k()
+	var g2 := Gradient.new(); g2.set_color(0, Color(.85, .9, 1, .55)); g2.set_color(1, Color(.85, .9, 1, 0)); splash.color_ramp = g2
+	splash.emitting = false; add_child(splash)
 static var _grade_sh: Shader
 static var _fog_sh: Shader
 static var _sheets := {}
@@ -175,6 +236,7 @@ func play(list: Array, f: Font, on_done: Callable) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT); size = vs(); mouse_filter = Control.MOUSE_FILTER_STOP
 	var bgc := ColorRect.new(); bgc.color = Color("#08070c"); bgc.size = vs(); bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bgc)
 	view = Control.new(); view.size = vs(); view.clip_contents = true; view.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(view)
+	_make_rain()
 	fog = ColorRect.new(); fog.size = vs(); fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fm := ShaderMaterial.new(); fm.shader = _fog_shader(); fog.material = fm; add_child(fog)
 	for top in [true, false]:       # 위아래 검은 띠(영화처럼)
@@ -197,6 +259,7 @@ func zoom() -> float: return vs().y / VIEW_H
 func _process(dt: float) -> void:
 	var v := vs()
 	hint.position = Vector2(v.x - hint.get_minimum_size().x - 18, v.y - 30)
+	hint.visible = idx < 2
 	skip_bar.size = Vector2(160, 5); skip_bar.position = Vector2(v.x - 178, v.y - 38)
 	if pressing:
 		hold += dt; skip_bar.visible = hold > .15; skip_bar.value = hold / HOLD_SKIP
@@ -240,7 +303,9 @@ func _next() -> void:
 	if c.has("map") and (String(c.map) != cur_map or bool(c.get("dark", false)) != cur_dark): _build_map(String(c.map), bool(c.get("dark", false)))
 	var fm := fog.material as ShaderMaterial
 	fm.set_shader_parameter("fog", .3 if cur_dark else 0.0)
-	fm.set_shader_parameter("rain", 1.0 if c.get("rain", false) else 0.0)
+	fm.set_shader_parameter("rain", 0.0)
+	var raining: bool = c.get("rain", false)
+	rain.emitting = raining; splash.emitting = raining; rain_dim.visible = raining
 	fm.set_shader_parameter("vig", .55 if cur_dark else .18)
 	if c.has("cam"):
 		cam_lead = 0.0
@@ -318,7 +383,33 @@ func _build_map(id: String, dark: bool) -> void:
 		if p.size() > 4 and p[4]: deco.add_child(sp)
 		else: ysort.add_child(sp)
 		if p.size() > 3 and String(p[3]) != "": props[String(p[3])] = sp
+	# 꾸밈 소품: [그림, x, y, 크기(칸), 표시] — 크기는 세운 물건이면 높이, 바닥 장식(d)이면 너비.
+	#  표시 d = 바닥에 깔기(가운데 기준), w = 벽에 걸기(아래 기준, 인물 뒤), f = 좌우 뒤집기
+	for p in M.get("add", []):
+		var tex := _tex(String(p[0]))
+		if tex == null: continue
+		var ur := _used(tex)
+		var fl: String = String(p[4]) if p.size() > 4 else ""
+		var flat := fl.contains("d")
+		var sp := Sprite2D.new(); sp.texture = tex; sp.centered = false
+		var sc: float = float(p[3]) * T / max(1.0, float(ur.size.x if flat else ur.size.y))
+		var ay: float = (ur.position.y + ur.size.y / 2.0) if flat else float(ur.end.y)
+		sp.offset = Vector2(-(ur.position.x + ur.size.x / 2.0), -ay); sp.scale = Vector2(sc, sc)
+		sp.position = Vector2(p[1], p[2]) * T
+		if fl.contains("f"): sp.flip_h = true
+		if dark: sp.material = _gmat
+		if flat or fl.contains("w"): deco.add_child(sp)
+		else: ysort.add_child(sp)
 	world.scale = Vector2.ONE * zoom()
+
+static var _ur_cache := {}
+func _used(tex: Texture2D) -> Rect2i:
+	var key := tex.resource_path
+	if not _ur_cache.has(key):
+		var img := tex.get_image()
+		if img and img.is_compressed(): img.decompress()
+		_ur_cache[key] = img.get_used_rect() if img else Rect2i(0, 0, tex.get_width(), tex.get_height())
+	return _ur_cache[key]
 
 func _tile(parent: Node, tid: String, r: Rect2, sc: float) -> Sprite2D:
 	var sp := Sprite2D.new(); var tex := _tex(tid)
@@ -333,7 +424,7 @@ func _camera(dt: float) -> void:
 	if world == null: return
 	var z := zoom(); var half := vs() / z / 2.0
 	var want := cam
-	if cam_follow != "" and acts.has(cam_follow): want = (acts[cam_follow].n as Node2D).position + Vector2(cam_lead * T, -T * .5)
+	if cam_follow != "" and acts.has(cam_follow): want = (acts[cam_follow].n as Node2D).position + Vector2(cam_lead * T, -T * .9)
 	want.x = map_sz.x / 2 if map_sz.x <= half.x * 2 else clamp(want.x, half.x, map_sz.x - half.x)
 	want.y = map_sz.y / 2 if map_sz.y <= half.y * 2 else clamp(want.y, half.y, map_sz.y - half.y)
 	var cur: Vector2 = world.get_meta("cam", want)
@@ -501,7 +592,7 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 	var h: float = v.y * .34; var w: float = h * float(tex.get_width()) / max(1.0, float(tex.get_height()))
 	w = min(w, v.x * .42); h = w * float(tex.get_height()) / max(1.0, float(tex.get_width()))
 	var box := Control.new(); box.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.size = Vector2(w, h)
-	var fr := Panel.new(); var fs := StyleBoxFlat.new(); fs.bg_color = Color("#fffaf0"); fs.border_color = Color("#2a1406"); fs.set_border_width_all(4)
+	var fr := Panel.new(); var fs := StyleBoxFlat.new(); fs.bg_color = Color("#fff8ea"); fs.border_color = Color("#3d2414"); fs.set_border_width_all(5)
 	fs.set_corner_radius_all(18); fs.shadow_color = Color(0, 0, 0, .5); fs.shadow_size = 12
 	fr.add_theme_stylebox_override("panel", fs); fr.size = box.size + Vector2(16, 16); fr.position = Vector2(-8, -8); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(fr)
@@ -512,6 +603,9 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 	im.size = box.size; im.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if cur_dark: im.material = _grade_mat_soft()
 	clip.add_child(im)
+	var gold := Panel.new(); gold.mouse_filter = Control.MOUSE_FILTER_IGNORE; gold.size = box.size - Vector2(10, 10); gold.position = Vector2(5, 5)
+	var gs := StyleBoxFlat.new(); gs.draw_center = false; gs.border_color = Color("#d9b56a"); gs.set_border_width_all(2); gs.set_corner_radius_all(10)
+	gold.add_theme_stylebox_override("panel", gs); box.add_child(gold)
 	var hd := _head(a) + Vector2(0, float(a.sh.hgt) * S * zoom() * .35)
 	# 자리 후보: 머리 오른쪽 위 → 왼쪽 위 → 오른쪽 아래 → 왼쪽 아래. 떠 있는 말풍선과 안 겹치는 첫 자리
 	var texts: Array = []
@@ -564,6 +658,13 @@ func _fx(kd: String) -> void:
 			var tw := create_tween(); tw.tween_property(flash, "color:a", 1.0, 1.2); tw.tween_interval(.6); tw.tween_property(flash, "color:a", 0.0, .8)
 
 # ================= 글 =================
+# 말풍선: 크림색 종이 + 진갈색 테두리, 이름은 인물별 색 이름표, 꼬리는 테두리까지 이어 그림.
+# 속마음은 구름처럼 둥근 풍선 + 동글동글 점 세 개, 내레이션은 위쪽 금색 줄 띠, 효과음은 큰 만화 글씨.
+const NAME_COL := {serena = "#8c3b5e", leonard = "#33467a", maid = "#6b5847", captain = "#7a2a1a", father = "#47603c", martha = "#7a5230",
+	knight = "#555a6e", girl = "#a3526f", villager = "#6e5a3c"}
+const INK := Color("#3d2414")
+const PAPER := Color("#fff8ea")
+
 func _lines(c: Dictionary) -> void:
 	for ch in txt.get_children(): ch.queue_free()
 	shown = []
@@ -573,39 +674,119 @@ func _lines(c: Dictionary) -> void:
 	var lead: String = String(c.get("lead", "serena" if acts.has("serena") else "girl"))
 	for l in c.get("lines", []):
 		var kind: String = l[0]; var t: String = l[-1]
-		var node: Control; var who := ""; var over := ""
+		var who := ""; var over := ""; var nm := ""
 		match kind:
-			"n":
-				node = _box(t, Color(.06, .05, .08, .86), Color("#f3e6c8"), 17, 4, false)
-				node.set_meta("fixed", Vector2(18, v.y * .08))
-			"t":
-				node = _box(t, Color(.12, .1, .18, .55), Color("#ffffff"), 18, 20, false)
-				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a1420")); lb.add_theme_constant_override("outline_size", 6)
-				over = lead
-			"x":
-				node = _box(t, Color(0, 0, 0, 0), Color("#fff1c9"), 42, 0, false)
-				var lb := node.get_child(0) as Label; lb.add_theme_color_override("font_outline_color", Color("#1a0c06")); lb.add_theme_constant_override("outline_size", 10)
-				lb.autowrap_mode = TextServer.AUTOWRAP_OFF; lb.custom_minimum_size = Vector2.ZERO
-				node.rotation = deg_to_rad(-6)
-				node.set_meta("fixed", Vector2(v.x * .56, v.y * .14))
+			"t": over = lead
 			"c":
-				node = _box(t, Color(1, 1, 1, .9), Color("#2a1406"), 15, 14, true)
 				if crowd_ids.size() > 0: over = String(crowd_ids[crowd % crowd_ids.size()]); who = over
-				else: node.set_meta("fixed", Vector2([.06, .5, .2][crowd % 3] * v.x, [.12, .2, .3][crowd % 3] * v.y))
 				crowd += 1
-			_:
-				who = l[1]
-				var nm := String(NAMES.get(who.rstrip("0123456789"), who))
-				node = _box(t, Color("#fffaf0"), Color("#2a1406"), 18, 18, true, nm)
-				over = who
-		node.modulate.a = 0.0; txt.add_child(node); node.reset_size()
-		if over != "" and node.get_child_count() > 0 and kind != "t":
-			var tail := Polygon2D.new(); tail.color = Color("#fffaf0") if kind == "s" else Color(1, 1, 1, .9)
-			var w: float = node.size.x
-			tail.polygon = PackedVector2Array([Vector2(w * .5 - 12, node.size.y - 3), Vector2(w * .5 + 12, node.size.y - 3), Vector2(w * .5, node.size.y + 16)])
-			tail.name = "tail"; node.add_child(tail)
+			"s":
+				who = l[1]; over = who
+				nm = String(NAMES.get(who.rstrip("0123456789"), who))
+		var node := _bubble(kind, t, nm, who)
+		node.modulate.a = 0.0; txt.add_child(node); _fit(node)
+		match kind:
+			"n": node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .075))
+			"x": node.set_meta("fixed", Vector2(v.x * .56, v.y * .14)); node.rotation = deg_to_rad(-6)
+			"c":
+				node.rotation = deg_to_rad([-2.5, 2.0, -1.5][crowd % 3])
+				if over == "": node.set_meta("fixed", Vector2([.06, .5, .2][crowd % 3] * v.x, [.12, .2, .3][crowd % 3] * v.y))
+		if over == "": for nn in ["tail", "dots"]:
+			if node.has_node(nn): node.get_node(nn).visible = false
 		shown.append({node = node, at = .4 + n * 1.1, who = who, over = over, placed = false, off = Vector2.ZERO})
 		n += 1
+
+func _sb(bg: Color, bc: Color, bw: int, rad: int, ml: int, mt: int) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new(); st.bg_color = bg; st.set_corner_radius_all(rad); st.corner_detail = 10
+	if bw > 0: st.border_color = bc; st.set_border_width_all(bw)
+	st.content_margin_left = ml; st.content_margin_right = ml; st.content_margin_top = mt; st.content_margin_bottom = mt + 2
+	return st
+
+func _lbl(t: String, fs: int, col: Color, wrap: bool) -> Label:
+	var l := Label.new(); l.text = t; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", int(fs * k())); l.add_theme_color_override("font_color", col)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(min(340.0 * k(), max(70.0, t.length() * fs * k() * .62)), 0)
+	return l
+
+func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
+	var h := Control.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bub := PanelContainer.new(); bub.name = "bub"; bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l: Label
+	match kind:
+		"n":
+			var st := _sb(Color(.04, .03, .06, .74), Color("#c9a45c"), 0, 3, 28, 10)
+			st.border_color = Color("#c9a45c"); st.border_width_top = 2; st.border_width_bottom = 2
+			bub.add_theme_stylebox_override("panel", st)
+			l = _lbl(t, 18, Color("#f3e6c8"), true); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		"t":
+			var st := _sb(Color(.985, .965, 1.0, .92), Color("#7a6aa0"), 2, 40, 22, 10)
+			st.shadow_color = Color(0, 0, 0, .25); st.shadow_size = 4; st.shadow_offset = Vector2(1, 3)
+			bub.add_theme_stylebox_override("panel", st)
+			l = _lbl(t, 18, Color("#4a3a70"), true)
+			var dots := Node2D.new(); dots.name = "dots"
+			for d in [[0.0, 2.0, 7.0], [-5.0, 15.0, 5.0], [-9.0, 25.0, 3.5]]:
+				var c := Panel.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var cs := _sb(Color(.985, .965, 1.0, .95), Color("#7a6aa0"), 2, 20, 0, 0)
+				c.add_theme_stylebox_override("panel", cs); c.size = Vector2(d[2], d[2]) * 2 * k() / 1.2; c.position = Vector2(d[0], d[1]) * k() - c.size / 2
+				dots.add_child(c)
+			h.add_child(dots)
+		"x":
+			bub.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			l = _lbl(t, 44, Color("#fff1c9"), false)
+			l.add_theme_color_override("font_outline_color", Color("#1a0c06")); l.add_theme_constant_override("outline_size", 12)
+			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .5)); l.add_theme_constant_override("shadow_offset_y", 4)
+		"c":
+			var st := _sb(Color("#f3eee4"), Color("#6e6050"), 2, 14, 14, 7)
+			st.shadow_color = Color(0, 0, 0, .25); st.shadow_size = 3; st.shadow_offset = Vector2(1, 2)
+			bub.add_theme_stylebox_override("panel", st)
+			l = _lbl(t, 15, Color("#3a2a1a"), true)
+			h.add_child(_tail(Color("#f3eee4"), Color("#6e6050"), .75))
+		_:
+			var st := _sb(PAPER, INK, 3, 18, 18, 10)
+			st.shadow_color = Color(0, 0, 0, .35); st.shadow_size = 5; st.shadow_offset = Vector2(2, 4)
+			bub.add_theme_stylebox_override("panel", st)
+			l = _lbl(t, 19, Color("#3a2210"), true)
+			h.add_child(_tail(PAPER, INK, 1.0))
+	bub.add_child(l)
+	h.add_child(bub)
+	if nm != "":
+		var tab := PanelContainer.new(); tab.name = "tab"; tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ts := _sb(Color(String(NAME_COL.get(who.rstrip("0123456789"), "#6b4a2a"))), INK, 2, 9, 10, 1)
+		tab.add_theme_stylebox_override("panel", ts)
+		var tl := _lbl(nm, 15, Color("#fff8ea"), false)
+		tl.add_theme_color_override("font_outline_color", Color(0, 0, 0, .35)); tl.add_theme_constant_override("outline_size", 3)
+		tab.add_child(tl); h.add_child(tab)
+	# 꼬리·점은 풍선 아래에 오지만 이어지는 부분을 덮도록 풍선 뒤에 다시 그림
+	for nn in ["tail", "dots"]:
+		if h.has_node(nn): h.move_child(h.get_node(nn), h.get_child_count() - 1)
+	return h
+
+# 꼬리: 테두리 색 큰 삼각형 위에 종이 색 작은 삼각형(풍선 테두리 아랫줄을 덮어 이어 보이게)
+func _tail(fill: Color, line: Color, sc: float) -> Node2D:
+	var n := Node2D.new(); n.name = "tail"
+	var o := Polygon2D.new(); o.color = line
+	o.polygon = PackedVector2Array([Vector2(-13, -3), Vector2(13, -3), Vector2(3, 19)])
+	var f := Polygon2D.new(); f.color = fill
+	f.polygon = PackedVector2Array([Vector2(-9.5, -6), Vector2(9.5, -6), Vector2(2.6, 13.5)])
+	n.add_child(o); n.add_child(f); n.scale = Vector2.ONE * sc * k() / 1.2
+	return n
+
+# 풍선 크기 맞추기: 이름표는 왼쪽 위 테두리에 걸치게
+func _fit(h: Control) -> void:
+	var bub: Control = h.get_node("bub"); bub.reset_size()
+	var off := 0.0
+	if h.has_node("tab"):
+		var tab: Control = h.get_node("tab"); tab.reset_size()
+		off = tab.size.y * .55
+		tab.position = Vector2(14, 0)
+	bub.position = Vector2(0, off)
+	h.size = Vector2(max(bub.size.x, (h.get_node("tab").size.x + 28) if h.has_node("tab") else 0.0), bub.size.y + off)
+	if h.has_node("tab") and h.get_node("tab").size.x + 28 > bub.size.x:
+		bub.custom_minimum_size.x = h.get_node("tab").size.x + 28; bub.reset_size(); h.size.x = bub.size.x
+	for nn in ["tail", "dots"]:
+		if h.has_node(nn): (h.get_node(nn) as Node2D).position = Vector2(h.size.x * .5, h.size.y - 1)
 
 func _tick_lines() -> void:
 	var v := vs()
@@ -619,26 +800,29 @@ func _tick_lines() -> void:
 			if String(s.who) != "":     # 같은 인물의 앞 말풍선은 새 말이 뜰 때 지움
 				for o in shown:
 					if o != s and o.placed and String(o.who) == String(s.who) and is_instance_valid(o.node): (o.node as Control).visible = false
-			create_tween().tween_property(node, "modulate:a", 1.0, .2)
+			var tw := create_tween(); tw.set_parallel(true)
+			tw.tween_property(node, "modulate:a", 1.0, .18)
+			node.scale = Vector2(1.5, 1.5) if node.get_node("bub").get_theme_stylebox("panel") is StyleBoxEmpty else Vector2(.82, .82)
+			tw.tween_property(node, "scale", Vector2.ONE, .26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if not node.visible: continue
 		var pos: Vector2
 		if node.has_meta("fixed"): pos = node.get_meta("fixed")
 		elif acts.has(String(s.over)):
 			var hd := _head(acts[s.over])
-			pos = Vector2(hd.x - node.size.x / 2, hd.y - node.size.y - 18)
+			pos = Vector2(hd.x - node.size.x / 2, hd.y - node.size.y - 26 * k())
 		else: pos = Vector2(v.x * .3, v.y * .2)
 		pos += s.off
 		pos.x = clamp(pos.x, area.position.x, max(area.position.x, area.end.x - node.size.x))
 		pos.y = clamp(pos.y, area.position.y, max(area.position.y, area.end.y - node.size.y))
-		# 먼저 뜬 글과 겹치면 위로(자리가 없으면 아래로) 비켜서 그 거리를 기억
+		# 먼저 뜬 글·그림 팝업과 겹치면 위로(자리가 없으면 아래로) 비킴
 		for it in 8:
 			var me := Rect2(pos, node.size); var hit := false
 			var rs: Array = []
 			for o in shown:
 				if o == s: break
 				if not o.placed or not is_instance_valid(o.node) or not (o.node as Control).visible: continue
-				rs.append(Rect2((o.node as Control).position, (o.node as Control).size).grow(6))
-			for pp in pops.get_children():      # 그림 팝업도 피해 감
+				rs.append(Rect2((o.node as Control).position, (o.node as Control).size).grow(8))
+			for pp in pops.get_children():
 				if pp is Control and not (pp is Label) and pp.modulate.a > .05: rs.append(Rect2(pp.position, pp.size).grow(10))
 			for r in rs:
 				if me.intersects(r):
@@ -649,29 +833,11 @@ func _tick_lines() -> void:
 					break
 			if not hit: break
 		node.position = pos
-		node.pivot_offset = node.size / 2
-		var tail: Node = node.get_node_or_null("tail")
-		if tail and acts.has(String(s.over)):
+		node.pivot_offset = Vector2(node.size.x / 2, node.size.y)
+		if acts.has(String(s.over)):
 			var hx: float = _head(acts[s.over]).x - pos.x
-			(tail as Polygon2D).position.x = clamp(hx - node.size.x * .5, -node.size.x * .5 + 16, node.size.x * .5 - 16)
-
-func _box(t: String, bgc: Color, fc: Color, fs: int, rad: int, border: bool, who := "") -> Control:
-	var pc := PanelContainer.new(); pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var st := StyleBoxFlat.new(); st.bg_color = bgc; st.set_corner_radius_all(rad)
-	st.content_margin_left = 16; st.content_margin_right = 16; st.content_margin_top = 8; st.content_margin_bottom = 10
-	if border: st.border_color = Color("#2a1406"); st.set_border_width_all(3)
-	pc.add_theme_stylebox_override("panel", st)
-	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 2); vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if who != "":
-		var nl := Label.new(); nl.text = who; nl.add_theme_font_override("font", font); nl.add_theme_font_size_override("font_size", int(13 * k()))
-		nl.add_theme_color_override("font_color", Color("#9a4a1c")); nl.mouse_filter = Control.MOUSE_FILTER_IGNORE; vb.add_child(nl)
-	var l := Label.new(); l.text = t
-	l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", int(fs * k())); l.add_theme_color_override("font_color", fc)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(min(360.0 * k(), max(80.0, t.length() * fs * k() * .62)), 0)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if who == "": pc.add_child(l); vb.queue_free()
-	else: vb.add_child(l); pc.add_child(vb)
-	return pc
+			for nn in ["tail", "dots"]:
+				if node.has_node(nn): (node.get_node(nn) as Node2D).position.x = clamp(hx, 26.0, node.size.x - 26.0)
 
 # ================= 그림 =================
 func _tex(id: String) -> Texture2D:
