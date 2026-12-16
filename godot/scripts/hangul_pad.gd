@@ -25,7 +25,7 @@ var key_btns: Array = []
 var names: Array = []
 
 func setup(initial: String, f: Font, random_names: Array, key_w := 40.0) -> void:
-	font = f; names = random_names
+	font = f; names = random_names; key_h = key_w * .9
 	add_theme_constant_override("separation", 6)
 	# 입력된 이름 표시 칸(깜빡이는 커서)
 	var box := PanelContainer.new()
@@ -50,10 +50,11 @@ func setup(initial: String, f: Font, random_names: Array, key_w := 40.0) -> void
 	set_text(initial)
 	set_process(true)
 
+var key_h := 36.0
 func _key(t: String, w: float) -> Button:
 	var b := Button.new(); b.text = t; b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(w, w * .92)
-	b.add_theme_font_override("font", font); b.add_theme_font_size_override("font_size", 17)
+	b.custom_minimum_size = Vector2(w, key_h)      # 넓은 키도 높이는 같게
+	b.add_theme_font_override("font", font); b.add_theme_font_size_override("font_size", 20 if t.length() == 1 else 15)
 	return b
 
 # 처음 값(무작위 이름 등)은 글자를 자모로 풀어서 담아 둠 — 이어서 지우거나 덧붙일 수 있게
