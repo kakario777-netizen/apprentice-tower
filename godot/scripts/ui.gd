@@ -1026,32 +1026,29 @@ func _render_intro() -> void:
 			box.add_child(narr.call("멈춘 자명종은 입학식 시간을 한참 지나 있었다. 일단 낯선 교복을 걸치고 학교 앞마당까지 달려 나왔다."))
 			box.add_child(narr.call("그런데… 학교가 이상하게 조용하다. 방금 그 비명은 뭐였지?"))
 		2:
-			_bubble(lay, "누, 누구 없어요?!", 26, -1, Vector2(vs.x * .3, vs.y * .72), false)
-			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(26, 18, 26, 18))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			var cv = VBoxContainer.new(); cv.add_theme_constant_override("separation", 12); card.add_child(cv)
-			var hl_ = label("(이 몸의 이름은… 학생증에 적혀 있었다)", 16, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
-			var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 8); nr.alignment = BoxContainer.ALIGNMENT_CENTER; cv.add_child(nr)
-			var le = LineEdit.new(); le.text = String(game.P.get("name", "견습생")); le.max_length = 12; le.custom_minimum_size = Vector2(240, 44)
-			le.placeholder_text = "이름"; le.add_theme_font_override("font", display); le.add_theme_font_size_override("font_size", 18); le.select_all_on_focus = true
-			nr.add_child(le)
-			nr.add_child(_sbtn("무작위", func():
-				le.text = Game.pick(["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"]), true, 13))
+			# 이름 정하기: 게임 안 한글 글자판(휴대폰 글자판을 쓰지 않음 — 가로 화면에서 화면을 덮거나 검은 화면으로 멈추던 문제)
+			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(20, 10, 20, 12))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			var cv = VBoxContainer.new(); cv.add_theme_constant_override("separation", 6); card.add_child(cv)
+			var hl_ = label("(이 몸의 이름은… 학생증에 적혀 있었다)", 15, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
+			var pad := HangulPad.new()
+			var kw: float = clamp(min((vs.x - 120.0) / 11.5, (vs.y - 170.0) / 5.2), 30.0, 52.0)
+			pad.setup(String(game.P.get("name", "세린")) if String(game.P.get("name", "")) != "견습생" else "세린", display,
+				["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"], kw)
+			cv.add_child(pad)
 			var done := func(_t = ""):
-				# 휴대폰 글자판을 먼저 내리고 화면이 제자리로 돌아올 때까지 잠깐 기다린 뒤 다음으로(검은 화면으로 멈추던 문제)
-				if le.has_meta("done"): return
-				le.set_meta("done", true)
-				le.release_focus(); DisplayServer.virtual_keyboard_hide()
-				var nm: String = le.text.strip_edges()
-				if nm != "": game.P.name = nm.left(12)
-				await get_tree().create_timer(.35).timeout
+				if pad.has_meta("done"): return
+				var nm: String = pad.text.strip_edges()
+				if nm == "": return
+				pad.set_meta("done", true)
+				game.P.name = nm.left(12)
 				for n in get_children():        # 혹시 남은 컷신 막이 있으면 치움
 					if n is CanvasLayer and String(n.name).begins_with("cutlayer"): n.queue_free()
 				_intro_clear(); hide_all(); game.P.tut = 1; game.set_state("play"); main.hud.build_buttons()
 				game.tip(game.tut_move_text(), 99.0); game.P.tutf = {move = 1}; game.save()
 				print("FLOW name done state=", game.G.state)
-			le.text_submitted.connect(done)
-			var ok = btn("확인", done); ok.custom_minimum_size = Vector2(160, 46); ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			ok.set_meta("def", true)       # 처음엔 확인 버튼에 초점(글자판이 저절로 뜨지 않게, 이름 칸을 누르면 뜸)
+			pad.submitted.connect(done)
+			var ok = btn("이 이름으로 할게요", done); ok.custom_minimum_size = Vector2(200, 40); ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			ok.set_meta("def", true)
 			cv.add_child(ok)
 			box.add_child(card); _focus_first(); return
 	var nb = btn("▶ 계속", next); nb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; nb.custom_minimum_size = Vector2(180, 46); box.add_child(nb)
@@ -1081,12 +1078,9 @@ func open_first() -> void:
 	box.add_child(h2("이름과 첫 마법"))
 	box.add_child(hlead("탑에 들어가기 전에 이름을 정하고, 시험에 가져갈 첫 마법을 고르세요. 이름은 세이브 칸에 표시돼요."))
 	var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 8); nr.alignment = BoxContainer.ALIGNMENT_CENTER
-	var le = LineEdit.new(); le.text = String(game.P.get("name", "견습생")); le.max_length = 12; le.custom_minimum_size = Vector2(240, 42)
-	le.placeholder_text = "이름"; le.add_theme_font_override("font", display); le.add_theme_font_size_override("font_size", 18)
-	le.select_all_on_focus = true; nr.add_child(label("이름", 15, GOLD, display)); nr.add_child(le)
-	var rnd_name = func():
-		le.text = Game.pick(["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"]) + Game.pick(["", " 아르", " 블랙우드", " 은빛", " 폭풍", "벨"])
-	nr.add_child(_sbtn("무작위", rnd_name, true, 13)); box.add_child(nr)
+	var le := HangulPad.new()
+	le.setup(String(game.P.get("name", "세린")), display, ["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"], 30.0)
+	nr.add_child(le); box.add_child(nr)
 	var opts: Array = []
 	for id in D.PRIM_ORDER:
 		var d: Dictionary = D.PRIMARIES[id]; opts.append({icon = {t = "el", el = id}, tag = "첫 마법", title = d.name, desc = d.desc, color = d.color, id = id})

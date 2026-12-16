@@ -730,11 +730,12 @@ func _run_uishot() -> void:
 		print("FLOW state=", game.G.state, " ui=", ui.cur)
 		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1"); ui.audit_overflow("f2")
 		ui.intro_page = 2; ui._render_intro(); await _frames(20)
-		for le in ui.box.find_children("*", "LineEdit", true, false): (le as LineEdit).text = "세린"; (le as LineEdit).text_changed.emit("세린")
+		for le in ui.box.find_children("*", "", true, false):
+			if le is HangulPad: (le as HangulPad).set_text("세린")
 		await _frames(5); await _snap("f3_name"); ui.audit_overflow("f3")
 		var ok_b: Button = null
 		for b in ui.box.find_children("*", "Button", true, false):
-			if b.text == "확인": ok_b = b
+			if b.text == "이 이름으로 할게요": ok_b = b
 		ok_b.pressed.emit(); await _frames(30); await _snap("f4_town"); ui.audit_overflow("f4")
 		print("FLOW name=", game.P.get("name", "?"))
 		print("FLOW after name state=", game.G.state, " tut=", game.P.tut)
