@@ -1,0 +1,174 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:244)
+
+ERROR: Resource file not found: res://assets/sprites/fx_shield.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:351)
+   GDScript backtrace (most recent call first):
+       [0] _anim_quad (res://scripts/view.gd:157)
+       [1] _ready (res://scripts/view.gd:92)
+       [2] _ready (res://scripts/main.gd:113)
+ERROR: Resource file not found: res://assets/tiles/grass3.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:351)
+   GDScript backtrace (most recent call first):
+       [0] tex (res://scripts/world.gd:15)
+       [1] _build_ground (res://scripts/world.gd:285)
+       [2] build (res://scripts/world.gd:218)
+       [3] _rebuild_level (res://scripts/main.gd:209)
+       [4] _process (res://scripts/main.gd:499)
+ERROR: Resource file not found: res://assets/tiles/path3.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:351)
+   GDScript backtrace (most recent call first):
+       [0] tex (res://scripts/world.gd:15)
+       [1] _build_ground (res://scripts/world.gd:285)
+       [2] build (res://scripts/world.gd:218)
+       [3] _rebuild_level (res://scripts/main.gd:209)
+       [4] _process (res://scripts/main.gd:499)
+SAMPLE u0_title
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1476)
+     GDScript backtrace (most recent call first):
+         [0] play (res://scripts/cutscene.gd:300)
+         [1] open_prologue (res://scripts/ui.gd:978)
+         [2] open_intro (res://scripts/ui.gd:969)
+         [3] _on_ui (res://scripts/main.gd:183)
+         [4] new_game (res://scripts/game.gd:226)
+         [5] new_game (res://scripts/main.gd:217)
+         [6] _run_uishot (res://scripts/main.gd:713)
+         [7] _snap (res://scripts/main.gd:596)
+         [8] _frames (res://scripts/main.gd:591)
+FLOW cut=true
+SAMPLE c00_a
+SAMPLE c00_b
+SAMPLE c01_a
+SAMPLE c01_b
+SAMPLE c02_a
+SAMPLE c02_b
+SAMPLE c03_a
+SAMPLE c03_b
+SAMPLE c04_a
+SAMPLE c04_b
+SAMPLE c05_a
+SAMPLE c05_b
+SAMPLE c06_a
+SAMPLE c06_b
+SAMPLE c07_a
+SAMPLE c07_b
+SAMPLE c08_a
+SAMPLE c08_b
+SAMPLE c09_a
+SAMPLE c09_b
+SAMPLE c10_a
+SAMPLE c10_b
+SAMPLE c11_a
+SAMPLE c11_b
+SAMPLE c12_a
+SAMPLE c12_b
+SAMPLE c13_a
+SAMPLE c13_b
+SAMPLE c14_a
+SAMPLE c14_b
+SAMPLE c15_a
+SAMPLE c15_b
+SAMPLE c16_a
+SAMPLE c16_b
+SAMPLE c17_a
+SAMPLE c17_b
+SAMPLE c18_a
+SAMPLE c18_b
+SAMPLE c19_a
+SAMPLE c19_b
+SAMPLE c20_a
+SAMPLE c20_b
+SAMPLE c21_a
+SAMPLE c21_b
+SAMPLE c22_a
+SAMPLE c22_b
+SAMPLE c23_a
+SAMPLE c23_b
+SAMPLE c24_a
+SAMPLE c24_b
+SAMPLE c25_a
+SAMPLE c25_b
+SAMPLE c26_a
+SAMPLE c26_b
+SAMPLE c27_a
+SAMPLE c27_b
+SAMPLE c28_a
+SAMPLE c28_b
+SAMPLE c29_a
+SAMPLE c29_b
+SAMPLE c30_a
+SAMPLE c30_b
+SAMPLE c31_a
+SAMPLE c31_b
+SAMPLE c32_a
+SAMPLE c32_b
+SAMPLE c33_a
+SAMPLE c33_b
+SAMPLE c34_a
+SAMPLE c34_b
+SAMPLE c35_a
+SAMPLE c35_b
+SAMPLE c36_a
+SAMPLE c36_b
+SAMPLE c37_a
+SAMPLE c37_b
+SAMPLE c38_a
+SAMPLE c38_b
+SAMPLE c39_a
+SAMPLE c39_b
+SAMPLE c40_a
+SAMPLE c40_b
+SAMPLE c41_a
+SAMPLE c41_b
+SAMPLE c42_a
+SAMPLE c42_b
+SAMPLE c43_a
+SAMPLE c43_b
+SAMPLE c44_a
+SAMPLE c44_b
+SAMPLE c45_a
+SAMPLE c45_b
+SAMPLE c46_a
+SAMPLE c46_b
+SAMPLE c47_a
+SAMPLE c47_b
+FLOW cutscene done sec=284.61
+SAMPLE f1_intro0
+FLOW state=intro ui=intro
+SAMPLE f2_intro1
+SAMPLE f3_name
+FLOW name done state=play
+SAMPLE f4_town
+FLOW name=세린
+FLOW after name state=play tut=1
+SAMPLE f5_near_lumen
+SAMPLE f6_talk
+SAMPLE f7_talk1
+SAMPLE f7_talk2
+SAMPLE f7_talk3
+SAMPLE f8_pick
+SAMPLE f9_gate
+SAMPLE f10_field
+SAMPLE f11_fight0
+SAMPLE f11_fight1
+SAMPLE f11_fight2
+SAMPLE f11_fight3
+FLOW end state=play floor=1 tut=3
