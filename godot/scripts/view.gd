@@ -443,19 +443,16 @@ func sync(dt: float) -> void:
 		if not chests.has(c.id):
 			var n = Node3D.new(); n.position = w3(c.x, c.y + 4); add_child(n); chests[c.id] = n
 			var ck: String = c.get("kind", "")
-			if ck in ["coin", "boss"] and Actor.art().has("prop_chest_" + ck):
-				# 필드 코인 상자·보스 상자: 새 그림(닫힘/열림 두 장)
-				var aid: String = "prop_chest_%s%s" % [ck, "_open" if c.open else ""]
+			var cb: String = ("prop_chest_" + ck) if ck in ["coin", "boss"] else "prop_chest"          # 보통 상자: prop_chest_closed / prop_chest_open
+			if true:
+				# 정면 상자 그림(닫힘/열림 두 장)
+				var aid: String = cb + ("_open" if c.open else ("" if ck in ["coin", "boss"] else "_closed"))
 				var am: Dictionary = Actor.art()[aid]
-				var sp3 := Sprite3D.new(); sp3.texture = World.tex("res://art/%s.png" % aid); sp3.pixel_size = World.ART_PS * (1.0 if ck == "coin" else 1.15)
+				var sp3 := Sprite3D.new(); sp3.texture = World.tex("res://art/%s.png" % aid); sp3.pixel_size = World.ART_PS * 1.0
 				sp3.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS; sp3.shaded = true; sp3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				sp3.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 				sp3.position = Vector3(0, (float(am.b[0][3]) - am.h / 2.0) * sp3.pixel_size, 0); n.add_child(sp3)
-				n.set_meta("spr", sp3); n.set_meta("ck", ck); n.set_meta("anim", null)
-			else:
-				var ch3 = Props3D.make("chest_o" if c.open else "chest_c", 1.0, c.id)
-				ch3.rotation.y = 0; n.add_child(ch3)
-				n.set_meta("anim", ch3.find_child("AnimationPlayer", true, false))
+				n.set_meta("spr", sp3); n.set_meta("cb", cb); n.set_meta("anim", null)
 			n.set_meta("state", 2 if c.open else 0)
 			if not c.open:
 				var g := _glow(n, Color(1, .8, .35, .55), 1.6, Vector3(0, .55, .15)); g.name = "aura"
@@ -467,7 +464,7 @@ func sync(dt: float) -> void:
 			if int(n.get_meta("state")) == 0:
 				var ap = n.get_meta("anim")
 				if ap and ap.has_animation("Chest_Open"): ap.play("Chest_Open")
-				if n.has_meta("spr"): (n.get_meta("spr") as Sprite3D).texture = World.tex("res://art/prop_chest_%s_open.png" % n.get_meta("ck"))
+				if n.has_meta("spr"): (n.get_meta("spr") as Sprite3D).texture = World.tex("res://art/%s_open.png" % n.get_meta("cb")); _chest_foot(n)
 				for nm in ["aura", "auraL"]:
 					var x = n.get_node_or_null(nm)
 					if x: x.queue_free()
@@ -1196,3 +1193,9 @@ func _sync_cone(G, P) -> void:
 	for n in [cone_node, cone_inner]:
 		var m: ShaderMaterial = n.material_override
 		m.set_shader_parameter("col", Color(Color(c.color), cone_a))
+
+
+# 열린 상자는 그림 키가 달라서 바닥 위치를 다시 맞춤
+func _chest_foot(n: Node3D) -> void:
+	var am: Dictionary = Actor.art()[String(n.get_meta("cb")) + "_open"]; var sp: Sprite3D = n.get_meta("spr")
+	sp.position.y = (float(am.b[0][3]) - am.h / 2.0) * sp.pixel_size

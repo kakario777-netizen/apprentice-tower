@@ -475,6 +475,7 @@ func gen_floor() -> void:
 		return
 	mg.gen_floor(G.floor, kind != "", kind == "" and G.floor >= 2 and randf() < .4 and sa.is_empty(), not sa.is_empty())
 	if not sa.is_empty(): mg.story_dress(D.story_set(sa), Vector2(-1, -1)); mg.untangle_rooms()
+	mg.clear_ways()
 	if kind != "":
 		var r: Dictionary = mg.rooms[0]
 		P.x = mg.start.x; P.y = mg.start.y

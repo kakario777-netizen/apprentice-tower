@@ -140,6 +140,7 @@ func _ready() -> void:
 	if uishot: _run_uishot(); return
 	if bossstat: _run_bossstat(); return
 	if layoutaudit: _run_layoutaudit(); return
+	if OS.get_cmdline_user_args().has("--reachtest"): _run_reachtest(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
 	if fxtest: _run_fxtest()
@@ -1299,6 +1300,44 @@ func _run_padtest() -> void:
 # 보스 패턴·감옥·드랍 확인(개발용): --samples=DIR --bosstest
 # 스토리 보스·유니크 세기 표: 같은 구역 일반 몹과 체력·공격·속도 비교
 # 배치 점검(개발용): 마을 3종 + 스토리 지역 전부에서 겹침·길 위 물건 개수
+# 길 검사: 시작 자리에서 걸어서(가구에 막히지 않고) 모든 방·계단·상자·적에게 닿는지
+func _run_reachtest() -> void:
+	await _frames(5); var bad := 0; var n := 0
+	for md in ["tower", "rpg"]:
+		ui.hide_all(); game.next_mode = md; game.new_game("norm"); await _frames(3)
+		for f in (range(1, 41) if md == "tower" else range(1, D.story_n() + 1)):
+			game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor(); n += 1
+			var m = game.mg; var st := 8.0; var W: int = m.MW * 4; var H: int = m.MH * 4
+			var g := PackedByteArray(); g.resize(W * H)
+			for y in H:
+				for x in W:
+					if m.solid_at((x + .5) * st, (y + .5) * st): g[y * W + x] = 1
+			for o in m.obst:
+				var rr: float = float(o.r) + 9.0
+				for y in range(max(0, int((o.y - rr) / st)), min(H, int((o.y + rr) / st) + 1)):
+					for x in range(max(0, int((o.x - rr) / st)), min(W, int((o.x + rr) / st) + 1)):
+						if Vector2((x + .5) * st, (y + .5) * st).distance_to(Vector2(o.x, o.y)) < rr: g[y * W + x] = 1
+			var q: Array = [int(m.start.y / st) * W + int(m.start.x / st)]; g[q[0]] = 2; var qi := 0
+			while qi < q.size():
+				var c: int = q[qi]; qi += 1
+				for d in [1, -1, W, -W]:
+					var e: int = c + d
+					if e >= 0 and e < W * H and g[e] == 0: g[e] = 2; q.append(e)
+			var near := func(px: float, py: float, r: float) -> bool:
+				for y in range(max(0, int((py - r) / st)), min(H, int((py + r) / st) + 1)):
+					for x in range(max(0, int((px - r) / st)), min(W, int((px + r) / st) + 1)):
+						if g[y * W + x] == 2: return true
+				return false
+			var T: Array = []
+			for r in m.rooms: T.append(["방 " + String(r.get("theme", "")), r.cx, r.cy, 60.0])
+			for c in game.G.chests: T.append(["상자", c.x, c.y, 34.0])
+			for e in game.G.enemies: T.append(["적", e.x, e.y, 16.0])
+			if m.stairs != null: T.append(["계단", m.stairs.x, m.stairs.y, 40.0])
+			for t in T:
+				if String(t[0]) == "방 " or near.call(float(t[1]), float(t[2]), float(t[3])): continue          # 들판의 가운데(숲·연못일 수 있음)는 빼고
+				bad += 1; print("REACH ", md, " ", f, " 못 감: ", t, " 도달칸=", q.size(), " reach=", m.reach.count(1), " 시작막힘=", m.hits(m.start.x, m.start.y, 9.0), " ", m.start, " open=", m._cell_near(m._flood(m._walk_grid(false)), Vector2(t[1], t[2]), 3), " obst지금=", m._cell_near(m._flood(m._walk_grid(true)), Vector2(t[1], t[2]), 3))
+	print("REACH 끝 ", n, "개 층, 못 가는 곳 ", bad); get_tree().quit()
+
 func _run_layoutaudit() -> void:
 	await _frames(5)
 	for md in ["tower", "rpg", "grave"]:
