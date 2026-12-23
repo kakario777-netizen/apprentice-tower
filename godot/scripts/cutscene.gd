@@ -20,7 +20,7 @@ const NAMES := {shadow = "???", granny = "할머니", envoy = "왕실 사자", s
 	girl = "", lady_a = "귀부인", lady_b = "귀부인", knight = "기사", villager = "마을 사람", noble = "귀족"}
 const SHEET := {shadow = "shadow", granny = "granny", envoy = "envoy", g1 = "lady_a", g2 = "noble", g3 = "lady_b", g4 = "noble", g5 = "maid", g6 = "lady_a", v3 = "villager", v4 = "villager_b", serena = "serena", leonard = "leonard", maid = "maid", lady_a = "lady_a", lady_b = "lady_b", noble = "noble", noble2 = "noble",
 	father = "father", martha = "martha", captain = "kn_captain", knight = "kn_spear", knight2 = "kn_halberd", knight3 = "kn_torch",
-	villager = "villager", villager2 = "villager_b", girl = "px8:hero_girl"}
+	villager = "villager", villager2 = "villager_b", girl = "girlnight"}
 
 const T := 96.0            # 타일 한 칸(월드 단위)
 const S := 2.0             # 픽셀 인물 한 점 = 월드 2 (화면 720p에서 2배, 1080p에서 3배로 딱 맞음)
@@ -114,11 +114,16 @@ const MAPS := {
 }
 
 const PROLOGUE := [
+	# ───── 맨 앞: 벼랑 끝을 먼저 잠깐 보여 주고 → 보름 전으로 ─────
+	{map = "cliff", dark = true, rain = true, music = "boss", cam = [6.6, 4.4], put = [["serena", 5.6, 4.6, "east"], ["captain", 11.4, 4.6, "west"], ["knight", 12.6, 3.6, "west"], ["knight3", 12.7, 5.9, "west"]],
+		cmds = [[0.3, "fx", "thunder"], [0.4, "move", "captain", 9.0, 4.6, "run"], [0.5, "move", "knight", 11.2, 3.6, "run"], [0.5, "move", "knight3", 11.3, 5.9, "run"], [0.6, "move", "serena", 3.9, 4.6, "walk", true]],
+		line_at = .5, lines = [["x", "콰르릉!"], ["s", "captain", "더는 도망칠 곳이 없다, 마녀!"]]},
+	{cmds = [[0.1, "pop", "serena", "p_mouth", 2.4], [2.3, "fx", "white"]], line_at = .7, lines = [["s", "serena", "살려 줘."]]},
 	# ───── 기: 빛나던 날들 ─────
 	# 로웬 저택 정원, 봄 아침
-	{map = "garden", music = "town", place = "봄 아침 · 로웬 백작가의 정원", cam = [10.0, 6.0], put = [["serena", 15.0, 7.3, "west"], ["martha", 16.4, 7.5, "west"]],
-		cmds = [[0.3, "move", "serena", 8.0, 7.2, "walk"], [0.3, "move", "martha", 9.6, 7.5, "walk"]],
-		lines = [["n", "로웬 백작가의 외동딸, 세레나 로웬."], ["n", "그해 봄까지, 내 세상은 꽃처럼 환했다."]]},
+	{map = "garden", white = true, line_at = 1.5, music = "town", place = "보름 전 봄날 · 로웬 백작가의 정원", cam = [10.0, 6.0], put = [["serena", 15.0, 7.3, "west"], ["martha", 16.4, 7.5, "west"]],
+		cmds = [[0.9, "move", "serena", 8.0, 7.2, "walk"], [0.9, "move", "martha", 9.6, 7.5, "walk"]],
+		lines = [["n", "나는 로웬 백작가의 외동딸, 세레나 로웬."], ["n", "그 봄날까지, 내 세상은 꽃처럼 환했다."]]},
 	{line_at = 1.6, cmds = [[0.0, "move", "serena", 7.8, 7.1, "walk"], [0.4, "face", "serena", "west"], [0.6, "anim", "serena", "cast", "hold"], [0.9, "spark", "serena", "#ffd6ef"], [1.1, "grow"], [2.9, "anim", "martha", "gasp", "hold"], [3.0, "anim", "serena", "idle"], [3.4, "face", "serena", "east"]],
 		lines = [["t", "…또 피었네."], ["s", "martha", "아, 아가씨! 또…! 누가 보면 어쩌시려고요."], ["s", "serena", "쉿, 마사. 우리 둘만의 비밀이야."]]},
 	{put = [["father", 16.4, 7.0, "west"]], cmds = [[0.0, "anim", "martha", "idle"], [0.0, "move", "martha", 5.7, 7.8, "walk"], [0.0, "move", "father", 9.2, 7.0, "walk"], [1.7, "face", "martha", "east"], [1.2, "face", "serena", "east"], [5.6, "anim", "father", "give", "hold"], [6.0, "pop", "serena", "p_brooch", 3.4]],
@@ -222,7 +227,7 @@ const PROLOGUE := [
 	{map = "attic", mood = "now", music = "terrace", place = "……어딘가의 다락방", cam = "girl", put = [["girl", 9.0, 4.9, "south", "lie"]], line_at = 1.0, lines = [["x", "째깍… 째깍…"]]},
 	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.2, lines = [["s", "girl", "하아…! 살아… 있어?"]]},
 	{cmds = [[0.0, "move", "girl", 4.4, 3.4, "walk"], [0.2, "face", "girl", "west"], [2.0, "face", "girl", "north"], [2.8, "pop", "girl", "p_mirror", 2.6]], lines = [["s", "girl", "이 얼굴… 누구야?"]]},
-	{cmds = [[0.0, "face", "girl", "south"], [0.3, "pop", "girl", "p_brooch", 2.8]], line_at = .9, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"]]},
+	{cmds = [[0.0, "face", "girl", "south"], [0.2, "anim", "girl", "hold", "hold"], [0.6, "pop", "girl", "p_brooch", 2.8]], line_at = .9, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"]]},
 	{cmds = [[0.0, "move", "girl", 9.0, 3.3, "walk"], [2.0, "face", "girl", "north"], [2.4, "pop", "girl", "p_window", 3.0]], lines = [["s", "girl", "…마법? 저게 전부… 마법이야?"]]},
 	{lead = "girl", cmds = [[0.0, "move", "girl", 12.9, 3.5, "walk"], [1.8, "face", "girl", "north"]],
 		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"]]},
@@ -378,10 +383,13 @@ func _next() -> void:
 	if idx >= cuts.size(): _finish(); return
 	var c: Dictionary = cuts[idx]
 	t_cut = 0.0
-	if c.has("map"): veil_in = .5 if String(c.get("mood", "")) != "now" else 0.0
+	if c.has("map"): veil_in = .5 if String(c.get("mood", "")) != "now" and not c.get("white", false) else 0.0
 	if c.has("place"):
 		place_l.text = String(c.place); place_l.reset_size(); place_l.position = Vector2(34, vs().y * .92 - place_l.size.y)
-		var pt := create_tween(); pt.tween_property(place_l, "modulate:a", 1.0, .4); pt.tween_interval(2.2); pt.tween_property(place_l, "modulate:a", 0.0, .5)
+		place_l.modulate.a = 0.0
+		var pt := create_tween()
+		if c.get("white", false): pt.tween_interval(1.1)
+		pt.tween_property(place_l, "modulate:a", 1.0, .4); pt.tween_interval(2.2); pt.tween_property(place_l, "modulate:a", 0.0, .5)
 	if snd != null and c.has("music"): snd.music(String(c.music))
 	if c.has("map") and (String(c.map) != cur_map or bool(c.get("dark", false)) != cur_dark): _build_map(String(c.map), bool(c.get("dark", false)))
 	var fm := fog.material as ShaderMaterial
