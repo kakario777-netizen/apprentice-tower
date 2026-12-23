@@ -1,0 +1,54 @@
+{
+ "id": "c21d0e06-f0c4-4846-b710-9fa4ecc99585",
+ "name": "Cozy 16-bit JRPG interior furn",
+ "state_name": "base",
+ "prompt": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Slightly old and worn, muted colors, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+ "size": {
+  "width": 128,
+  "height": 128
+ },
+ "directions": 1,
+ "created_at": "2026-12-23T17:03:41.104608+00:00",
+ "view": null,
+ "rotation_urls": {
+  "south": null,
+  "west": null,
+  "east": null,
+  "north": null,
+  "south-east": null,
+  "south-west": null,
+  "north-east": null,
+  "north-west": null
+ },
+ "storage_urls": {
+  "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_0.png",
+  "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_1.png",
+  "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_2.png",
+  "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_3.png"
+ },
+ "frame_urls": [
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_0.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_1.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_2.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c21d0e06-f0c4-4846-b710-9fa4ecc99585/rotations/frame_3.png"
+ ],
+ "style_settings": {
+  "object_view": "top-down",
+  "no_background": true,
+  "generation_mode": "pro",
+  "item_descriptions": [
+   "wooden speaker podium with a blue banner showing an open book emblem seen from the front",
+   "row of three old wooden assembly hall chairs with dark red cushions side by side seen from the front, wide",
+   "wooden bunk bed with ladder, red blankets, seen from the front long side, wide",
+   "old wooden wardrobe with one door slightly ajar and clothes hanging out seen from the front"
+  ],
+  "style_image_count": 0
+ },
+ "tags": [],
+ "status": "review",
+ "expansion_review": null,
+ "group_id": "0bc329ad-9953-4c85-8f44-e3e825cc1a7a",
+ "progress_percent": 20,
+ "eta_seconds": 143,
+ "animations": []
+}
