@@ -2024,7 +2024,7 @@ func start_grave(sel: Dictionary) -> void:
 	var ch := grave_char(sel.char)
 	G.grave = {map = sel.map, diff = sel.diff, char = sel.char, perks = sel.perks, wave = 0, state = "break", t = 2.5, left = 0, spT = 0.0, form = 0, tot = 0.0, saved = false}
 	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
-	randomize(); mg = MapGen.new(); mg.gen_meadow()
+	randomize(); mg = MapGen.new(); mg.gen_meadow(); mg.grave_dress()
 	G.floor = 1; P.x = mg.start.x; P.y = mg.start.y
 	# 캐릭터·퍽 적용
 	var pm: Dictionary = ch.perm.duplicate()
@@ -2199,7 +2199,7 @@ func pick_first(id: String, nm := "") -> void:
 	if nm.strip_edges() != "": P.name = nm.strip_edges().left(12)
 	P.prim[id] = 1; P.active = id
 	if P.get("mode", "tower") == "rpg": P.rp["prim:" + id] = 1; recalc()
-	G.banner = {text = "%s을(를) 익혔다" % D.PRIMARIES[id].name, t = 2.0}
+	G.banner = {text = "%s 익혔다" % D.josa(D.PRIMARIES[id].name, "을", "를"), t = 2.0}
 	enter_tower()
 
 # ================= 장비 =================
@@ -3223,7 +3223,7 @@ func boss_pat(e: Dictionary, dt: float) -> bool:
 	if e.pk == "final": _final_phase(e, dt)
 	if e.hp < e.max * .4 and not e.get("enr", false):
 		e.enr = true; e.spd *= 1.18; ring(e.x, e.y, e.r, e.r + 50, .5, "#ff5a4a")
-		if e.isBoss: G.banner = {text = "%s 이(가) 분노했다!" % e.get("name", "보스"), t = 1.6}
+		if e.isBoss: G.banner = {text = "%s 분노했다!" % D.josa(String(e.get("name", "보스")), "이", "가"), t = 1.6}
 	if e.dash != null:
 		var ds: Dictionary = e.dash; ds.t -= dt
 		var step: float = ds.spd * dt; var ox: float = e.x; var oy: float = e.y

@@ -188,6 +188,7 @@ void fragment() {
 	ARTM[key] = m
 	return m
 
+static var GROUND_OVR := ""
 static var STORY_SET := ""   # 스토리 구역 배경 묶음(f01~f11 필드, d01~d10 건물). 없으면 탑 단계 타일
 static func art_tile(kind: String) -> String:
 	if STORY_SET.begins_with("d"): return "tile_s_%s_%s" % [STORY_SET, kind]
@@ -299,7 +300,9 @@ func _build_ground() -> void:
 	var meadow: bool = town != null and town.get("meadow", false)
 	var mforest: Material = amat("tile_town_forest")
 	if town != null and STORY_SET.begins_with("f"):
-		mf = amat("tile_s_%s_ground" % STORY_SET); mp = amat("tile_s_%s_path" % STORY_SET); mforest = mf
+		mf = amat("tile_s_%s_ground" % STORY_SET); mp = amat("tile_s_%s_path" % STORY_SET)
+		if GROUND_OVR != "": mf = amat(GROUND_OVR); mp = mf
+		mforest = mf
 		if mg.pmask.size() == mg.MW * mg.MH * 16:
 			# 곡선 길: 바닥 한 장에 길 그림을 마스크로 섞어서(칸 계단 없이)
 			var bm: ShaderMaterial = (mf as ShaderMaterial).duplicate()
@@ -1059,6 +1062,9 @@ func _build_story_dress() -> void:
 				var cap := MeshInstance3D.new(); var cq := CylinderMesh.new(); cq.top_radius = .5; cq.bottom_radius = .5; cq.height = .08; cq.radial_segments = 20
 				cap.mesh = cq; cap.material_override = tm; cap.position = Vector3(i + .5, WALLZ + .04, j + .5); add_child(cap)
 				fog_nodes.append([col, (i + .5) * 32.0, (j + .5) * 32.0]); fog_nodes.append([cap, (i + .5) * 32.0, (j + .5) * 32.0])
+		for pp in mg.pillars:
+			var ps := art_sprite("sp_%s_pillar" % ss, pp, 3.4 / (480.0 * ART_PS))
+			if ps != null: _decal("fx_shadow_soft", pp / 32.0, 1.6, 0.0) if ResourceLoader.exists("res://art/fx_shadow_soft.png") else null
 		# 계단 굴 입구 아치
 		var A: Dictionary = Actor.art()
 		if A.has("sp_%s_arch" % ss):

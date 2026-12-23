@@ -490,6 +490,11 @@ static func story_areas() -> Array:
 				var a: Array = ch.areas[ai]
 				_areas.append({ch = ci, first = ai == 0, last = ai == ch.areas.size() - 1, kind = a[0], name = a[1], boss = a[2] if a.size() > 2 else "", bname = a[3] if a.size() > 3 else ""})
 	return _areas
+# 받침에 맞는 조사: josa("책 골렘", "이", "가")
+static func josa(w: String, a: String, b: String) -> String:
+	if w == "": return w
+	var c := w.unicode_at(w.length() - 1)
+	return w + (a if c >= 0xAC00 and c <= 0xD7A3 and (c - 0xAC00) % 28 > 0 else b)
 static func story_n() -> int: return story_areas().size()
 static func story_area(fl: int) -> Dictionary:
 	if fl <= 0 or fl > story_n(): return {}

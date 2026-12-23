@@ -60,7 +60,7 @@ static func dot_tex() -> Texture2D:
 static func w3(x: float, y: float, h := 0.0) -> Vector3: return Vector3(x * S, h, y * S)
 
 func _ready() -> void:
-	player = Actor.new(); add_child(player); player.setup_px8("hero_girl", 40)
+	player = Actor.new(); add_child(player); player.setup_px8("hero_girl", 40); player.spr.layers = 2
 	# 가려졌을 때 보이는 실루엣: 나무·집·벽 뒤로 들어가면 가린 부분에만 푸른 윤곽을 그린다(디아블로식)
 	ghost = Sprite3D.new(); ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var gm := ShaderMaterial.new(); gm.shader = Shader.new()
@@ -96,9 +96,9 @@ void fragment() {
 	tip_core = world.glow_quad(Color(1, 1, 1, 0), .28); add_child(tip_core)
 	for q in [tip_glow, tip_core]:
 		var mm: StandardMaterial3D = q.material_override; mm.no_depth_test = true; mm.render_priority = 4
-	tip_light = OmniLight3D.new(); tip_light.omni_range = 3.0; tip_light.light_energy = 0.0; add_child(tip_light)
+	tip_light = OmniLight3D.new(); tip_light.omni_range = 3.0; tip_light.light_energy = 0.0; tip_light.light_cull_mask = 0xFFFFD; add_child(tip_light)
 	for i in 6:
-		var L = OmniLight3D.new(); L.omni_range = 4.0; L.light_energy = 0.0; L.visible = false
+		var L = OmniLight3D.new(); L.omni_range = 4.0; L.light_energy = 0.0; L.visible = false; L.light_cull_mask = 0xFFFFD      # 주인공(2번 층)은 빼서 쏠 때 얼굴이 하얗게 날아가지 않게
 		add_child(L); shot_lights.append(L)
 
 func _mm(tex: Texture2D, add: bool) -> MultiMeshInstance3D:

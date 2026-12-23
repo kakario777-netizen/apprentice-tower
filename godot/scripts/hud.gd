@@ -55,8 +55,16 @@ func _ready() -> void:
 	draw.hud = self; draw.set_anchors_preset(Control.PRESET_FULL_RECT); draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(draw)
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mini.modulate.a = .85
 	root.add_child(mini)
+	mini.draw.connect(func():
+		if game.P == null: return
+		for m in draw.marks:
+			var c: Vector2 = m[0] - mini.position
+			mini.draw_circle(c, 4.2, Color(.1, .04, .06)); mini.draw_circle(c, 3.0, m[1])
+		var dp: Vector2 = mini_pos(game.P.x, game.P.y) - mini.position
+		var dl := Vector2(cos(game.P.face), sin(game.P.face))
+		mini.draw_colored_polygon(PackedVector2Array([dp + dl * 8, dp + dl.rotated(2.4) * 5, dp + dl.rotated(-2.4) * 5]), Color(.1, .04, .06))
+		mini.draw_circle(dp, 4.0, Color(.1, .04, .06)); mini.draw_circle(dp, 3.0, Color("#7fe0ff")))
 	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
 	# 일시정지 버튼(두 줄)
 	pause_b.custom_minimum_size = Vector2(40, 40); pause_b.size = Vector2(40, 40); pause_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -191,22 +199,38 @@ func _process(dt: float) -> void:
 	var bty: float = ins.t + 14 + (320 * fkm - 88) / 2.0
 	pause_b.position = Vector2(frl - 14 - 40, bty)
 	bag_b.position = Vector2(frl - 14 - 40, bty + 48)
-	save_l.position = Vector2(pause_b.position.x - save_l.size.x - 10, ins.t + 14)
-	if game.G != null and game.mg.dirty: _upd_minimap()
+	save_l.position = Vector2((vs.x - save_l.size.x) / 2.0, vs.y - ins.b - 26)      # 목표 글과 겹치지 않게 아래 가운데
+	if game.G != null:
+		var pt := Vector2i(int(game.P.x / 32.0), int(game.P.y / 32.0)) if game.P != null else Vector2i.ZERO
+		if game.mg.dirty: _upd_minimap(); mini_at = pt; _paint_mini()
+		elif pt != mini_at: mini_at = pt; _paint_mini()
 	draw.queue_redraw()
 
 func _upd_minimap() -> void:
 	var mg = game.mg
-	if mini_img.get_width() != mg.MW or mini_img.get_height() != mg.MH:
-		mini_img = Image.create(mg.MW, mg.MH, false, Image.FORMAT_RGBA8); mini_tex.set_image(mini_img)
-	for k in mg.MW * mg.MH:
-		var c = Color(0, 0, 0, 0)
-		if mg.seen[k]: c = Color8(78, 66, 96, 235) if mg.map[k] == 0 else Color8(30, 24, 38, 235)
-		mini_img.set_pixel(k % mg.MW, k / mg.MW, c)
-	mini_tex.update(mini_img)
 	World.set_fog(mg.fog_bytes(), mg.MW, mg.MH)
 	main.world.update_fog()
 	mg.dirty = false
+
+# 작은 지도: 전체를 콩알만 하게 줄이지 않고 내 둘레(가로 MINI_W칸)만 크게
+const MINI_W := 58
+const MINI_H := 32
+var mini_at := Vector2i(-999, 0)
+func _paint_mini() -> void:
+	var mg = game.mg
+	if mini_img.get_width() != MINI_W: mini_img = Image.create(MINI_W, MINI_H, false, Image.FORMAT_RGBA8); mini_tex.set_image(mini_img)
+	mini_img.fill(Color(0, 0, 0, 0))
+	for y in MINI_H:
+		for x in MINI_W:
+			var mx: int = mini_at.x - MINI_W / 2 + x; var my: int = mini_at.y - MINI_H / 2 + y
+			if mx < 0 or my < 0 or mx >= mg.MW or my >= mg.MH: continue
+			var k: int = my * mg.MW + mx
+			if mg.seen[k]: mini_img.set_pixel(x, y, Color8(176, 150, 112) if mg.map[k] == 0 else Color8(74, 54, 62))
+	mini_tex.update(mini_img)
+func mini_pos(x: float, y: float) -> Vector2:      # 세상 좌표 → 작은 지도 위 화면 좌표(틀 밖은 가장자리에 붙임)
+	var k: float = mini.size.x / (MINI_W * 32.0)
+	var q := mini.size / 2.0 + (Vector2(x, y) - Vector2(mini_at) * 32.0) * k
+	return mini.position + q.clamp(Vector2(4, 4), mini.size - Vector2(4, 4))
 
 # ---------------- 버튼 만들기 ----------------
 func build_buttons() -> void:
@@ -547,8 +571,7 @@ class HudDraw extends Control:
 		if int(G.get("tier", 0)) > 0: wh = "%s %s" % [game.tier_name(), wh]
 		if game.P.get("mode", "tower") == "rpg" and G.floor > 0:
 			var ch: Dictionary = D.story_ch(G.floor)
-			wh = "%s %s · %s · %s" % [ch.id, ch.name, D.story_area(G.floor).get("name", "%d층" % G.floor), game.mis_text() if game.mis_text() != "" else ch.goal]
-			if int(G.get("combo", 0)) >= 3: wh += " · %d연속" % G.combo
+			wh = "%s · %s · %s" % [ch.id, D.story_area(G.floor).get("name", "%d층" % G.floor), game.mis_text() if game.mis_text() != "" else ch.goal]
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave
 			wh = "%s · 웨이브 %d · 처치 %d · 금화 %d" % [game.GRAVE_MAPS[gv.map].name, gv.wave, G.kills, G.gold]
@@ -568,15 +591,10 @@ class HudDraw extends Control:
 			var fk: float = mm.size.x / 352.0
 			var fo: Vector2 = mm.position - Vector2(43, 77) * fk
 			draw_rect(Rect2(fo + Vector2(43, 77) * fk, Vector2(352, 197) * fk), Color(.024, .016, .04, .78))
-			var k: float = min(mm.size.x / (game.mg.MW * 32.0), mm.size.y / (game.mg.MH * 32.0))
-			var mo: Vector2 = mm.position + (mm.size - Vector2(game.mg.MW, game.mg.MH) * 32.0 * k) / 2
-			var st = game.mg.stairs
-			if st != null and st.found: draw_rect(Rect2(mo + Vector2(st.x * k - 2.5, st.y * k - 2.5), Vector2(5, 5)), Color("#ffd76a"))
-			if G.portal != null: draw_rect(Rect2(mo + Vector2(G.portal.x * k - 2, G.portal.y * k - 2), Vector2(4, 4)), Color("#7fb2ff"))
-			var dp: Vector2 = mo + Vector2(P.x * k, P.y * k)
-			var dl := Vector2(cos(P.face), sin(P.face))
-			draw_colored_polygon(PackedVector2Array([dp + dl * 6, dp + dl.rotated(2.4) * 4, dp + dl.rotated(-2.4) * 4]), Color(1, 1, 1, .9))
-			draw_circle(dp, 2.8, Color("#7fe0ff")); draw_arc(dp, 3.2, 0, TAU, 16, Color.WHITE, 1.0, true)
+			var st = game.mg.stairs; marks = []
+			if st != null and st.found: marks.append([hud.mini_pos(st.x, st.y), Color("#ffd76a")])
+			if G.portal != null: marks.append([hud.mini_pos(G.portal.x, G.portal.y), Color("#7fb2ff")])
+			mm.queue_redraw()
 			draw_texture_rect(hud.v2("hud_minimap_frame"), Rect2(fo, Vector2(440, 320) * fk), false)
 		# 보스 체력
 		var bosses: Array = G.enemies.filter(func(e): return e.isBoss and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
@@ -616,7 +634,7 @@ class HudDraw extends Control:
 				draw_colored_polygon(PackedVector2Array([tp + Vector2(-12, -19), tp + Vector2(12, -19), tp + Vector2(0, -3)]), Color("#ffd76a"))
 		# 배너
 		if G.banner.t > 0:
-			var a: float = min(1.0, G.banner.t); var by = vs.y * .24
+			var a: float = min(1.0, G.banner.t); var by: float = max(vs.y * .24, info_bottom + 78.0) if hasb else vs.y * .24
 			var tw: float = dfont().get_string_size(G.banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 			draw_texture_rect(Hud.tx("ui_hud_banner"), Rect2(vs.x / 2 - 250, by - 38, 500, 57), false, Color(1, 1, 1, a))
 			text(Vector2(vs.x / 2, by), G.banner.text, 28, Color(1, .87, .6, a), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color(.12, .06, .016, .9 * a))
@@ -626,20 +644,28 @@ class HudDraw extends Control:
 			# 손가락을 대면 마법진이 손가락 자리로 와서 반투명 조이스틱이 되고, 떼면 제자리로
 			if hud.move_id >= 0:
 				stick(hud.mo, "ui_hud_stick_base", .55); tknob(hud.mo, hud.mc, "ui_hud_stick_knob")
-			else: stick(L0, "ui_hud_stick_base", .8)
+			else: stick(L0, "ui_hud_stick_base", .8); tknob(L0, L0, "ui_hud_stick_knob", .55)
 			if hud.aim_id >= 0:
 				stick(hud.ao, "ui_hud_aim_base", .55); tknob(hud.ao, hud.ac, "ui_hud_aim_knob")
-			else: stick(R0, "ui_hud_aim_base", .8)
+			else:
+				stick(R0, "ui_hud_aim_base", .8)
+				var ip := "res://ui/el_%s.png" % P.active      # 가만히 있을 때: 지금 쏘는 마법 그림
+				if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
+				if aim_tex != null: draw_texture_rect(aim_tex, Rect2(R0 - Vector2(25, 25), Vector2(50, 50)), false, Color(1, 1, 1, .92))
+				else: tknob(R0, R0, "ui_hud_aim_knob", .55)
 
+	var marks: Array = []
+	var aim_path := ""
+	var aim_tex: Texture2D
 	func stick(c: Vector2, n: String, a: float) -> void:
 		var r: float = Hud.STICKR * 1.15
 		var t: Texture2D = hud.v2("hud_skill_ring")      # 양쪽 스틱 같은 모양
 		draw_texture_rect(t, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a))
 
-	func tknob(o: Vector2, c: Vector2, n: String) -> void:
+	func tknob(o: Vector2, c: Vector2, n: String, al := .9) -> void:
 		var d = c - o; var l = d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
 		var p = o + d * kk; var r: float = Hud.STICKR * .48
-		draw_texture_rect(Hud.tx(n), Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, .9))
+		draw_texture_rect(Hud.tx(n), Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, al))
 
 	func knob(o: Vector2, c: Vector2, col: Color) -> void:
 		var d = c - o; var l = d.length(); var k: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
@@ -686,8 +712,8 @@ class HudDraw extends Control:
 		if mg.stairs != null and G.floor > 0 and String(mg.stairs.get("to", "")) != "" and mg.is_seen(mg.stairs.x, mg.stairs.y):
 			var ttx: String = ("%s →" if mg.stairs.get("road", false) else "%s 입구") % String(mg.stairs.to)
 			_wlabel(wp(mg.stairs.x, mg.stairs.y, 110 if mg.stairs.has("ent") else 70), ttx, Color("#ffe0a0"))
-		if mg.get("down") != null and G.floor > 0 and mg.is_seen(mg.down.x, mg.down.y + 8):
-			_wlabel(wp(mg.down.x, mg.down.y, 64), "마을로 내려가기" if G.floor == 1 else "%d층으로 내려가기" % (G.floor - 1), Color("#cfe0ff"))
+		if mg.get("down") != null and G.floor > 0 and mg.is_seen(mg.down.x, mg.down.y + 8) and not G.enemies.any(func(e): return e.isBoss and not e.dead):
+			_wlabel(wp(mg.down.x, mg.down.y, 64), ("← %s" % ("마을" if G.floor == 1 else String(D.story_area(G.floor - 1).get("name", "이전 지역")))) if P.mode == "rpg" else ("마을로 내려가기" if G.floor == 1 else "%d층으로 내려가기" % (G.floor - 1)), Color("#cfe0ff"))
 		if G.nearItem != null:
 			var d = G.nearItem
 			var p = wp(d.x, d.y, 30)

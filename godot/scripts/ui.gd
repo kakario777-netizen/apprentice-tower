@@ -680,7 +680,9 @@ func _slot_line(sv: Dictionary) -> String:
 	var fl := int(sv.get("floor", 0))
 	var wh: String = ("%d층" % fl if fl < D.ROOF else "옥상") if fl > 0 else "마을 (다음 %d층)" % int(sv.resume)
 	if String(sv.P.get("mode", "tower")) == "rpg": dn = "스토리 · " + dn
-	return "%s · %s · Lv %d · %s · 금화 %d" % [String(sv.P.get("name", "견습생")), dn, int(sv.P.lv), wh, int(sv.gold)]
+	if String(sv.P.get("mode", "tower")) == "rpg":
+		wh = String(D.story_area(fl).get("name", "마을")) if fl > 0 else "마을"
+	return "%s · Lv %d\n%s · 금화 %d" % [dn, int(sv.P.lv), wh, int(sv.gold)]
 
 # ================= 단계 고르기(이어하기) =================
 func open_tier_pick(si: int, sv: Dictionary) -> void:
@@ -766,8 +768,8 @@ func open_slots(for_new: bool) -> void:
 
 # 모드 선택: 탑(지금 게임) · RPG(디아블로식, 준비 중) · 묘지(본야드식 뱀서, 준비 중)
 const MODES := [
-	{id = "tower", name = "탑 모드", sub = "층을 올라가는 원작 방식", icon = "el_arcane"},
 	{id = "rpg", name = "스토리 모드", sub = "에피소드 1 「지각생」", icon = "el_fire"},
+	{id = "tower", name = "탑 모드", sub = "층을 올라가는 원작 방식", icon = "el_arcane"},
 	{id = "grave", name = "묘지 모드", sub = "끝없는 웨이브에서 살아남기", icon = "el_frost"},
 ]
 func open_modes(_unused = null) -> void:
@@ -1072,21 +1074,26 @@ func open_bolt_pick() -> void:
 		game.tip("%s! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자" % D.RPG_BOLT[o.id].name, 6.0); game.save(), 980.0))
 	_focus_first()
 
-func open_first() -> void:
+func open_first() -> void:      # 1) 이름 → 2) 첫 마법(한 화면에 다 넣으면 카드가 잘림)
 	_no_title_grad(); _begin("first")
-	box.add_child(h2("이름과 첫 마법"))
-	box.add_child(hlead("탑에 들어가기 전에 이름을 정하고, 시험에 가져갈 첫 마법을 고르세요. 이름은 세이브 칸에 표시돼요."))
-	var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 8); nr.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(h2("이름 정하기"))
+	box.add_child(hlead("탑에 들어가기 전에 이름을 정해요. 이름은 세이브 칸에 표시돼요."))
+	var nr = HBoxContainer.new(); nr.alignment = BoxContainer.ALIGNMENT_CENTER
 	var le := HangulPad.new()
-	le.setup(String(game.P.get("name", "세린")), display, ["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"], 30.0)
+	le.setup(String(game.P.get("name", "세린")), display, ["세린", "카일", "엘라", "로웬", "미르", "하랑", "이브", "테오", "루아", "다온", "벨라", "시온"], 34.0)
 	nr.add_child(le); box.add_child(nr)
+	box.add_child(row([btn("이 이름으로 할게요", func(): _open_first_magic(le.text)), btn("조금 더 둘러볼게요", func(): main.first_back(), true)]))
+	_focus_first()
+
+func _open_first_magic(nm: String) -> void:
+	_no_title_grad(); _begin("first")
+	box.add_child(h2("첫 마법"))
+	box.add_child(hlead("시험에 가져갈 첫 마법을 고르세요."))
 	var opts: Array = []
 	for id in D.PRIM_ORDER:
 		var d: Dictionary = D.PRIMARIES[id]; opts.append({icon = {t = "el", el = id}, tag = "첫 마법", title = d.name, desc = d.desc, color = d.color, id = id})
-	box.add_child(cards(opts, func(o):
-		var nm: String = le.text
-		hide_all(); game.pick_first(o.id, nm), 980.0))
-	box.add_child(row([btn("조금 더 둘러볼게요", func(): main.first_back(), true)]))
+	box.add_child(cards(opts, func(o): hide_all(); game.pick_first(o.id, nm), 980.0))
+	box.add_child(row([btn("이름 다시 정하기", func(): open_first(), true)]))
 	_focus_first()
 
 # ================= 레벨업 =================
@@ -1293,12 +1300,13 @@ func open_end() -> void:
 		box.add_child(stats([["묘지", "%s · %s" % [Game.GRAVE_MAPS[gv.map].name, Game.GRAVE_DIFFS[gv.diff].name]], ["캐릭터", Game.grave_char(gv.char).name], ["레벨", P.lv], ["처치", G.kills], ["얻은 묘지 금화", gv.get("earned", 0)]]))
 		box.add_child(row([btn("묘지로 돌아가기", func(): hide_all(); game.start_grave_town(); main.hud.build_buttons()), btn("처음 화면으로", func(): main.to_title(false), true)]))
 		_focus_first(); return
-	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "당신은 죽었습니다"))
+	var here: String = String(D.story_area(G.floor).get("name", "%d층" % G.floor)) if P.get("mode", "tower") == "rpg" else "%d층" % G.floor
+	box.add_child(h2(("%s 정복!" % game.tier_name()) if win else "쓰러졌어요…"))
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
 		var nt = label("%s 단계가 열렸어요 · 몬스터 레벨이 %d층부터 다시 시작돼요" % [game.tier_name(int(G.tier) + 1), 101 + 100 * int(G.tier)], 17, Color(D.TIERS[int(G.tier) + 1].color), display)
 		nt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(nt)
-	box.add_child(lead("흑마법사 벨로르를 물리치고 탑을 되찾았어요." if win else "%d층에서 정신을 잃었어요. 교수님들이 마을로 데려와 주지만, 들고 있던 금화 절반(%d)은 잃어버려요." % [G.floor, G.gold / 2]))
-	box.add_child(stats([["도달한 층", "%d층" % G.floor], ["레벨", P.lv], ["처치", G.kills], ["금화", G.gold]]))
+	box.add_child(lead("흑마법사 벨로르를 물리치고 탑을 되찾았어요." if win else "%s에서 정신을 잃었어요. 교수님들이 마을로 데려와 주지만, 들고 있던 금화 절반(%d)은 잃어버려요." % [here, G.gold / 2]))
+	box.add_child(stats([["쓰러진 곳" if not win else "도달한 층", here], ["레벨", P.lv], ["처치", G.kills], ["금화", G.gold]]))
 	var items: Array = []
 	if not win and G.sb == null: items.append(btn("마을에서 다시 일어나기", func():
 		hide_all(); game.revive()))
@@ -1311,7 +1319,7 @@ func open_end() -> void:
 		var gotown = func():
 			hide_all(); game.go_town(false); main.hud.build_buttons()
 		items.append(btn("마을로 돌아가기", gotown, true))
-	else: items.append(btn("처음부터 다시", func(): main.to_title(false), true))
+	else: items.append(btn("처음 화면으로", func(): main.to_title(false), true))
 	box.add_child(row(items))
 	_focus_first()
 
@@ -1644,6 +1652,7 @@ func _portrait(n) -> Control:
 		# 새 마법서 초상(원형 액자 포함)
 		c.custom_minimum_size = Vector2(110, 110); c.clip_contents = false
 		var pt = TextureRect.new(); pt.texture = v2tex(pv); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var bk := Panel.new(); bk.add_theme_stylebox_override("panel", inset_box(Vector4(4, 4, 4, 4), Color(.86, .78, .9))); bk.size = Vector2(110, 110); c.add_child(bk)
 		pt.size = Vector2(110, 110); c.add_child(pt); return c
 	var bgp = ColorRect.new(); bgp.color = Color("#0e0b14"); bgp.size = Vector2(84, 84); c.add_child(bgp)
 	var sp: String = n.get("spr", n.id)
@@ -2579,6 +2588,7 @@ func _tab_settings(body: Control) -> void:
 # ================= 전체 지도(미니맵을 누르면) =================
 class MapView extends Control:
 	var ui
+	var map_tex: ImageTexture
 	func _draw() -> void:
 		var game: Game = ui.game; var mg := game.mg
 		var vs: Vector2 = size
@@ -2594,19 +2604,22 @@ class MapView extends Control:
 				if mg.seen[j * mg.MW + i]: b0 = Vector2i(min(b0.x, i), min(b0.y, j)); b1 = Vector2i(max(b1.x, i), max(b1.y, j))
 		if b1.x < b0.x: b0 = Vector2i(0, 0); b1 = Vector2i(mg.MW - 1, mg.MH - 1)
 		var bw: float = max(24.0, b1.x - b0.x + 5.0); var bh: float = max(16.0, b1.y - b0.y + 5.0)
-		var k: float = min(inner.size.x / bw, inner.size.y / bh)
+		var k: float = min(13.0, inner.size.x / bw, inner.size.y / bh)      # 조금만 가 봤을 때 칸이 벽돌만 하게 커지지 않게
 		var cen := Vector2(b0 + b1) / 2.0 + Vector2(.5, .5)
 		var o := inner.position + inner.size / 2 - cen * k
-		for j in mg.MH:
-			for i in mg.MW:
+		# 물감으로 번지듯 그린 지도: 작은 그림에 칠한 뒤 부드럽게 키움(네모 칸이 안 보이게)
+		var iw: int = b1.x - b0.x + 3; var ih: int = b1.y - b0.y + 3
+		var mi := Image.create(iw, ih, false, Image.FORMAT_RGBA8); mi.fill(Color(.36, .25, .16, 0))
+		for j in range(b0.y, b1.y + 1):
+			for i in range(b0.x, b1.x + 1):
 				var kk := j * mg.MW + i
-				if not mg.seen[kk]: continue
-				# 바닥 = 옅은 갈색 물감, 벽 = 진한 먹색
-				var c := Color(.80, .66, .47) if mg.map[kk] == 0 else Color(.36, .25, .16)
-				draw_rect(Rect2(o + Vector2(i, j) * k, Vector2(k + .5, k + .5)), c)
+				if mg.seen[kk]: mi.set_pixel(i - b0.x + 1, j - b0.y + 1, Color(.80, .66, .47) if mg.map[kk] == 0 else Color(.36, .25, .16))
+		mi.resize(iw * 6, ih * 6, Image.INTERPOLATE_BILINEAR)
+		map_tex = ImageTexture.create_from_image(mi)
+		draw_texture_rect(map_tex, Rect2(o + Vector2(b0 - Vector2i.ONE) * k, Vector2(iw, ih) * k), false)
 		var s: float = k / 32.0
 		var st = mg.stairs
-		var ink := Color("#3a2a1c"); var mr: float = max(3.0, k * .9)
+		var ink := Color("#3a2a1c"); var mr: float = clampf(k * .6, 4.0, 7.0)
 		if st != null and st.found:
 			draw_circle(o + Vector2(st.x, st.y) * s, mr + 1.5, ink); draw_circle(o + Vector2(st.x, st.y) * s, mr, Color("#e8b33f"))
 		if mg.door != null and mg.is_seen(mg.door.x, mg.door.y):
@@ -2618,10 +2631,18 @@ class MapView extends Control:
 				var cr := Rect2(o + Vector2(c.x, c.y) * s - Vector2(mr, mr) * .8, Vector2(mr, mr) * 1.6)
 				draw_rect(cr.grow(1.5), ink); draw_rect(cr, Color("#c98a2e"))
 		var P = game.P; var pp: Vector2 = o + Vector2(P.x, P.y) * s; var dl := Vector2(cos(P.face), sin(P.face))
-		var ar: float = max(5.0, k * 1.6)
+		var ar: float = clampf(k, 8.0, 11.0)
+		draw_circle(pp, ar * 1.5, Color(1, .93, .75, .8))
 		draw_colored_polygon(PackedVector2Array([pp + dl * ar * 1.4, pp + dl.rotated(2.5) * ar, pp + dl.rotated(-2.5) * ar]), Color("#a8321e"))
 		draw_circle(pp, ar * .35, ink)
 		var t: String = ("옥상" if game.G.floor == D.ROOF else "%d층" % game.G.floor) if game.G.floor else "마을"
+		if P.get("mode", "tower") == "rpg" and game.G.floor > 0: t = String(D.story_area(game.G.floor).get("name", t))
+		# 표시 뜻
+		var lx: float = fr.position.x + 44; var ly: float = fr.end.y - 27
+		for it in [["나", Color("#a8321e")], ["나가는 길", Color("#e8b33f")], ["문", Color("#5a8fc8")], ["포탈", Color("#7a5ac8")], ["상자", Color("#c98a2e")]]:
+			draw_circle(Vector2(lx, ly), 6.0, ink); draw_circle(Vector2(lx, ly), 4.6, it[1])
+			draw_string(Ui.body, Vector2(lx + 11, ly + 5), it[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#4a3322"))
+			lx += 28 + Ui.body.get_string_size(it[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string(Ui.display, Vector2(fr.position.x, fr.position.y + 44), "%s 지도" % t, HORIZONTAL_ALIGNMENT_CENTER, fr.size.x, 20, Color("#8a3b1e"))
 		draw_string(Ui.body, Vector2(fr.position.x, fr.end.y - 22), "화면을 누르면 돌아가요", HORIZONTAL_ALIGNMENT_CENTER, fr.size.x, 12, Color("#6e5a45"))
 	func _gui_input(ev: InputEvent) -> void:

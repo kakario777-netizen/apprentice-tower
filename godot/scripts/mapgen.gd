@@ -22,6 +22,7 @@ var torches: Array = []           # {pos:Vector2(px), wall:bool, lamp:bool}
 var decor: Array = []             # {kind, p, pos(px), s}
 var obst: Array = []              # {x,y,r} px
 var boss_room = false
+var pillars: Array = []        # 보스방 기둥 자리(스토리: 벽 덩어리 대신 기둥 그림)
 var terrace := false            # 야외 테라스 맵
 var door = null                 # 테라스로 나가는 문 / 테라스에서 돌아오는 문 {x,y,found}
 var alcoves: Array = []         # 벽을 판 자리 {tx, ty0, depth, kind}
@@ -75,7 +76,7 @@ func _reset() -> void:
 	map = PackedByteArray(); map.resize(MW * MH); map.fill(1)
 	seen = PackedByteArray(); seen.resize(MW * MH); seen.fill(0)
 	flow = PackedInt32Array(); flow.resize(MW * MH); flow.fill(-1)
-	groves = {}; rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; stairs = null; boss_room = false
+	groves = {}; rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; stairs = null; boss_room = false; pillars = []
 	terrace = false; door = null; alcoves = []; down = null; sidedoors = []; nospawn = []
 	dirty = true
 
@@ -361,6 +362,22 @@ func behind_bld(p: Vector2) -> bool:
 var open_cells: Array = []
 var wild_ends: Array = []        # 필드 샛길 끝 공터(px)
 var groves := {}                 # 필드 안 작은 숲 덩어리 칸(나무를 빽빽이)
+# 묘지 꾸미기: 비석을 줄지어 세우고 마른 나무·등불·철문을 드문드문(풀밭 소품은 걷어냄)
+func grave_dress() -> void:
+	decor = decor.filter(func(d): return not (d.kind == "bld" and String(d.get("id", "")).begins_with("nat_flower")))
+	var gy := 5 * T
+	while gy < (MH - 5) * T:
+		var gx := 5 * T
+		while gx < (MW - 5) * T:
+			var h := hash2(int(gx), int(gy)) % 100
+			var c: int = 1 if h < 34 else (0 if h < 42 else (3 if h < 47 else (2 if h < 50 else -1)))
+			var p := Vector2(gx + (h % 7 - 3) * 5.0, gy + (h % 5 - 2) * 5.0)
+			gx += 176.0
+			if c < 0 or p.distance_to(start) < 130.0 or hits(p.x, p.y, 30.0): continue
+			decor.append({kind = "bld", id = "sp_f11_%d" % c, pos = p, s = [1.2, 1.05, 1.1, 1.0][c]})
+			obst.append({x = p.x, y = p.y - 4, r = [16.0, 28.0, 20.0, 9.0][c]})
+		gy += 150.0
+
 func gen_meadow() -> void:
 	_reset(); floor_no = 150
 	var B := 4
@@ -1699,6 +1716,12 @@ func wall_bits(i: int, j: int) -> int:
 # 건물: 위쪽 벽에 붙여 소품(벽 앞에 세워 둔 가구처럼)
 func story_dress(sset: String, goal: Vector2) -> void:
 	if sset == "": return
+	if boss_room and rooms.size():
+		var br: Dictionary = rooms[0]
+		for p in [[br.x+5,br.y+5],[br.x+br.w-7,br.y+5],[br.x+5,br.y+br.h-7],[br.x+br.w-7,br.y+br.h-7]]:
+			for j in 2:
+				for i in 2: map[(p[1] + j) * MW + p[0] + i] = 0
+			var pp := Vector2((p[0] + 1) * T, (p[1] + 1) * T + 8); pillars.append(pp); obst.append({x = pp.x, y = pp.y - 4, r = 17.0})
 	var keep_off: Array = [start]
 	if goal.x > 0: keep_off.append(goal)
 	if stairs != null: keep_off.append(Vector2(stairs.x, stairs.y))

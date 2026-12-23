@@ -13,6 +13,7 @@ var cam := Camera3D.new()
 var env := WorldEnvironment.new()
 var moon := DirectionalLight3D.new()
 var plight: OmniLight3D
+var hlight: OmniLight3D
 var hud: Hud
 var ui: Ui
 var title_t := 0.0
@@ -117,6 +118,8 @@ func _ready() -> void:
 	env.environment = Environment.new(); add_child(env)
 	moon.rotation_degrees = Vector3(-55, 30, 0); add_child(moon)
 	plight = OmniLight3D.new(); plight.omni_range = 10.0; plight.light_energy = 1.1; plight.light_color = Color(1, .92, .85); add_child(plight)
+	plight.light_cull_mask = 0xFFFFD
+	hlight = OmniLight3D.new(); hlight.omni_range = 10.0; hlight.light_energy = .5; hlight.light_color = Color(1, .98, .95); hlight.light_cull_mask = 2; add_child(hlight)      # 주인공만 비추는 약한 빛
 	_make_dust(); _make_vignette(); _apply_shadows()
 	hud = Hud.new(); hud.main = self; hud.game = game; hud.cam = cam; add_child(hud)
 	ui = Ui.new(); ui.main = self; ui.game = game; add_child(ui)
@@ -140,6 +143,7 @@ func _ready() -> void:
 	if uishot: _run_uishot(); return
 	if bossstat: _run_bossstat(); return
 	if layoutaudit: _run_layoutaudit(); return
+	if OS.get_cmdline_user_args().has("--playtour"): _run_playtour(); return
 	if OS.get_cmdline_user_args().has("--reachtest"): _run_reachtest(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
@@ -198,6 +202,10 @@ func _rebuild_level() -> void:
 	World.ART_TIER = clampi((max(1, game.G.floor) - 1) / 20 + 1, 1, 5)
 	var sa: Dictionary = game.s_area() if game.G.floor > 0 else {}
 	World.STORY_SET = D.story_set(sa) if game.mg.town == null or sa.get("kind", "") == "F" else ""
+	World.GROUND_OVR = ""
+	if game.G.get("grave") != null and game.mg.town != null:
+		World.STORY_SET = "f11"      # 묘지 모드: 풀밭 대신 묘지 흙바닥(납골당은 돌바닥)
+		if int(game.G.grave.map) == 1: World.GROUND_OVR = "tile_s_d09_floor_a"
 	if World.STORY_SET.begins_with("d"):
 		# 건물 안: 구역 그림 색 그대로, 같은 건물이라도 깊은 층일수록 조금 어둡게
 		var dep := 0
@@ -520,7 +528,7 @@ func _place_cam(dt: float) -> void:
 	cam.position = want if (far or dt == 0) else cam.position.lerp(want, 1.0 - exp(-12.0 * dt))
 	cam.rotation = Vector3(-e, 0, 0)
 	cam.v_offset = .65
-	plight.position = Vector3(P.x / 32.0, 1.6, P.y / 32.0 + .6)
+	plight.position = Vector3(P.x / 32.0, 1.6, P.y / 32.0 + .6); hlight.position = plight.position; hlight.visible = plight.visible
 	dust.position = Vector3(P.x / 32.0, 1.2, P.y / 32.0)
 
 # ---------------- 시험 ----------------
@@ -811,6 +819,8 @@ func _run_uishot() -> void:
 	ui.hide_all(); ui.open_slots(false); await _frames(4); await _snap("u15_slots"); ui.audit_overflow("u15_slots")
 	game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); ui.open_gate(); await _frames(4); await _snap("u16_gate"); ui.audit_overflow("u16_gate")
 	ui.hide_all(); ui.open_first(); await _frames(4); await _snap("u17_first"); ui.audit_overflow("u17_first")
+	ui.hide_all(); ui._open_first_magic("세린"); await _frames(4); await _snap("u17b_magic"); ui.audit_overflow("u17b_magic")
+	game.next_mode = "rpg"; game.new_game("norm"); await _frames(4); game.G.floor = 9; game.gen_floor(); game.end_win = false; ui.hide_all(); ui.open_end(); await _frames(4); await _snap("u18_dead"); ui.audit_overflow("u18_dead")
 	game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); ui.open_map(); await _frames(4); await _snap("u19_map"); ui.audit_overflow("u17_first")
 	game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); ui.open_end(); await _frames(6); await _snap("u18_end"); ui.audit_overflow("u18_end")
 	ui.hide_all(); game.set_state("play"); game.G.floor = 3; game.gen_floor(); game.G.pendingLv = 0; ui.hide_all(); game.set_state("play"); await _frames(40); await _snap("u12_hud"); ui.audit_overflow("u12_hud")
@@ -1651,3 +1661,42 @@ func _run_simtest() -> void:
 	var f := FileAccess.open("user://simtest.md", FileAccess.WRITE)
 	if f: f.store_string("## 자동 플레이 결과\n\n" + sum + "\n\n```\n" + "\n".join(lines) + "\n```\n"); f.close()
 	get_tree().quit()
+
+
+# 실제 플레이 둘러보기(개발용): --samples=DIR --playtour  (AREAS="1,2,3" 지역, TOURSEC=초)
+#  진짜 프레임으로 걷고 쏘며 3초마다 찍음. 체력만 0이 되지 않게 채움
+func _run_playtour() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10); ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5)
+	var P = game.P; P.rp["prim:fire"] = 1; P.active = "fire"; P.prim["fire"] = 1; P.tut = 9
+	var sec := float(OS.get_environment("TOURSEC")) if OS.get_environment("TOURSEC") != "" else 24.0
+	for a in OS.get_environment("AREAS").split(","):
+		var f := int(a)
+		while P.lv < 1 + f * 14 / 39: game.gain_xp(50.0 * P.lv * P.lv)
+		game.G.pendingLv = 0
+		while P.sp > 0:
+			if not (game.rpg_learn("prim", "fire") or game.rpg_learn("sub", "blast") or game.rpg_learn("sec", "nova")): break
+		while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
+		game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor(); game.recalc(); hud.build_buttons(); ui.hide_all(); game.set_state("play"); P.hp = P.maxhp; P.mp = P.maxmp
+		var t := 0.0; var nx := 1.0; var rp := 0.0; var hurt := 0.0; var hp0: float = P.hp
+		while t < sec:
+			var near = game.nearest_enemy(P.x, P.y, 330, false, null)
+			var goal := Vector2(P.x, P.y); var bd := 1e9
+			for e in game.G.enemies:
+				var d: float = Game.hyp(e.x - P.x, e.y - P.y)
+				if not e.dead and d < bd: bd = d; goal = Vector2(e.x, e.y)
+			rp -= get_process_delta_time()
+			if rp <= 0: _sim_bfs(goal); rp = .8
+			var mv: Vector2 = _sim_dir(P)
+			if bd < 150: mv = (Vector2(P.x, P.y) - goal).normalized() * .6
+			test_inp = {mx = mv.x, my = mv.y, firing = near != null, ang = atan2(near.y - P.y, near.x - P.x) if near != null else 0.0}
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			if P.hp < hp0: hurt += hp0 - P.hp
+			if P.hp < P.maxhp * .3: P.hp = P.maxhp
+			if P.mp < 5: P.mp = P.maxmp
+			hp0 = P.hp
+			if game.G.state == "levelup" or game.G.pendingLv > 0: game.G.pendingLv = 0; ui.hide_all(); game.set_state("play")
+			if t >= nx: nx += 3.0; await _snap("a%02d_%02d" % [f, int(t)])
+		print("TOUR ", f, " ", D.story_area(f).get("name", ""), " Lv", P.lv, " hp", P.maxhp, " 받은피해 ", int(hurt), " 남은적 ", game.G.enemies.size())
+	test_inp = null; get_tree().quit()
