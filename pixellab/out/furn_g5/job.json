@@ -1,0 +1,25 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 10.0
+ },
+ "id": "beba1c36-ad0d-44d9-b17a-31fd74bcdbb9",
+ "status": "completed",
+ "created_at": "2026-12-23T15:39:39.097438+00:00",
+ "last_response": {
+  "object_id": "c1a9c12f-ac5b-41a4-9681-af6e13c57b6e",
+  "frame_count": 4,
+  "single_frame": false,
+  "storage_urls": {
+   "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c1a9c12f-ac5b-41a4-9681-af6e13c57b6e/rotations/frame_0.png",
+   "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c1a9c12f-ac5b-41a4-9681-af6e13c57b6e/rotations/frame_1.png",
+   "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c1a9c12f-ac5b-41a4-9681-af6e13c57b6e/rotations/frame_2.png",
+   "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c1a9c12f-ac5b-41a4-9681-af6e13c57b6e/rotations/frame_3.png"
+  },
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  }
+ }
+}

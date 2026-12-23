@@ -1,0 +1,54 @@
+{
+ "id": "bddb278e-5f8a-44af-9b09-c588efa6bee7",
+ "name": "Cozy 16-bit JRPG interior furn",
+ "state_name": "base",
+ "prompt": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+ "size": {
+  "width": 128,
+  "height": 128
+ },
+ "directions": 1,
+ "created_at": "2026-12-23T15:45:46.564013+00:00",
+ "view": null,
+ "rotation_urls": {
+  "south": null,
+  "west": null,
+  "east": null,
+  "north": null,
+  "south-east": null,
+  "south-west": null,
+  "north-east": null,
+  "north-west": null
+ },
+ "storage_urls": {
+  "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_0.png",
+  "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_1.png",
+  "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_2.png",
+  "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_3.png"
+ },
+ "frame_urls": [
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_0.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_1.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_2.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bddb278e-5f8a-44af-9b09-c588efa6bee7/rotations/frame_3.png"
+ ],
+ "style_settings": {
+  "object_view": "top-down",
+  "no_background": true,
+  "generation_mode": "pro",
+  "item_descriptions": [
+   "hanging dark red cloth banner with a golden castle tower, on a horizontal rod, exactly front view",
+   "wooden weapon rack holding swords, spears and a magic staff, wide seen from the front",
+   "round wooden shield and red lion shield leaning together seen from the front",
+   "market stall with red and white striped awning, fruits and vegetables on the counter, wide seen from the front"
+  ],
+  "style_image_count": 0
+ },
+ "tags": [],
+ "status": "review",
+ "expansion_review": null,
+ "group_id": "8a3b0893-db22-4fc5-b405-6fe31e858409",
+ "progress_percent": 20,
+ "eta_seconds": 143,
+ "animations": []
+}

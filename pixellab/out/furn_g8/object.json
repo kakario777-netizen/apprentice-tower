@@ -1,0 +1,54 @@
+{
+ "id": "5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba",
+ "name": "Cozy 16-bit JRPG interior furn",
+ "state_name": "base",
+ "prompt": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+ "size": {
+  "width": 128,
+  "height": 128
+ },
+ "directions": 1,
+ "created_at": "2026-12-23T15:41:13.571171+00:00",
+ "view": null,
+ "rotation_urls": {
+  "south": null,
+  "west": null,
+  "east": null,
+  "north": null,
+  "south-east": null,
+  "south-west": null,
+  "north-east": null,
+  "north-west": null
+ },
+ "storage_urls": {
+  "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_0.png",
+  "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_1.png",
+  "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_2.png",
+  "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_3.png"
+ },
+ "frame_urls": [
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_0.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_1.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_2.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5bbad123-a8ab-4b2c-bf8f-ed66c7ab1eba/rotations/frame_3.png"
+ ],
+ "style_settings": {
+  "object_view": "top-down",
+  "no_background": true,
+  "generation_mode": "pro",
+  "item_descriptions": [
+   "wooden park bench with backrest seen from the front",
+   "wooden crate seen from the front",
+   "two wooden crates stacked on top of each other seen from the front",
+   "dark iron bound storage chest seen from the front"
+  ],
+  "style_image_count": 0
+ },
+ "tags": [],
+ "status": "review",
+ "expansion_review": null,
+ "group_id": "67764b8f-011b-4495-8b5a-93bc6871de43",
+ "progress_percent": 26,
+ "eta_seconds": 132,
+ "animations": []
+}

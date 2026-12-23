@@ -1,0 +1,54 @@
+{
+ "id": "35bbcc07-c09d-4fc8-8c88-86bf1066f7a7",
+ "name": "Cozy 16-bit JRPG interior furn",
+ "state_name": "base",
+ "prompt": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+ "size": {
+  "width": 128,
+  "height": 128
+ },
+ "directions": 1,
+ "created_at": "2026-12-23T15:36:18.277504+00:00",
+ "view": null,
+ "rotation_urls": {
+  "south": null,
+  "west": null,
+  "east": null,
+  "north": null,
+  "south-east": null,
+  "south-west": null,
+  "north-east": null,
+  "north-west": null
+ },
+ "storage_urls": {
+  "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_0.png",
+  "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_1.png",
+  "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_2.png",
+  "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_3.png"
+ },
+ "frame_urls": [
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_0.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_1.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_2.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/35bbcc07-c09d-4fc8-8c88-86bf1066f7a7/rotations/frame_3.png"
+ ],
+ "style_settings": {
+  "object_view": "top-down",
+  "no_background": true,
+  "generation_mode": "pro",
+  "item_descriptions": [
+   "wide wooden writing desk with drawers on both sides, open book, quill, small alarm clock and stacked books on top seen from the front",
+   "elegant wooden chair with red cushion and tall back, facing the viewer",
+   "the same elegant wooden chair seen from behind, back of the chair toward the viewer",
+   "long simple wooden bench without back seen from the front"
+  ],
+  "style_image_count": 0
+ },
+ "tags": [],
+ "status": "review",
+ "expansion_review": null,
+ "group_id": "d11b585a-2cc8-4b77-8f6f-0e540cc3b810",
+ "progress_percent": 88,
+ "eta_seconds": 20,
+ "animations": []
+}

@@ -1,0 +1,25 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 10.0
+ },
+ "id": "1e805193-1917-4db7-b590-4d57fd0629bc",
+ "status": "completed",
+ "created_at": "2026-12-23T15:46:25.336823+00:00",
+ "last_response": {
+  "object_id": "936d5cf8-35f1-431e-b5d0-51d7bfbb9bc2",
+  "frame_count": 4,
+  "single_frame": false,
+  "storage_urls": {
+   "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/936d5cf8-35f1-431e-b5d0-51d7bfbb9bc2/rotations/frame_0.png",
+   "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/936d5cf8-35f1-431e-b5d0-51d7bfbb9bc2/rotations/frame_1.png",
+   "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/936d5cf8-35f1-431e-b5d0-51d7bfbb9bc2/rotations/frame_2.png",
+   "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/936d5cf8-35f1-431e-b5d0-51d7bfbb9bc2/rotations/frame_3.png"
+  },
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 10
+  }
+ }
+}
