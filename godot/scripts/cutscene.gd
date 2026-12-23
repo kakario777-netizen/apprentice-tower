@@ -198,7 +198,7 @@ const PROLOGUE := [
 	{map = "mud", dark = true, rain = true, music = "boss", place = "마을로 가는 길", cam = ["serena", 2.0], put = [["serena", 30.0, 6.0, "west"]],
 		cmds = [[0.0, "move", "serena", 19.0, 6.0, "run"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."]]},
 	{lead = "serena", talk_moving = true, cam = ["serena", 4.0], put = [["captain", 25.5, 5.4, "west"]], cmds = [[0.0, "move", "serena", 6.6, 6.2, "run"],
-		[0.0, "troop", ["kn_spear", "kn_banner", "kn_rider", "kn_torch", "kn_spear"], 6.9, 27.5, 13.0], [0.0, "move", "captain", 11.6, 5.4, "run"]],
+		[0.0, "troop", ["kn_spear", "kn_banner", "kn_rider", "kn_torch", "kn_spear"], 6.9, 29.0, 14.6], [0.0, "move", "captain", 11.6, 5.4, "run"]],
 		line_at = .3, lines = [["x", "두두두두—"], ["s", "captain", "마을 쪽으로 몰아라!"], ["t", "더… 더 빨리…!"]]},
 	{crowd = ["villager", "villager2", "v3"], cam = ["serena", 0.0], put = [["villager", 2.2, 5.2, "east"], ["villager2", 3.0, 7.0, "east"], ["v4", 1.2, 6.2, "east"]],
 		cmds = [[0.0, "move", "villager", 3.8, 5.3, "walk"], [0.0, "move", "villager2", 4.4, 7.0, "walk"], [0.0, "move", "v4", 2.6, 6.2, "walk"], [0.4, "emote", "serena", "!"]],
