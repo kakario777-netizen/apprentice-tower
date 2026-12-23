@@ -1825,19 +1825,22 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			var L: float = r.x; var R: float = r.x + r.w; var Tp: float = r.y
 			var spots: Array = []
 			var c1: int = any_of.call(tall, mid + all4); var c2: int = any_of.call(small, all4)
-			spots.append([c1, Vector2(L + 1.1, Tp + 1.05), 16.0]); spots.append([c2, Vector2(L + 2.5, Tp + 1.2), 10.0])
+			spots.append([c1, Vector2(L + 1.4, Tp + .75), 16.0]); spots.append([c2, Vector2(L + 3.1, Tp + 1.2), 10.0])
 			if randf() < .8:
 				var c3: int = any_of.call(mid + tall, all4); var c4: int = any_of.call(small, all4)
-				spots.append([c3, Vector2(R - 1.1, Tp + 1.05), 16.0]); spots.append([c4, Vector2(R - 2.5, Tp + 1.2), 10.0])
+				spots.append([c3, Vector2(R - 1.4, Tp + .75), 16.0]); spots.append([c4, Vector2(R - 3.1, Tp + 1.2), 10.0])
 			# 옆벽에는 두지 않음(앞모습 그림이라 옆벽에 붙이면 벽을 보는 것처럼 어색)
 			# 가운데 섬은 두지 않음: 싸울 자리는 비워 둔다. 두 모서리 중 한쪽에만(가끔 양쪽)
 			if spots.size() > 2 and randf() < .7: spots = spots.slice(0, 2) if randf() < .5 else spots.slice(2, 4)
 			for sp in spots:
 				var p: Vector2 = sp[1] * T
-				if hits(p.x, p.y, sp[2]) or near_alcove(p, 50) or near_opening(r, p, 1) or not far_ok.call(p, 90.0): continue
+				var bb: Array = A.get("sp_%s_%d" % [sset, sp[0]], {}).get("b", [[0, 0, 100, 100]])[0]
+				var hw: float = max(0.0, (float(bb[2]) - float(bb[0])) * .24 * kof.call(sp[0]) / 2.0 - 12.0)       # 그림 너비만큼 막힘
+				if hits(p.x - hw, p.y, 12.0) or hits(p.x + hw, p.y, 12.0) or hits(p.x, p.y, sp[2]) or near_alcove(p, 50) or near_opening(r, p, 1) or not far_ok.call(p, 90.0): continue
 				var close := false
 				for q in placed:
 					if p.distance_to(q) < 34: close = true
 				if close: continue
 				decor.append({kind = "bld", id = "sp_%s_%d" % [sset, sp[0]], pos = p, s = kof.call(sp[0])}); obst.append({x = p.x, y = p.y - 4, r = sp[2]})
+				for dx in [-hw, hw]: obst.append({x = p.x + dx, y = p.y - 4, r = 12.0})
 				placed.append(p)

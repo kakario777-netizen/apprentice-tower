@@ -18,10 +18,12 @@ M = {'g1.0': (2.25, ['prop_dorm_bed']), 'g1.1': (2.25, ['prop_dorm_bed_messy']),
  'g13.0': (1.35, ['sp_c04_1']), 'g13.1': (1.25, ['sp_c04_2']), 'g13.2': (1.0, ['prop_torch_wall']), 'g13.3': (1.4, ['prop_banner_a']),
  'g14.0': (1.4, ['prop_banner_b']), 'g14.1': (1.8, ['prop_armory_rack']), 'g14.2': (1.15, ['prop_armory_shield']), 'g14.3': (2.7, ['bld_stall']),
  'g15.0': (.85, ['prop_chest_closed']), 'g15.1': (1.27, ['prop_chest_open']), 'g15.2': (.95, ['prop_chest_coin']), 'g15.3': (1.23, ['prop_chest_coin_open']),
- 'g16.0': (1.05, ['prop_chest_boss']), 'g16.1': (1.32, ['prop_chest_boss_open']), 'g16.2': (1.05, ['prop_chest_rare_closed']), 'g16.3': (1.3, ['prop_chest_rare_open'])}
+ 'g16.0': (1.05, ['prop_chest_boss']), 'g16.1': (1.32, ['prop_chest_boss_open']), 'g16.2': (1.05, ['prop_chest_rare_closed']), 'g16.3': (1.3, ['prop_chest_rare_open']),
+ # 스토리 던전 소품: 놓을 때 .72(큰 것)·.8(중간) 배로 줄여 쓰므로 그만큼 크게 저장
+ 'g17.0': (1.625, ['sp_d01_0']), 'g17.1': (1.562, ['sp_d01_1']), 'g17.2': (2.917, ['sp_d02_0']), 'g17.3': (3.056, ['sp_d02_1']), 'g18.0': (1.875, ['sp_d02_3']), 'g18.1': (3.056, ['sp_d03_1']), 'g8.2b': (2.431, ['sp_d03_3']), 'g18.3': (2.5, ['sp_d04_1']), 'g19.0': (3.194, ['sp_d04_2']), 'g19.1': (1.875, ['sp_d04_3']), 'g19.2': (2.361, ['sp_d05_1']), 'g19.3': (2.639, ['sp_d06_1']), 'g20.0': (2.222, ['sp_d06_2']), 'g20.1': (1.688, ['sp_d07_2']), 'g20.2': (2.222, ['sp_d09_0']), 'g20.3': (2.917, ['sp_d09_3'])}
 meta = json.load(open(ART + 'art.json'))
 for k, (h, ids) in M.items():
-    g, i = k.split('.')
+    g, i = k.split('.'); i = i[0]
     im = Image.open(f'{OUT}{g}/job_storage_urls_frame_{i}.png').convert('RGBA'); im = im.crop(im.getbbox())
     H = round(h * U); W = round(im.width * H / im.height)
     im = im.resize((im.width * 8, im.height * 8), Image.NEAREST).resize((W, H), Image.BOX)
