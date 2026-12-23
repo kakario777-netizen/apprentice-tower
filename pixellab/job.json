@@ -1,1 +1,34 @@
-{"tasks": [{"name": "_schema", "schema": ["/create-image-pixflux", "/generate-image-v2", "/generate-with-style-v2", "/map-objects", "/create-image-pixen", "/create-image-bitforge", "/create-1-direction-object", "/objects"]}]}
+{
+ "tasks": [
+  {
+   "name": "furn_g1",
+   "path": "/create-1-direction-object",
+   "body": {
+    "description": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+    "size": 128,
+    "view": "top-down",
+    "item_descriptions": [
+     "single wooden bed for one person placed vertically, headboard with a white pillow at the top, dusty blue-grey blanket covering the lower part, footboard at the bottom, tall narrow rectangle",
+     "the same vertical single wooden bed but unmade: crumpled cream blanket pulled aside, white pillow at the top",
+     "luxurious noble lady's bed placed vertically, carved golden headboard at the top, two white pillows, rose-pink quilt with frills, footboard at the bottom",
+     "small wooden nightstand with two drawers seen from the front, one lit candle on top"
+    ]
+   }
+  },
+  {
+   "name": "furn_g7",
+   "path": "/create-1-direction-object",
+   "body": {
+    "description": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+    "size": 128,
+    "view": "top-down",
+    "item_descriptions": [
+     "white marble fireplace with a burning fire seen from the front, two candles and a red cloth on the mantel, wide",
+     "red velvet noble sofa with gold trim seen from the front, wide",
+     "tall wooden grandfather clock with pendulum seen from the front",
+     "tall standing mirror with ornate wooden frame seen from the front, pale blue glass"
+    ]
+   }
+  }
+ ]
+}

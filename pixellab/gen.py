@@ -95,6 +95,9 @@ for t in job["tasks"]:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
         if j: save(j.get("last_response"), out, "job"); json.dump(j, open(f"{out}/job.json", "w"), ensure_ascii=False, indent=1)
     if not jobs and not r.get("character_id"): print("저장", save(r, out, "r"))
+    if r.get('object_id'):
+        oj = req('GET', f"/objects/{r['object_id']}")
+        if isinstance(oj, dict): json.dump(oj, open(f'{out}/object.json', 'w'), ensure_ascii=False, indent=1); print('물건 저장', save(oj, out, 'o'))
     cid = r.get("character_id") or t.get("body", {}).get("character_id")
     if cid: ids[t["name"]] = cid
     if cid and (t.get("save", True)):
