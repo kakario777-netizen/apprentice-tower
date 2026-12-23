@@ -1,0 +1,54 @@
+{
+ "id": "f5ab4f92-4a8a-45b2-a088-26a8024ec432",
+ "name": "Cozy 16-bit JRPG interior furn",
+ "state_name": "base",
+ "prompt": "Cozy 16-bit JRPG interior furniture in RPG Maker style. Strict straight-on FRONT view: every object faces the viewer squarely, its front edge perfectly horizontal and its sides perfectly vertical, symmetrical, top surface slightly visible from above. NOT isometric, NOT diagonal, NOT rotated. Warm rich brown wood, clean dark outline, soft shading, pretty and detailed. Single object, no floor, no wall, no shadow, no characters.",
+ "size": {
+  "width": 128,
+  "height": 128
+ },
+ "directions": 1,
+ "created_at": "2026-12-23T15:32:12.982923+00:00",
+ "view": null,
+ "rotation_urls": {
+  "south": null,
+  "west": null,
+  "east": null,
+  "north": null,
+  "south-east": null,
+  "south-west": null,
+  "north-east": null,
+  "north-west": null
+ },
+ "storage_urls": {
+  "frame_0": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_0.png",
+  "frame_1": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_1.png",
+  "frame_2": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_2.png",
+  "frame_3": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_3.png"
+ },
+ "frame_urls": [
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_0.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_1.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_2.png",
+  "https://backblaze.pixellab.ai/file/pixellab-characters/objects/7e6f3608-5afa-43ff-87b0-20bc1458a94b/f5ab4f92-4a8a-45b2-a088-26a8024ec432/rotations/frame_3.png"
+ ],
+ "style_settings": {
+  "object_view": "top-down",
+  "no_background": true,
+  "generation_mode": "pro",
+  "item_descriptions": [
+   "single wooden bed for one person placed vertically, headboard with a white pillow at the top, dusty blue-grey blanket covering the lower part, footboard at the bottom, tall narrow rectangle",
+   "the same vertical single wooden bed but unmade: crumpled cream blanket pulled aside, white pillow at the top",
+   "luxurious noble lady's bed placed vertically, carved golden headboard at the top, two white pillows, rose-pink quilt with frills, footboard at the bottom",
+   "small wooden nightstand with two drawers seen from the front, one lit candle on top"
+  ],
+  "style_image_count": 0
+ },
+ "tags": [],
+ "status": "review",
+ "expansion_review": null,
+ "group_id": "ef91a8a4-02f5-435f-8a59-1be7e69b601c",
+ "progress_percent": 23,
+ "eta_seconds": 137,
+ "animations": []
+}
