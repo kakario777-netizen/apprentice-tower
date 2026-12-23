@@ -1548,6 +1548,14 @@ func _decorate_theme(r: Dictionary) -> void:
 						bx += 98.0
 					k += 1
 				else: bx += 14.0
+			# 북쪽 벽에 문이 많아 침대가 모자라면 양옆 벽에도 놓음
+			if k < 4:
+				for yy in [r.y * T + 62.0, r.y * T + 176.0, r.y * T + 290.0]:
+					for xx in [r.x * T + 38.0, (r.x + r.w) * T - 38.0]:
+						var p := Vector2(xx, yy)
+						if k < 5 and p.y < (r.y + r.h) * T - 20 and _wide_free(r, p, 54.0) and _wide_free(r, p + Vector2(0, -36), 54.0) and _wide_free(r, p + Vector2(0, -68), 54.0):
+							_furn("Bed_Twin1" if k % 2 == 0 else "Bed_Twin2", p, 54.0); k += 1
+							for oy in [-26, -46]: obst.append({x = p.x - 14, y = p.y + oy, r = 14.0}); obst.append({x = p.x + 14, y = p.y + oy, r = 14.0})
 			var rc := Vector2(r.cx, r.cy + 36)
 			if not solid_at(rc.x, rc.y):
 				decor.append({kind = "rug", pos = rc, s = 3.2})
