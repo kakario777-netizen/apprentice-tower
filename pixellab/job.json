@@ -1,1 +1,1 @@
-{"tasks":[]}
+{"tasks": [{"name": "_schema", "schema": ["/create-image-pixflux", "/generate-image-v2", "/generate-with-style-v2", "/map-objects", "/create-image-pixen", "/create-image-bitforge", "/create-1-direction-object", "/objects"]}]}

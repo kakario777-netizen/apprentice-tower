@@ -78,6 +78,7 @@ for t in job["tasks"]:
                 return {k: rs(v, d + 1) for k, v in x.items()}
             if isinstance(x, list): return [rs(v, d + 1) for v in x]
             return x
+        open(f"{out}/paths.txt", "w").write("\n".join(o["paths"]))
         json.dump({k: rs(o["paths"].get(k)) for k in t["schema"]}, open(f"{out}/schema.json", "w"), ensure_ascii=False, indent=1)
         continue
     b = t.get("body", {})
