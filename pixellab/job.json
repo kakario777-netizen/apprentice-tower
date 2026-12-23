@@ -1,1 +1,63 @@
-{"tasks":[]}
+{
+ "tasks": [
+  {
+   "name": "c_cs_girlnight",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "cute chibi anime pixel art character, 2 heads tall: ONE big round head and a tiny short body, big anime eyes, simple flat shading, cute JRPG gacha style, clean dark outline, NOT realistic. A single figure alone. A 14 year old girl who just woke up, short reddish-brown bob hair slightly messy, hazel eyes, wearing a simple modest long white cotton nightgown with long sleeves and a small frilled collar, barefoot, empty hands, no hat, no hood, no staff.",
+    "n_directions": 8,
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "view": "low top-down"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_girlnight_walk",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_girlnight",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ],
+    "action_description": "walks slowly and cautiously, empty hands. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "walk"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_girlnight_die",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_girlnight",
+    "mode": "pixminimax",
+    "directions": [
+     "south"
+    ],
+    "action_description": "slowly lies down on the floor on her side and falls asleep, ending fully lying down with eyes closed. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "die"
+   },
+   "save": true
+  },
+  {
+   "name": "cs_girlnight_hold",
+   "path": "/animate-character",
+   "body": {
+    "character_id": "@c_cs_girlnight",
+    "mode": "pixminimax",
+    "directions": [
+     "south"
+    ],
+    "action_description": "raises both hands together in front of her chest and looks down at a small silver brooch in her palms. keep the character's colors, outfit and proportions unchanged, no other figure",
+    "animation_name": "hold"
+   },
+   "save": true
+  }
+ ]
+}
