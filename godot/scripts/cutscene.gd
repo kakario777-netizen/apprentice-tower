@@ -34,19 +34,17 @@ const PSC := {sp_c01_0 = .48, sp_c01_1 = .9, sp_c01_2 = .9, sp_c01_3 = .55, sp_c
 
 # 맵: w·h 칸, floor 바닥 타일, wall(+top) 위쪽 두 줄 벽, road 길 띠, void 벼랑 아래, props [[그림, x, y, 이름?, 벽?, 뒤집기?]]
 const MAPS := {
-	ballroom = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c01_wall_front", top = "tile_s_c01_wall_top",
+	ballroom = {w = 18, h = 7.4, floor = "tile_s_c01_floor_a", wall = "tile_s_c01_wall_front", top = "tile_s_c01_wall_top",
 		props = [["sp_c01_2", 1.4, 2.3], ["sp_c01_0", 3.6, 2.25], ["sp_c01_2", 6.2, 2.3], ["sp_c01_1", 9.0, 2.75], ["sp_c01_2", 11.8, 2.3],
 			["sp_c01_0", 14.4, 2.25], ["sp_c01_2", 16.6, 2.3], ["sp_c01_3", .9, 7.6], ["sp_c01_3", 17.1, 7.6]],
 		add = [["prop_banner_a", 5.0, 1.95, 1.5, "w"], ["prop_banner_b", 8.0, 1.95, 1.5, "w"], ["prop_banner_b", 10.0, 1.95, 1.5, "w"],
-			["prop_banner_a", 13.0, 1.95, 1.5, "w"], ["prop_candle_stand", 7.4, 2.7, 1.3], ["prop_candle_stand", 10.6, 2.7, 1.3], ["prop_meet_chair", 2.6, 2.75, 1.0],
-			["prop_meet_chair", 15.4, 2.75, 1.0, "f"], ["prop_dining_table", 2.6, 6.6, 1.0], ["prop_dining_table", 15.4, 6.6, 1.0], ["prop_candle_stand", 4.4, 7.6, 1.2],
+			["prop_banner_a", 13.0, 1.95, 1.5, "w"], ["prop_candle_stand", 7.4, 2.7, 1.3], ["prop_candle_stand", 10.6, 2.7, 1.3], ["prop_meet_chair", 2.6, 2.75, 1.45],
+			["prop_meet_chair", 15.4, 2.75, 1.45, "f"], ["prop_dining_table", 2.6, 6.7, 1.5], ["prop_dining_table", 15.4, 6.7, 1.5], ["prop_candle_stand", 4.4, 7.6, 1.2],
 			["prop_candle_stand", 13.6, 7.6, 1.2], ["dec_f02_0", 7.0, 6.4, 1.0, "d"], ["dec_f02_0", 12.0, 7.2, 1.0, "d"], ["dec_f02_0", 4.6, 5.0, .9, "d"]]},
-	parlor = {w = 18, h = 8, floor = "tile_s_c01_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
-		props = [["dec_c02_rug", 9.0, 5.6, "", true], ["sp_c02_3", 3.2, 2.2], ["sp_c02_0", 9.0, 2.25], ["sp_c01_3", 14.8, 2.3],
-			["sp_c02_1", 6.0, 4.4], ["sp_c02_2", 12.2, 4.3]],
-		add = [["prop_dorm_bed", 15.2, 3.7, 1.3], ["prop_dorm_nightstand", 17.1, 3.0, .8], ["prop_lib_bookcase", 5.4, 2.45, 2.0], ["prop_candle_stand", 7.4, 2.6, 1.3],
-			["prop_candle_stand", 10.6, 2.6, 1.3], ["prop_dorm_wardrobe", 1.2, 2.45, 2.1], ["prop_meet_chair", 13.4, 4.6, 1.0], ["prop_dorm_trunk", 16.6, 6.8, .8],
-			["prop_jar_b", 1.4, 7.0, .8], ["prop_lib_books", 3.6, 6.9, .5], ["prop_banner_b", 12.2, 1.95, 1.4, "w"]]},
+	parlor = {w = 11, h = 5.6, floor = "tile_s_c01_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
+		props = [["sp_c02_0", 5.5, 2.35], ["sp_c02_1", 8.7, 4.5], ["sp_c02_2", 7.1, 5.0]],
+		add = [["dec_c02_rug", 5.4, 4.4, 2.8, "d"], ["prop_dorm_bed", 2.0, 3.7, 2.3], ["prop_dorm_nightstand", 3.7, 2.6, 1.0], ["prop_lib_bookcase", 8.4, 2.5, 2.3],
+			["prop_dorm_wardrobe", 10.0, 2.55, 2.4], ["prop_candle_stand", 7.1, 2.6, 1.4], ["prop_dorm_trunk", 1.0, 5.0, .85], ["prop_jar_b", 10.5, 3.4, .9]]},
 	gate = {w = 20, h = 10, floor = "tile_s_c03_ground", sky = 3.2,
 		props = [["sp_c03_0", 1.0, 4.0], ["sp_c03_0", 3.0, 4.0], ["sp_c03_0", 5.0, 4.0], ["bld_rowen_gate", 10.0, 4.3], ["sp_c03_0", 15.0, 4.0],
 			["sp_c03_0", 17.0, 4.0], ["sp_c03_0", 19.0, 4.0], ["sp_c03_2", 6.4, 4.4, "flag"], ["sp_c03_2", 13.6, 4.4, "flag2"],
@@ -54,13 +52,11 @@ const MAPS := {
 		add = [["nat_bush_a", 4.0, 4.7, .9], ["nat_bush_b", 16.0, 4.7, .9], ["nat_bush_c", 18.6, 4.8, .7], ["bld_cart", 2.8, 7.8, 1.6], ["prop_barrel_a", 1.2, 6.0, .9],
 			["prop_barrel_b", 1.9, 6.4, .7], ["prop_crate_b", 18.6, 5.2, 1.2], ["prop_crate_a", 17.8, 5.4, .7], ["nat_grass_a", 5.4, 9.0, .5], ["nat_grass_b", 15.0, 9.2, .5],
 			["nat_flower_c", 8.4, 9.6, .45], ["nat_grass_c", 11.6, 9.7, .45], ["dec_f02_7", 11.0, 8.7, 1.0, "d"], ["dec_f10_4", 6.0, 8.6, 1.4, "d"], ["dec_f01_0", 14.2, 5.6, .9, "d"]]},
-	corridor = {w = 20, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
-		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c04_1", 5.4, 2.6], ["sp_c04_2", 9.6, 2.5], ["sp_c04_3", 13.2, 2.45], ["sp_c04_0", 18.4, 2.05, "door_r"],
-			["sp_c04_1", 15.8, 6.8]],
-		add = [["prop_torch_wall", 4.0, 1.85, 1.0, "w"], ["prop_torch_wall", 11.4, 1.85, 1.0, "w"], ["prop_torch_wall", 16.2, 1.85, 1.0, "w"],
-			["prop_barrel_a", 7.2, 2.65, .9], ["prop_barrel_c", 7.9, 2.9, .6], ["prop_crate_b", 11.6, 2.7, 1.1], ["prop_jar_a", 14.6, 2.75, .7],
-			["prop_sack_b", 3.4, 6.7, .7], ["prop_crate_a", 6.2, 6.7, .7], ["prop_barrel_b", 12.6, 6.8, .8], ["prop_jar_b", 9.0, 6.8, .7],
-			["dec_f06_6", 9.6, 6.0, 1.2, "d"], ["dec_f11_7", 14.6, 5.9, 1.0, "d"]]},
+	corridor = {w = 20, h = 5.2, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
+		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c04_1", 5.4, 2.6], ["sp_c04_2", 9.6, 2.5], ["sp_c04_3", 13.2, 2.45], ["sp_c04_0", 18.4, 2.05, "door_r"]],
+		add = [["prop_torch_wall", 4.0, 1.6, 1.0, "w"], ["prop_torch_wall", 11.4, 1.6, 1.0, "w"], ["prop_torch_wall", 16.2, 1.6, 1.0, "w"],
+			["prop_barrel_a", 7.2, 2.6, 1.0], ["prop_barrel_c", 7.95, 2.8, .7], ["prop_crate_b", 11.5, 2.6, 1.25], ["prop_jar_a", 14.9, 2.6, .8], ["prop_sack_b", 16.9, 2.6, .8],
+			["dec_f06_6", 9.6, 4.7, 1.2, "d"], ["dec_f11_7", 14.6, 4.6, 1.0, "d"]]},
 	mud = {w = 32, h = 9, floor = "tile_s_c05_ground", road = ["tile_s_c05_path", 4.2, 8.8],
 		props = [["sp_c05_2", 4.0, 3.9], ["sp_c05_1", 7.4, 4.0], ["sp_c05_0", 10.5, 3.6], ["sp_c05_3", 13.0, 4.0], ["sp_c05_1", 16.0, 4.0],
 			["sp_c05_2", 20.0, 3.9], ["sp_c05_1", 23.4, 4.0], ["sp_c05_0", 27.0, 3.6], ["sp_c06_0", 2.0, 8.7], ["sp_c06_0", 12.0, 8.7],
@@ -96,21 +92,19 @@ const MAPS := {
 			["dec_f07_2", 12.0, 6.4, 1.0, "d"], ["dec_f04_5", 6.0, 6.8, 1.4, "d"], ["dec_f08_3", 15.0, 5.6, 1.0, "d"],
 			["prop_crate_b", 5.0, 8.7, .9], ["prop_sack_b", 6.0, 8.6, .6], ["prop_barrel_b", 13.2, 8.7, .8], ["prop_jar_a", 12.5, 8.6, .6], ["nat_flower_a", 8.4, 8.7, .45], ["nat_grass_c", 9.6, 8.5, .4],
 			["prop_jar_b", 8.9, 4.4, .55], ["prop_barrel_c", 12.8, 4.5, .55], ["nat_grass_a", 11.2, 4.7, .35], ["nat_grass_b", 6.0, 4.75, .35], ["nat_bush_a", 1.0, 4.3, .8]]},
-	study = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
-		props = [["sp_c04_0", 1.6, 2.05, "door_l"], ["sp_c07_2", 9.0, 3.45], ["sp_c02_3", 15.6, 2.25]],
-		add = [["prop_lib_bookcase", 4.6, 2.45, 2.0], ["prop_lib_bookcase", 6.6, 2.45, 2.0], ["prop_lib_bookcase", 11.6, 2.45, 2.0], ["prop_lib_bookcase", 13.6, 2.45, 2.0],
-			["prop_candle_stand", 7.8, 3.2, 1.2], ["prop_candle_stand", 10.4, 3.2, 1.2], ["dec_c02_rug", 9.0, 5.2, 2.6, "d"], ["prop_dorm_trunk", 16.4, 6.4, .8],
-			["prop_lib_books", 3.4, 6.5, .5], ["prop_banner_b", 9.0, 1.95, 1.3, "w"]]},
+	study = {w = 10, h = 5.6, floor = "tile_s_c04_floor_a", wall = "tile_s_c02_wall_front", top = "tile_s_c02_wall_top",
+		props = [["sp_c04_0", 1.1, 2.05, "door_l"], ["sp_c07_2", 6.2, 3.35], ["sp_c02_3", 9.3, 2.4]],
+		add = [["prop_lib_bookcase", 2.7, 2.45, 2.3], ["prop_lib_bookcase", 4.1, 2.45, 2.3], ["prop_lib_bookcase", 8.0, 2.45, 2.3], ["dec_c02_rug", 6.2, 4.4, 2.0, "d"],
+			["prop_banner_b", 5.6, 1.7, 1.3, "w"], ["prop_banner_a", 6.8, 1.7, 1.3, "w"], ["prop_candle_stand", 9.2, 3.5, 1.4], ["prop_meet_chair", 9.2, 4.9, 1.45, "f"],
+			["prop_dorm_trunk", .9, 5.0, .85], ["prop_lib_books", 2.4, 5.0, .55]]},
 	balcony = {w = 18, h = 7, floor = "tile_s_c01_floor_a", sky = 2.6,
 		props = [["sp_c03_0", 1.0, 2.9], ["sp_c03_0", 3.0, 2.9], ["sp_c03_0", 5.0, 2.9], ["sp_c03_0", 7.0, 2.9], ["sp_c03_0", 9.0, 2.9], ["sp_c03_0", 11.0, 2.9],
 			["sp_c03_0", 13.0, 2.9], ["sp_c03_0", 15.0, 2.9], ["sp_c03_0", 17.0, 2.9], ["sp_c01_3", 3.4, 3.6], ["sp_c01_3", 14.6, 3.6]],
 		add = [["prop_candle_stand", 6.0, 3.4, 1.2], ["prop_candle_stand", 12.0, 3.4, 1.2], ["nat_bush_a", 1.2, 6.6, .8], ["nat_bush_b", 16.8, 6.6, .8], ["dec_f02_0", 9.4, 5.4, .9, "d"]]},
-	attic = {w = 18, h = 7, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
-		props = [["sp_c07_1", 9.0, 1.75, "", true], ["sp_c07_0", 3.6, 2.35], ["sp_c07_2", 13.6, 2.7], ["sp_c04_3", 6.4, 2.45],
-			["dec_c02_rug", 9.0, 5.0, "", true], ["sp_c04_1", 1.4, 6.8], ["sp_c04_2", 16.4, 6.6]],
-		add = [["prop_dorm_bed", 11.2, 4.7, 1.55], ["prop_dorm_trunk", 17.0, 5.8, .8], ["prop_lib_books", 11.2, 6.5, .6], ["prop_candle_stand", 15.4, 2.7, 1.2], ["prop_dorm_nightstand", 12.0, 2.6, .8],
-			["prop_jar_a", 2.0, 2.75, .7], ["prop_crate_a", 4.9, 6.7, .7], ["prop_cobweb_l", .7, 2.0, 1.0, "w"], ["prop_cobweb_r", 17.3, 2.0, 1.0, "w"],
-			["dec_f09_0", 6.6, 5.6, .8, "d"]]},
+	attic = {w = 10, h = 5.6, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
+		props = [["sp_c07_1", 4.4, 1.75, "", true], ["sp_c07_0", 6.3, 2.5], ["sp_c07_2", 8.6, 2.9], ["sp_c04_1", 8.9, 5.1]],
+		add = [["dec_c02_rug", 4.4, 4.4, 2.5, "d"], ["prop_dorm_bed", 1.6, 3.5, 2.15], ["prop_dorm_nightstand", 3.1, 2.55, 1.0], ["prop_dorm_trunk", 1.0, 5.0, .85],
+			["prop_lib_books", 2.3, 5.0, .55], ["prop_cobweb_l", .55, 1.1, 1.0, "w"], ["prop_cobweb_r", 9.45, 1.1, 1.0, "w"], ["dec_f09_0", 6.4, 4.7, .7, "d"]]},
 }
 
 const PROLOGUE := [
@@ -142,7 +136,7 @@ const PROLOGUE := [
 	{lead = "serena", music = "defeat", cam = [8.4, 5.2], put = [["shadow", 5.4, 5.3, "east"]], cmds = [[0.6, "emote", "shadow", "…"], [2.0, "move", "shadow", 1.0, 5.2, "walk"], [2.6, "face", "serena", "west"], [4.2, "rm", "shadow"]],
 		line_at = 3.0, lines = [["t", "…방금, 누가 보고 있었던 것 같은데."]]},
 	# 아버지 서재, 그날 밤
-	{map = "study", dark = true, place = "그날 밤 · 아버지의 서재", cam = [7.4, 4.0], put = [["father", 7.6, 4.3, "east"], ["envoy", 10.4, 4.4, "west"], ["serena", 3.2, 3.5, "east"]],
+	{map = "study", dark = true, place = "그날 밤 · 아버지의 서재", cam = [7.4, 4.0], put = [["father", 4.9, 4.4, "east"], ["envoy", 7.5, 4.5, "west"], ["serena", 1.6, 3.0, "east"]],
 		line_at = .9, lines = [["s", "envoy", "백작, 요즘 마녀 사냥이 거셉니다. 따님 소문이… 왕실까지 들어갔소."], ["s", "father", "내 딸은 그런 아이가 아니오!"], ["s", "envoy", "몸조심하시오. 이건… 경고요."]]},
 	{lead = "serena", cam = [6.0, 4.0], cmds = [[0.2, "emote", "serena", "!"]], line_at = .8, lines = [["t", "…마녀 사냥? 나 때문에…?"]]},
 	# 같은 밤, 정원 뒤편
@@ -151,7 +145,7 @@ const PROLOGUE := [
 		lines = [["s", "shadow", "왕녀 전하의 목걸이다. 네 아가씨 화장대 서랍에. …알겠지?"], ["s", "maid", "네, 네… 아가씨, 죄송해요…"]]},
 	{cmds = [[0.0, "anim", "shadow", "idle"], [0.4, "move", "shadow", 20.4, 7.0, "walk"], [3.0, "rm", "shadow"]], lines = [["x", "짤랑"]]},
 	# 황궁 무도회 — 행복의 정점
-	{map = "ballroom", music = "town", place = "며칠 뒤 · 황궁 무도회", cam = [9.0, 4.0],
+	{map = "ballroom", music = "town", place = "며칠 뒤 · 황궁 무도회", cam = [9.0, 3.7],
 		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "west"], ["noble", 13.0, 3.9, "east"], ["noble2", 14.2, 3.9, "west"],
 			["g1", 3.6, 5.7, "east"], ["g2", 4.8, 6.0, "west"], ["g3", 13.7, 6.3, "west"], ["g4", 12.5, 6.5, "east"], ["g5", 11.6, 3.3, "south"], ["serena", 14.4, 5.0, "west"], ["leonard", 15.4, 4.9, "west"]],
 		cmds = [[0.3, "move", "serena", 9.2, 5.1, "walk"], [0.3, "move", "leonard", 10.3, 5.0, "walk"], [2.9, "face", "serena", "east"]],
@@ -164,7 +158,7 @@ const PROLOGUE := [
 	{map = "balcony", dark = true, music = "defeat", place = "같은 시각 · 황궁 발코니", cam = [9.0, 4.0], put = [["leonard", 7.4, 4.7, "east"], ["shadow", 10.6, 4.7, "west"]],
 		line_at = .9, lines = [["s", "shadow", "로웬가가 무너지면, 약속대로 영지 절반은 경의 것이오."], ["s", "leonard", "마녀의 약혼자로 끝날 순 없지."], ["s", "shadow", "…그럼, 오늘 밤."]]},
 	# ───── 전: 무너지다 ─────
-	{map = "ballroom", dark = true, cam = [9.0, 4.0], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "east"], ["noble", 13.0, 3.9, "west"], ["noble2", 14.2, 3.9, "west"],
+	{map = "ballroom", dark = true, cam = [9.0, 3.7], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "east"], ["noble", 13.0, 3.9, "west"], ["noble2", 14.2, 3.9, "west"],
 			["g1", 3.6, 5.7, "east"], ["g2", 4.8, 6.0, "east"], ["g3", 13.7, 6.3, "west"], ["g4", 12.5, 6.5, "west"], ["g5", 11.6, 3.3, "south"], ["serena", 9.0, 5.1, "east"], ["leonard", 14.6, 5.0, "west"]],
 		cmds = [[0.4, "move", "leonard", 10.9, 5.0, "walk"], [2.2, "anim", "leonard", "cold", "hold"]],
 		lines = [["s", "leonard", "세레나 영애, 이 약혼은 없던 일로 하지."]]},
@@ -176,8 +170,8 @@ const PROLOGUE := [
 		lines = [["s", "serena", "아니에요! 전 그런 목걸이, 본 적도 없어요!"], ["c", "어머, 마녀에 도둑이기까지."], ["c", "로웬가도 끝이군."]]},
 	{put = [["father", 14.6, 5.5, "west"]], cmds = [[0.0, "move", "father", 8.2, 5.6, "run"], [1.5, "anim", "father", "block", "hold"]],
 		lines = [["s", "father", "내 딸에게서 물러서시오!"]]},
-	{map = "parlor", dark = true, place = "그날 밤 · 세레나의 방", cam = [9.0, 4.4], lead = "serena", put = [["serena", 9.0, 5.8, "north"]],
-		cmds = [[0.4, "move", "serena", 9.0, 4.7, "walk"], [1.0, "face", "serena", "south"], [1.2, "anim", "serena", "cry", "hold"]], line_at = 1.8, lines = [["t", "울면 지는 거야. 내일도 웃어야 해."]]},
+	{map = "parlor", dark = true, place = "그날 밤 · 세레나의 방", cam = [9.0, 4.4], lead = "serena", put = [["serena", 5.4, 5.2, "north"]],
+		cmds = [[0.4, "move", "serena", 5.4, 4.5, "walk"], [1.0, "face", "serena", "south"], [1.2, "anim", "serena", "cry", "hold"]], line_at = 1.8, lines = [["t", "울면 지는 거야. 내일도 웃어야 해."]]},
 	# 3장. 잡으러 오다 — 성문
 	{map = "gate", dark = true, place = "다음 날 새벽 · 로웬 저택 정문", cam = [10.0, 5.9], put = [["father", 7.6, 6.7, "east"], ["serena", 6.2, 7.2, "east"], ["captain", 17.4, 7.0, "west"], ["knight", 18.4, 6.0, "west"],
 		["knight2", 18.8, 7.9, "west"], ["knight3", 20.0, 6.4, "west"]],
@@ -191,13 +185,13 @@ const PROLOGUE := [
 	{lead = "shadow", cam = [14.0, 5.9], put = [["shadow", 18.8, 5.9, "west"]], cmds = [[0.4, "move", "shadow", 17.0, 5.9, "walk"], [1.4, "emote", "shadow", "…"]], line_at = 2.4,
 		lines = [["t", "…이제, 저 아이뿐이군."]]},
 	# 4장. 뒷문 — 하인 복도
-	{map = "corridor", dark = true, place = "잠시 뒤 · 하인 복도", cam = [10.0, 3.6], put = [["serena", 8.6, 4.4, "east"], ["martha", 15.4, 4.4, "west"]],
-		cmds = [[0.3, "move", "martha", 10.2, 4.4, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
+	{map = "corridor", dark = true, place = "잠시 뒤 · 하인 복도", cam = [10.0, 2.7], put = [["serena", 8.6, 3.9, "east"], ["martha", 15.4, 3.9, "west"]],
+		cmds = [[0.3, "move", "martha", 10.2, 3.9, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
 	{cmds = [[0.2, "pop", "serena", "p_grip", 3.0]],
 		lines = [["s", "martha", "그 브로치가 로웬가의 전부예요. 언젠가… 누군가는 알아줄 거예요."], ["s", "serena", "뭘…? 마사, 뭘 알아준다는 거야?"]]},
-	{cam = "serena", talk_moving = true, cmds = [[0.2, "move", "martha", 11.0, 4.4, "walk", true], [1.6, "move", "serena", 1.6, 3.0, "run"], [3.2, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
-	{cam = [13.0, 3.6], put = [["knight", 18.4, 4.2, "west"], ["knight2", 19.4, 4.9, "west"]],
-		cmds = [[0.0, "fx", "shake"], [0.2, "face", "martha", "east"], [0.3, "move", "knight", 14.4, 4.2, "run"], [0.4, "move", "knight2", 15.7, 4.9, "run"], [0.8, "anim", "martha", "block", "hold"]],
+	{cam = "serena", talk_moving = true, cmds = [[0.2, "move", "martha", 11.0, 3.9, "walk", true], [1.6, "move", "serena", 1.6, 2.6, "run"], [3.2, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
+	{cam = [13.0, 2.7], put = [["knight", 18.4, 3.6, "west"], ["knight2", 19.4, 4.4, "west"]],
+		cmds = [[0.0, "fx", "shake"], [0.2, "face", "martha", "east"], [0.3, "move", "knight", 14.4, 3.6, "run"], [0.4, "move", "knight2", 15.7, 4.4, "run"], [0.8, "anim", "martha", "block", "hold"]],
 		lines = [["x", "쾅!"], ["s", "knight", "저기다! 로웬의 딸이 뒷문으로 빠졌다!"], ["s", "martha", "못 지나가요!"]]},
 	# 5장. 진흙 길(비)
 	{map = "mud", dark = true, rain = true, music = "boss", place = "마을로 가는 길", cam = ["serena", 2.0], put = [["serena", 30.0, 6.0, "west"]],
@@ -224,12 +218,12 @@ const PROLOGUE := [
 		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"]]},
 	{rain = true, cmds = [[0.0, "fx", "shake"], [0.2, "anim", "serena", "fall", "hold"], [0.8, "pop", "serena", "p_fall", 2.0], [1.6, "fx", "white"]], lines = [["x", "우르르——"]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
-	{map = "attic", mood = "now", music = "terrace", place = "……어딘가의 다락방", cam = "girl", put = [["girl", 9.0, 4.9, "south", "lie"]], line_at = 1.0, lines = [["x", "째깍… 째깍…"]]},
+	{map = "attic", mood = "now", music = "terrace", place = "……어딘가의 다락방", cam = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 1.0, lines = [["x", "째깍… 째깍…"]]},
 	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.2, lines = [["s", "girl", "하아…! 살아… 있어?"]]},
-	{cmds = [[0.0, "move", "girl", 4.4, 3.4, "walk"], [0.2, "face", "girl", "west"], [2.0, "face", "girl", "north"], [2.8, "pop", "girl", "p_mirror", 2.6]], lines = [["s", "girl", "이 얼굴… 누구야?"]]},
+	{cmds = [[0.0, "move", "girl", 6.3, 3.2, "walk"], [0.2, "face", "girl", "east"], [2.0, "face", "girl", "north"], [2.8, "pop", "girl", "p_mirror", 2.6]], lines = [["s", "girl", "이 얼굴… 누구야?"]]},
 	{cmds = [[0.0, "face", "girl", "south"], [0.2, "anim", "girl", "hold", "hold"], [0.6, "pop", "girl", "p_brooch", 2.8]], line_at = .9, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"]]},
-	{cmds = [[0.0, "move", "girl", 9.0, 3.3, "walk"], [2.0, "face", "girl", "north"], [2.4, "pop", "girl", "p_window", 3.0]], lines = [["s", "girl", "…마법? 저게 전부… 마법이야?"]]},
-	{lead = "girl", cmds = [[0.0, "move", "girl", 12.9, 3.5, "walk"], [1.8, "face", "girl", "north"]],
+	{cmds = [[0.0, "move", "girl", 4.4, 3.1, "walk"], [2.0, "face", "girl", "north"], [2.4, "pop", "girl", "p_window", 3.0]], lines = [["s", "girl", "…마법? 저게 전부… 마법이야?"]]},
+	{lead = "girl", cmds = [[0.0, "move", "girl", 8.0, 3.5, "walk"], [1.8, "face", "girl", "north"]],
 		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"]]},
 ]
 
@@ -472,8 +466,8 @@ func _build_map(id: String, dark: bool) -> void:
 	world = Node2D.new(); view.add_child(world)
 	var y0 := 0.0
 	if M.has("wall"):
-		_tile(world, String(M.top), Rect2(0, 0, map_sz.x, T), T / 512.0)
-		_tile(world, String(M.wall), Rect2(0, T, map_sz.x, T), 2.0 * T / 512.0)
+		_tile(world, String(M.wall), Rect2(0, 0, map_sz.x, 2.0 * T), 4.0 * T / 512.0)
+		for sx in [-.4 * T, map_sz.x]: _tile(world, String(M.top), Rect2(sx, 0, .4 * T, map_sz.y), T / 512.0)
 		y0 = 2.0 * T
 	_tile(world, String(M.floor), Rect2(0, y0, map_sz.x, map_sz.y - y0), T * 2.0 / 512.0)
 	if M.has("sky"):
