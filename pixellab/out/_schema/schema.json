@@ -1,0 +1,1747 @@
+{
+ "/create-image-pixflux": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (pixflux)",
+   "description": "Creates a pixel art image based on the provided parameters. Called \"Create image (new)\" in the plugin.\n\nSupported image size: \n- Minimum area 32x32 and maximum area 400x400  \n\nSupported features:\n- Init image\n- Forced palette\n- Transparent background\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_pixflux(\n    description=\"cute dragon\",\n    image_size=dict(width=128, height=128),\n)\nresponse.image.pil_image()\n```",
+   "operationId": "generate_image_pixflux_create_image_pixflux_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "title": "Description",
+         "description": "Text description of the image to generate"
+        },
+        "negative_description": {
+         "type": "string",
+         "title": "Negative Description",
+         "description": "(Deprecated)",
+         "default": ""
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_pixflux__ImageSize"
+        },
+        "text_guidance_scale": {
+         "type": "number",
+         "maximum": 20.0,
+         "minimum": 1.0,
+         "title": "Text Guidance Scale",
+         "description": "How closely to follow the text description",
+         "default": 8
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Outline"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Outline style reference (weakly guiding)"
+        },
+        "shading": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Shading"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Shading style reference (weakly guiding)"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Detail"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Detail style reference (weakly guiding)"
+        },
+        "view": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CameraView"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Camera view angle (weakly guiding)"
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Direction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Subject direction (weakly guiding)"
+        },
+        "isometric": {
+         "type": "boolean",
+         "title": "Isometric",
+         "description": "Generate in isometric view (weakly guiding)",
+         "default": false
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Remove the background. It comes back transparent at any canvas size. Rarely, above 200x200 of AREA (40,000px), a cut-out that comes out near-empty or blank falls back to the flat generated background (no transparent pixels), charged the same: key it out client-side by flood-filling the corner colour to alpha.",
+         "default": false
+        },
+        "background_removal_task": {
+         "type": "string",
+         "enum": [
+          "remove_simple_background",
+          "remove_complex_background"
+         ],
+         "title": "Background Removal Task",
+         "description": "Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better",
+         "default": "remove_simple_background"
+        },
+        "init_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Initial image to start from"
+        },
+        "init_image_strength": {
+         "type": "integer",
+         "maximum": 999.0,
+         "minimum": 1.0,
+         "title": "Init Image Strength",
+         "description": "Strength of the initial image influence",
+         "default": 300
+        },
+        "color_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Forced color palette, image containing colors used for palette"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed decides the starting noise"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImagePixfluxRequest",
+       "description": "Request model for pixflux image generation endpoint",
+       "example": {
+        "description": "cute dragon",
+        "image_size": {
+         "height": 128,
+         "width": 128
+        },
+        "no_background": true
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Successfully generated image",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "image": {
+          "$ref": "#/components/schemas/Base64Image"
+         }
+        },
+        "type": "object",
+        "required": [
+         "image"
+        ],
+        "title": "CreateImagePixfluxResponse"
+       },
+       "example": {
+        "image": {
+         "type": "base64",
+         "base64": "data:image/png;base64,..."
+        },
+        "usage": {
+         "type": "usd",
+         "usd": 0.01
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    },
+    "529": {
+     "description": "Rate limit exceeded"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/generate-image-v2": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Generate image (Pro)",
+   "description": "Generate pixel art images from text description.\n\nThis endpoint creates multiple pixel art images based on a text description,\nwith optional reference images for style and subject guidance.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- Text-to-image pixel art generation\n- Optional reference images for subject guidance (up to 4)\n- Optional style image for consistent pixel art style\n- Optional colour palette (`target_palette`, beta): 2-256 hex colours the image is\n  drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, NES, any\n  Lospec palette as hex), plus an optional `max_colors` cap per image. With a\n  palette, set `style_options.color_palette` to false - the palette sets the colours\n- Automatic background removal\n- Non-blocking: returns job ID immediately\n\n**Output Counts by Size (by max dimension):**\n- Up to 32px: 64 images (8x8 grid)\n- 33-35px: 49 images (7x7 grid)\n- 36-41px: 36 images (6x6 grid)\n- 42-50px: 25 images (5x5 grid)\n- 51-64px: 16 images (4x4 grid)\n- 65-84px: 9 images (3x3 grid)\n- 85px: 16 images (4x4 grid)\n- 86-170px: 4 images (2x2 grid)\n- Above 170px: 1 image\n\n**Supported Sizes:**\n- Minimum 16x16. Maximum depends on aspect ratio (e.g. 512x512 for square, 688x384 for 16:9).\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, images are in `last_response`\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_v2(\n    description=\"cute wizard character\",\n    image_size=dict(width=64, height=64)\n)\n\n# Access generated images\nfor i, image in enumerate(response.images):\n    image.pil_image().save(f\"image_{i}.png\")\n```",
+   "operationId": "generate_image_v2_generate_image_v2_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "Description of the image to generate"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ImageSize",
+         "description": "Size of the output image"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation"
+        },
+        "no_background": {
+         "anyOf": [
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "No Background",
+         "description": "Remove background from generated images",
+         "default": true
+        },
+        "reference_images": {
+         "anyOf": [
+          {
+           "items": {
+            "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ReferenceImage"
+           },
+           "type": "array",
+           "maxItems": 4
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Reference Images",
+         "description": "Optional reference images for subject guidance (up to 4)"
+        },
+        "style_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ReferenceImage"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional style image for pixel size and style reference"
+        },
+        "style_options": {
+         "$ref": "#/components/schemas/StyleOptions",
+         "description": "Options for what to copy from the style image"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors the image is drawn for them and every pixel is one of them; max_colors (2-64) caps each image. With a style_image, set style_options.color_palette to false."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "GenerateImageV2Request",
+       "description": "Request model for generate-image-v2 endpoint",
+       "example": {
+        "description": "a cute wizard character",
+        "image_size": {
+         "height": 64,
+         "width": 64
+        },
+        "no_background": true,
+        "seed": 42
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Image generation job accepted and processing",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for polling status"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id"
+        ],
+        "title": "GenerateImageV2Response",
+        "description": "Response model for generate-image-v2 endpoint (background job)",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "status": "processing",
+         "usage": {
+          "type": "usd",
+          "usd": 0.0
+         }
+        }
+       },
+       "example": {
+        "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "processing",
+        "usage": {
+         "type": "usd",
+         "usd": 0.0
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/generate-with-style-v2": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Generate with style (Pro)",
+   "description": "Generate new pixel art images that match the style of reference images.\n\nThis endpoint creates new pixel art based on a text description while matching\nthe visual style (colors, shading, detail level) of provided style reference images.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- Style-consistent generation from reference images\n- Multiple style references supported (1-4 images)\n- Optional style description for fine-tuning\n- Automatic background removal\n- Non-blocking: returns job ID immediately\n\n**Output Size:**\n- Deduced from the style images: the largest dimension across all style\n  images becomes the (square) output size, minimum 16, maximum 512 pixels\n- Non-square style images are centered on a square canvas\n\n**Output Counts by Size:**\n- 16-32 pixels: Returns 64 images (8x8 grid)\n- 33-35 pixels: Returns 49 images (7x7 grid)\n- 36-41 pixels: Returns 36 images (6x6 grid)\n- 42-50 pixels: Returns 25 images (5x5 grid)\n- 51-64 pixels: Returns 16 images (4x4 grid)\n- 65-84 pixels: Returns 9 images (3x3 grid)\n- 85 pixels: Returns 16 images (4x4 grid)\n- 86-170 pixels: Returns 4 images (2x2 grid)\n- 171-512 pixels: Returns 1 image\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, images are in `last_response`\n\n**Example:**\n```python\nresponse = client.generate_with_style_v2(\n    style_images=[{\"image\": style_img, \"width\": 64, \"height\": 64}],\n    description=\"a wizard casting a spell\",\n    style_description=\"16-bit RPG style with bright colors\",\n)\n# Output size is deduced from the style images (64x64 here)\n```",
+   "operationId": "generate_with_style_v2_generate_with_style_v2_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "style_images": {
+         "items": {
+          "$ref": "#/components/schemas/StyleImage"
+         },
+         "type": "array",
+         "maxItems": 4,
+         "minItems": 1,
+         "title": "Style Images",
+         "description": "Style reference images (1-4 images)"
+        },
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "Description of what to generate"
+        },
+        "style_description": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 500
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Style Description",
+         "description": "Description of the style to match"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation"
+        },
+        "no_background": {
+         "anyOf": [
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "No Background",
+         "description": "Remove background from generated images",
+         "default": true
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every image is one of them; max_colors (2-64) caps the colours of every image."
+        },
+        "image_size": {
+         "anyOf": [
+          {
+           "additionalProperties": {
+            "type": "integer"
+           },
+           "type": "object"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Image Size",
+         "description": "REMOVED. Output size is deduced from the style images.",
+         "deprecated": true
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "style_images",
+        "description"
+       ],
+       "title": "GenerateWithStyleV2Request",
+       "description": "Request model for generate-with-style-v2 endpoint",
+       "example": {
+        "description": "a warrior with a sword",
+        "no_background": true,
+        "seed": 42,
+        "style_description": "16-bit RPG style",
+        "style_images": [
+         {
+          "height": 64,
+          "image": {
+           "base64": "data:image/png;base64,..."
+          },
+          "width": 64
+         }
+        ]
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Style generation job accepted and processing",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for polling status"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id"
+        ],
+        "title": "GenerateWithStyleV2Response",
+        "description": "Response model for generate-with-style-v2 endpoint (background job)",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "status": "processing",
+         "usage": {
+          "type": "usd",
+          "usd": 0.0
+         }
+        }
+       },
+       "example": {
+        "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "processing",
+        "usage": {
+         "type": "usd",
+         "usd": 0.0
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/map-objects": {
+  "post": {
+   "tags": [
+    "Map Objects"
+   ],
+   "summary": "Create map object",
+   "description": "Creates a pixel art object with transparent background for game maps.\n\nReturns immediately with job ID. Processing takes ~15-30 seconds.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.create_map_object(\n    description=\"wooden treasure chest\",\n    image_size={\"width\": 128, \"height\": 128}\n)\n```",
+   "operationId": "create_map_object_map_objects_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "Object description (e.g., 'wooden barrel', 'stone fountain')"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_map_object__ImageSize",
+         "description": "Object dimensions",
+         "default": {
+          "width": 128,
+          "height": 128
+         }
+        },
+        "view": {
+         "type": "string",
+         "enum": [
+          "low top-down",
+          "high top-down",
+          "side"
+         ],
+         "title": "View",
+         "description": "Camera angle",
+         "default": "high top-down"
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "type": "string",
+           "enum": [
+            "single color outline",
+            "selective outline",
+            "lineless"
+           ]
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Outline",
+         "description": "Outline style",
+         "default": "single color outline"
+        },
+        "shading": {
+         "anyOf": [
+          {
+           "type": "string",
+           "enum": [
+            "flat shading",
+            "basic shading",
+            "medium shading",
+            "detailed shading"
+           ]
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Shading",
+         "description": "Shading complexity",
+         "default": "medium shading"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "type": "string",
+           "enum": [
+            "low detail",
+            "medium detail",
+            "high detail"
+           ]
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Detail",
+         "description": "Level of detail",
+         "default": "medium detail"
+        },
+        "text_guidance_scale": {
+         "type": "number",
+         "maximum": 20.0,
+         "minimum": 1.0,
+         "title": "Text Guidance Scale",
+         "description": "How closely to follow the description",
+         "default": 8.0
+        },
+        "init_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Initial image to start from"
+        },
+        "init_image_strength": {
+         "type": "integer",
+         "maximum": 999.0,
+         "minimum": 1.0,
+         "title": "Init Image Strength",
+         "description": "Strength of initial image influence",
+         "default": 300
+        },
+        "color_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Image containing colors for forced palette"
+        },
+        "background_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Background/map image for style matching. Required when using inpainting."
+        },
+        "inpainting": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/MaskInpainting"
+          },
+          {
+           "$ref": "#/components/schemas/OvalInpainting"
+          },
+          {
+           "$ref": "#/components/schemas/RectangleInpainting"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Inpainting",
+         "description": "Inpainting configuration for style matching. Options: mask (custom), oval (auto-generated), rectangle (auto-generated)"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "CreateMapObjectRequest",
+       "description": "Request for creating a map object with transparent background",
+       "example": {
+        "description": "wooden treasure chest",
+        "detail": "medium detail",
+        "image_size": {
+         "height": 128,
+         "width": 128
+        },
+        "outline": "single color outline",
+        "shading": "medium shading",
+        "view": "high top-down"
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Object generation queued",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for tracking generation progress"
+         },
+         "object_id": {
+          "type": "string",
+          "title": "Object Id",
+          "description": "Object ID that will be created (available immediately)"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Current job status (pending, processing, running, completed, failed)",
+          "default": "processing"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "object_id"
+        ],
+        "title": "CreateMapObjectResponse",
+        "description": "Response model for map object creation (background job)",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "object_id": "456e7890-e89b-12d3-a456-426614174001",
+         "status": "queued"
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-image-pixen": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (pixen)",
+   "description": "Generates a pixel art image using the Pixen model.\n\nSupported image size:\n- Minimum side 16 and maximum area 512x512\n- Width and height must be divisible by 4\n- Must be square when either side is below 32\n\nSupported features:\n- Transparent background\n- Outline and detail style controls\n- View and direction\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_pixen(\n    description=\"cute wizard\",\n    image_size=dict(width=64, height=64),\n    no_background=True,\n)\nresponse.image.pil_image()\n```",
+   "operationId": "generate_image_pixen_create_image_pixen_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "title": "Description",
+         "description": "Text description of the image to generate"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_pixen__ImageSize"
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Outline"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Outline style"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Detail"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Detail level (default: highly detailed)",
+         "default": "highly detailed"
+        },
+        "view": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CameraView"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Camera view angle"
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Direction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Subject direction"
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Generate with transparent background. Up to 65,536 px of area (e.g. 256x256 or 512x128); larger canvases are refused with it on.",
+         "default": false
+        },
+        "background_removal_task": {
+         "type": "string",
+         "enum": [
+          "remove_simple_background",
+          "remove_complex_background"
+         ],
+         "title": "Background Removal Task",
+         "description": "Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better",
+         "default": "remove_simple_background"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed decides the starting noise"
+        },
+        "enhance_prompt": {
+         "type": "boolean",
+         "title": "Enhance Prompt",
+         "description": "If true, automatically expand your description into a richer, more detailed prompt before generating — equivalent to calling /v2/enhance-pixen-prompt first and passing the result here. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
+         "default": false
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImagePixenRequest",
+       "description": "Request model for Pixen image generation endpoint",
+       "example": {
+        "description": "cute wizard",
+        "detail": "highly detailed",
+        "image_size": {
+         "height": 64,
+         "width": 64
+        },
+        "no_background": true
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Successfully generated image",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "image": {
+          "$ref": "#/components/schemas/Base64Image"
+         },
+         "enhanced_prompt": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Enhanced Prompt",
+          "description": "The expanded prompt used for generation. Populated only when enhance_prompt=true."
+         },
+         "enhance_usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true."
+         }
+        },
+        "type": "object",
+        "required": [
+         "image"
+        ],
+        "title": "CreateImagePixenResponse"
+       },
+       "example": {
+        "image": {
+         "type": "base64",
+         "base64": "data:image/png;base64,..."
+        },
+        "usage": {
+         "type": "usd",
+         "usd": 0.01
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    },
+    "529": {
+     "description": "Rate limit exceeded"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-image-bitforge": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (bitforge)",
+   "description": "Generates a pixel art image based on the provided parameters. Called \"Create S-M image\" in the plugin.\n\nSupported image size: \n- Maximum area 200x200  \n\nSupported features:\n- Style image\n- Inpainting\n- Init image\n- Forced palette\n- Transparent background\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_bitforge(\n    description=\"cute dragon\",\n    image_size=dict(width=128, height=128),\n)\nresponse.image.pil_image()\n```",
+   "operationId": "generate_image_bitforge_create_image_bitforge_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "title": "Description",
+         "description": "Text description of the image to generate"
+        },
+        "negative_description": {
+         "type": "string",
+         "title": "Negative Description",
+         "description": "Text description of what to avoid in the generated image",
+         "default": ""
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_bitforge__ImageSize"
+        },
+        "text_guidance_scale": {
+         "type": "number",
+         "maximum": 20.0,
+         "minimum": 1.0,
+         "title": "Text Guidance Scale",
+         "description": "How closely to follow the text description",
+         "default": 8.0
+        },
+        "extra_guidance_scale": {
+         "type": "number",
+         "maximum": 20.0,
+         "minimum": 0.0,
+         "title": "Extra Guidance Scale",
+         "description": "(Deprecated)",
+         "default": 3.0
+        },
+        "style_strength": {
+         "type": "integer",
+         "maximum": 100.0,
+         "minimum": 0.0,
+         "title": "Style Strength",
+         "description": "Strength of the style transfer (0-100). 50 = balanced.",
+         "default": 0
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Outline"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Outline style reference"
+        },
+        "shading": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Shading"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Shading style reference"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Detail"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Detail style reference"
+        },
+        "view": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CameraView"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Camera view angle"
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Direction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Subject direction"
+        },
+        "isometric": {
+         "type": "boolean",
+         "title": "Isometric",
+         "description": "Generate in isometric view",
+         "default": false
+        },
+        "oblique_projection": {
+         "type": "boolean",
+         "title": "Oblique Projection",
+         "description": "Generate in oblique projection",
+         "default": false
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Generate with transparent background",
+         "default": false
+        },
+        "coverage_percentage": {
+         "anyOf": [
+          {
+           "type": "number",
+           "maximum": 100.0,
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Coverage Percentage",
+         "description": "Percentage of the canvas to cover"
+        },
+        "init_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Initial image to start from"
+        },
+        "init_image_strength": {
+         "type": "integer",
+         "maximum": 999.0,
+         "minimum": 1.0,
+         "title": "Init Image Strength",
+         "description": "Strength of the initial image influence",
+         "default": 300
+        },
+        "style_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Reference image for style transfer"
+        },
+        "inpainting_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Reference image which is inpainted"
+        },
+        "mask_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Inpainting / mask image (black and white image, where the white is where the model should inpaint)"
+        },
+        "color_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Forced color palette, image containing colors used for palette"
+        },
+        "skeleton_guidance_scale": {
+         "type": "number",
+         "maximum": 5.0,
+         "minimum": 0.0,
+         "title": "Skeleton Guidance Scale",
+         "description": "How closely to follow the skeleton keypoints",
+         "default": 1.0
+        },
+        "skeleton_keypoints": {
+         "anyOf": [
+          {
+           "items": {
+            "$ref": "#/components/schemas/Point"
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Skeleton Keypoints",
+         "description": "Skeleton points. Warning! Sizes that are not 16x16, 32x32 and 64x64 can cause the generations to be lower quality"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed decides the starting noise"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImageBitforgeRequest",
+       "description": "Request model for image generation endpoint",
+       "example": {
+        "description": "cute dragon",
+        "image_size": {
+         "height": 128,
+         "width": 128
+        },
+        "no_background": true,
+        "style_guidance_scale": 3.0,
+        "style_strength": 20,
+        "text_guidance_scale": 3.0
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Successfully generated image",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "image": {
+          "$ref": "#/components/schemas/Base64Image"
+         }
+        },
+        "type": "object",
+        "required": [
+         "image"
+        ],
+        "title": "CreateImageBitforgeResponse"
+       },
+       "example": {
+        "image": {
+         "type": "base64",
+         "base64": "data:image/png;base64,..."
+        },
+        "usage": {
+         "type": "usd",
+         "usd": 0.01
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    },
+    "529": {
+     "description": "Rate limit exceeded"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-1-direction-object": {
+  "post": {
+   "tags": [
+    "Object Creation"
+   ],
+   "summary": "Create a 1-direction object",
+   "description": "Queues a 1-direction object generation job. Returns immediately with a `background_job_id` and `object_id`. Poll [GET /v2/objects/{object_id}](#api-1/tag/object-management/GET/objects/{object_id}) for status.\n\nObject generation uses the Pro Tools and costs **10–25 generations** per call on a subscription (depending on the resulting image size).\n\nProduces one or more single-direction object(s). When `size` results in more than one candidate (see the `size` parameter), the object enters `review` status and you must pick which candidates to keep via [POST /v2/objects/{object_id}/select-frames](#api-1/tag/objects/POST/objects/{object_id}/select-frames) (or discard via [POST /v2/objects/{object_id}/dismiss-review](#api-1/tag/objects/POST/objects/{object_id}/dismiss-review)). A single candidate is kept automatically.\n\nFor an 8-direction object, use [POST /v2/create-8-direction-object](#api-1/tag/objects/POST/create-8-direction-object). To create a state/variant of an existing object, use [POST /v2/objects/{object_id}/states](#api-1/tag/objects/POST/objects/{object_id}/states). To create an object placed in a specific map, use [POST /v2/map-objects](#api-1/tag/map-objects/POST/map-objects).",
+   "operationId": "create_1_direction_object_create_1_direction_object_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description"
+        },
+        "size": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "maximum": 256.0,
+           "minimum": 16.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Size",
+         "description": "Square image size in pixels (16-256). Defaults to 64 when omitted. Cannot be set together with `style_images` — when style_images are provided, the largest style image determines the output size. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep."
+        },
+        "view": {
+         "type": "string",
+         "enum": [
+          "top-down",
+          "sidescroller"
+         ],
+         "title": "View",
+         "description": "View.",
+         "default": "top-down"
+        },
+        "style_images": {
+         "items": {
+          "$ref": "#/components/schemas/StyleReferenceImage"
+         },
+         "type": "array",
+         "title": "Style Images",
+         "description": "Style reference images, PNG/JPEG base64 (max 256x256 px each). The output size is derived from the largest of these images and determines the max count: ≤85 → 8, ≤170 → 4, else → 1. When empty, a default style is used based on `view`."
+        },
+        "item_descriptions": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Item Descriptions",
+         "description": "Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed."
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every object is one of them; max_colors (2-64) caps the colours of every object."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "Create1DirectionObjectRequest",
+       "description": "Request to create a 1-direction object.",
+       "example": {
+        "description": "forest mushroom",
+        "style_images": [
+         {
+          "base64": "data:image/png;base64,..."
+         }
+        ],
+        "view": "top-down"
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Object generation queued",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id"
+         },
+         "object_id": {
+          "type": "string",
+          "title": "Object Id"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "default": "queued"
+         },
+         "n_frames": {
+          "type": "integer",
+          "title": "N Frames",
+          "description": "Number of candidate frames produced (derived from `size`)."
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "object_id",
+         "n_frames"
+        ],
+        "title": "Create1DirectionObjectResponse",
+        "description": "Response model for 1-direction object creation."
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient generations or credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Concurrent job limit reached"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/objects": {
+  "get": {
+   "tags": [
+    "Object Library"
+   ],
+   "summary": "List user's objects",
+   "description": "List all objects created by the authenticated user.\n\nThis endpoint returns a paginated list of all objects you've created.\n\n**Features:**\n- Pagination support with limit and offset parameters\n- Preview URLs for quick object identification\n- Complete object metadata\n\n**Authentication:**\nRequires a valid API token in the Authorization header.\n\n**Pagination:**\n- Use `limit` to control how many objects to return (1-100)\n- Use `offset` to skip objects for pagination\n- Total count is included in response for pagination UI",
+   "operationId": "list_objects_objects_get",
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "description": "Maximum number of objects to return",
+      "default": 50,
+      "title": "Limit"
+     },
+     "description": "Maximum number of objects to return"
+    },
+    {
+     "name": "offset",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of objects to skip",
+      "default": 0,
+      "title": "Offset"
+     },
+     "description": "Number of objects to skip"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "Successfully retrieved object list",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "objects": {
+          "items": {
+           "$ref": "#/components/schemas/ObjectSummary"
+          },
+          "type": "array",
+          "title": "Objects",
+          "description": "List of user's objects"
+         },
+         "total": {
+          "type": "integer",
+          "title": "Total",
+          "description": "Total number of objects (for pagination)"
+         }
+        },
+        "type": "object",
+        "required": [
+         "objects",
+         "total"
+        ],
+        "title": "ObjectsListResponse",
+        "description": "Response for object listing",
+        "example": {
+         "objects": [
+          {
+           "created_at": "2024-01-15T10:30:00Z",
+           "directions": 4,
+           "id": "123e4567-e89b-12d3-a456-426614174000",
+           "name": "Treasure Chest",
+           "preview_url": "https://cdn.pixellab.ai/objects/user-id/123/rotations/south.png",
+           "prompt": "wooden treasure chest with gold trim",
+           "size": {
+            "height": 64,
+            "width": 64
+           },
+           "status": "completed",
+           "tags": [
+            "item",
+            "treasure"
+           ],
+           "view": "low top-down"
+          }
+         ],
+         "total": 1
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "422": {
+     "description": "Invalid pagination parameters"
+    }
+   }
+  }
+ }
+}
