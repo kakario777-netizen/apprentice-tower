@@ -1498,22 +1498,21 @@ func _furn(name: String, p: Vector2, wd: float) -> void:
 	var n: int = max(1, int(round(wd / 20.0)))
 	for i in n: obst.append({x = p.x - wd / 2.0 + (i + .5) * wd / n, y = p.y - 5, r = 11.0})
 
-# 북쪽 벽에 가구를 빈틈없이 줄 세우기: items = [[이름, 가로 픽셀], …]를 되풀이
-func _row_north(r: Dictionary, items: Array, gap := 4.0, dy := 15.0) -> void:
-	var x: float = r.x * T + 14.0; var k := 0
-	while x < (r.x + r.w) * T - 14.0:
-		var it: Array = items[k % items.size()]; var p := Vector2(x + float(it[1]) / 2.0, r.y * T + dy)
-		if p.x + float(it[1]) / 2.0 > (r.x + r.w) * T - 8.0: break
-		if _wide_free(r, p, it[1]): _furn(it[0], p, it[1]); x += float(it[1]) + gap; k += 1
-		else: x += 12.0
-
-# 책상 줄: 방 가운데를 채우되 사람이 다닐 길(약 2칸)은 남김. cell(p) 로 한 자리씩 꾸밈
-func _desk_grid(r: Dictionary, wd: float, stepx: float, stepy: float, top: float, cell: Callable) -> void:
-	var nx: int = clampi(int((r.w * T - 90.0 - wd) / stepx) + 1, 1, 3); var ny: int = clampi(int((r.h * T - top - 70.0) / stepy) + 1, 1, 2)
-	for j in ny:
-		for i in nx:
-			var p := Vector2(r.cx + (i - (nx - 1) / 2.0) * stepx, r.y * T + top + 24.0 + j * stepy + max(0.0, (r.h * T - top - 70.0 - (ny - 1) * stepy) * .35))
-			if _wide_free(r, p, wd): cell.call(p)
+# ===== 던전 가구 규칙 =====
+# 던전은 싸우는 곳: 방 가운데는 늘 비우고, 방의 쓰임새는 벽에 붙은 큰 가구 한두 개로만 알려 준다.
+# items = [[이름, 가로 픽셀], …]에서 n개를 골라 북쪽 벽의 아무 자리에(나란히 붙은 한 무리로) 세움
+func _wall_set(r: Dictionary, items: Array, n: int, dy := 15.0) -> void:
+	var pool := items.duplicate(); var done := 0; var last := Vector2.ZERO; var lw := 0.0
+	for tries in 30:
+		if done >= n or pool.is_empty(): return
+		var it: Array = pick(pool); var wd: float = it[1]
+		var x: float = rnd(r.x * T + 12.0 + wd / 2.0, (r.x + r.w) * T - 12.0 - wd / 2.0)
+		if done > 0 and tries % 3 != 2: x = last.x + (lw + wd) / 2.0 * (1.0 if randf() < .5 else -1.0) + rnd(3, 8)
+		if x < r.x * T + 12.0 + wd / 2.0 or x > (r.x + r.w) * T - 12.0 - wd / 2.0: continue
+		var p := Vector2(x, r.y * T + dy)
+		if not solid_at(p.x - wd * .4, r.y * T - 10) or not solid_at(p.x + wd * .4, r.y * T - 10): continue     # 등 뒤가 벽일 때만
+		if not _wide_free(r, p, wd): continue
+		_furn(it[0], p, wd); pool.erase(it); last = p; lw = wd; done += 1
 
 func _decorate_theme(r: Dictionary) -> void:
 	var c := Vector2(r.cx, r.cy)
@@ -1521,47 +1520,23 @@ func _decorate_theme(r: Dictionary) -> void:
 	cur_theme = r.theme
 	match r.theme:
 		"lab":
-			# 연구실: 북쪽 벽에 약병 선반·책장, 가운데는 실습대 줄(앞에 의자), 구석에 솥
-			var cp := Vector2((r.x + 1.6) * T, (r.y + r.h - 1.6) * T)
-			if _free(r, cp, 20):
-				_mdl("Cauldron", cp, 0.0, FS * 1.1, 18.0); decor.append({kind = "glowpt", pos = cp, col = Color(.45, 1, .4), h = .55})
-			_row_north(r, [["prop_lab_shelf", 86.0], ["prop_lab_shelf", 86.0], ["prop_lib_bookcase", 66.0], ["prop_candle_stand", 26.0]])
-			_desk_grid(r, 86.0, 150.0, 118.0, 84.0, func(p: Vector2):
-				_furn("prop_lab_table", p, 86.0)
-				if randf() < .8: _mdl("prop_chair_back", p + Vector2(0, 15), 0.0, FS, 9.0))
-			var sp := Vector2((r.x + r.w - 1.4) * T, (r.y + r.h - 1.4) * T)
-			if _free(r, sp, 12): _mdl("BookStand", sp, 0.0, FS, 10.0)
+			# 연구실: 벽에 약병 선반·실습대 한두 개, 가끔 구석에 끓는 솥
+			_wall_set(r, [["prop_lab_shelf", 86.0], ["prop_lab_table", 86.0], ["prop_lib_bookcase_b", 66.0]], ri(1, 2))
+			if randf() < .6:
+				var cp := Vector2((r.x + (1.3 if randf() < .5 else r.w - 1.3)) * T, (r.y + r.h - 1.3) * T)
+				if _free(r, cp, 18):
+					_mdl("Cauldron", cp, 0.0, FS * 1.1, 18.0); decor.append({kind = "glowpt", pos = cp, col = Color(.45, 1, .4), h = .55})
 		"dorm":
-			# 숙소: 나무 바닥, 북쪽 벽에 머리를 댄 침대 줄 + 협탁, 침대 발치에 가방, 가운데 양탄자
+			# 버려진 숙소: 나무 바닥, 벽에 흐트러진 침대 한두 개
 			r.wood = true
-			var bx: float = r.x * T + 16.0; var k := 0
-			while bx + 56 < (r.x + r.w) * T - 10:
-				var p := Vector2(bx + 27, r.y * T + 62)
-				if _wide_free(r, p, 54.0) and _wide_free(r, p + Vector2(0, -34), 54.0):
-					_furn("Bed_Twin1" if k % 3 != 1 else "Bed_Twin2", p, 54.0)
-					for oy in [-26, -46]: obst.append({x = p.x - 14, y = p.y + oy, r = 14.0}); obst.append({x = p.x + 14, y = p.y + oy, r = 14.0})
-					if randf() < .6 and _free(r, p + Vector2(0, 26), 10): _mdl("prop_dorm_trunk", p + Vector2(0, 30), 0.0, FS, 12.0)
-					var ns := Vector2(bx + 74, r.y * T + 16)
-					if k % 4 == 3 and _wide_free(r, ns + Vector2(12, 0), 62.0): _furn("prop_dorm_wardrobe", ns + Vector2(14, 0), 62.0); bx += 124.0
-					else:
-						if _free(r, ns, 10): _mdl("Nightstand_Shelf", ns, 0.0, FS, 12.0)
-						bx += 98.0
-					k += 1
-				else: bx += 14.0
-			# 북쪽 벽에 문이 많아 침대가 모자라면 양옆 벽에도 놓음
-			if k < 4:
-				for yy in [r.y * T + 62.0, r.y * T + 176.0, r.y * T + 290.0]:
-					for xx in [r.x * T + 38.0, (r.x + r.w) * T - 38.0]:
-						var p := Vector2(xx, yy)
-						if k < 5 and p.y < (r.y + r.h) * T - 20 and _wide_free(r, p, 54.0) and _wide_free(r, p + Vector2(0, -36), 54.0) and _wide_free(r, p + Vector2(0, -68), 54.0):
-							_furn("Bed_Twin1" if k % 2 == 0 else "Bed_Twin2", p, 54.0); k += 1
-							for oy in [-26, -46]: obst.append({x = p.x - 14, y = p.y + oy, r = 14.0}); obst.append({x = p.x + 14, y = p.y + oy, r = 14.0})
-			var rc := Vector2(r.cx, r.cy + 36)
-			if not solid_at(rc.x, rc.y):
-				decor.append({kind = "rug", pos = rc, s = 3.2})
-				if _wide_free(r, rc, 50.0):
-					_furn("sp_c02_2", rc + Vector2(0, 8), 44.0)
-					for sx in [-38, 38]: _mdl("prop_meet_chair", rc + Vector2(sx, 4), 0.0, FS, 9.0)
+			var beds := ri(1, 2)
+			for tries in 24:
+				if beds <= 0: break
+				var p := Vector2(rnd(r.x * T + 40.0, (r.x + r.w) * T - 40.0), r.y * T + 62.0)
+				if not solid_at(p.x, r.y * T - 10) or not _wide_free(r, p, 54.0) or not _wide_free(r, p + Vector2(0, -34), 54.0): continue
+				_furn("Bed_Twin2" if randf() < .7 else "Bed_Twin1", p, 54.0); beds -= 1
+				for oy in [-26, -46]: obst.append({x = p.x - 14, y = p.y + oy, r = 14.0}); obst.append({x = p.x + 14, y = p.y + oy, r = 14.0})
+			_wall_set(r, [["prop_dorm_wardrobe", 62.0], ["Nightstand_Shelf", 34.0]], ri(0, 1))
 		"prison":
 			# 감옥: 북쪽 벽에 쇠창살 감방. 통로·문이 닿는 칸에는 감방을 만들지 않고(입구를 막지 않게),
 			# 감방 안은 몬스터가 생기지 않는 자리로 표시. 한 칸만 문이 열려 있다
@@ -1594,78 +1569,38 @@ func _decorate_theme(r: Dictionary) -> void:
 				if randf() < .6: _mdl("Bucket_Wooden_1", inn + Vector2(rnd(-16, 16), 10), rnd(0, TAU), FS, 0.0)
 				if randf() < .7: decor.append({kind = "prop", p = pick(["bones1", "bones3", "skulls", "skeleton1"]), pos = inn + Vector2(rnd(-14, 14), rnd(0, 14)), s = .7})
 			for i in ri(1, 2):
-				var p := Vector2((r.x + rnd(1.5, r.w - 1.5)) * T, (r.y + rnd(depth + 1.5, r.h - 1)) * T)
+				var p := Vector2((r.x + (1.0 if randf() < .5 else r.w - 1.0)) * T, (r.y + rnd(depth + 1.5, r.h - 1)) * T)
 				if _free(r, p, 14): _mdl(pick(["Cage_Small", "Crate_Metal", "Barrel"]), p, rnd(0, TAU), FS, 12.0)
 		"library":
-			# 서고: 북쪽 벽 가득 책장, 가운데 독서 책상 줄(앞에 의자), 구석에 독서대·촛대
-			_row_north(r, [["prop_lib_bookcase", 66.0], ["prop_lib_bookcase", 66.0], ["prop_lib_bookcase", 66.0], ["prop_candle_stand", 26.0]], 2.0)
-			_desk_grid(r, 74.0, 138.0, 112.0, 84.0, func(p: Vector2):
-				_furn("prop_lib_desk", p, 74.0)
-				_mdl("prop_chair_back", p + Vector2(0, 14), 0.0, FS, 9.0))
-			for sd in [-1, 1]:
-				var p := Vector2((r.x + (1.1 if sd < 0 else r.w - 1.1)) * T, (r.y + r.h - 1.4) * T)
-				if _free(r, p, 12): _mdl("BookStand" if sd < 0 else "CandleStick_Stand", p, 0.0, FS, 10.0)
+			# 서고: 벽에 책장 두셋이 붙어 섬(반은 부서짐)
+			_wall_set(r, [["prop_lib_bookcase", 66.0], ["prop_lib_bookcase_b", 66.0], ["prop_lib_bookcase", 66.0], ["prop_lib_stand", 40.0]], ri(2, 3))
 		"storage":
-			# 창고: 북쪽 벽에 물건 선반, 구석마다 상자·통을 줄 맞춰 쌓음
-			_row_north(r, [["prop_store_shelf", 80.0], ["prop_store_shelf", 80.0], ["prop_crate_b", 36.0], ["prop_barrel_a", 30.0]], 6.0)
-			for cn in [[-1, 1.0], [1, 1.0], [-1, .55], [1, .55]]:
-				if randf() < .2: continue
-				var bx: float = (r.x + (.9 if cn[0] < 0 else r.w - .9)) * T; var by: float = r.y * T + r.h * T * float(cn[1]) - (26.0 if cn[1] == 1.0 else 0.0)
-				var x := 0.0
-				for k in ri(2, 3):
-					var nm: String = pick(["prop_crate_a", "prop_crate_a", "prop_barrel_a", "prop_barrel_a", "prop_crate_c", "prop_sack_a", "prop_crate_b"])
-					var p := Vector2(bx - float(cn[0]) * x, by)
-					if _free(r, p, 11): _mdl(nm, p, 0.0, FS, 13.0)
-					x += 35.0
+			# 창고: 벽에 물건 선반 하나(상자·통은 구석 무리에서)
+			_wall_set(r, [["prop_store_shelf", 80.0], ["prop_crate_b", 36.0]], ri(1, 2))
 		"meeting":
-			# 버려진 회의실: 가운데 부서진 큰 탁자와 둘레 의자(몇 개는 넘어짐), 벽에는 책장·깃발·촛대
-			_row_north(r, [["prop_lib_bookcase_b", 66.0], ["prop_candle_stand", 26.0], ["prop_meet_chair", 26.0], ["prop_meet_chair", 26.0]], 14.0)
-			decor.append({kind = "rug", pos = c + Vector2(0, -4), s = 4.6})
-			if _wide_free(r, c, 90.0):
-				for sx in [-30, 0, 30]:
-					if randf() < .75: _mdl("prop_meet_chair", c + Vector2(sx, -26), 0.0, FS, 8.0)
-				_furn("prop_meet_table_broken" if randf() < .6 else "prop_meet_table", c, 90.0)
-				for sx in [-28, 6, 34]:
-					if randf() < .6: _mdl("prop_chair_back", c + Vector2(sx, 17), 0.0, FS, 8.0)
-				var fp := c + Vector2(pick([-78, 78]), rnd(-6, 24))
-				if _free(r, fp, 12): _mdl("prop_meet_chair_broken", fp, 0.0, FS, 10.0)
-			for sd in [-1, 1]:
-				var p := Vector2((r.x + (1.1 if sd < 0 else r.w - 1.1)) * T, (r.y + r.h - 1.4) * T)
-				if _free(r, p, 12): _mdl("BookStand" if sd < 0 else "prop_lib_books", p, 0.0, FS, 10.0)
+			# 버려진 회의실: 벽으로 밀려난 부서진 탁자, 넘어진 의자
+			_wall_set(r, [["prop_meet_table_broken", 90.0], ["prop_lib_bookcase_b", 66.0], ["prop_meet_chair_broken", 44.0]], ri(1, 2), 18.0)
 		"armory":
-			# 무기고: 북쪽 벽에 무기 거치대와 방패, 가운데는 훈련용 허수아비 한 줄
-			_row_north(r, [["prop_armory_rack", 66.0], ["prop_armory_shield", 54.0], ["prop_armory_rack", 66.0], ["prop_crate_c", 42.0]], 10.0)
-			var nd: int = clampi(int(r.w / 5), 1, 4)
-			for i in nd:
-				var p := Vector2(r.cx + (i - (nd - 1) / 2.0) * 84.0, r.cy + 6)
-				if _free(r, p, 14): _mdl("Dummy", p, 0.0, FS, 12.0)
-			for sd in [-1, 1]:
-				var p := Vector2((r.x + (1.1 if sd < 0 else r.w - 1.1)) * T, (r.y + r.h - 1.3) * T)
-				if _free(r, p, 14): _mdl("prop_crate_c" if sd < 0 else "prop_barrel_a", p, 0.0, FS, 13.0)
+			# 무기고: 벽에 무기 거치대와 방패
+			_wall_set(r, [["prop_armory_rack", 66.0], ["prop_armory_shield", 54.0], ["prop_armory_rack", 66.0]], ri(1, 2))
 		"dining":
-			# 식당: 긴 식탁을 줄 맞춰 놓고 뒤에는 의자, 앞에는 긴 의자. 북쪽 벽은 음식 선반·통
-			_row_north(r, [["prop_store_shelf", 80.0], ["prop_barrel_b", 30.0], ["prop_barrel_c", 36.0], ["prop_candle_stand", 26.0]], 8.0)
-			_desk_grid(r, 84.0, 128.0, 120.0, 88.0, func(p: Vector2):
-				for sx in [-24, 0, 24]:
-					if randf() < .8: _mdl("prop_meet_chair", p + Vector2(sx, -20), 0.0, FS, 0.0)
-				_furn("prop_dining_table", p, 84.0)
-				_furn("prop_dining_bench", p + Vector2(0, 17), 70.0))
+			# 버려진 식당: 벽에 붙은 식탁이나 음식 선반
+			_wall_set(r, [["prop_dining_table", 84.0], ["prop_store_shelf", 80.0], ["prop_barrel_c", 36.0]], ri(1, 2), 18.0)
 		"ruin":
-			# 무너진 방: 바닥에 깨진 항아리·잔해·쓰러진 책장
-			for k in ri(4, 7):
-				var p := Vector2((r.x + rnd(1.5, r.w - 1.5)) * T, (r.y + rnd(1.5, r.h - 1.5)) * T)
-				if _free(r, p, 12): _mdl(pick(["Vase_Rubble_Medium", "Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden"]), p, rnd(0, TAU), FS * rnd(.7, 1.0), 10.0)
-			var bp := Vector2((r.x + rnd(2, r.w - 2)) * T, (r.y + .5) * T)
-			if _free(r, bp, 22): _mdl("Bookcase_2", bp, 0.0, FS, 20.0)     # 부서진 책장(북쪽 벽에 기댐)
+			# 무너진 방: 벽 가까이에 돌무더기, 부서진 책장 하나
+			for k in ri(2, 4):
+				var sd: float = rnd(.8, 1.9)
+				var p := Vector2((r.x + (sd if randf() < .5 else r.w - sd)) * T, (r.y + rnd(1.2, r.h - 1.2)) * T)
+				if _free(r, p, 12): _mdl(pick(["Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2"]), p, rnd(0, TAU), FS * rnd(.7, 1.0), 10.0)
+			_wall_set(r, [["prop_lib_bookcase_b", 66.0]], ri(0, 1))
 		"ritual":
-			# 의식실: 바닥에 붉은 마법진, 둘레에 촛대
+			# 의식실: 가운데는 바닥 마법진뿐(밟고 싸울 수 있음), 북쪽 벽에 제단과 양옆 촛대
 			decor.append({kind = "circle", pos = c, red = true})
-			for k in 6:
-				var a := k * TAU / 6 + .3
-				var p := c + Vector2(cos(a) * 88, sin(a) * 64)
-				if _free(r, p, 10): _mdl("CandleStick_Stand", p, 0.0, FS, 8.0)
-			var ap := Vector2(r.cx, r.y * T + 22)
-			if _wide_free(r, ap, 76.0): _furn("prop_ritual_altar", ap, 76.0)
+			var ap := Vector2(r.cx, r.y * T + 20)
+			if solid_at(ap.x, r.y * T - 10) and _wide_free(r, ap, 76.0):
+				_furn("prop_ritual_altar", ap, 76.0)
+				for sx in [-58, 58]:
+					if _free(r, ap + Vector2(sx, 0), 9): _mdl("CandleStick_Stand", ap + Vector2(sx, 0), 0.0, FS, 8.0)
 
 # 동·서쪽 벽을 따라, 남쪽 모서리에 키 낮은 물건 무리(2~3개씩 모아서). 북쪽 벽은 테마 가구 자리
 func _wall_clutter(r: Dictionary) -> void:
@@ -1677,16 +1612,14 @@ func _wall_clutter(r: Dictionary) -> void:
 		"dining": pool = ["Barrel_Apples", "Barrel", "FarmCrate_Apple", "Bag"]
 		"armory": pool = ["Crate_Metal", "Barrel", "Barrel", "Crate_Wooden"]
 		"ruin": pool = ["Vase_Rubble_Medium", "Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden"]
-	var spots: Array = []
-	for sd in [0, 1]:
-		for k in ri(1, 2):
-			spots.append(Vector2(r.x + (.75 if sd == 0 else r.w - .75), r.y + rnd(2.5, r.h - 1.5)))
-	for cx in [r.x + 1.0, r.x + r.w - 1.0]:
-		if randf() < .6: spots.append(Vector2(cx, r.y + r.h - .9))
+	# 네 구석과 옆벽 가운데 한두 곳만
+	var spots: Array = [Vector2(r.x + .8, r.y + r.h - .9), Vector2(r.x + r.w - .8, r.y + r.h - .9), Vector2(r.x + .8, r.y + .9), Vector2(r.x + r.w - .8, r.y + .9),
+		Vector2(r.x + .75, r.y + rnd(2.5, r.h - 2.0)), Vector2(r.x + r.w - .75, r.y + rnd(2.5, r.h - 2.0))]
+	spots.shuffle(); spots = spots.slice(0, ri(1, 2))
 	for s in spots:
 		# 두세 개를 옆으로 나란히(서로 겹쳐 쌓이지 않게)
 		var sgn: float = 1.0 if s.x < r.x + r.w / 2.0 else -1.0
-		for k in ri(1, 3):
+		for k in ri(1, 2):
 			var p := Vector2(s.x * T + sgn * k * 33.0 * (.5 if k == 0 else 1.0), s.y * T + (k % 2) * 5.0)
 			if _free(r, p, 16) and _free(r, p + Vector2(0, -22), 16) and _free(r, p + Vector2(0, 26), 12): _mdl(pick(pool), p, 0.0, FS, 14.0)
 
@@ -1732,7 +1665,7 @@ func _decorate() -> void:
 		if not boss_room and r.get("theme", "plain") != "plain":
 			_decorate_theme(r)
 		elif not boss_room:
-			for k in ri(0, 3):
+			for k in ri(0, 1):
 				var p = Vector2((r.x + rnd(1.2, r.w - 1.2)) * T, (r.y + .75) * T)
 				var pn: String = pick(PROPS)
 				var close = false
@@ -1873,7 +1806,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		untangle()
 	elif sset.begins_with("d"):
 		# 방마다 가구 무리: 큰 가구는 북쪽 모서리에 벽에서 조금 떨어뜨려 놓고 옆에 작은 물건,
-		# 옆벽에 하나씩, 큰 방만 가운데 섬 하나. 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김
+		# 남쪽(카메라 쪽)은 비운다. 가운데는 싸울 자리로 남김
 		var A: Dictionary = Actor.art()
 		var tall: Array = []; var mid: Array = []; var small: Array = []
 		for c in 4:
@@ -1897,7 +1830,8 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				var c3: int = any_of.call(mid + tall, all4); var c4: int = any_of.call(small, all4)
 				spots.append([c3, Vector2(R - 1.1, Tp + 1.05), 16.0]); spots.append([c4, Vector2(R - 2.5, Tp + 1.2), 10.0])
 			# 옆벽에는 두지 않음(앞모습 그림이라 옆벽에 붙이면 벽을 보는 것처럼 어색)
-			if r.w >= 13 and r.h >= 10 and randf() < .6: spots.append([any_of.call(mid, all4), Vector2(r.x + r.w * rnd(.4, .6), Tp + r.h * .45), 18.0])
+			# 가운데 섬은 두지 않음: 싸울 자리는 비워 둔다. 두 모서리 중 한쪽에만(가끔 양쪽)
+			if spots.size() > 2 and randf() < .7: spots = spots.slice(0, 2) if randf() < .5 else spots.slice(2, 4)
 			for sp in spots:
 				var p: Vector2 = sp[1] * T
 				if hits(p.x, p.y, sp[2]) or near_alcove(p, 50) or near_opening(r, p, 1) or not far_ok.call(p, 90.0): continue

@@ -603,7 +603,6 @@ func _build_props() -> void:
 			md.rotation = Vector3(tl.x, d.rot, tl.y); add_child(md)
 			if mg.town == null: fog_nodes.append([md, d.pos.x, d.pos.y])
 		elif d.kind == "bld": art_sprite(d.id, d.pos, float(d.get("s", 1.0)))
-		elif d.kind == "rug": _rug(d.pos, float(d.get("s", 2.4)))
 		elif d.kind == "circle": _magic_circle(d.pos, d.get("red", false))
 		elif d.kind == "glowpt":
 			var g = glow_quad(Color(d.col, .6), 1.2); g.position = Vector3(d.pos.x / 32.0, d.h, d.pos.y / 32.0 + .05); add_child(g)
@@ -690,15 +689,6 @@ func _doorframe(d: Dictionary) -> void:
 			leaf.position = Vector3(sx * (W / 2.0 + .1 + W * .25), H * .45, into + .1)     # 문틀 바깥쪽 벽면에 붙어 열린 문짝
 			root.add_child(leaf)
 	fog_nodes.append([root, d.pos.x, d.pos.y])
-
-# 바닥에 깔린 둥근 양탄자
-func _rug(p: Vector2, sz: float) -> void:
-	var q := QuadMesh.new(); q.size = Vector2(sz, sz * .92); q.orientation = PlaneMesh.FACE_Y
-	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = tex("res://art/dec_c02_rug.png"); m.roughness = 1.0
-	m.albedo_color = Color(.86, .84, .9)
-	var mi := MeshInstance3D.new(); mi.mesh = q; mi.material_override = m; mi.position = Vector3(p.x / 32.0, .02, p.y / 32.0)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
-	if mg.town == null: fog_nodes.append([mi, p.x, p.y])
 
 func _magic_circle(p: Vector2, red := false) -> void:
 	var q = QuadMesh.new(); q.size = Vector2(3.4, 3.4); q.orientation = PlaneMesh.FACE_Y

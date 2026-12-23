@@ -704,6 +704,14 @@ func _run_decorshot() -> void:
 			if th == "plain": continue
 			P.x = r.cx; P.y = r.cy + 40; P.maxhp = 99999; P.hp = 99999; game.G.pendingLv = 0; game.G.banner.t = 0.0; game.set_state("play"); ui.hide_all()
 			await _frames(10); game.G.banner.t = 0.0; await _frames(2); await _snap("f%02d_%s" % [fl, th])
+	# 스토리 던전도 구역마다 방 세 개씩
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5); P = game.P
+	for fl in [5, 6, 9, 13, 18, 25, 30, 35, 38]:
+		game.G.floor = fl; game.G.cleared = []; game.G.fcache = {}; game.gen_floor(); game.G.enemies.clear(); await _frames(10); var k := 0
+		for r in game.mg.rooms.slice(1):
+			P.x = r.cx; P.y = r.cy + 30; P.maxhp = 99999; P.hp = 99999; game.G.pendingLv = 0; game.G.banner.t = 0.0; game.set_state("play"); ui.hide_all()
+			await _frames(10); game.G.banner.t = 0.0; await _frames(2); await _snap("s%02d_%d_%s" % [fl, k, r.get("theme", "")]); k += 1
+			if k >= 3: break
 	get_tree().quit()
 
 func _run_uishot() -> void:
@@ -1302,7 +1310,7 @@ func _run_padtest() -> void:
 # 배치 점검(개발용): 마을 3종 + 스토리 지역 전부에서 겹침·길 위 물건 개수
 # 길 검사: 시작 자리에서 걸어서(가구에 막히지 않고) 모든 방·계단·상자·적에게 닿는지
 func _run_reachtest() -> void:
-	await _frames(5); var bad := 0; var n := 0
+	await _frames(5); var bad := 0; var n := 0; var rooms_n := 0; var mid_n := 0; var obst_n := 0
 	for md in ["tower", "rpg"]:
 		ui.hide_all(); game.next_mode = md; game.new_game("norm"); await _frames(3)
 		for f in (range(1, 41) if md == "tower" else range(1, D.story_n() + 1)):
@@ -1328,6 +1336,19 @@ func _run_reachtest() -> void:
 					for x in range(max(0, int((px - r) / st)), min(W, int((px + r) / st) + 1)):
 						if g[y * W + x] == 2: return true
 				return false
+			if m.rooms.size() > 1:
+				for r in m.rooms:
+					var k := 0; var all := 0
+					for o in m.obst:
+						if o.x < r.x * 32 or o.x > (r.x + r.w) * 32 or o.y < r.y * 32 or o.y > (r.y + r.h) * 32: continue
+						all += 1; var wall := false
+						for a in 16:
+							for dd in [28.0, 52.0, 78.0]:
+								var q2: Vector2 = Vector2(o.x, o.y) + Vector2.from_angle(a * TAU / 16) * dd
+								if m.solid_at(q2.x, q2.y): wall = true
+						if not wall: k += 1
+					rooms_n += 1; mid_n += k; obst_n += all
+					if k > 0: print("MID ", md, " ", f, " ", r.get("theme", ""), " 가운데 ", k)
 			var T: Array = []
 			for r in m.rooms: T.append(["방 " + String(r.get("theme", "")), r.cx, r.cy, 60.0])
 			for c in game.G.chests: T.append(["상자", c.x, c.y, 34.0])
@@ -1336,7 +1357,7 @@ func _run_reachtest() -> void:
 			for t in T:
 				if String(t[0]) == "방 " or near.call(float(t[1]), float(t[2]), float(t[3])): continue          # 들판의 가운데(숲·연못일 수 있음)는 빼고
 				bad += 1; print("REACH ", md, " ", f, " 못 감: ", t, " 도달칸=", q.size(), " reach=", m.reach.count(1), " 시작막힘=", m.hits(m.start.x, m.start.y, 9.0), " ", m.start, " open=", m._cell_near(m._flood(m._walk_grid(false)), Vector2(t[1], t[2]), 3), " obst지금=", m._cell_near(m._flood(m._walk_grid(true)), Vector2(t[1], t[2]), 3))
-	print("REACH 끝 ", n, "개 층, 못 가는 곳 ", bad); get_tree().quit()
+	print("REACH 끝 ", n, "개 층, 못 가는 곳 ", bad, " · 방 ", rooms_n, "개, 가운데 장애물 ", mid_n, ", 방마다 장애물 평균 ", snappedf(float(obst_n) / max(1, rooms_n), .1)); get_tree().quit()
 
 func _run_layoutaudit() -> void:
 	await _frames(5)
