@@ -971,9 +971,8 @@ func open_intro() -> void:
 # 프롤로그 컷신(조작 없음): 끝나면 비명 → 이름 장면
 func open_prologue() -> void:
 	hide_all(); cur = "cut"; root.visible = false
-	main.snd.music("defeat")
 	var cl := CanvasLayer.new(); cl.layer = 5; cl.name = "cutlayer"; add_child(cl)
-	var cs := Cutscene.new(); cs.name = "cutscene"; cl.add_child(cs)
+	var cs := Cutscene.new(); cs.name = "cutscene"; cs.snd = main.snd; cl.add_child(cs)
 	cs.tree_exited.connect(func(): if is_instance_valid(cl): cl.queue_free())
 	cs.play(Cutscene.PROLOGUE, display, func():
 		game.P.cut_pro = true; main.snd.music("town")
