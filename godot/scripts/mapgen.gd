@@ -184,20 +184,19 @@ func gen_town(mode := "tower") -> void:
 	# 지금 모드의 출구만 열려 있고(불 켜짐) 나머지는 막혀 있다(돌무더기·불 꺼짐).
 	MW = 116; MH = 88
 	_reset(); floor_no = 0
-	var cx := 58; var cy := 44; var rx := 38.0; var ry := 25.0
-	var ph := [randf() * TAU, randf() * TAU, randf() * TAU]
-	for j in MH:
-		for i in MW:
-			var dx := (i + .5 - cx) / rx; var dy := (j + .5 - cy) / ry
-			var a := atan2(dy, dx)
-			var wob := 1.0 + .09 * sin(a * 3 + ph[0]) + .06 * sin(a * 5 + ph[1]) + .04 * sin(a * 9 + ph[2])
-			if dx * dx + dy * dy < wob * wob: map[j * MW + i] = 0
+	var cx := 58; var cy := 44; var ry := 25.0
+	# 마을 터: 필드와 같은 결로 직각 틀 + 둥근 모서리(네모 몇 개를 겹침), 가장자리는 드문드문 한 칸씩 들고 남
+	_dig_rect(Vector2(cx - 27, cy - 22), Vector2(cx + 27, cy + 23), 4.0, 3)
+	_dig_rect(Vector2(cx - 38, cy - 13), Vector2(cx + 38, cy + 13), 4.0, 3)
+	_dig_rect(Vector2(cx + 14, cy - 17), Vector2(cx + 36, cy), 3.0, 3)
+	_dig_rect(Vector2(cx - 34, cy), Vector2(cx - 8, cy + 20), 3.0, 3)
+	_nibble_edges(3)
 	# 세 갈래 출구 길목
 	var top := cy - int(ry) - 3
 	carve(cx - 3, top, 6, cy - top)
-	carve(cx - 6, top + 1, 12, 5)                        # 탑 입구 앞 돌 광장
-	carve(cx, cy - 3, MW - 2 - cx, 6)                     # 동쪽 들판 길
-	carve(cx - 3, cy, 6, MH - 2 - cy)                     # 남쪽 묘지 길
+	carve(cx - 8, top + 1, 16, 5)                        # 탑 입구 앞 돌 광장
+	carve(cx, cy - 4, MW - 2 - cx, 9)                     # 동쪽 들판 길
+	carve(cx - 5, cy, 10, MH - 2 - cy)                     # 남쪽 묘지 길
 	var x0 := 2; var y0 := top; var w := MW - 4; var h := MH - 2 - top
 	rooms.append(_room(x0, y0, w, h, true))
 	seen.fill(1)
@@ -221,39 +220,24 @@ func gen_town(mode := "tower") -> void:
 			if Vector2(ii + .5, jj + .5).distance_to(redp / T) < 2.8: map[jj * MW + ii] = 0
 	# 흙길
 	var path := PackedByteArray(); path.resize(MW * MH); path.fill(0)
+	# 길: 분수 광장을 가운데 둔 십자 큰길 + 직각으로 갈라지는 샛길(꺾이는 모서리만 둥글게)
 	paths = []; var pradii: Array = []
-	var curve := func(a: Vector2, b: Vector2, bend: float, wd: float):
-		var mid := (a + b) / 2 + (b - a).orthogonal().normalized() * bend * T
-		var pl := PackedVector2Array()
-		for k in 90:
-			var t := k / 89.0
-			var p: Vector2 = a.lerp(mid, t).lerp(mid.lerp(b, t), t)
-			if k % 2 == 0: pl.append(p / T)
-		paths.append(pl); pradii.append(wd * .85)
-		for k in 90:
-			var t := k / 89.0
-			var p: Vector2 = a.lerp(mid, t).lerp(mid.lerp(b, t), t)
-			var r: float = wd * (1.0 + .2 * sin(t * 7.0 + bend))
-			for jj in range(int(p.y / T - r) - 1, int(p.y / T + r) + 2):
-				for ii in range(int(p.x / T - r) - 1, int(p.x / T + r) + 2):
-					if ii < 0 or jj < 0 or ii >= MW or jj >= MH: continue
-					if Vector2(ii + .5, jj + .5).distance_to(p / T) < r: path[jj * MW + ii] = 1
-	curve.call(ex_n + Vector2(0, 40), fountain, rnd(-3, 3), 1.8)
-	curve.call(fountain, ex_e, rnd(-4, 4), 1.8)
-	curve.call(fountain, ex_s, rnd(-4, 4), 1.8)
-	for jj in range(top, top + 6):
-		for ii in range(cx - 6, cx + 6): path[jj * MW + ii] = 1
-	curve.call(fountain, shop + Vector2(-24, 40), rnd(-4, 4), 1.4)
-	curve.call(fountain, smith + Vector2(40, 30), rnd(-4, 4), 1.4)
-	curve.call(fountain, guide + Vector2(30, -10), rnd(-4, 4), 1.3)
-	curve.call(shop + Vector2(0, 60), Vector2((cx + 24) * T, (cy + 12) * T), rnd(4, 7), 1.1)
-	curve.call(guide + Vector2(-30, 10), redp, rnd(-3, 3), 1.1)
-	for jj in range(cy - 5, cy + 7):
-		for ii in range(cx - 5, cx + 6):
-			if Vector2(ii + .5, jj + .5).distance_to(fountain / T) < 5.2: path[jj * MW + ii] = 1
-	# 자연스러운 흙·돌길: 곡선 가운데 선을 마스크로 칠해 바닥 그림에 섞는다(칸 계단 없이). 분수 광장·탑 앞 광장은 둥근 자리
-	paths.append(PackedVector2Array([fountain / T])); pradii.append(5.4)
-	paths.append(PackedVector2Array([Vector2(cx, top + 1.5), Vector2(cx, top + 3.0), Vector2(cx, top + 4.5)])); pradii.append(4.6)
+	var road := func(pts: Array, wd: float):
+		paths.append(_resample(_fillet(pts, 2.6, .5), .5)); pradii.append(wd)
+	var mx := cx + .0; var my := cy + .0
+	road.call([Vector2(mx, top + 3), Vector2(mx, MH - 4)], 1.9)
+	road.call([Vector2(cx - 31, my), Vector2(MW - 4, my)], 1.9)
+	road.call([Vector2(cx + 18, my), Vector2(cx + 18, cy - 7.5)], 1.35)                                  # 상점
+	road.call([Vector2(cx - 19, my), Vector2(cx - 19, cy - 7.5)], 1.35)                                  # 대장간
+	road.call([Vector2(cx - 15.5, my), Vector2(cx - 15.5, cy + 9.5)], 1.35)                              # 루멘 교수
+	road.call([Vector2(cx + 26, my), Vector2(cx + 26, cy + 11), Vector2(cx + 26, cy + 18.5)], 1.2)       # 남동쪽 집
+	road.call([Vector2(mx, cy + 16), Vector2(cx - 24, cy + 16), Vector2(cx - 24, cy + 20.5)], 1.2)       # 남서쪽 집
+	plazas = [[Vector2(cx, cy + 1), Vector2(6.0, 5.2)], [Vector2(cx, top + 3), Vector2(5.6, 3.0)]]
+	for q in paths:
+		for v in q: path[int(v.y) * MW + int(v.x)] = 1
+	for pz in plazas:
+		for jj in range(int(pz[0].y - pz[1].y), int(pz[0].y + pz[1].y) + 1):
+			for ii in range(int(pz[0].x - pz[1].x), int(pz[0].x + pz[1].x) + 1): path[jj * MW + ii] = 1
 	var merchant := shop + Vector2(-70, 40)
 	town = {x0 = x0, y0 = y0, w = w, h = h, path = path, cx = cx, cy = cy, guide = guide, shop = merchant, stall = shop, smith = smith, fountain = fountain, redp = redp,
 		mode = mode, exits = {n = ex_n, e = ex_e, s = ex_s}, gdir = gd, homes = []}
@@ -306,9 +290,9 @@ func gen_town(mode := "tower") -> void:
 		for k in 7:
 			var rp := c + Vector2(rnd(-70, 70), rnd(-26, 26)) if d != "e" else c + Vector2(rnd(-26, 26), rnd(-70, 70))
 			mdl.call(pick(["Rock_Medium_1", "Rock_Medium_2", "Crate_Wooden", "Barrel"]), rp, 0.0, 1.0, 0.0); decor[-1]["block"] = true
-		for k in 7:
-			if d == "e": obst.append({x = c.x, y = c.y - 96 + k * 32, r = 24.0})
-			else: obst.append({x = c.x - 96 + k * 32, y = c.y, r = 24.0})
+		for k in 11:
+			if d == "e": obst.append({x = c.x, y = c.y - 160 + k * 32, r = 24.0})
+			else: obst.append({x = c.x - 160 + k * 32, y = c.y, r = 24.0})
 	# 나무·덤불·꽃
 	const TREES := ["oak1", "oak2", "oak3", "oak4", "birch1", "birch3", "pine1", "pine2"]
 	var placed := 0; var tries := 0
@@ -342,7 +326,7 @@ func gen_town(mode := "tower") -> void:
 	for q in [fountain + Vector2(-215, -45), fountain + Vector2(215, -45), shop + Vector2(-150, 70), guide + Vector2(60, -40), smith + Vector2(80, 60),
 			gate + ({n = Vector2(-115, 90), e = Vector2(-120, -118), s = Vector2(-115, -120)}[gd] as Vector2), gate + ({n = Vector2(115, 90), e = Vector2(-120, 118), s = Vector2(115, -120)}[gd] as Vector2)]:      # 출구 길 양쪽 가장자리(길 위 X)
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
-	_paint_paths(pradii)
+	_paint_paths4(pradii, true)
 	declutter_paths()
 	untangle()
 	build_flow(start.x, start.y)
@@ -461,6 +445,37 @@ func gen_meadow() -> void:
 
 # 길 가운데 선(paths, 칸 좌표)을 흔들고 폭을 울퉁불퉁하게 한 뒤, 바닥 그림을 섞는 마스크(pmask, 칸당 4×4)에 칠한다
 # radii: 길마다 기본 반지름(칸). 모자라면 마지막 값. 마스크 가운데가 진한 칸은 town.path 로도 표시
+# 돌·벽돌로 깐 길(가장자리가 또렷하고 테두리 돌이 있음). 나머지는 흙길(풀이 살짝 섞임)
+const PAVED := ["f01", "f03", "f05", "f06", "f07", "f09"]
+var plazas: Array = []       # 길이 넓어지는 작은 광장 [가운데, 반너비]
+func _paint_paths4(radii: Array, stone := false) -> void:
+	path_r = []; var pv: bool = stone or sset in PAVED
+	pmask = PackedByteArray(); pmask.resize(MW * MH * 16); pmask.fill(0)
+	var W4 := MW * 4
+	for pi in paths.size():
+		var pl: PackedVector2Array = paths[pi]; var rad := PackedFloat32Array(); var r0: float = radii[mini(pi, radii.size() - 1)]
+		var ph := rnd(0, TAU)
+		for k in pl.size(): rad.append(r0 * (1.0 if pv else 1.0 + .07 * sin(k * .19 + ph) + .05 * sin(k * .47 + ph * 2)))
+		path_r.append(rad)
+		for k in pl.size():
+			var q: Vector2 = pl[k]; var rr: float = rad[k]
+			for py in range(maxi(0, int((q.y - rr - 1) * 4)), mini(MH * 4, int((q.y + rr + 1) * 4) + 1)):
+				for px in range(maxi(0, int((q.x - rr - 1) * 4)), mini(W4, int((q.x + rr + 1) * 4) + 1)):
+					var d: float = Vector2((px + .5) / 4.0, (py + .5) / 4.0).distance_to(q)
+					var v: int = int(clampf(.5 + (rr - d) / 1.6, 0.0, 1.0) * 255)      # .5 = 길 가장자리, 1.6칸에 걸쳐 0~1(셰이더가 거리로 씀)
+					if v > pmask[py * W4 + px]: pmask[py * W4 + px] = v
+	for pz in plazas:
+		var c: Vector2 = pz[0]; var h: Vector2 = pz[1]
+		for py in range(maxi(0, int((c.y - h.y - 1) * 4)), mini(MH * 4, int((c.y + h.y + 1) * 4) + 1)):
+			for px in range(maxi(0, int((c.x - h.x - 1) * 4)), mini(W4, int((c.x + h.x + 1) * 4) + 1)):
+				var q2 := (Vector2((px + .5) / 4.0, (py + .5) / 4.0) - c).abs() - h + Vector2(1.6, 1.6)
+				var sd: float = q2.max(Vector2.ZERO).length() + minf(maxf(q2.x, q2.y), 0.0) - 1.6
+				var v2: int = int(clampf(.5 - sd / 1.6, 0.0, 1.0) * 255)
+				if v2 > pmask[py * W4 + px]: pmask[py * W4 + px] = v2
+	for j in MH:
+		for i in MW:
+			if pmask[(j * 4 + 2) * W4 + i * 4 + 2] > 127 and at(i, j) == 0: town.path[j * MW + i] = 1
+
 func _paint_paths(radii: Array) -> void:
 	# 자로 그은 듯한 직선 대신: 길 가운데 선을 옆으로 살짝 흔들고, 폭도 울퉁불퉁하게
 	path_r = []
@@ -683,7 +698,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 	var cols := ri(4, 5) if gentle else ri(5, 7)
 	var ph := rnd(0, TAU); var amp: float = MH * rnd(.13, .19)
 	if gentle:
-		pts = _road8(Vector2(B + 9, rnd(MH * .35, MH * .65)), B); cols = pts.size() - 1
+		pts = _road4(Vector2(B + 11, rnd(MH * .4, MH * .62)), B, ent_exit); cols = pts.size() - 1
 	else:
 		for k in cols + 1:
 			var x: float = lerp(B + 9.0, MW - B - 10.0, float(k) / cols) + rnd(-4, 4)
@@ -693,9 +708,12 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 			pts.append(Vector2(clampf(x, B + 9, MW - B - 10), y))
 	var line: Array = []
 	if gentle:
-		for p in _fillet(pts, 5.0, .8):
-			line.append(p)
-			dig.call(p.x, p.y, 4.4 + 1.8 * (.5 + .5 * sin(p.x * .11 + p.y * .07)) + rnd(0, .5))     # 큰길은 넓게(샛길보다 확실히 굵은 중심 길)
+		for p in _fillet(pts, 3.2, .8): line.append(p)
+		# 땅: 길 토막마다 네모 구역(모서리만 둥글게). 토막마다 폭이 조금씩 달라 한 줄로 쭉 뻗지 않음
+		for k in cols:
+			var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
+			var m0 := Vector2(ri(6, 8), ri(5, 7)); var m1 := Vector2(ri(6, 8), ri(5, 7))
+			_dig_rect(Vector2(minf(a.x, b.x), minf(a.y, b.y)) - m0, Vector2(maxf(a.x, b.x), maxf(a.y, b.y)) + m1, 2.6, B)
 	for k in (0 if gentle else cols):
 		var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
 		var n := int(a.distance_to(b) * 1.2)
@@ -723,19 +741,28 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 		var top: int = B + 9
 		for jj in range(top, int(e.y) + 1):
 			for ii in range(int(e.x) - 2, int(e.x) + 3): map[jj * MW + ii] = 0
-		dig.call(e.x, top + 3.0, 7.0)
+		if gentle: _dig_rect(Vector2(e.x - ri(8, 10), top - 3), Vector2(e.x + ri(8, 10), top + 9), 2.6, B)
+		else: dig.call(e.x, top + 3.0, 7.0)
 		ent_pos = Vector2i(int(e.x), top + 2)
 	if edge_exit:
 		for side in [0, 1]:
 			var e: Vector2 = pts[0] if side == 0 else pts[cols]
 			var x0: int = 1 if side == 0 else int(e.x); var x1: int = int(e.x) if side == 0 else MW - 2
 			for ii in range(x0, x1 + 1):
-				var yy: float = e.y + sin(ii * .21) * 1.5
+				var yy: float = e.y + (0.0 if gentle else sin(ii * .21) * 1.5)
 				for jj in range(int(yy) - 3, int(yy) + 4):
 					if jj > 1 and jj < MH - 2: map[jj * MW + ii] = 0
-			if side == 1: road_end = Vector2i(MW - 2, int(e.y + sin((MW - 2) * .21) * 1.5))
+			if side == 1: road_end = Vector2i(MW - 2, int(e.y + (0.0 if gentle else sin((MW - 2) * .21) * 1.5)))
 	# 길가 넓은 공터
-	for k in ri(6, 9):
+	plazas = []
+	if gentle:
+		# 꺾이는 곳 가운데 몇 군데를 네모 공터로 넓히고, 그중 두어 곳은 길도 작은 광장이 됨
+		var ks: Array = range(1, cols); ks.shuffle()
+		for n in mini(ks.size(), ri(4, 5)):
+			var c: Vector2 = pts[ks[n]]; var hs := Vector2(ri(9, 13), ri(7, 10)); var of := Vector2(ri(-3, 3), ri(-2, 2))
+			_dig_rect(c + of - hs, c + of + hs, 3.2, B)
+			if n < 2: plazas.append([c + Vector2(.5, .5), Vector2(5.4, 4.6)])
+	for k in (0 if gentle else ri(6, 9)):
 		var p: Vector2 = line[randi() % line.size()]
 		dig.call(p.x + rnd(-5, 5), p.y + rnd(-5, 5), rnd(6, 10))
 	# 샛길: 길에서 옆으로 뻗어 막다른 공터(보물·이벤트 자리)
@@ -746,21 +773,37 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 		var L := rnd(16, 34); var q := p
 		var bl := PackedVector2Array(); bl.append(p + Vector2(.5, .5))
 		if gentle:
-			# 샛길도 8방향 직선 두 토막 + 둥근 꺾임
-			var d1: Vector2 = pick([Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(-1, 1)]).normalized()
-			var d2: Vector2 = d1.rotated(pick([-PI / 4, PI / 4]))
-			var c1: Vector2 = p + d1 * rnd(9, 16); var c2: Vector2 = c1 + d2 * rnd(6, 13)
-			c1.x = clampf(c1.x, B + 8, MW - B - 9); c1.y = clampf(c1.y, B + 8, MH - B - 9)
-			c2.x = clampf(c2.x, B + 8, MW - B - 9); c2.y = clampf(c2.y, B + 8, MH - B - 9)
-			for fp in _fillet([p, c1, c2], 4.0, .8):
-				dig.call(fp.x, fp.y, rnd(2.6, 3.4)); bl.append(fp + Vector2(.5, .5))
+			# 샛길: 큰길에서 직각으로 갈라져 나와(필요하면 한 번 직각으로 꺾여) 네모 공터로. 아직 안 판 땅으로만
+			var c1 := p; var c2 := p; var found := false
+			for t in 60:
+				var sg := ri(0, cols - 1)
+				if pts[sg].distance_to(pts[sg + 1]) < 12: continue
+				var horiz: bool = absf(pts[sg].y - pts[sg + 1].y) < 1
+				p = pts[sg].lerp(pts[sg + 1], rnd(.35, .65)).round()
+				var d1: Vector2 = Vector2(0, pick([-1, 1])) if horiz else Vector2(pick([-1, 1]), 0)
+				var d2: Vector2 = Vector2(pick([-1, 1]), 0) if horiz else Vector2(0, pick([-1, 1]))
+				c1 = p + d1 * ri(15, 21); c2 = c1 + d2 * (ri(10, 15) if randf() < .55 else 0)
+				if minf(c1.x, c2.x) < B + 9 or minf(c1.y, c2.y) < B + 8 or maxf(c1.x, c2.x) > MW - B - 10 or maxf(c1.y, c2.y) > MH - B - 9: continue
+				var clear := true
+				for j in range(int(minf(c1.y, c2.y)) - 5, int(maxf(c1.y, c2.y)) + 6):
+					for i in range(int(minf(c1.x, c2.x)) - 6, int(maxf(c1.x, c2.x)) + 7):
+						if at(i, j) == 0: clear = false
+				if clear: found = true; break
+			if not found: continue
+			bl = PackedVector2Array(); bl.append(p + Vector2(.5, .5))
+			for sgm in [[p, c1], [c1, c2]]:
+				_dig_rect(sgm[0].min(sgm[1]) - Vector2(3, 3), sgm[0].max(sgm[1]) + Vector2(3, 3), 1.6, B)
+			for fp in _fillet([p, c1, c2] if c1 != c2 else [p, c1], 2.4, .8): bl.append(fp + Vector2(.5, .5))
+			_dig_rect(c2 - Vector2(ri(6, 9), ri(5, 7)), c2 + Vector2(ri(6, 9), ri(5, 7)), 2.6, B)
 			q = c2; L = 0
 		for t in int(L):
 			q += dir; dir = dir.rotated(rnd(-.25, .25))
 			if t % 2 == 1: bl.append(q + Vector2(.5, .5))
 			q.x = clampf(q.x, B + 8, MW - B - 9); q.y = clampf(q.y, B + 8, MH - B - 9)
 			dig.call(q.x, q.y, rnd(2.6, 4.2))
-		dig.call(q.x, q.y, rnd(6, 9)); ends.append(q); branch_lines.append(bl)
+		if not gentle: dig.call(q.x, q.y, rnd(6, 9))
+		ends.append(q); branch_lines.append(bl)
+	if gentle: _nibble_edges(B)
 	# 둘레 다듬기
 	for it in 1:
 		var nm := map.duplicate()
@@ -1157,6 +1200,65 @@ var road_line := PackedVector2Array()     # 필드 큰길 가운데 선(생성�
 var branch_lines: Array = []                 # 스토리 필드 곡선 길(칸 좌표 PackedVector2Array 여러 개)
 var pmask := PackedByteArray()        # 길 마스크(칸당 4×4)
 # 8방향 큰길: 동·북동·남동 위주, 가끔 북·남으로 꺾이는 직선 토막들(꺾이는 점 목록)
+# 스토리 필드 큰길: 동·남·북 직각으로만 꺾이는 점들. ent: 끝이 위쪽 건물 입구면 계단처럼 꺾으며 올라감
+func _road4(st: Vector2, B: int, ent: bool) -> Array:
+	var out: Array = [st.round()]; var cur: Vector2 = out[0]
+	var xe: float = MW - B - (46 if ent else 14); var up: float = pick([-1.0, 1.0]); var same := 0
+	while true:
+		cur = Vector2(minf(cur.x + ri(17, 30), xe), cur.y); out.append(cur)
+		if cur.x >= xe - 6: break
+		var L := ri(12, 22)
+		if cur.y + up * L < B + 14 or cur.y + up * L > MH - B - 15 or (same >= 1 and randf() < .65): up = -up; same = 0
+		else: same += 1
+		var ny: float = clampf(cur.y + up * L, B + 14, MH - B - 15)
+		if absf(ny - cur.y) >= 9: cur = Vector2(cur.x, ny); out.append(cur)
+	if ent:
+		var top: float = B + 9
+		while cur.y > top + 34:
+			cur = Vector2(cur.x, cur.y - ri(13, 19)); out.append(cur)
+			var dx := ri(11, 17) * (1 if cur.x + 17 < MW - B - 13 and (randf() < .75 or cur.x - 17 < xe - 10) else -1)
+			cur = Vector2(clampf(cur.x + dx, 20, MW - B - 13), cur.y); out.append(cur)
+		if cur.y > top + 16: cur = Vector2(cur.x, top + 14); out.append(cur)
+	# 같은 방향으로 이어진 점은 하나로
+	var r: Array = [out[0]]
+	for k in range(1, out.size()):
+		if out[k].distance_to(r[-1]) < 1: continue
+		if r.size() >= 2 and (r[-1] - r[-2]).normalized().dot((out[k] - r[-1]).normalized()) > .99: r[-1] = out[k]
+		else: r.append(out[k])
+	return r
+
+# 모서리만 둥근 네모로 땅 파기
+func _dig_rect(a: Vector2, b: Vector2, rad: float, B: int) -> void:
+	var c := (a + b) / 2.0; var h := (b - a) / 2.0
+	for j in range(maxi(B + 1, int(a.y)), mini(MH - B - 1, int(ceil(b.y)) + 1)):
+		for i in range(maxi(B + 1, int(a.x)), mini(MW - B - 1, int(ceil(b.x)) + 1)):
+			var q := (Vector2(i, j) - c).abs() - h + Vector2(rad, rad)
+			if q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) <= rad + .05: map[j * MW + i] = 0
+
+# 자로 그은 듯한 가장자리를 드문드문 한두 칸 들이고 내서 자연스럽게(직각 틀은 그대로)
+func _nibble_edges(B: int) -> void:
+	var src := map.duplicate()
+	for ax in 2:
+		var N: int = MW if ax == 0 else MH; var M: int = MH if ax == 0 else MW
+		for v in range(B + 3, M - B - 3):
+			for sd in [-1, 1]:
+				var run := 0
+				for u in range(B + 2, N - B - 1):
+					var c: Vector2i = Vector2i(u, v) if ax == 0 else Vector2i(v, u)
+					var o: Vector2i = Vector2i(0, sd) if ax == 0 else Vector2i(sd, 0)
+					var edge: bool = src[c.y * MW + c.x] == 0 and src[(c.y + o.y) * MW + c.x + o.x] == 1
+					run = run + 1 if edge else 0
+					if run >= 13 and randf() < .16:
+						# 방금 지나온 곧은 가장자리 가운데 토막을 밖으로 1칸 넓히거나(반반) 안으로 1칸 좁힘
+						var L := ri(4, 8); var out: bool = randf() < .6
+						for t in L:
+							var d: Vector2i = c - (Vector2i(t + 3, 0) if ax == 0 else Vector2i(0, t + 3))
+							if out:
+								var e: Vector2i = d + o
+								if e.x > B and e.y > B and e.x < MW - B - 1 and e.y < MH - B - 1: map[e.y * MW + e.x] = 0
+							else: map[d.y * MW + d.x] = 1
+						run = 0
+
 func _road8(st: Vector2, B: int) -> Array:
 	var out: Array = [st]; var cur := st; var prev := Vector2(1, 0); var lasty := 0.0
 	var guard := 0
@@ -1777,7 +1879,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 			var main := _resample(rl, .5)
 			paths = [main]
 			var bls: Array = branch_lines.duplicate(); bls.shuffle()
-			for bl in bls.slice(0, 4): paths.append(_resample(bl, .5))
+			for bl in bls: paths.append(_resample(bl, .5))
 		else:
 			paths = [_smooth_route(route)]
 		var ends2: Array = wild_ends.duplicate(); ends2.shuffle()
@@ -1797,7 +1899,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				if bn == cur2: break
 				cur2 = bn
 			if br.size() > 10 and road_line.size() <= 10: br.append(cur2); paths.append(_smooth_route(br))
-		_paint_paths([2.1, 1.0])
+		_paint_paths4([2.0, 1.25])
 		if OS.get_environment("PMASK") != "":
 			var im := Image.create_from_data(MW * 4, MH * 4, false, Image.FORMAT_L8, pmask)
 			var dbg := Image.create(MW, MH, false, Image.FORMAT_RGB8)
