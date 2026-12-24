@@ -140,6 +140,9 @@ uniform sampler2D tex2 : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D pmask : filter_linear;
 uniform float use2 = 0.0;      // 1 = 마을 길(예전), 2 = 필드 흙길, 3 = 필드 돌길(또렷한 가장자리 + 테두리 돌)
 uniform sampler2D pnoise : filter_linear, repeat_enable;
+uniform sampler2D ids : filter_nearest, repeat_enable;
+uniform float s2 = .25;      // 길 그림 크기(큰 네모 판석은 잘게 줄여 가장자리가 계단처럼 안 보이게)
+uniform float isl = 1.0;     // 길 안에 풀이 다시 덮는 정도
 varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
@@ -148,28 +151,30 @@ void fragment() {
 	if (hrep <= 0.0) uv = wp.xz * scale;
 	else uv = vec2((abs(wn.z) > .5 ? wp.x : wp.z) / urep, clamp(1.0 - wp.y / hrep, .002, .998));
 	vec4 c = texture(tex, uv);
+	if (use2 > 1.5) c.rgb *= .84 + .32 * texture(pnoise, wp.xz * .045 + vec2(.2, .6)).r;      // 넓은 풀밭이 한 색으로만 보이지 않게 밝고 어두운 자리
 	if (use2 > 2.5) {
-		float sd = (texture(pmask, wp.xz / map_size).r - .5) * 1.6;      // 가장자리에서 길 안쪽으로 몇 칸
-		float n2 = texture(pnoise, wp.xz * .31 + vec2(.37, .71)).r; float n3 = texture(pnoise, wp.xz * 1.45).r;
-		vec4 pth = texture(tex2, uv);
-		// 테두리 돌: 길을 따라 한 줄. 이음매는 가로세로 어느 쪽으로 가도 일정한 간격
-		float along = (abs(dFdx(wp.x)) >= 0.0 ? wp.x + wp.z : 0.0) / .62; float id = floor(along); float fr = abs(fract(along) - .5);
-		float hh = fract(sin(id * 127.1) * 43758.5);
-		float e = sd + (hh - .5) * .07 + (n3 - .5) * .05;
-		float aa = max(fwidth(sd), .02);
-		float inside = smoothstep(-aa, aa, e);
-		float curb = inside * (1.0 - smoothstep(.27, .27 + aa * 2., e));
-		vec3 cs = mix(vec3(dot(pth.rgb, vec3(.33))), pth.rgb, .55) * (1.18 + (hh - .5) * .3) + .025;
-		cs *= 1.0 - .55 * smoothstep(.44, .49, fr);                       // 돌 사이 틈
-		cs *= 1.0 - .5 * smoothstep(.2, .28, e);                          // 안쪽 틈
-		vec3 g2 = c.rgb * (1.0 - .42 * smoothstep(-.32, 0.0, e));         // 바깥 땅에 지는 옅은 그늘
-		float tuft = smoothstep(.62, .74, n2 * .6 + n3 * .4 + smoothstep(.3, -.1, e) * .12) * smoothstep(.34, .0, abs(e));     // 군데군데 풀이 돌을 덮음
-		c.rgb = mix(g2, mix(pth.rgb, cs, curb), inside * (1.0 - tuft * .85));
+		// 돌 하나하나 단위로 있다/없다를 정한다: 길 가장자리는 돌 모양대로 끊기고, 군데군데 돌이 빠져 풀이 올라옴
+		vec2 uv2 = (wp.xz + (vec2(texture(pnoise, wp.xz * .4).r, texture(pnoise, wp.xz * .4 + .5).r) - .5) * .22) * s2;      // 반듯한 줄도 살짝 비뚤게
+		vec4 pth = texture(tex2, uv2); vec3 id = texture(ids, uv2).rgb;
+		vec2 ctr = floor((uv2 / s2 + (id.rg * 255.0 - 128.0) / 64.0 * (.25 / s2)) * 8.0 + .5) / 8.0;
+		float sd = (texture(pmask, ctr / map_size).r - .5) * 1.6;
+		float n1 = texture(pnoise, ctr * .11).r; float r2 = fract(id.b * 7.31 + .17);
+		float e = sd + (id.b - .5) * .6 + (n1 - .5) * .9;
+		float keep = step(0.0, e) * (1.0 - step(r2, .03 + .14 * smoothstep(.58, .74, n1)) );
+		float here = (texture(pmask, wp.xz / map_size).r - .5) * 1.6; float n3 = texture(pnoise, wp.xz * 1.6).r;
+		keep *= smoothstep(-.34, -.24, here + (n3 - .5) * .55);      // 길 밖으로 튀어나온 귀퉁이는 깨진 돌처럼 떨어져 나감
+		float lum = dot(pth.rgb, vec3(.33)); float gap = 1.0 - smoothstep(.10, .24, lum);             // 돌 사이 틈
+		float wild = clamp(.95 - e * .9 + (n1 - .5) * .8, .12, 1.0);                                       // 가장자리로 갈수록 틈에 풀
+		vec3 st = mix(pth.rgb * (.93 + .15 * r2), c.rgb * .8, gap * wild);
+		st = mix(st, c.rgb * .9, smoothstep(.62, .76, n3 + wild * .14) * wild * .4);                        // 이끼
+		vec3 soil = mix(c.rgb, mix(c.rgb, vec3(.30, .23, .15), .55), smoothstep(-.35, .35, here + (n3 - .5) * .7) * .75);      // 돌이 빠진 자리는 밟힌 흙
+		c.rgb = mix(soil, st, keep);
 	} else if (use2 > 1.5) {
 		float sd = (texture(pmask, wp.xz / map_size).r - .5) * 1.6;
 		float n1 = texture(pnoise, wp.xz * .16).r; float n2 = texture(pnoise, wp.xz * .5 + vec2(.37, .71)).r; float n3 = texture(pnoise, wp.xz * 1.9 + vec2(.13, .57)).r;
 		vec4 pth = texture(tex2, uv);
-		float e = sd + (n1 - .5) * .35 + (n2 - .5) * .3 + (n3 - .5) * .35;
+		float e = sd + (n1 - .5) * .6 + (n2 - .5) * .4 + (n3 - .5) * .35;
+		e -= smoothstep(.62, .74, n2 * .6 + n1 * .4) * .9 * isl;                 // 길 안에도 풀이 다시 덮은 자리
 		float w = smoothstep(-.1, .1, e);
 		vec3 worn = mix(c.rgb, pth.rgb, .55) * .86;                        // 밟혀서 풀이 성긴 자리
 		vec3 g2 = mix(c.rgb, worn, smoothstep(-.42, -.05, e) * .7);
@@ -245,6 +250,7 @@ func build(m: MapGen) -> void:
 	_build_ground()
 	if mg.town == null: _build_walls()
 	else: _build_forest()
+	if mg.town != null: _build_scene()
 	_build_props()
 	if STORY_SET != "": _build_story_dress()
 	_build_torches()
@@ -334,6 +340,8 @@ func _build_ground() -> void:
 			var bm: ShaderMaterial = (mf as ShaderMaterial).duplicate()
 			bm.set_shader_parameter("tex2", tex("res://art/tile_s_%s_path.png" % STORY_SET))
 			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
+			if STORY_SET in MapGen.PAVED: bm.set_shader_parameter("ids", tex("res://art/tile_s_%s_path_ids.png" % STORY_SET))
+			bm.set_shader_parameter("s2", {f09 = .34}.get(STORY_SET, .25)); bm.set_shader_parameter("isl", 0.0 if STORY_SET in ["f04", "f08", "f10"] else 1.0)
 			bm.set_shader_parameter("use2", 3.0 if STORY_SET in MapGen.PAVED else 2.0)
 			var nt := NoiseTexture2D.new(); nt.seamless = true; nt.width = 256; nt.height = 256
 			var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 3; fn.seed = mg.MW * 31 + mg.MH; nt.noise = fn
@@ -346,7 +354,7 @@ func _build_ground() -> void:
 			var bm2: ShaderMaterial = (mf as ShaderMaterial).duplicate()
 			bm2.set_shader_parameter("tex2", tex("res://art/tile_town_path.png"))
 			bm2.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
-			bm2.set_shader_parameter("use2", 3.0)
+			bm2.set_shader_parameter("ids", tex("res://art/tile_town_path_ids.png")); bm2.set_shader_parameter("use2", 3.0)
 			var nt2 := NoiseTexture2D.new(); nt2.seamless = true; nt2.width = 256; nt2.height = 256
 			var fn2 := FastNoiseLite.new(); fn2.frequency = .02; fn2.fractal_octaves = 3; fn2.seed = 977; nt2.noise = fn2
 			bm2.set_shader_parameter("pnoise", nt2)
@@ -978,6 +986,15 @@ func _stand(id: String, p: Vector2, ht: float, z_off := 0.0) -> void:
 	var sc: float = ht / (float(b[3] - b[1]) * ART_PS)
 	art_sprite(id, p * 32.0, sc, false, z_off)
 
+# 길가 장면·길섶 풀꽃(mapgen.scene / flats): 순서대로 세우고 깐다
+func _build_scene() -> void:
+	for d in mg.flats: _decal(d[0], d[1], d[2], d[3])
+	for d in mg.scene:
+		var sp := art_sprite(d[0], d[1] * 32.0, d[2], d[3])
+		if sp != null and String(d[0]).begins_with("nat_flower"): sp.modulate = Color(1.3, 1.3, 1.3)      # 꽃은 눈에 띄게
+		if sp != null and (String(d[0]).begins_with("nat_oak") or String(d[0]).begins_with("nat_pine")):
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fade_trees.append([sp, d[1].x * 32.0, d[1].y * 32.0])
+
 func _build_story_dress() -> void:
 	var ss := STORY_SET; var rng := RandomNumberGenerator.new(); rng.seed = hash(ss) + mg.MW * 7 + mg.MH
 	if ss.begins_with("f") and mg.town != null:
@@ -989,13 +1006,6 @@ func _build_story_dress() -> void:
 			var r0: float = 1.45 if pi == 0 else 1.0
 			var rv: PackedFloat32Array = mg.path_r[pi] if pi < mg.path_r.size() else PackedFloat32Array()
 			if false: _flat_ribbon(pl, r0, bw, 1.0, amat_a(en), 4.0, .015, rv)     # 가장자리 띠는 안 씀(경계는 바닥 섞기로)
-			# 경계 잡동사니: 길 가장자리를 따라 작은 풀덤불·돌멩이 장식을 드문드문(선이 안 보이게)
-			for k in range(0, pl.size(), 3):
-				if rng.randf() > .1: continue
-				var d0: Vector2 = (pl[mini(pl.size() - 1, k + 1)] - pl[maxi(0, k - 1)]).normalized(); var nn := Vector2(-d0.y, d0.x)
-				var rr: float = rv[k] if k < rv.size() else r0
-				var sd: float = 1.0 if rng.randf() < .5 else -1.0
-				_decal("dec_%s_%d" % [ss, rng.randi() % 8], pl[k] + nn * sd * (rr + rng.randf_range(.45, 1.0)), rng.randf_range(.6, .95), rng.randf() * TAU)
 		if ss == "f09":
 			for pz in mg.plazas: _decal("dec_f09_ring", pz[0], 1.6, 0.0)      # 광장 가운데 둥근 무늬 하나
 		# 북쪽 경계 띠: 열린 땅의 위쪽 가장자리를 이어 부드럽게 다듬은 선 위에 세운다

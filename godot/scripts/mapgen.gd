@@ -76,7 +76,7 @@ func _reset() -> void:
 	map = PackedByteArray(); map.resize(MW * MH); map.fill(1)
 	seen = PackedByteArray(); seen.resize(MW * MH); seen.fill(0)
 	flow = PackedInt32Array(); flow.resize(MW * MH); flow.fill(-1)
-	groves = {}; rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; stairs = null; boss_room = false; pillars = []
+	groves = {}; rooms = []; torches = []; decor = []; obst = []; town = null; gate = null; scene = []; flats = []; scene_at = []; scene_keys = []; extra_solid = 0; stairs = null; boss_room = false; pillars = []
 	terrace = false; door = null; alcoves = []; down = null; sidedoors = []; nospawn = []
 	dirty = true
 
@@ -223,13 +223,16 @@ func gen_town(mode := "tower") -> void:
 	# 길: 분수 광장을 가운데 둔 십자 큰길 + 직각으로 갈라지는 샛길(꺾이는 모서리만 둥글게)
 	paths = []; var pradii: Array = []
 	var road := func(pts: Array, wd: float):
-		paths.append(_resample(_fillet(pts, 2.6, .5), .5)); pradii.append(wd)
+		paths.append(_meander(_resample(_fillet(pts, 3.4, .5), .5), .9)); pradii.append(wd)
 	var mx := cx + .0; var my := cy + .0
-	road.call([Vector2(mx, top + 3), Vector2(mx, MH - 4)], 1.9)
-	road.call([Vector2(cx - 31, my), Vector2(MW - 4, my)], 1.9)
-	road.call([Vector2(cx + 18, my), Vector2(cx + 18, cy - 7.5)], 1.35)                                  # 상점
-	road.call([Vector2(cx - 19, my), Vector2(cx - 19, cy - 7.5)], 1.35)                                  # 대장간
-	road.call([Vector2(cx - 15.5, my), Vector2(cx - 15.5, cy + 9.5)], 1.35)                              # 루멘 교수
+	road.call([Vector2(cx, cy), Vector2(cx, top + 3)], 1.7)
+	road.call([Vector2(cx, cy), Vector2(cx, MH - 4)], 1.7)
+	road.call([Vector2(cx, cy), Vector2(MW - 4, cy)], 1.7)
+	road.call([Vector2(cx, cy), Vector2(cx - 31, cy)], 1.5)
+	extra_solid = 0
+	road.call([Vector2(cx + 18, my), Vector2(cx + 18, cy - 7.5)], 1.2)                                  # 상점
+	road.call([Vector2(cx - 19, my), Vector2(cx - 19, cy - 7.5)], 1.2)                                  # 대장간
+	road.call([Vector2(cx - 15.5, my), Vector2(cx - 15.5, cy + 9.5)], 1.2)                              # 루멘 교수
 	road.call([Vector2(cx + 26, my), Vector2(cx + 26, cy + 11), Vector2(cx + 26, cy + 18.5)], 1.2)       # 남동쪽 집
 	road.call([Vector2(mx, cy + 16), Vector2(cx - 24, cy + 16), Vector2(cx - 24, cy + 20.5)], 1.2)       # 남서쪽 집
 	plazas = [[Vector2(cx, cy + 1), Vector2(6.0, 5.2)], [Vector2(cx, top + 3), Vector2(5.6, 3.0)]]
@@ -327,6 +330,7 @@ func gen_town(mode := "tower") -> void:
 			gate + ({n = Vector2(-115, 90), e = Vector2(-120, -118), s = Vector2(-115, -120)}[gd] as Vector2), gate + ({n = Vector2(115, 90), e = Vector2(-120, 118), s = Vector2(115, -120)}[gd] as Vector2)]:      # 출구 길 양쪽 가장자리(길 위 X)
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	_paint_paths4(pradii, true)
+	dress_road("town", [fountain / T, start / T, shop / T, merchant / T, smith / T, guide / T, redp / T, ex_n / T, ex_e / T, ex_s / T] + town.homes.map(func(h): return h / T))
 	declutter_paths()
 	untangle()
 	build_flow(start.x, start.y)
@@ -448,14 +452,156 @@ func gen_meadow() -> void:
 # 돌·벽돌로 깐 길(가장자리가 또렷하고 테두리 돌이 있음). 나머지는 흙길(풀이 살짝 섞임)
 const PAVED := ["f01", "f03", "f05", "f06", "f07", "f09"]
 var plazas: Array = []       # 길이 넓어지는 작은 광장 [가운데, 반너비]
+var extra_solid := 0
+var scene: Array = []        # 세우는 그림 [이름, 칸 좌표, 크기, 뒤집기]
+var scene_at: Array = []; var scene_keys: Array = []
+var flats: Array = []        # 바닥에 까는 그림 [이름, 칸 좌표, 크기, 각도]
+# 몇 걸음마다 새 값으로 천천히 옮겨 가는 수열(물결처럼 되풀이되지 않게: 머물다 → 옮기고 → 머묾)
+static func _steps(n: int, lo: int, hi: int, a: float, b: float, ease_n: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array(); var cur := rnd(a, b); var nxt := cur; var hold := ri(lo, hi); var t := 0
+	for k in n:
+		if t >= hold + ease_n: cur = nxt; hold = ri(lo, hi); t = 0
+		if t == hold:
+			for z in 6:
+				nxt = rnd(a, b)
+				if absf(nxt - cur) > (b - a) * .3: break
+		out.append(cur if t < hold else lerpf(cur, nxt, smoothstep(0.0, 1.0, float(t - hold) / ease_n))); t += 1
+	return out
+# 직각 틀은 두고, 길 가운데 선만 사람이 걸어 다닌 것처럼 이쪽저쪽으로 비켜 가게
+func _meander(pl: PackedVector2Array, amp: float) -> PackedVector2Array:
+	var n := pl.size()
+	if n < 16: return pl
+	var off := _steps(n, 6, 15, -amp, amp, 9); var out := PackedVector2Array()
+	for k in n:
+		var d: Vector2 = (pl[mini(n - 1, k + 6)] - pl[maxi(0, k - 6)]).normalized()
+		out.append(pl[k] + Vector2(-d.y, d.x) * off[k] * smoothstep(0.0, 9.0, float(mini(k, n - 1 - k))))
+	return out
+
+# ---------------- 길가 장면 ----------------
+# [그림, dx, dy(칸, 아래가 앞), 크기, 막힘 반지름(0=지나감)] · 이름이 dec_ 로 시작하면 바닥에 깖(크기=칸)
+const SC := {
+	bench = [["bld_bench", 0, 0, .8, 14], ["bld_lamp", 2.1, -.3, .9, 8], ["nat_flower_a", -1.9, .1, .8, 0], ["nat_flower_b", -1.4, .7, .7, 0], ["nat_grass_b", 1.5, .7, .7, 0], ["dec_f02_0", .2, 1.1, 1.3]],
+	flowers = [["nat_flower_a", -1.6, -.5, .95, 0], ["nat_flower_b", -.6, -.8, 1.0, 0], ["nat_flower_a", .5, -.6, .9, 0], ["nat_flower_c", 1.4, -.4, .9, 0], ["nat_flower_b", -1.1, .2, .85, 0], ["nat_flower_c", -.1, .1, .95, 0], ["nat_flower_a", .9, .3, .85, 0], ["nat_flower_b", 1.9, .3, .75, 0], ["nat_grass_a", -2.1, .4, .8, 0], ["nat_bush_b", 2.3, -.7, .8, 0], ["dec_f07_5", -.4, .9, 1.2]],
+	meadow = [["nat_flower_a", -2.6, -.7, .8, 0], ["nat_flower_a", -1.9, -.9, .9, 0], ["nat_flower_b", -1.2, -.7, .9, 0], ["nat_flower_a", -.5, -1.0, .8, 0], ["nat_flower_b", .2, -.8, .95, 0], ["nat_flower_b", .9, -1.0, .8, 0], ["nat_flower_c", 1.7, -.7, .85, 0], ["nat_flower_c", 2.4, -.9, .8, 0], ["nat_flower_a", -2.2, 0, .85, 0], ["nat_flower_b", -1.5, .2, .9, 0], ["nat_flower_a", -.8, 0, .9, 0], ["nat_flower_c", -.1, .2, .85, 0], ["nat_flower_b", .6, 0, .9, 0], ["nat_flower_c", 1.3, .2, .9, 0], ["nat_flower_a", 2.0, 0, .85, 0], ["nat_flower_b", -.4, .9, .7, 0], ["nat_flower_a", 1.0, .9, .7, 0], ["nat_bush_a", 2.9, .2, .85, 10], ["nat_stump", -3.0, .4, .8, 9]],
+	log = [["nat_log", 0, 0, 1.0, 16], ["nat_mushroom_a", -1.5, .3, .8, 0], ["nat_mushroom_a", 1.2, .5, .6, 0], ["nat_stump", 1.9, -.4, .85, 10], ["nat_grass_b", -.6, .6, .8, 0], ["nat_bush_c", -2.1, -.4, .75, 0], ["dec_f01_0", .4, 1.2, 1.4]],
+	cart = [["bld_cart", 0, 0, 1.0, 18], ["prop_crate_a", 1.8, -.2, .8, 13], ["prop_barrel_a", 2.5, .3, .8, 11], ["prop_sack_a", 1.4, .7, .75, 0], ["prop_sack_b", -1.7, .4, .75, 0], ["nat_grass_c", -2.2, -.2, .8, 0], ["dec_f04_3", .3, 1.2, 1.2]],
+	well = [["bld_well", 0, 0, 1.0, 20], ["bld_flowerpot", -1.7, .1, .8, 9], ["prop_jar_a", 1.5, .2, .75, 9], ["prop_prison_bucket", 1.0, .8, .7, 0], ["nat_flower_c", -2.3, .5, .75, 0], ["dec_f04_4", -.4, 1.2, 1.5]],
+	rocks = [["nat_rock_c", -.5, -.4, 1.0, 14], ["nat_rock_a", .9, 0, 1.0, 15], ["nat_rock_b", -1.6, .3, .9, 12], ["nat_flower_c", .1, .6, .85, 0], ["nat_grass_a", 1.8, .4, .9, 0], ["nat_grass_c", -.8, .8, .8, 0], ["nat_mushroom_b", -2.2, .7, .6, 0]],
+	pond = [["dec_f01_5", 0, .1, 3.0], ["nat_grass_a", -1.5, -.4, 1.0, 0], ["nat_grass_a", 1.4, -.5, .9, 0], ["nat_grass_b", -.4, -.9, .9, 0], ["nat_flower_b", 1.8, .4, .7, 0], ["nat_rock_b", -1.9, .5, .7, 9], ["nat_mushroom_b", .8, -1.0, .6, 0]],
+	camp = [["nat_log", -1.7, .1, .8, 13], ["nat_stump", 1.6, .3, .85, 10], ["dec_f06_0", 0, .4, 1.5], ["prop_brazier", 0, .2, .7, 10], ["prop_sack_b", 2.3, -.4, .75, 0], ["prop_crate_b", 1.3, -.9, .75, 12], ["prop_jar_b", -.9, -.8, .65, 0]],
+	ruin = [["prop_pillar_broken", -1.5, -.2, .9, 13], ["prop_pillar", 1.5, -.3, .9, 13], ["prop_rubble", .2, .1, .8, 10], ["nat_bush_c", -.6, .6, .8, 0], ["nat_flower_a", 2.2, .5, .7, 0], ["dec_f05_3", -.1, 1.1, 1.3]],
+	sign = [["bld_sign", 0, 0, 1.0, 8], ["nat_flower_a", -.9, .2, .8, 0], ["nat_flower_c", .8, .3, .75, 0], ["nat_rock_b", 1.5, -.1, .7, 9]],
+	f01a = [["sp_f01_0", -1.8, 0, .8, 11], ["sp_f01_3", 0, 0, .8, 9], ["sp_f01_0", 1.8, 0, .8, 11], ["nat_flower_a", -.9, .3, .8, 0], ["nat_flower_a", .9, .3, .8, 0], ["dec_f01_6", .3, 1.2, .9]],
+	f01b = [["sp_f01_2", -.9, 0, .8, 16], ["sp_f01_2", 1.0, 0, .8, 16], ["sp_f01_1", 2.4, .1, .8, 8], ["nat_flower_b", -1.4, .5, .8, 0], ["nat_flower_a", -.4, .6, .75, 0], ["nat_flower_b", .7, .6, .8, 0], ["dec_f01_2", 1.8, 1.0, 1.2]],
+	f02a = [["sp_f02_3", 0, -.2, 1.1, 24], ["sp_f02_2", -2.4, .1, .85, 13], ["sp_f02_2", 2.4, .1, .85, 13], ["nat_flower_a", -1.4, .5, .85, 0], ["nat_flower_b", 1.4, .5, .85, 0], ["dec_f02_0", 0, 1.3, 1.6], ["dec_f02_0", -1.8, 1.1, 1.0]],
+	f02b = [["sp_f02_1", 0, 0, .95, 0], ["sp_f02_0", -1.9, 0, .8, 11], ["sp_f02_0", 1.9, 0, .8, 11], ["nat_flower_b", -1.1, .4, .8, 0], ["nat_flower_a", 1.1, .4, .8, 0], ["dec_f02_0", 0, .8, 1.4]],
+	f03a = [["sp_f03_0", -1.3, 0, .9, 0], ["sp_f03_0", 1.4, -.3, .9, 0], ["prop_sack_a", .1, .4, .7, 0], ["dec_f03_0", -.8, .9, 1.0], ["nat_flower_c", 2.6, .4, .7, 0]],
+	f03b = [["dec_f03_4", 0, .3, 2.3], ["dec_f03_1", 1.5, .8, .8], ["sp_f03_2", -2.0, -.3, .85, 12], ["sp_f03_1", 1.8, -.6, .85, 12], ["nat_flower_a", 2.4, .1, .75, 0], ["dec_f03_2", -1.4, 1.0, 1.2]],
+	f04a = [["sp_f04_2", -.4, 0, 1.0, 12], ["sp_f04_0", 1.8, .1, .85, 18], ["dec_f04_6", -.5, .7, 1.8], ["dec_f04_6", .5, 1.1, 1.1], ["bld_bench", -2.3, .3, .75, 13]],
+	f04b = [["sp_f04_1", 0, 0, .9, 18], ["sp_f04_3", 2.1, .2, .9, 14], ["prop_barrel_b", -1.6, 0, .8, 11], ["prop_sack_b", -1.0, .6, .7, 0], ["dec_f04_3", .6, 1.1, 1.2], ["dec_f04_0", 1.5, 1.2, .8]],
+	f05a = [["sp_f05_0", 0, 0, .95, 18], ["sp_f05_1", -2.1, 0, .8, 11], ["sp_f05_1", 2.1, 0, .8, 11], ["dec_f05_0", -.9, 1.0, 1.1], ["dec_f05_5", .8, 1.0, .9], ["nat_flower_b", -1.1, .4, .75, 0], ["nat_flower_b", 1.1, .4, .75, 0]],
+	f05b = [["bld_bench", -.6, 0, .8, 14], ["sp_f05_2", 1.5, 0, .9, 13], ["sp_f05_3", -2.2, .1, .9, 9], ["dec_f05_6", .3, 1.0, 1.0], ["dec_f05_5", -1.1, .9, .8], ["nat_bush_c", 2.5, -.3, .8, 0]],
+	f06a = [["sp_f06_2", -1.6, 0, .9, 13], ["sp_f06_0", .3, .1, .95, 12], ["sp_f06_1", 2.0, 0, .85, 9], ["dec_f06_1", -.5, .9, 1.3], ["dec_f06_3", 1.1, .9, 1.0], ["dec_f06_2", -1.9, 1.1, 1.0]],
+	f06b = [["prop_lab_cauldron", 0, 0, .9, 15], ["sp_f06_3", 1.9, 0, .9, 12], ["prop_jar_broken", -1.4, .4, .75, 0], ["dec_f06_0", 0, .6, 1.8], ["dec_f06_1", -.9, 1.0, 1.1], ["prop_crate_b", -2.2, -.2, .8, 12]],
+	f07a = [["sp_f07_0", 0, 0, 1.0, 14], ["nat_mushroom_b", -1.3, .3, .8, 0], ["nat_mushroom_a", 1.2, .4, .75, 0], ["sp_f07_2", 1.9, -.1, .9, 0], ["dec_f07_0", -1.6, .8, 1.5], ["nat_flower_a", -.5, .7, .75, 0]],
+	f07b = [["sp_f07_1", 0, 0, .95, 16], ["sp_f07_3", 1.8, .1, .9, 11], ["bld_flowerpot", -1.7, .1, .8, 9], ["dec_f07_4", .5, 1.0, 1.1], ["dec_f07_7", -.9, .9, .9], ["nat_bush_a", 2.6, -.4, .8, 0]],
+	f08a = [["sp_f08_0", 0, 0, .95, 10], ["sp_f08_1", -1.7, -.2, .85, 10], ["sp_f08_1", 1.7, -.2, .85, 10], ["sp_f08_1", -2.6, .3, .8, 10], ["dec_f08_2", -.8, .8, 1.3], ["dec_f08_2", .9, .8, 1.3], ["dec_f08_0", 2.3, .7, 1.1]],
+	f08b = [["sp_f08_2", 0, 0, .95, 14], ["sp_f08_3", 1.6, .3, .85, 0], ["dec_f08_7", -1.2, .7, 1.1], ["dec_f08_4", .8, 1.0, .9], ["bld_cart", -2.3, -.2, .85, 15], ["nat_flower_b", 2.4, .1, .75, 0]],
+	f09a = [["dec_f09_ring", 0, .5, 1.5], ["sp_f09_1", 0, -.4, 1.0, 17], ["sp_f09_3", -1.9, .1, .9, 12], ["sp_f09_3", 1.9, .1, .9, 12], ["dec_f09_2", .8, 1.2, .8]],
+	f09b = [["sp_f09_2", -.5, 0, .9, 14], ["sp_f09_0", 1.6, -.1, .85, 8], ["sp_f09_3", -2.4, .1, .9, 12], ["dec_f09_7", .4, 1.0, .9], ["dec_f09_0", -1.2, 1.1, .8]],
+	f10a = [["sp_f10_0", -1.2, 0, .95, 18], ["sp_f10_0", 1.6, 0, .95, 18], ["dec_f10_1", 0, 1.0, .7], ["bld_lamp", 3.0, .1, .85, 8], ["dec_f10_7", -2.2, 1.0, 1.0]],
+	f10b = [["sp_f10_1", 0, 0, .9, 8], ["sp_f10_2", 1.4, .3, .9, 10], ["dec_f10_2", -1.0, .7, .7], ["dec_f10_3", .2, 1.2, 1.6], ["bld_bench", -2.3, -.1, .75, 13]],
+}
+const SC_COMMON := {town = ["bench", "flowers", "rocks", "log", "meadow", "pond"], f01 = ["meadow", "bench", "rocks", "flowers"], f02 = ["flowers", "bench", "pond", "meadow"], f03 = ["meadow", "bench", "well", "log"], f04 = ["cart", "well", "bench", "ruin"],
+	f05 = ["meadow", "ruin", "bench", "rocks"], f06 = ["rocks", "camp", "log", "cart"], f07 = ["pond", "log", "meadow", "rocks"], f08 = ["cart", "well", "meadow", "log"], f09 = ["bench", "cart", "ruin", "well"], f10 = ["bench", "rocks", "camp", "cart"], f11 = ["ruin", "log", "rocks", "camp"]}
+
+# 원본 그림에서 작게 그려진 소품은 사람 키에 맞게 키움
+const UP := {sp_f02_3 = 2.0, sp_f02_2 = 1.5, sp_f03_1 = 1.5, sp_f03_2 = 1.35, sp_f04_0 = 1.3, sp_f04_3 = 1.35, sp_f05_2 = 1.5, sp_f05_3 = 1.4, sp_f06_0 = 1.5, sp_f06_3 = 1.5, sp_f07_1 = 1.5, sp_f07_2 = 1.6, sp_f07_3 = 1.6,
+	sp_f08_3 = 1.5, sp_f09_2 = 1.5, sp_f09_3 = 1.5, sp_f10_0 = 1.2, sp_f10_2 = 1.5, nat_flower_a = 2.1, nat_flower_b = 2.1, nat_flower_c = 2.2, nat_grass_a = 1.4, nat_grass_b = 1.4, nat_grass_c = 1.5, nat_mushroom_a = 1.5, nat_mushroom_b = 1.5, prop_lab_cauldron = 1.4}
+func _scene_fits(c: Vector2, big := false) -> bool:
+	for j in range(-2 if not big else -3, 3):
+		for i in range(-3, 4):
+			var q := c + Vector2(i, j)
+			if at(int(floor(q.x)), int(floor(q.y))) != 0: return false
+			if j > -2 and path_v(q * T) > 60: return false
+	return true
+func _put_scene(key: String, c: Vector2) -> void:
+	scene_at.append(c); scene_keys.append(key)
+	# 자리 비우기: 먼저 흩뿌린 풀·바위·등불이 장면에 끼어들지 않게
+	var box := Rect2((c - Vector2(3.4, 2.2)) * T, Vector2(6.8, 4.2) * T)
+	decor = decor.filter(func(d): return not (d.kind in ["prop", "bld"] and box.has_point(d.pos)))
+	torches = torches.filter(func(d): return not box.has_point(d.pos))
+	obst = obst.filter(func(o): return not box.has_point(Vector2(o.x, o.y)))
+	var fl := -1.0 if randf() < .5 else 1.0
+	for it in SC[key]:
+		var p := c + Vector2(it[1] * fl, it[2])
+		if String(it[0]).begins_with("dec_"): flats.append([it[0], p, float(it[3]), rnd(-.3, .3)]); continue
+		if path_v(p * T) > 110: continue
+		scene.append([it[0], p, float(it[3]) * UP.get(it[0], 1.0), fl < 0])
+		if it[4] > 0: obst.append({x = p.x * T, y = p.y * T - 4, r = float(it[4])})
+func dress_road(sname: String, keep: Array) -> void:
+	scene = []; flats = []; scene_at = []
+	var own: Array = []
+	for k in ["a", "b"]:
+		if SC.has(sname + k): own.append(sname + k)
+	var com: Array = SC_COMMON.get(sname, ["flowers", "rocks"]).duplicate()
+	var used: Array = []; var ok := func(c: Vector2, gap: float) -> bool:
+		for q in used:
+			if c.distance_to(q) < gap: return false
+		for q in keep:
+			if c.distance_to(q) < 5.5: return false
+		return true
+	# 1) 샛길 끝: 그 지역만의 큰 장면(가 볼 이유)
+	for pi in range(1, paths.size() - extra_solid):
+		var pl: PackedVector2Array = paths[pi]
+		if pl.size() < 8 or own.is_empty(): continue
+		var e: Vector2 = pl[-1]
+		for o in [Vector2(0, -2.6), Vector2(2.6, -2.2), Vector2(-2.6, -2.2), Vector2(3.6, 0), Vector2(-3.6, 0)]:
+			if _scene_fits(e + o) and ok.call(e + o, 7.0): used.append(e + o); _put_scene(own[pi % own.size()], e + o); break
+	# 2) 길을 따라 몇 걸음마다, 좌우 번갈아
+	var n := 0; var bag: Array = []
+	for pi in paths.size() - extra_solid:
+		var pl: PackedVector2Array = paths[pi]; var k := ri(10, 16); var side := 1.0 if randf() < .5 else -1.0
+		while k < pl.size() - 8:
+			var d: Vector2 = (pl[mini(pl.size() - 1, k + 4)] - pl[maxi(0, k - 4)]).normalized(); var nn := Vector2(-d.y, d.x)
+			var done := false
+			for sd in [side, -side]:
+				for off in [3.7, 4.4, 5.2]:
+					var c: Vector2 = pl[k] + nn * sd * (off + absf(nn.x) * 1.1)
+					if not _scene_fits(c) or not ok.call(c, 7.5): continue
+					if bag.is_empty(): bag = com + com + own; bag.shuffle()
+					_put_scene(bag.pop_back(), c); used.append(c); done = true; side = -sd; n += 1; break
+				if done: break
+			k += ri(15, 22) if done else 4
+	# 3) 길섶: 길 가장자리를 따라 풀·들꽃이 덩어리로 길 쪽으로 넘어옴
+	var tuft: Array = {f06 = ["nat_grass_b", "nat_grass_c", "nat_grass_c", "nat_rock_b"], f09 = ["nat_grass_b", "nat_grass_b", "nat_flower_c"], f10 = ["nat_grass_c", "nat_grass_b", "nat_rock_b"], f11 = ["nat_grass_c", "nat_mushroom_b", "nat_rock_b"]}.get(sname, ["nat_grass_a", "nat_grass_b", "nat_grass_b", "nat_flower_a", "nat_flower_b", "nat_flower_c", "nat_grass_c"])
+	for pi in paths.size() - extra_solid:
+		var pl: PackedVector2Array = paths[pi]; var rv: PackedFloat32Array = path_r[pi]
+		for sd in [-1.0, 1.0]:
+			var den := _steps(pl.size(), 4, 14, -.35, .75, 3); var kind := 0
+			for k in range(2, pl.size() - 2, 2):
+				if k % 14 == 2: kind = randi() % tuft.size()
+				if randf() > den[k]: continue
+				var d: Vector2 = (pl[k + 2] - pl[k - 2]).normalized()
+				var p: Vector2 = pl[k] + Vector2(-d.y, d.x) * sd * (rv[k] + rnd(.05, .75)) + Vector2(rnd(-.3, .3), rnd(-.2, .2))
+				if at(int(p.x), int(p.y)) != 0 or path_v(p * T) > 175: continue
+				var far := true
+				for q in keep:
+					if p.distance_to(q) < 2.2: far = false
+				if far:
+					var tn: String = tuft[kind] if randf() < .7 else tuft[randi() % tuft.size()]
+					scene.append([tn, p, rnd(.7, 1.1) * (1.45 if tn.begins_with("nat_flower") else 1.0), randf() < .5])
+
 func _paint_paths4(radii: Array, stone := false) -> void:
 	path_r = []; var pv: bool = stone or sset in PAVED
 	pmask = PackedByteArray(); pmask.resize(MW * MH * 16); pmask.fill(0)
 	var W4 := MW * 4
 	for pi in paths.size():
 		var pl: PackedVector2Array = paths[pi]; var rad := PackedFloat32Array(); var r0: float = radii[mini(pi, radii.size() - 1)]
-		var ph := rnd(0, TAU)
-		for k in pl.size(): rad.append(r0 * (1.0 if pv else 1.0 + .07 * sin(k * .19 + ph) + .05 * sin(k * .47 + ph * 2)))
+		var wv := _steps(pl.size(), 9, 19, .72, 1.38, 7)      # 넓어졌다 좁아졌다(몇 걸음마다 다른 폭)
+		for k in pl.size():
+			var tail: float = 1.0 if stone or pi == 0 else lerpf(1.0, .62, smoothstep(.45, 1.0, float(k) / pl.size()))      # 샛길은 끝으로 갈수록 흐려짐
+			rad.append(r0 * wv[k] * tail)
 		path_r.append(rad)
 		for k in pl.size():
 			var q: Vector2 = pl[k]; var rr: float = rad[k]
@@ -708,7 +854,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 			pts.append(Vector2(clampf(x, B + 9, MW - B - 10), y))
 	var line: Array = []
 	if gentle:
-		for p in _fillet(pts, 3.2, .8): line.append(p)
+		for p in _fillet(pts, 4.5, .8): line.append(p)
 		# 땅: 길 토막마다 네모 구역(모서리만 둥글게). 토막마다 폭이 조금씩 달라 한 줄로 쭉 뻗지 않음
 		for k in cols:
 			var a: Vector2 = pts[k]; var b: Vector2 = pts[k + 1]
@@ -761,7 +907,7 @@ func gen_wild(w := 190, h := 120, edge_exit := false, ent_exit := false) -> void
 		for n in mini(ks.size(), ri(4, 5)):
 			var c: Vector2 = pts[ks[n]]; var hs := Vector2(ri(9, 13), ri(7, 10)); var of := Vector2(ri(-3, 3), ri(-2, 2))
 			_dig_rect(c + of - hs, c + of + hs, 3.2, B)
-			if n < 2: plazas.append([c + Vector2(.5, .5), Vector2(5.4, 4.6)])
+			if n < 2: plazas.append([c + Vector2(.5, .5), Vector2(3.6, 3.0)])
 	for k in (0 if gentle else ri(6, 9)):
 		var p: Vector2 = line[randi() % line.size()]
 		dig.call(p.x + rnd(-5, 5), p.y + rnd(-5, 5), rnd(6, 10))
@@ -1837,12 +1983,12 @@ func story_dress(sset: String, goal: Vector2) -> void:
 	var put := func(c: int, p: Vector2, r: float) -> bool:
 		if hits(p.x, p.y, r) or near_alcove(p, 50) or not far_ok.call(p, 110.0): return false
 		for q in placed:
-			if p.distance_to(q) < 70: return false
-		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p, s = .8}); obst.append({x = p.x, y = p.y - 4, r = r})
+			if p.distance_to(q) < 130: return false
+		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p, s = .8 * UP.get("sp_%s_%d" % [sset, c], 1.0)}); obst.append({x = p.x, y = p.y - 4, r = r})
 		placed.append(p); return true
 	# 필드 소품: 장소에 맞는 것만(길가용·빈터용). 담장 토막·맨홀처럼 혼자 있으면 뜬금없는 건 안 씀
 	const FROAD := {f01 = [1, 3], f02 = [2, 1], f03 = [2], f04 = [1, 3], f05 = [2, 3], f06 = [1, 3], f07 = [3], f08 = [3], f09 = [0, 2, 3], f10 = [2], f11 = [3]}
-	const FOPEN := {f01 = [], f02 = [3], f03 = [3, 0], f04 = [2, 0], f05 = [0], f06 = [2, 0], f07 = [0, 2, 1], f08 = [0, 1, 2], f09 = [1], f10 = [0, 1], f11 = [0, 1]}
+	const FOPEN := {f01 = [], f02 = [], f03 = [3], f04 = [2], f05 = [], f06 = [2], f07 = [2], f08 = [1], f09 = [], f10 = [], f11 = [0, 1]}      # 볼거리는 길가 장면으로. 여기선 흔한 것만
 	if sset.begins_with("f") and town != null:
 		# 큰길: 출구에서 거리 지도를 거꾸로 따라 출발점까지, 폭 3칸
 		var cur := Vector2i(int(goal.x / T), int(goal.y / T))
@@ -1876,10 +2022,10 @@ func story_dress(sset: String, goal: Vector2) -> void:
 					var pre := PackedVector2Array()
 					for t in range(0, 8): pre.append(sp.lerp(s0, t / 8.0))
 					pre.append_array(rl); rl = pre
-			var main := _resample(rl, .5)
+			var main := _meander(_resample(rl, .5), 1.7)
 			paths = [main]
 			var bls: Array = branch_lines.duplicate(); bls.shuffle()
-			for bl in bls: paths.append(_resample(bl, .5))
+			for bl in bls: paths.append(_meander(_resample(bl, .5), .9))
 		else:
 			paths = [_smooth_route(route)]
 		var ends2: Array = wild_ends.duplicate(); ends2.shuffle()
@@ -1899,7 +2045,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				if bn == cur2: break
 				cur2 = bn
 			if br.size() > 10 and road_line.size() <= 10: br.append(cur2); paths.append(_smooth_route(br))
-		_paint_paths4([2.0, 1.25])
+		_paint_paths4([1.75, 1.15])
 		if OS.get_environment("PMASK") != "":
 			var im := Image.create_from_data(MW * 4, MH * 4, false, Image.FORMAT_L8, pmask)
 			var dbg := Image.create(MW, MH, false, Image.FORMAT_RGB8)
@@ -1911,9 +2057,13 @@ func story_dress(sset: String, goal: Vector2) -> void:
 					var v: float = im.get_pixel(x, y).r
 					if v > .05: dbg.set_pixel(x, y, dbg.get_pixel(x, y).lerp(Color(.9, .3, .2), v))
 			dbg.save_png(OS.get_environment("PMASK") + "/pmask_%s.png" % sset)
+		var kp: Array = []
+		for q in keep_off: kp.append(q / T)
+		dress_road(sset, kp)
+		for q in scene_at: placed.append(q * T)
 		# 길가 소품(가로등·담장 등): 일정 간격으로 좌우 번갈아
 		var pl0: PackedVector2Array = paths[0]
-		for k in range(12, pl0.size() - 12, 22):
+		for k in range(12, pl0.size() - 12, 34):
 			var dir: Vector2 = (pl0[k + 1] - pl0[k - 1]).normalized(); var nrm := Vector2(-dir.y, dir.x)
 			var side: float = 1.0 if (k / 22) % 2 == 0 else -1.0
 			for off in [3.5, 4.3]:
@@ -1921,7 +2071,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				var rl: Array = FROAD.get(sset, [1])
 				if put.call(rl[(k / 22) % rl.size()], p, 14.0): break
 		# 빈터: 나머지 소품을 드문드문
-		for k in int(open_cells.size() / 120):
+		for k in int(open_cells.size() / 260):
 			var c: Vector2i = open_cells[randi() % open_cells.size()]
 			if town.path[c.y * MW + c.x] == 1: continue
 			var ol: Array = FOPEN.get(sset, [0])

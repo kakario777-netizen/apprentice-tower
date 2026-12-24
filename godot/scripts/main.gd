@@ -1734,6 +1734,13 @@ func _run_mapshot() -> void:
 		game.G.enemies = game.G.enemies.filter(func(e): return Game.hyp(e.x - P.x, e.y - P.y) > 250)
 		mg.dirty = true; await _frames(8); await _snap("m%02d_a" % f)
 		ui.open_map(); await _frames(4); await _snap("m%02d_b" % f)
+		if OS.get_environment("SCENES") != "":      # 길가 장면마다 옆에 서서 찍기
+			ui.close_map(); game.G.enemies = []; var done := {}
+			for si in mg.scene_at.size():
+				var key: String = mg.scene_keys[si]
+				if done.has(key) or done.size() >= int(OS.get_environment("SCENES")): continue
+				done[key] = true; P.x = mg.scene_at[si].x * 32; P.y = mg.scene_at[si].y * 32 + 78
+				mg.reveal(P.x, P.y); mg.seen.fill(1); mg.dirty = true; hud.visible = false; await _frames(12); await _snap("s%02d_%s" % [f, key]); hud.visible = true
 	get_tree().quit()
 
 # 보스전 문 잠금 시험(개발용): 모든 보스 지역에서 싸우는 중 / 잡은 뒤 뒤쪽 계단을 밟아 봄
