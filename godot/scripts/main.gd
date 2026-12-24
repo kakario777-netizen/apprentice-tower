@@ -144,6 +144,7 @@ func _ready() -> void:
 	if bossstat: _run_bossstat(); return
 	if layoutaudit: _run_layoutaudit(); return
 	if OS.get_cmdline_user_args().has("--playtour"): _run_playtour(); return
+	if OS.get_cmdline_user_args().has("--mapshot"): _run_mapshot(); return
 	if OS.get_cmdline_user_args().has("--reachtest"): _run_reachtest(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
@@ -1700,3 +1701,36 @@ func _run_playtour() -> void:
 			if t >= nx: nx += 3.0; await _snap("a%02d_%02d" % [f, int(t)])
 		print("TOUR ", f, " ", D.story_area(f).get("name", ""), " Lv", P.lv, " hp", P.maxhp, " 받은피해 ", int(hurt), " 남은적 ", game.G.enemies.size())
 	test_inp = null; get_tree().quit()
+
+# 큰 지도·작은 지도 찍기(개발용): --mapshot --samples=DIR (AREAS)  길을 따라 절반쯤 걸어 본 상태
+func _run_mapshot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
+	await _frames(10); ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5)
+	var P = game.P; P.rp["prim:fire"] = 1; P.active = "fire"; P.prim["fire"] = 1; P.tut = 9; hud.build_buttons()
+	for a in OS.get_environment("AREAS").split(","):
+		var f := int(a)
+		if f == 0: game.go_town(false)
+		else: game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor()
+		ui.hide_all(); game.set_state("play"); await _frames(3)
+		var mg = game.mg; var frac: float = float(OS.get_environment("FRAC")) if OS.get_environment("FRAC") != "" else .6
+		var pts: Array = []
+		if mg.stairs != null:
+			mg.build_flow(mg.stairs.x, mg.stairs.y + 40)
+			var c := Vector2i(int(P.x / 32), int(P.y / 32))
+			for n in 600:
+				pts.append(c); var bv: int = mg.flow[c.y * mg.MW + c.x]; var bn := c
+				for dv in mg.DIR8:
+					var q: Vector2i = c + dv
+					if mg.at(q.x, q.y) != 0: continue
+					var v: int = mg.flow[q.y * mg.MW + q.x]
+					if v >= 0 and v < bv: bv = v; bn = q
+				if bn == c: break
+				c = bn
+		for i in int(pts.size() * frac):
+			P.x = pts[i].x * 32 + 16; P.y = pts[i].y * 32 + 16; mg.reveal(P.x, P.y)
+			for r in mg.rooms:
+				if P.x > r.x * 32 and P.x < (r.x + r.w) * 32 and P.y > r.y * 32 and P.y < (r.y + r.h) * 32: r.seen = true
+		game.G.enemies = game.G.enemies.filter(func(e): return Game.hyp(e.x - P.x, e.y - P.y) > 250)
+		mg.dirty = true; await _frames(8); await _snap("m%02d_a" % f)
+		ui.open_map(); await _frames(4); await _snap("m%02d_b" % f)
+	get_tree().quit()

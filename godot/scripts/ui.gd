@@ -1305,7 +1305,7 @@ func open_end() -> void:
 	if win and int(G.tier) < 2 and int(G.tierMax) > int(G.tier):
 		var nt = label("%s 단계가 열렸어요 · 몬스터 레벨이 %d층부터 다시 시작돼요" % [game.tier_name(int(G.tier) + 1), 101 + 100 * int(G.tier)], 17, Color(D.TIERS[int(G.tier) + 1].color), display)
 		nt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(nt)
-	box.add_child(lead("흑마법사 벨로르를 물리치고 탑을 되찾았어요." if win else "%s에서 정신을 잃었어요. 교수님들이 마을로 데려와 주지만, 들고 있던 금화 절반(%d)은 잃어버려요." % [here, G.gold / 2]))
+	box.add_child(lead("흑마법사 벨로르를 물리치고 탑을 되찾았어요." if win else "%s에서 정신을 잃었어요. 교수님들이 마을로 데려와 줘요. %s" % [here, "이번에는 금화를 잃지 않았어요(1장)." if game.death_loss() == 0 and G.gold > 0 else ("들고 있던 금화 %d은 잃어버려요." % game.death_loss() if G.gold > 0 else "")]))
 	box.add_child(stats([["쓰러진 곳" if not win else "도달한 층", here], ["레벨", P.lv], ["처치", G.kills], ["금화", G.gold]]))
 	var items: Array = []
 	if not win and G.sb == null: items.append(btn("마을에서 다시 일어나기", func():
@@ -2588,66 +2588,118 @@ func _tab_settings(body: Control) -> void:
 # ================= 전체 지도(미니맵을 누르면) =================
 class MapView extends Control:
 	var ui
-	var map_tex: ImageTexture
+	var pic := ColorRect.new()
+	var top := Control.new()
+	var ink := MapInk.new()
+	var o := Vector2.ZERO        # 0,0 칸의 화면 자리
+	var k := 10.0                # 한 칸의 화면 크기
+	var fr := Rect2()
+	func _ready() -> void:
+		pic.material = MapInk.mat(); pic.mouse_filter = MOUSE_FILTER_IGNORE; top.mouse_filter = MOUSE_FILTER_IGNORE
+		top.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(pic); add_child(top); top.draw.connect(_draw_top)
+		resized.connect(_fit); _fit()
+	func _fit() -> void:
+		var mg: MapGen = ui.game.mg
+		ink.update(mg)
+		fr = Rect2(Vector2(16, 12), size - Vector2(32, 24))
+		var inner := Rect2(fr.position + Vector2(40, 78), fr.size - Vector2(80, 134))
+		var bw: float = ink.b1.x - ink.b0.x + 5.0; var bh: float = ink.b1.y - ink.b0.y + 5.0
+		k = clampf(min(inner.size.x / bw, inner.size.y / bh), 3.0, 17.0)
+		o = inner.position + inner.size / 2 - (Vector2(ink.b0 + ink.b1) / 2.0 + Vector2(.5, .5)) * k
+		pic.position = fr.position + Vector2(22, 22); pic.size = fr.size - Vector2(44, 44)
+		ink.apply(pic.material, (pic.position - o) / k, pic.size / k, 1.0 / k)
+		queue_redraw(); top.queue_redraw()
 	func _draw() -> void:
-		var game: Game = ui.game; var mg := game.mg
-		var vs: Vector2 = size
-		draw_rect(Rect2(Vector2(), vs), Color(.02, .015, .04, .75))
-		# 양피지 한 장에 그린 지도
-		var fr := Rect2(Vector2(16, 12), vs - Vector2(32, 24))
+		draw_rect(Rect2(Vector2(), size), Color(.02, .015, .04, .75))
 		draw_style_box(Ui.parch_box(), fr)
-		var inner := fr.grow(-34); inner.position.y += 22; inner.size.y -= 34
-		# 가 본 곳만 크게(본 칸 범위 + 여유)
-		var b0 := Vector2i(mg.MW, mg.MH); var b1 := Vector2i(0, 0)
-		for j in mg.MH:
-			for i in mg.MW:
-				if mg.seen[j * mg.MW + i]: b0 = Vector2i(min(b0.x, i), min(b0.y, j)); b1 = Vector2i(max(b1.x, i), max(b1.y, j))
-		if b1.x < b0.x: b0 = Vector2i(0, 0); b1 = Vector2i(mg.MW - 1, mg.MH - 1)
-		var bw: float = max(24.0, b1.x - b0.x + 5.0); var bh: float = max(16.0, b1.y - b0.y + 5.0)
-		var k: float = min(13.0, inner.size.x / bw, inner.size.y / bh)      # 조금만 가 봤을 때 칸이 벽돌만 하게 커지지 않게
-		var cen := Vector2(b0 + b1) / 2.0 + Vector2(.5, .5)
-		var o := inner.position + inner.size / 2 - cen * k
-		# 물감으로 번지듯 그린 지도: 작은 그림에 칠한 뒤 부드럽게 키움(네모 칸이 안 보이게)
-		var iw: int = b1.x - b0.x + 3; var ih: int = b1.y - b0.y + 3
-		var mi := Image.create(iw, ih, false, Image.FORMAT_RGBA8); mi.fill(Color(.36, .25, .16, 0))
-		for j in range(b0.y, b1.y + 1):
-			for i in range(b0.x, b1.x + 1):
-				var kk := j * mg.MW + i
-				if mg.seen[kk]: mi.set_pixel(i - b0.x + 1, j - b0.y + 1, Color(.80, .66, .47) if mg.map[kk] == 0 else Color(.36, .25, .16))
-		mi.resize(iw * 6, ih * 6, Image.INTERPOLATE_BILINEAR)
-		map_tex = ImageTexture.create_from_image(mi)
-		draw_texture_rect(map_tex, Rect2(o + Vector2(b0 - Vector2i.ONE) * k, Vector2(iw, ih) * k), false)
-		var s: float = k / 32.0
-		var st = mg.stairs
-		var ink := Color("#3a2a1c"); var mr: float = clampf(k * .6, 4.0, 7.0)
-		if st != null and st.found:
-			draw_circle(o + Vector2(st.x, st.y) * s, mr + 1.5, ink); draw_circle(o + Vector2(st.x, st.y) * s, mr, Color("#e8b33f"))
-		if mg.door != null and mg.is_seen(mg.door.x, mg.door.y):
-			draw_circle(o + Vector2(mg.door.x, mg.door.y) * s, mr + 1.5, ink); draw_circle(o + Vector2(mg.door.x, mg.door.y) * s, mr, Color("#5a8fc8"))
-		if game.G.portal != null:
-			draw_circle(o + Vector2(game.G.portal.x, game.G.portal.y) * s, mr + 1.5, ink); draw_circle(o + Vector2(game.G.portal.x, game.G.portal.y) * s, mr, Color("#7a5ac8"))
-		for c in game.G.chests:
-			if not c.open and mg.is_seen(c.x, c.y):
-				var cr := Rect2(o + Vector2(c.x, c.y) * s - Vector2(mr, mr) * .8, Vector2(mr, mr) * 1.6)
-				draw_rect(cr.grow(1.5), ink); draw_rect(cr, Color("#c98a2e"))
-		var P = game.P; var pp: Vector2 = o + Vector2(P.x, P.y) * s; var dl := Vector2(cos(P.face), sin(P.face))
-		var ar: float = clampf(k, 8.0, 11.0)
-		draw_circle(pp, ar * 1.5, Color(1, .93, .75, .8))
-		draw_colored_polygon(PackedVector2Array([pp + dl * ar * 1.4, pp + dl.rotated(2.5) * ar, pp + dl.rotated(-2.5) * ar]), Color("#a8321e"))
-		draw_circle(pp, ar * .35, ink)
-		var t: String = ("옥상" if game.G.floor == D.ROOF else "%d층" % game.G.floor) if game.G.floor else "마을"
-		if P.get("mode", "tower") == "rpg" and game.G.floor > 0: t = String(D.story_area(game.G.floor).get("name", t))
-		# 표시 뜻
-		var lx: float = fr.position.x + 44; var ly: float = fr.end.y - 27
-		for it in [["나", Color("#a8321e")], ["나가는 길", Color("#e8b33f")], ["문", Color("#5a8fc8")], ["포탈", Color("#7a5ac8")], ["상자", Color("#c98a2e")]]:
-			draw_circle(Vector2(lx, ly), 6.0, ink); draw_circle(Vector2(lx, ly), 4.6, it[1])
-			draw_string(Ui.body, Vector2(lx + 11, ly + 5), it[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#4a3322"))
-			lx += 28 + Ui.body.get_string_size(it[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string(Ui.display, Vector2(fr.position.x, fr.position.y + 44), "%s 지도" % t, HORIZONTAL_ALIGNMENT_CENTER, fr.size.x, 20, Color("#8a3b1e"))
-		draw_string(Ui.body, Vector2(fr.position.x, fr.end.y - 22), "화면을 누르면 돌아가요", HORIZONTAL_ALIGNMENT_CENTER, fr.size.x, 12, Color("#6e5a45"))
+	func at(x: float, y: float) -> Vector2: return o + Vector2(x, y) / 32.0 * k
+	# 실제 게임 그림을 작게 줄여 도장처럼(발끝이 자리에 오게)
+	func stamp(n: String, p: Vector2, h: float, col := Color.WHITE, src := Rect2()) -> void:
+		var t := Ui.map_art(n)
+		if t == null: return
+		if src.size.x <= 0: src = Rect2(Vector2(), t.get_size())
+		var w: float = h * src.size.x / src.size.y
+		top.draw_texture_rect_region(t, Rect2(p - Vector2(w / 2, h * .92), Vector2(w, h)), src, col)
+	# 글자 이름표(종이 색 테두리)
+	func tag(p: Vector2, t: String, col := Color("#4a2a1a")) -> void:
+		var w: float = Ui.body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		p.x = clampf(p.x, fr.position.x + 40 + w / 2, fr.end.x - 40 - w / 2)
+		var q := p - Vector2(w / 2, 0)
+		top.draw_string_outline(Ui.body, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 6, Color(.98, .92, .76)); top.draw_string(Ui.body, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+	func exit_mark(p: Vector2, name: String, col: Color) -> void:
+		var r: float = 9.0
+		top.draw_circle(p, r + 2.0, Color("#3a2418")); top.draw_circle(p, r, col)
+		# 계단 모양
+		for i in 3: top.draw_rect(Rect2(p + Vector2(-5 + i * 3.4, 2.6 - i * 3.0), Vector2(3.6, 2.4 + i * 3.0)), Color("#3a2418"))
+		if name != "": tag(p + (Vector2(0, r + 20) if at(ui.game.P.x, ui.game.P.y).distance_to(p) < 60 else Vector2(0, -r - 8)), name)
+	func _draw_top() -> void:
+		var game: Game = ui.game; var mg := game.mg; var G = game.G; var P = game.P
+		var rpg: bool = P.get("mode", "tower") == "rpg"
+		# 바깥 숲: 가 본 곳 둘레에 나무 도장(들판·마을)
+		if ink.field:
+			var th: float = clampf(k * 3.4, 26.0, 46.0); var stp: int = maxi(2, int(ceil(th * .55 / k)))
+			for j in range(0, mg.MH, stp):
+				for i in range(0, mg.MW, stp):
+					var hh := MapGen.hash2(i, j)
+					var x: int = i + hh % stp; var y: int = j + (hh / 7) % stp
+					var near := false      # 숲은 땅 둘레 몇 칸만(판 전체를 나무로 메우지 않게)
+					for dv in MapGen.DIR8:
+						for q in [2, 4, 6]:
+							if mg.at(x + dv.x * q, y + dv.y * q) == 0: near = true
+					if not near: continue
+					if mg.at(x, y) == 0 or mg.at(x, y - 1) == 0 or not (ink.known(x, y) or ink.known(x, y + 2) or ink.known(x + 2, y) or ink.known(x - 2, y) or ink.known(x, y - 2)): continue
+					var tp := o + Vector2(x + .5, y + .9) * k
+					if not fr.grow(-24).has_point(tp - Vector2(0, th * .5)): continue
+					stamp(["nat_oak_a", "nat_pine_a", "nat_oak_b", "nat_pine_b"][hh % 4], tp, th * (.8 + (hh % 5) * .07), Color(1.0, .93, .78, .95))
+		if mg.town != null and G.floor == 0:
+			for d in mg.decor:
+				if d.kind == "bld" and String(d.get("id", "")).begins_with("bld_house") and mg.is_seen(d.pos.x, d.pos.y): stamp(d.id, at(d.pos.x, d.pos.y), clampf(k * 8.0, 44.0, 70.0))
+			for n in G.npcs:
+				if mg.is_seen(n.x, n.y) and not String(n.id).begins_with("v"):
+					top.draw_circle(at(n.x, n.y), 7.0, Color("#3a2418")); top.draw_circle(at(n.x, n.y), 5.2, Color("#7fbf5a")); tag(at(n.x, n.y) + Vector2(0, -9), String(n.name))
+		var ih: float = clampf(k * 2.2, 18.0, 30.0)
+		for c in G.chests:
+			if not c.open and mg.is_seen(c.x, c.y): stamp("prop_chest_closed", at(c.x, c.y), ih)
+		if G.portal != null:
+			var pt := Ui.map_art("fx_portal_blue")
+			if pt != null: stamp("fx_portal_blue", at(G.portal.x, G.portal.y), ih * 1.5, Color.WHITE, Rect2(0, 0, pt.get_width() / 8.0, pt.get_height()))
+			tag(at(G.portal.x, G.portal.y) + Vector2(0, -ih * 1.5 - 3), "포탈")
+		if G.floor > 0:
+			var nm := func(f: int) -> String:
+				if f == 0: return "마을"
+				return String(D.story_area(f).get("name", "다음 지역")) if rpg else "%d층" % f
+			if mg.get("down") != null and mg.is_seen(mg.down.x, mg.down.y + 8): exit_mark(at(mg.down.x, mg.down.y), nm.call(G.floor - 1), Color("#cdb893"))
+			if mg.stairs != null and mg.stairs.found: exit_mark(at(mg.stairs.x, mg.stairs.y), nm.call(G.floor + 1), Color("#f2c14a"))
+			if mg.door != null and mg.is_seen(mg.door.x, mg.door.y): exit_mark(at(mg.door.x, mg.door.y), "안으로" if mg.terrace else "테라스", Color("#8fb6dc"))
+		for e in G.enemies:
+			if e.isBoss and not e.dead and mg.is_seen(e.x, e.y): stamp("fx_e_skull", at(e.x, e.y) + Vector2(0, 12), 30.0, Color.WHITE, Rect2(0, 0, Ui.map_art("fx_e_skull").get_height(), Ui.map_art("fx_e_skull").get_height()))
+		# 나: 얼굴 액자 핀
+		var pp := at(P.x, P.y); var c0 := pp + Vector2(0, -25)
+		top.draw_set_transform(pp, 0, Vector2(1, .45)); top.draw_circle(Vector2.ZERO, 8, Color(.15, .08, .05, .35)); top.draw_set_transform(Vector2.ZERO)
+		top.draw_colored_polygon(PackedVector2Array([pp, c0 + Vector2(-10, 11), c0 + Vector2(10, 11)]), Color("#a8321e"))
+		top.draw_circle(c0, 17.5, Color("#a8321e")); top.draw_circle(c0, 15.0, Color("#fbeecb"))
+		var ft := Ui.v2tex("pt_hero_" + String(P.get("hero", "girl")))
+		if ft != null:      # 동그랗게 오려 넣은 얼굴
+			var pts := PackedVector2Array(); var uvs := PackedVector2Array()
+			for i in 28:
+				var v := Vector2.RIGHT.rotated(TAU * i / 28.0); pts.append(c0 + v * 15.0); uvs.append(Vector2(.5, .42) + v * .4)
+			top.draw_colored_polygon(pts, Color.WHITE, uvs, ft)
+		var t: String = ("옥상" if G.floor == D.ROOF else "%d층" % G.floor) if G.floor else "마을"
+		if rpg and G.floor > 0: t = String(D.story_area(G.floor).get("name", t))
+		if G.get("grave") != null: t = String(Game.GRAVE_MAPS[G.grave.map].name)
+		var tw: float = Ui.display.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var cx: float = fr.get_center().x
+		top.draw_string_outline(Ui.display, Vector2(cx - tw / 2, fr.position.y + 44), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, Color(.95, .84, .62)); top.draw_string(Ui.display, Vector2(cx - tw / 2, fr.position.y + 44), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#8a3b1e"))
+		tag(Vector2(cx, fr.end.y - 26), "화면을 누르면 돌아가요", Color("#6e5a45"))
 	func _gui_input(ev: InputEvent) -> void:
 		if (ev is InputEventMouseButton and ev.pressed) or ev.is_action_pressed("ui_accept") or ev.is_action_pressed("ui_cancel"):
 			accept_event(); ui.close_map()
+
+static var _mart := {}
+static func map_art(n: String) -> Texture2D:
+	if not _mart.has(n): _mart[n] = load("res://art/%s.png" % n) if ResourceLoader.exists("res://art/%s.png" % n) else null
+	return _mart[n]
 
 func open_map() -> void:
 	if game.G == null or game.G.state != "play": return

@@ -220,7 +220,7 @@ func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
 	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; P.hero = next_hero; recalc()
-	if P.mode == "rpg": P.next = xp_story(1); P.tut = 0; P.tutf = {}
+	if P.mode == "rpg": P.next = xp_story(1); P.tut = 0; P.tutf = {}; P.pot.pothp = 4; P.pot.potmp = 3      # 스토리 첫 가방은 넉넉히
 	go_town(true)
 	if story() and int(P.get("tut", 99)) == 0:
 		set_state("intro"); ui.emit("intro")        # 스토리 첫 장면: 비명 → 이름 → 루멘 교수 찾기
@@ -887,12 +887,12 @@ const NAMED_PRE := ["피에 굶주린", "썩은 왕관의", "검은 안개의", 
 
 # 층 보스: 네임드(강화된 일반 몬스터) · 준보스 · 계층 보스 · 최종
 # 스토리 보스: 같은 구역 일반 몹 기준으로 체력·공격력·속도를 직접 정한다(초반엔 일반 몹과 차이가 덜 나게)
-# 체력 = 일반 몹 12배(첫 보스) → 40배(1장 끝), 공격력 = 일반 몹 1.6배 → 2.6배, 속도 = 내 속도 55% → 75%
+# 체력 = 일반 몹 16배(첫 보스) → 44배(1장 끝), 공격력 = 일반 몹 1.6배 → 2.6배, 속도 = 내 속도 55% → 75%
 func story_boss_tune(b: Dictionary) -> void:
 	var k: float = clampf((G.floor - 1) / float(max(1, D.story_n() - 1)), 0.0, 1.0)
 	var ref := _story_mob_ref()
 	var mob_hp: float = ref.x; var mob_dmg: float = ref.y
-	var hp: float = mob_hp * lerpf(12.0, 40.0, k)
+	var hp: float = mob_hp * lerpf(16.0, 44.0, k) * (1.35 if k < .3 and String(b.get("boss", "")) != "" else 1.0)      # 초반 큰 보스가 10초 만에 끝나던 것 보강
 	G.bossMax += hp - b.max; b.hp = hp; b.max = hp
 	b.dmg = mob_dmg * lerpf(1.6, 2.6, k)
 	b.spd = min(b.spd, P.speed * lerpf(.55, .75, k))
@@ -2608,8 +2608,14 @@ func game_over(win: bool) -> void:
 	set_state("win" if win else "dead")
 	ui.emit("end")
 
+# 쓰러지면 잃는 금화: 절반. 스토리 1장은 익히는 동안이라 안 잃음
+func death_loss() -> int:
+	if story() and int(D.story_area(G.floor).get("ch", 9)) == 0: return 0
+	return int(G.gold) / 2
+func boss_lock() -> bool:      # 보스와 싸우는 동안은 뒤쪽 계단·문이 닫힘
+	return G.enemies.any(func(e): return e.isBoss and not e.dead and e.aggro and not e.has("herd") and not e.get("cowq", false))
 func revive() -> void:
-	G.townRet = null; G.gold -= G.gold / 2; P.poisonT = 0.0; P.slowT = 0.0; recalc(); go_town(false)
+	G.townRet = null; G.gold -= death_loss(); P.poisonT = 0.0; P.slowT = 0.0; recalc(); go_town(false)
 
 # ================= 효과 =================
 # 층의 몬스터를 모두 잡으면 "이 층은 깨끗하다"(솔로몬킵) + 작은 보상
@@ -2832,6 +2838,9 @@ func update(dt: float) -> void:
 		for o in [[mg.stairs, "stairs"], [mg.down, "down"], [mg.door, "back" if mg.terrace else "door"]]:
 			var st = o[0]
 			if st == null: continue
+			if o[1] != "stairs" and hyp(P.x - st.x, P.y - st.y) < 60.0 and boss_lock():
+				if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("보스와 싸우는 동안에는 나갈 수 없어요")
+				continue
 			if st.get("side", "") != "":
 				# 동·서·남쪽 문(필드 옆길·건물 입구 포함): 문턱에 닿으면 그쪽으로 걸어 나간다
 				var rr: float = 60.0 if st.get("road", false) else (34.0 if st.has("ent") else 30.0)
@@ -2888,6 +2897,10 @@ func update(dt: float) -> void:
 				var k = (m - d) / 2 / d
 				if not a.isBoss: mg.move(a, -dx * k, -dy * k)
 				if not b.isBoss: mg.move(b, dx * k, dy * k)
+			elif d < max(m * 1.55, 36.0) and not a.isBoss and not b.isBoss:      # 그림끼리 포개지지 않게 몸보다 조금 넓게 천천히 벌림
+				if d < .01: dx = rnd(-1, 1); dy = rnd(-1, 1); d = max(.01, hyp(dx, dy))
+				var k2: float = (max(m * 1.55, 36.0) - d) / d * min(.5, dt * 7.0)
+				mg.move(a, -dx * k2, -dy * k2); mg.move(b, dx * k2, dy * k2)
 	G.enemies = live.filter(func(e): return not e.dead)
 
 	# 내 탄

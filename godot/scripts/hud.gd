@@ -10,8 +10,8 @@ var game: Game
 var cam: Camera3D
 var draw := HudDraw.new()
 var mini := TextureRect.new()
-var mini_img: Image
-var mini_tex: ImageTexture
+var mini_pic := ColorRect.new()      # 지도 그림(셰이더)
+var mini_top := Control.new()         # 표시 점
 var toast_l := Label.new()
 var save_l := Label.new()      # 오른쪽 위 "자동 저장 중…"
 var save_t := 0.0
@@ -56,16 +56,18 @@ func _ready() -> void:
 	root.add_child(draw)
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(mini)
-	mini.draw.connect(func():
+	mini_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini_top.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini.add_child(mini_pic); mini.add_child(mini_top)
+	mini_top.draw.connect(func():
 		if game.P == null: return
+		var fk0: float = mini.size.x / 352.0      # 틀은 지도 그림 위에
+		mini_top.draw_texture_rect(v2("hud_minimap_frame"), Rect2(-Vector2(43, 77) * fk0, Vector2(440, 320) * fk0), false)
 		for m in draw.marks:
 			var c: Vector2 = m[0] - mini.position
-			mini.draw_circle(c, 4.2, Color(.1, .04, .06)); mini.draw_circle(c, 3.0, m[1])
+			mini_top.draw_circle(c, 4.2, Color(.1, .04, .06)); mini_top.draw_circle(c, 3.0, m[1])
 		var dp: Vector2 = mini_pos(game.P.x, game.P.y) - mini.position
 		var dl := Vector2(cos(game.P.face), sin(game.P.face))
-		mini.draw_colored_polygon(PackedVector2Array([dp + dl * 8, dp + dl.rotated(2.4) * 5, dp + dl.rotated(-2.4) * 5]), Color(.1, .04, .06))
-		mini.draw_circle(dp, 4.0, Color(.1, .04, .06)); mini.draw_circle(dp, 3.0, Color("#7fe0ff")))
-	mini_img = Image.create(82, 62, false, Image.FORMAT_RGBA8); mini_tex = ImageTexture.create_from_image(mini_img); mini.texture = mini_tex
+		var ar := func(r: float) -> PackedVector2Array: return PackedVector2Array([dp + dl * r * 1.25, dp + dl.rotated(2.5) * r, dp - dl * r * .35, dp + dl.rotated(-2.5) * r])
+		mini_top.draw_colored_polygon(ar.call(9.0), Color(.98, .93, .78)); mini_top.draw_colored_polygon(ar.call(6.6), Color("#c8321e")))
 	# 일시정지 버튼(두 줄)
 	pause_b.custom_minimum_size = Vector2(40, 40); pause_b.size = Vector2(40, 40); pause_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pause_b.draw.connect(func():
@@ -201,9 +203,8 @@ func _process(dt: float) -> void:
 	bag_b.position = Vector2(frl - 14 - 40, bty + 48)
 	save_l.position = Vector2((vs.x - save_l.size.x) / 2.0, vs.y - ins.b - 26)      # 목표 글과 겹치지 않게 아래 가운데
 	if game.G != null:
-		var pt := Vector2i(int(game.P.x / 32.0), int(game.P.y / 32.0)) if game.P != null else Vector2i.ZERO
-		if game.mg.dirty: _upd_minimap(); mini_at = pt; _paint_mini()
-		elif pt != mini_at: mini_at = pt; _paint_mini()
+		if game.mg.dirty or ink.mg_ref != game.mg: _upd_minimap()
+		_paint_mini()
 	draw.queue_redraw()
 
 func _upd_minimap() -> void:
@@ -211,26 +212,22 @@ func _upd_minimap() -> void:
 	World.set_fog(mg.fog_bytes(), mg.MW, mg.MH)
 	main.world.update_fog()
 	mg.dirty = false
+	ink.update(mg)
 
-# 작은 지도: 전체를 콩알만 하게 줄이지 않고 내 둘레(가로 MINI_W칸)만 크게
-const MINI_W := 58
-const MINI_H := 32
-var mini_at := Vector2i(-999, 0)
+# 작은 지도: 내 둘레(가로 MINI_W칸)만, 큰 지도와 같은 펜 그림으로. 걸을 때 부드럽게 따라 움직임
+const MINI_W := 40.0
+var ink := MapInk.new()
+var ink_mat: ShaderMaterial
 func _paint_mini() -> void:
-	var mg = game.mg
-	if mini_img.get_width() != MINI_W: mini_img = Image.create(MINI_W, MINI_H, false, Image.FORMAT_RGBA8); mini_tex.set_image(mini_img)
-	mini_img.fill(Color(0, 0, 0, 0))
-	for y in MINI_H:
-		for x in MINI_W:
-			var mx: int = mini_at.x - MINI_W / 2 + x; var my: int = mini_at.y - MINI_H / 2 + y
-			if mx < 0 or my < 0 or mx >= mg.MW or my >= mg.MH: continue
-			var k: int = my * mg.MW + mx
-			if mg.seen[k]: mini_img.set_pixel(x, y, Color8(176, 150, 112) if mg.map[k] == 0 else Color8(74, 54, 62))
-	mini_tex.update(mini_img)
+	if game.P == null or ink.tex == null: return
+	if ink_mat == null: ink_mat = MapInk.mat(); mini_pic.material = ink_mat
+	mini_pic.position = Vector2(-1, -7); mini_pic.size = mini.size + Vector2(2, 14)      # 틀 안쪽을 빈틈없이 채움
+	var sp: Vector2 = mini_pic.size * MINI_W / max(1.0, mini.size.x)
+	ink.apply(ink_mat, Vector2(game.P.x, game.P.y) / 32.0 - sp / 2.0, sp, MINI_W / max(1.0, mini.size.x), true)
 func mini_pos(x: float, y: float) -> Vector2:      # 세상 좌표 → 작은 지도 위 화면 좌표(틀 밖은 가장자리에 붙임)
 	var k: float = mini.size.x / (MINI_W * 32.0)
-	var q := mini.size / 2.0 + (Vector2(x, y) - Vector2(mini_at) * 32.0) * k
-	return mini.position + q.clamp(Vector2(4, 4), mini.size - Vector2(4, 4))
+	var q := mini.size / 2.0 + (Vector2(x, y) - Vector2(game.P.x, game.P.y)) * k
+	return mini.position + q.clamp(Vector2(6, 6), mini.size - Vector2(6, 6))
 
 # ---------------- 버튼 만들기 ----------------
 func build_buttons() -> void:
@@ -590,12 +587,11 @@ class HudDraw extends Control:
 			# 새 틀 440×320, 안쪽 352×197 이 (43,77): 지도를 덮게 맞추고 가운데
 			var fk: float = mm.size.x / 352.0
 			var fo: Vector2 = mm.position - Vector2(43, 77) * fk
-			draw_rect(Rect2(fo + Vector2(43, 77) * fk, Vector2(352, 197) * fk), Color(.024, .016, .04, .78))
+			draw_rect(Rect2(mm.position - Vector2(1, 7), mm.size + Vector2(2, 14)), Color(.62, .50, .35, .96))
 			var st = game.mg.stairs; marks = []
 			if st != null and st.found: marks.append([hud.mini_pos(st.x, st.y), Color("#ffd76a")])
 			if G.portal != null: marks.append([hud.mini_pos(G.portal.x, G.portal.y), Color("#7fb2ff")])
-			mm.queue_redraw()
-			draw_texture_rect(hud.v2("hud_minimap_frame"), Rect2(fo, Vector2(440, 320) * fk), false)
+			hud.mini_top.queue_redraw()
 		# 보스 체력
 		var bosses: Array = G.enemies.filter(func(e): return e.isBoss and (e.aggro or not (e.has("herd") or e.get("cowq", false))))
 		if bosses.size():
