@@ -117,6 +117,7 @@ func show_saving() -> void:
 # 튜토리얼 도움말: 양피지 창(대화창과 같은 그림)에 잉크 글씨, 아래 가운데
 var tip_p: PanelContainer = null
 var tip_l: Label = null
+var tip_src := ""
 func _tip_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
 	var G = game.G
 	var on: bool = G != null and G.get("tip") != null and G.tip.t > 0 and G.state == "play"
@@ -130,12 +131,12 @@ func _tip_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
 	if not on:
 		tip_p.modulate.a = move_toward(tip_p.modulate.a, 0.0, dt * 4.0); tip_p.visible = tip_p.modulate.a > 0.01; return
 	G.tip.t -= dt
-	if tip_l.text != G.tip.text:
-		tip_l.text = G.tip.text; tip_p.modulate.a = 0.0
+	if tip_src != G.tip.text:
+		tip_l.text = Ui.kw(G.tip.text); tip_src = G.tip.text; tip_p.modulate.a = 0.0
 	tip_p.visible = true
 	tip_p.modulate.a = minf(1.0, minf(tip_p.modulate.a + dt * 4.0, G.tip.t * 2.0))
 	var f: Font = Ui.display; var maxw: float = minf(vs.x * .62, 720.0)
-	var tw: float = minf(maxw, f.get_string_size(tip_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
+	var tw: float = minf(maxw, f.get_string_size(tip_src, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
 	tip_l.custom_minimum_size = Vector2(tw, 0); tip_p.reset_size()
 	tip_p.position = Vector2((vs.x - tip_p.size.x) / 2, vs.y - ins.b - tip_p.size.y - vs.y * .2)
 
@@ -158,7 +159,7 @@ func _process(dt: float) -> void:
 		fader.modulate.a = clamp((game.G.pull.t - du * .45) / (du * .5), 0, 1)
 	else: fader.modulate.a = move_toward(fader.modulate.a, 0.0, dt * 2.4)
 	toast_l.modulate.a = clamp(toast_t * 4, 0, 1) if toast_t < .25 else min(1.0, toast_l.modulate.a + dt * 4)
-	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 70)
+	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 104)
 	var on = playing()
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
@@ -465,6 +466,7 @@ class HudDraw extends Control:
 		var top: float = info_bottom + 6.0
 		p.y = maxf(p.y, top + sz + 4)
 		var r := Rect2(p.x - w / 2 - 9, p.y - sz - 3, w + 18, sz + 9)
+		if r.intersects(Rect2(0, 0, 215, 110)) or r.end.x > hud.pause_b.position.x - 4 and r.position.y < hud.mini.position.y + hud.mini.size.y + 16: return      # 얼굴판·작은 지도 뒤에 반쯤 가려진 이름표는 안 그림
 		var b := StyleBoxFlat.new(); b.bg_color = Color(.05, .03, .07, .7); b.set_corner_radius_all(4); b.border_color = edge; b.set_border_width_all(1)
 		draw_style_box(b, r)
 		text(p, t, sz, col, HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#120810"))
@@ -702,7 +704,7 @@ class HudDraw extends Control:
 			if P.mode == "rpg": gtx = "동쪽 들판으로"
 			elif P.mode == "grave": gtx = "묘지로 · 루멘 교수에게 마법을 빌리자"
 			_wlabel(wp(mg.gate.x, mg.gate.y, 132 if mg.town.get("gdir", "n") == "n" else 60), gtx, Color("#ffd98a"))
-		if G.portal != null: _wlabel(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("웨이포인트 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), Color("#cfe6ff"))
+		if G.portal != null: _wlabel(wp(G.portal.x, G.portal.y + 22, 52), ("포탈 · %d층으로 돌아가기" % G.portal.resume) if G.portal.get("back", false) else ("포탈 · 마을로" if G.portal.get("way", false) else ("포탈 · 마을로" if G.portal.get("tp", false) else "마을로")), Color("#cfe6ff"))
 		if mg.door != null and G.floor > 0 and mg.is_seen(mg.door.x, mg.door.y + 8):
 			_wlabel(wp(mg.door.x, mg.door.y, 70), "탑 안으로" if mg.terrace else "바깥 테라스", Color("#cfe6ff") if not mg.terrace else Color("#ffe0b0"))
 		if mg.stairs != null and G.floor > 0 and String(mg.stairs.get("to", "")) != "" and mg.is_seen(mg.stairs.x, mg.stairs.y):

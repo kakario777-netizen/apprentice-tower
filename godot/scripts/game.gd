@@ -1215,6 +1215,10 @@ func debris(x: float, y: float, shape: String, color: String, n := 1, sp := 120.
 		G.debris.append({x = x, y = y, h = 6.0, vh = rnd(60, 150), vx = cos(a) * v, vy = sin(a) * v * .7, rot = rnd(0, TAU), vr = rnd(-12, 12), life = 5.0, shape = shape, color = color, s = rnd(1.6, 3.2)})
 	if G.debris.size() > 160: G.debris = G.debris.slice(G.debris.size() - 160)
 
+# 화면에 쓰는 주 마법 이름(스토리는 볼트 이름)
+func bolt_name(id: String) -> String:
+	return D.RPG_BOLT[id].name if P != null and P.get("mode", "tower") == "rpg" and D.RPG_BOLT.has(id) else D.PRIMARIES[id].name
+
 func fx_anim(name: String, x: float, y: float, size: float, life := 0.0, rot := 0.0, h := -1.0) -> void:
 	if not Actor.meta().has(name) and not Actor.art().has(name): return
 	var a = {name = name, x = x, y = y, size = size, t = 0.0, life = life if life > 0 else anim_dur(name, "idle"), rot = rot}
@@ -1701,7 +1705,7 @@ func shot_hit(s: Dictionary, e: Dictionary) -> bool:
 		var bl: int = P.es.get("blast", 0); var rad: float = 26.0 + 18 * bl      # 화염 = 묵직한 한 방 + 기본 작은 폭발
 		if s.get("bolt", false) and bl == 0: rad = 0.0                          # 파이어 볼트: '폭발'을 배우기 전엔 맞은 적만
 		if rad > 0: sfx.emit("boom"); fire_explode(s.x, s.y, 1.0 + .25 * bl)
-		else: fx_anim("fx_spark_orange", s.x, s.y + 8, 26, 0.0, 0.0, shot_h * .8)
+		else: fx_anim("fx_spark_red", s.x, s.y + 8, 30, 0.0, 0.0, shot_h * .8)
 		if rad:
 			ring(s.x, s.y, 6, rad, .25, "#ffb05a")
 			for o in G.enemies:
@@ -2199,7 +2203,7 @@ func pick_first(id: String, nm := "") -> void:
 	if nm.strip_edges() != "": P.name = nm.strip_edges().left(12)
 	P.prim[id] = 1; P.active = id
 	if P.get("mode", "tower") == "rpg": P.rp["prim:" + id] = 1; recalc()
-	G.banner = {text = "%s 익혔다" % D.josa(D.PRIMARIES[id].name, "을", "를"), t = 2.0}
+	G.banner = {text = "%s 익혔다" % D.josa(bolt_name(id), "을", "를"), t = 2.0}
 	enter_tower()
 
 # ================= 장비 =================

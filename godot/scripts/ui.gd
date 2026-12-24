@@ -1229,7 +1229,7 @@ func open_pause() -> void:
 	var add = func(n: String, l: String):
 		li.add_child(label(n, 13, INK)); li.add_child(label(l, 12, MUTED))
 	for id in D.PRIM_ORDER:
-		if P.prim[id]: add.call(D.PRIMARIES[id].name, "%d단계%s" % [P.prim[id], bx.call(P.bonus.prim.get(id, 0))])
+		if P.prim[id]: add.call(game.bolt_name(id), "%d단계%s" % [P.prim[id], bx.call(P.bonus.prim.get(id, 0))])
 	if P.fusion != null: add.call(D.FUSIONS[P.fusion].name, "융합")
 	for s_ in D.SUBS:
 		if P.es.get(s_.id, 0): add.call(s_.name, "%d단계%s" % [P.subs.get(s_.id, 0), bx.call(P.bonus.sub.get(s_.id, 0))])
@@ -2227,12 +2227,12 @@ func _tab_stats(body: Control) -> void:
 			var h = HBoxContainer.new(); h.add_theme_constant_override("separation", 8); v0.add_child(h)
 			var nl = label(sr[1], 15, INK, bold); nl.custom_minimum_size.x = 44; h.add_child(nl)
 			var vl = label(str(P.stat[sr[0]]), 15, GOLD, bold); vl.custom_minimum_size.x = 34; h.add_child(vl)
-			var ds = hl(sr[2], 12, MUTED); ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(ds)
+			var ds = label(sr[2], 13, MUTED); ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(ds)
 			var sk: String = sr[0]
 			if P.stp > 0:
 				var pb = _sbtn("+", func():
 					game.rpg_stat(sk); _rerender("stats"), false, 16)
-				pb.custom_minimum_size = Vector2(40, 34); pb.set_meta("key", "st:" + sk); h.add_child(pb)
+				pb.custom_minimum_size = Vector2(40, 28); pb.set_meta("key", "st:" + sk); h.add_child(pb)
 	var g1: GridContainer = mk.call("기본")
 	_statrow(g1, "레벨", str(P.lv))
 	_statrow(g1, "경험치", "%d / %d" % [P.xp, P.next])
@@ -2247,8 +2247,8 @@ func _tab_stats(body: Control) -> void:
 	_statrow(g2, "레벨 보너스", "기본 피해 +%d" % int(game.lv_bonus()))
 	_statrow(g2, "마법 피해", "×%.2f" % might, "(%s)" % pct.call(st.dmg) if st.dmg > 0 else "")
 	_statrow(g2, "시전 속도", "×%.2f" % ((1 + .12 * pv.get("quick", 0)) * (1 + st.cast)), "(%s)" % pct.call(st.cast) if st.cast > 0 else "")
-	_statrow(g2, "보조 마법 대기", "-%d%%" % int(round((1 - (1 - .12 * pv.get("focus", 0)) * (1 - st.cdr)) * 100)), "(-%d%%)" % int(round(st.cdr * 100)) if st.cdr > 0 else "")
-	_statrow(g2, "받는 피해", "-%d%%" % int(round(min(.5, st.res) * 100)), "(장비)" if st.res > 0 else "")
+	_statrow(g2, "보조 마법 대기", "%d%%" % -int(round((1 - (1 - .12 * pv.get("focus", 0)) * (1 - st.cdr)) * 100)), "(-%d%%)" % int(round(st.cdr * 100)) if st.cdr > 0 else "")
+	_statrow(g2, "받는 피해", "%d%%" % -int(round(min(.5, st.res) * 100)), "(장비)" if st.res > 0 else "")
 	_statrow(g2, "금화 획득", "+%d%%" % int(round(st.gold * 100)), "(장비)" if st.gold > 0 else "")
 	if st.get("crit", 0.0) > 0: _statrow(g2, "치명타", "%d%% · ×%.1f" % [int(round(st.crit * 100)), 1.8 + st.get("critd", 0.0)])
 	if st.get("leech", 0.0) > 0: _statrow(g2, "생명 흡수", "%.1f%%" % (st.leech * 100))
@@ -2263,7 +2263,7 @@ func _tab_stats(body: Control) -> void:
 	for id in D.PRIM_ORDER:
 		if P.ep.get(id, 0) > 0:
 			var b: int = int(P.bonus.prim.get(id, 0))
-			_statrow(g3, D.PRIMARIES[id].name, "%d단계" % P.ep[id], "+%d" % b if b > 0 else "")
+			_statrow(g3, game.bolt_name(id), "%d단계" % P.ep[id], "+%d" % b if b > 0 else "")
 	for sd in D.SUBS:
 		if P.es.get(sd.id, 0):
 			var b: int = int(P.bonus.sub.get(sd.id, 0))
@@ -2287,7 +2287,7 @@ func _tab_magic(body: Control) -> void:
 	var any := false
 	for id in D.PRIM_ORDER:
 		if P.prim[id]:
-			any = true; row_.call({t = "el", el = id}, D.PRIMARIES[id].name, "%d단계" % P.prim[id], D.PRIMARIES[id].desc)
+			any = true; row_.call({t = "el", el = id}, game.bolt_name(id), "%d단계" % P.prim[id], D.PRIMARIES[id].desc)
 	if P.fusion != null:
 		var ks: PackedStringArray = String(P.fusion).split("+")
 		row_.call({t = "fusion", a = ks[0], b = ks[1]}, D.FUSIONS[P.fusion].name, "융합", D.FUSIONS[P.fusion].desc)
@@ -2485,7 +2485,7 @@ func _skill_fusion(v: VBoxContainer, rv: VBoxContainer) -> void:
 	var nm = label(f2.name, 22, P_INK, display); nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h2b.add_child(nm)
 	if f2.has("desc"):
 		var dl = label(f2.desc, 15, P_INK); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dl.custom_minimum_size.x = rv.get_parent().custom_minimum_size.x - 10; rv.add_child(dl)
-	for rq in [[D.PRIMARIES[st2.a].name, st2.la], [D.PRIMARIES[st2.b].name, st2.lb]]:
+	for rq in [[game.bolt_name(st2.a), st2.la], [game.bolt_name(st2.b), st2.lb]]:
 		var okq: bool = int(rq[1]) >= Game.RPG_FUSE_PRIM
 		rv.add_child(label("%s %s %d/%d단계" % ["✔" if okq else "·", rq[0], mini(int(rq[1]), Game.RPG_FUSE_PRIM), Game.RPG_FUSE_PRIM], 15, Color("#3f7a2a") if okq else P_MUTED))
 	var okl: bool = P.lv >= Game.RPG_FUSE_LV

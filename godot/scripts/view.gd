@@ -122,6 +122,7 @@ func _mm(tex: Texture2D, add: bool) -> MultiMeshInstance3D:
 
 # 그림 프레임을 도는 평면 효과(불덩이·폭발 등)
 static var FX_SHADER: Shader
+static var FX_MIX: Shader
 func _batch(name: String) -> MultiMeshInstance3D:
 	if batches.has(name): return batches[name]
 	if FX_SHADER == null:
@@ -140,6 +141,9 @@ void fragment() { vec4 c = texture(tex, UV); ALBEDO = c.rgb; ALPHA = c.a * alpha
 	mm.mesh = q
 	var mi = MultiMeshInstance3D.new(); mi.multimesh = mm
 	var m = ShaderMaterial.new(); m.shader = FX_SHADER
+	if name.trim_prefix("@") in ["fx_death_smoke", "fx_dust_step", "fx_spawn_smoke", "fx_z_scorch"]:      # 연기·먼지는 빛이 아님(더하기로 그리면 새하얀 구름이 됨)
+		if FX_MIX == null: FX_MIX = Shader.new(); FX_MIX.code = FX_SHADER.code.replace("blend_add", "blend_mix")
+		m.shader = FX_MIX
 	m.set_shader_parameter("tex", load(("res://art/%s.png" % name.substr(1)) if name.begins_with("@") else ("res://assets/sprites/%s.png" % name)))
 	m.render_priority = 2
 	mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -209,7 +213,7 @@ func _make_portal(red := false) -> Node3D:
 	if PORTAL_SH == null:
 		PORTAL_SH = Shader.new(); PORTAL_SH.code = """
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec3 c1 : source_color = vec3(.25, .55, 1.0);
 uniform vec3 c2 : source_color = vec3(.75, .95, 1.0);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -225,8 +229,8 @@ void fragment() {
 	float rim = smoothstep(.72, .97, r) * (1.0 - smoothstep(.97, 1.0, r));
 	float core = 1.0 - smoothstep(.0, .6, r);
 	vec3 col = mix(c1, c2, n) * (.45 + n * .9) + c2 * rim * 1.6 + vec3(.9, .97, 1.0) * core * .35;
-	ALBEDO = col;
-	ALPHA = clamp(.55 * n + rim + core * .3, 0.0, 1.0) * (1.0 - smoothstep(.96, 1.0, r));
+	ALBEDO = min(col * .8, vec3(.95));      // 하얗게 타서 소용돌이가 안 보이던 것을 낮춤
+	ALPHA = clamp(.35 + .55 * n + rim + core * .3, 0.0, 1.0) * (1.0 - smoothstep(.96, 1.0, r));
 }
 """
 	var q := QuadMesh.new(); q.size = Vector2(1.5, 2.3)
@@ -568,7 +572,7 @@ func sync(dt: float) -> void:
 		var age: float = G.time - G.portal.get("born", -9.0)
 		var k: float = ease(clamp(age / .5, 0.0, 1.0), .4)
 		if G.portal.has("close_at"): k *= 1.0 - clamp((G.time - G.portal.close_at) / .5, 0.0, 1.0)
-		portal_node.scale = Vector3.ONE * max(k, .001) * (1.5 if G.floor > 0 else 1.0)     # 필드·던전 포탈은 1.5배
+		portal_node.scale = Vector3.ONE * max(k, .001) * (1.2 if G.floor > 0 else 1.0)
 		if randf() < .4 * k: G.fx.append({x = G.portal.x + Game.rnd(-16, 16), y = G.portal.y + Game.rnd(-4, 6), vx = 0.0, vy = -20.0, life = .7, max = .7, color = "#a8d8ff", size = 1.8, h = Game.rnd(.3, 1.8)})
 	_sync_fx(G, P)
 
@@ -621,8 +625,8 @@ func _tip_fx(P, G, pos: Vector3, vis: bool) -> void:
 	if not vis: return
 	var col := Color(game.act_color())
 	var pulse := .8 + .2 * sin(G.time * 18.0) + .1 * sin(G.time * 31.0)
-	var gm: StandardMaterial3D = tip_glow.material_override; gm.albedo_color = Color(col, .75 * tip_a * pulse)
-	var cm: StandardMaterial3D = tip_core.material_override; cm.albedo_color = Color(1, 1, 1, .9 * tip_a)
+	var gm: StandardMaterial3D = tip_glow.material_override; gm.albedo_color = Color(col, .42 * tip_a * pulse)
+	var cm: StandardMaterial3D = tip_core.material_override; cm.albedo_color = Color(1, 1, 1, .5 * tip_a)
 	(tip_glow.mesh as QuadMesh).size = Vector2.ONE * (.75 + .2 * pulse)
 	tip_glow.position = pos; tip_core.position = pos + Vector3(0, 0, .01)
 	tip_light.position = pos + Vector3(0, 0, .3); tip_light.light_color = col; tip_light.light_energy = 1.4 * tip_a * pulse
@@ -825,7 +829,7 @@ func _sync_fx(G, P) -> void:
 		shot_lights[li].visible = false; li += 1
 
 # 옛 효과 이름 → 새 손그림 효과(프레임 시트)
-const AFX := {fx_spark_blue = "fx_frost_hit", fx_spark_orange = "fx_arcane_hit", fx_freeze = "fx_flash_freeze", fx_blast = "fx_fire_explosion", fx_heal = "fx_heal"}
+const AFX := {fx_spark_blue = "fx_frost_hit", fx_spark_orange = "fx_arcane_hit", fx_freeze = "fx_flash_freeze", fx_blast = "fx_fire_explosion", fx_heal = "fx_heal", fx_spark_red = "fx_hit_flash"}
 # 탄: [그림, 그림 칸 크기 / 탄 반지름]
 const ASHOT := {arcane = ["fx_arcane_bolt", 8.5], fire = ["fx_fireball", 8.4], frost = ["fx_fusion_frosthoming", 7.0], af = ["fx_fusion_firehoming", 9.0],
 	asx = ["fx_fusion_ballbolt", 8.0], afr = ["fx_fusion_frosthoming", 7.5]}

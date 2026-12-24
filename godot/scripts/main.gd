@@ -145,6 +145,7 @@ func _ready() -> void:
 	if layoutaudit: _run_layoutaudit(); return
 	if OS.get_cmdline_user_args().has("--playtour"): _run_playtour(); return
 	if OS.get_cmdline_user_args().has("--mapshot"): _run_mapshot(); return
+	if OS.get_cmdline_user_args().has("--locktest"): _run_locktest(); return
 	if OS.get_cmdline_user_args().has("--reachtest"): _run_reachtest(); return
 	if samples_dir != "" and not fxtest and not tiertest and not roomtest and not terrtest and not padtest and not bosstest: _run_samples()
 	if lvtest: _run_lvtest()
@@ -159,7 +160,7 @@ func _ready() -> void:
 func _setup_env(town: bool) -> void:
 	var mg := game.mg
 	var e: Environment = env.environment
-	e.background_mode = Environment.BG_COLOR; e.background_color = Color(.02, .016, .03)
+	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0)      # 안 가 본 곳(검은 안개)과 같은 색: 남색·검정 네모가 갈라져 보이지 않게
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true; e.glow_intensity = .7; e.glow_bloom = .06; e.glow_hdr_threshold = 1.0
@@ -1733,4 +1734,25 @@ func _run_mapshot() -> void:
 		game.G.enemies = game.G.enemies.filter(func(e): return Game.hyp(e.x - P.x, e.y - P.y) > 250)
 		mg.dirty = true; await _frames(8); await _snap("m%02d_a" % f)
 		ui.open_map(); await _frames(4); await _snap("m%02d_b" % f)
+	get_tree().quit()
+
+# 보스전 문 잠금 시험(개발용): 모든 보스 지역에서 싸우는 중 / 잡은 뒤 뒤쪽 계단을 밟아 봄
+func _run_locktest() -> void:
+	await _frames(10); ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5)
+	var P = game.P; P.tut = 9
+	for f in range(1, D.story_n() + 1):
+		if D.story_area(f).get("boss", "") == "": continue
+		game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor(); ui.hide_all(); game.set_state("play"); await _frames(3)
+		var res := []
+		for alive in [true, false]:
+			for e in game.G.enemies:
+				if e.isBoss: e.aggro = true; e.dead = not alive; e.dmg = 0
+			if game.mg.down == null: res.append("뒤계단없음"); continue
+			P.x = game.mg.down.x; P.y = game.mg.down.y + 30; P.hp = P.maxhp
+			for i in 90:
+				P.hp = P.maxhp; test_inp = {mx = 0.0, my = -1.0, firing = false, ang = 0.0}; await get_tree().process_frame
+				if game.G.floor != f: break
+			res.append("%s→%d" % ["싸움중" if alive else "잡은뒤", game.G.floor])
+			if game.G.floor != f: break
+		print("LOCK ", f, " ", D.story_area(f).name, " ", res)
 	get_tree().quit()
