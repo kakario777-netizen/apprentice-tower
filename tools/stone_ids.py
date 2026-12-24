@@ -28,5 +28,5 @@ def run(n,grid=None,th=16,sm=3,sep=31):
     o=np.dstack([rnd*255,np.clip(dy/2+128,0,255),np.clip(dx/2+128,0,255)]).round().astype(np.uint8)
     cv2.imwrite((D%n)[:-4]+'_ids.png',o);print(n,num)
     e=np.abs(np.roll(idx,1,0)-idx)+np.abs(np.roll(idx,1,1)-idx);v=im.copy();v[e>0]=(0,0,255);return cv2.resize(v,(330,330),interpolation=cv2.INTER_AREA)
-v=[run('town_path',th=22),run('s_f01_path',th=11,sm=5,sep=41),run('s_f03_path',th=17,sm=4,sep=35),run('s_f07_path',th=16,sm=4,sep=31),run('s_f09_path',6),run('s_f11_path',th=20,sm=5,sep=45)]
+v=[run('town_path',th=22),run('s_f04_path',th=14,sm=4,sep=35),run('s_f01_path',th=11,sm=5,sep=41),run('s_f03_path',th=17,sm=4,sep=35),run('s_f07_path',th=16,sm=4,sep=31),run('s_f09_path',6),run('s_f11_path',th=20,sm=5,sep=45)]
 

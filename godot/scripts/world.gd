@@ -246,7 +246,7 @@ var time := 0.0
 func build(m: MapGen) -> void:
 	mg = m
 	for c in get_children(): c.queue_free()
-	lights.clear(); fog_nodes.clear(); fade_trees.clear()
+	lights.clear(); fog_nodes.clear(); fade_trees.clear(); sh_blob.clear(); sh_cast.clear(); building = true
 	_build_ground()
 	if mg.town == null: _build_walls()
 	else: _build_forest()
@@ -255,6 +255,7 @@ func build(m: MapGen) -> void:
 	if STORY_SET != "": _build_story_dress()
 	_build_torches()
 	_build_alcoves()
+	_flush_shades(); building = false
 	for sd in mg.sidedoors:
 		# 동·서·남쪽 문: 문 너머에서 새어 나오는 빛
 		var col := Color(1, .8, .5) if sd.kind == "back" else Color(.55, .72, 1)
@@ -341,7 +342,7 @@ func _build_ground() -> void:
 			bm.set_shader_parameter("tex2", tex("res://art/tile_s_%s_path.png" % STORY_SET))
 			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
 			if STORY_SET in MapGen.PAVED: bm.set_shader_parameter("ids", tex("res://art/tile_s_%s_path_ids.png" % STORY_SET))
-			bm.set_shader_parameter("s2", {f09 = .34}.get(STORY_SET, .25)); bm.set_shader_parameter("isl", 0.0 if STORY_SET in ["f04", "f08", "f10"] else 1.0)
+			bm.set_shader_parameter("s2", {f09 = .34}.get(STORY_SET, .25)); bm.set_shader_parameter("isl", 0.0 if STORY_SET in ["f08", "f10"] else 1.0)
 			bm.set_shader_parameter("use2", 3.0 if STORY_SET in MapGen.PAVED else 2.0)
 			var nt := NoiseTexture2D.new(); nt.seamless = true; nt.width = 256; nt.height = 256
 			var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 3; fn.seed = mg.MW * 31 + mg.MH; nt.noise = fn
@@ -573,7 +574,100 @@ func art_sprite(id: String, p: Vector2, sc := 1.0, flip := false, z_off := 0.0) 
 	var foot: float = float(m.b[0][3])         # 그림이 바닥에 닿는 줄
 	s.position = Vector3(p.x / 32.0, (foot - m.h / 2.0) * s.pixel_size, p.y / 32.0 + z_off)
 	if mg != null and mg.town == null: fog_nodes.append([s, p.x, p.y])
-	add_child(s); return s
+	elif mg != null: s.modulate = Color(.90, .95, 1.0)      # 마을·필드: 땅이 받는 달빛 색을 조금 입힘
+	add_child(s)
+	if building: _shade(id, m, p, sc, flip)
+	return s
+
+# ---------------- 물건마다 다른 그림자 ----------------
+#  그림들의 빛이 왼쪽 위·앞에서 오므로 그림자는 모두 오른쪽 뒤로. 모양은 물건 생김새를 따름
+#   slim 가늘고 긴 것(가로등·기둥·석상·표지판): 윤곽이 길게 눕는다        round 둥근 받침(분수·우물·통·바위): 밑을 감싸는 초승달
+#   legs 다리 달린 것(벤치·좌판·수레): 상판 밑이 어둡고 다리 사이로 빛   box 덩어리(집·상자·책장): 옆으로 넓게 진다
+#   tree 활엽수: 잎 사이로 빛이 새는 넓은 그늘   pine 침엽수: 뾰족한 윤곽   tiny 풀·꽃: 옅은 얼룩   none 벽걸이·바닥 그림
+var building := false
+var sh_blob := {}      # 결 이름 → [[위치, 크기, 진하기, 색]]
+var sh_cast := {}      # 그림 이름 → [[눕힌 네 꼭짓점, uv, 진하기]]
+const SH_KIND := {
+	bld_lamp = "slim", bld_sign = "slim", prop_pillar = "slim", sp_f01_0 = "slim", sp_f01_1 = "slim", sp_f01_3 = "slim", sp_f02_0 = "slim", sp_f02_1 = "slim", sp_f03_0 = "slim", sp_f05_0 = "slim", sp_f05_1 = "slim",
+	sp_f06_1 = "slim", sp_f06_2 = "slim", sp_f08_0 = "slim", sp_f08_1 = "slim", sp_f08_2 = "slim", sp_f09_0 = "slim", sp_f10_1 = "slim", prop_candle_stand = "slim", prop_lib_stand = "slim", bld_red_portal_arch = "slim", nat_deadtree_a = "slim", nat_deadtree_b = "slim", sp_f11_0 = "slim", sp_f11_3 = "slim",
+	bld_bench = "legs", bld_stall = "legs", bld_cart = "legs", sp_f02_2 = "legs", sp_f09_2 = "legs", sp_f10_0 = "legs", sp_f04_3 = "legs", sp_f03_2 = "legs", prop_desk = "legs", prop_lib_desk = "legs", prop_meet_table = "legs", prop_dining_table = "legs", prop_dining_bench = "legs", prop_lab_table = "legs", prop_meet_chair = "legs", prop_armory_rack = "legs", sp_f05_2 = "legs",
+	bld_house_a = "box", bld_house_b = "box", bld_shop = "box", bld_forge = "box", bld_academy = "box", bld_tower_gate = "box", bld_rowen_gate = "box", prop_crate_a = "box", prop_crate_b = "box", prop_crate_c = "box", sp_f04_1 = "box", sp_f01_2 = "box", sp_f09_3 = "box", bld_flowerpot = "box", prop_ruin_wall = "box",
+	sp_f04_2 = "tree", sp_f03_1 = "tree", sp_f07_0 = "tree",
+	prop_torch_wall = "none", prop_banner_a = "none", prop_banner_b = "none", nat_ivy_wall = "none", prop_chain = "none", prop_ritual_circle = "none", prop_waypoint = "none", prop_stairs_down = "none", prop_stairs_up = "none"}
+func _sh_kind(id: String, w: float, h: float) -> String:
+	if SH_KIND.has(id): return SH_KIND[id]
+	if id.begins_with("nat_oak"): return "tree"
+	if id.begins_with("nat_pine"): return "pine"
+	if id.begins_with("nat_flower") or id.begins_with("nat_grass") or id.begins_with("nat_mush") or id.begins_with("nat_bush") or id.begins_with("prop_bones") or id == "prop_skeleton_lying": return "tiny"
+	if id.ends_with("_arch") or id.ends_with("_corner") or id.begins_with("dec_") or id.contains("cobweb") or id.contains("door_"): return "none"
+	if id.ends_with("_pillar"): return "slim"
+	if id.contains("shelf") or id.contains("bookcase") or id.contains("wardrobe") or id.contains("bed") or id.contains("trunk") or id.contains("nightstand"): return "box"
+	return "slim" if h > w * 1.7 else "round"
+func _blob(tx: String, x: float, z: float, sx: float, sz: float, a: float, col := Color(.015, .03, .06)) -> void:
+	if not sh_blob.has(tx): sh_blob[tx] = []
+	sh_blob[tx].append([Vector3(x, 0, z), Vector2(sx, sz), Color(col.r, col.g, col.b, a)])
+func _shade(id: String, m: Dictionary, p: Vector2, sc: float, flip: bool) -> void:
+	var b: Array = m.b[0]; var px: float = ART_PS * sc; var w: float = (b[2] - b[0]) * px; var h: float = (b[3] - b[1]) * px
+	var x: float = p.x / 32.0 + ((b[0] + b[2]) / 2.0 - m.w / 2.0) * px * (-1.0 if flip else 1.0); var z: float = p.y / 32.0
+	var k := _sh_kind(id, w, h); if k == "none": return
+	var inn: bool = mg.town == null      # 건물 안: 머리 위 빛이라 짧고 옅게
+	var ln := 0.0; var dk: float = .7 if inn else 1.0
+	match k:
+		"slim":
+			_blob("soft", x + w * .04, z - .02, minf(w, .9) * 1.05 + .12, minf(w, .9) * .5 + .08, .58); ln = .62
+		"legs":
+			_blob("box", x + w * .05, z - w * .11, w * .96, maxf(.34, w * .30), .50); _blob("soft", x + w * .12, z - w * .08, w * 1.2, w * .45, .22); ln = .30
+		"box":
+			_blob("box", x + w * .03, z - .03, w * 1.03, clampf(w * .16, .22, .6), .60)
+			_blob("soft", x + w * .20, z - w * .10, w * 1.15, clampf(w * .5, .3, 2.2), .34); ln = .34
+		"round":
+			_blob("soft", x + w * .03, z - w * .12, w * 1.18, w * .54, .72 * dk); _blob("soft", x + w * .24, z - w * .17, w * 1.2, w * .56, .46 * dk)
+		"tree":
+			_blob("leaf", x + w * .16, z - w * .10, w * 1.2, w * .66, .56); _blob("soft", x + w * .02, z - .02, w * .42, w * .18, .55)
+		"pine":
+			_blob("leaf", x + w * .10, z - w * .10, w * 1.05, w * .60, .38); _blob("soft", x, z - .02, w * .5, w * .24, .55); ln = .42
+		"tiny":
+			_blob("soft", x + w * .04, z - w * .05, w * .95, w * .34, .34)
+	if ln > 0.0 and not inn:
+		var L: float = minf(h, 4.2) * ln; var tp := Vector3(L * .88, 0, -L * .40)
+		var u0: float = b[0] / float(m.w); var u1: float = b[2] / float(m.w)
+		if flip: var tt := u0; u0 = u1; u1 = tt
+		if not sh_cast.has(id): sh_cast[id] = []
+		sh_cast[id].append([Vector3(x - w / 2, 0, z - .05), Vector3(x + w / 2, 0, z - .05), tp, u0, u1, b[1] / float(m.h), b[3] / float(m.h), {slim = .58, legs = .46, box = .46, pine = .44}[k]])
+	if id == "bld_lamp" or id == "prop_brazier" or id == "prop_candle_stand" or id == "sp_f09_0" or id == "sp_f01_1":      # 불빛이 땅에 고인 자리
+		var side: float = (-1.0 if flip else 1.0) * (-.55 if id == "bld_lamp" else 0.0)
+		_blob("glow", x + side, z + .1, 3.6, 2.6, .30, Color(1, .66, .30))
+	# 밑동 앞에 풀: 풀밭에 놓인 물건은 풀이 밑을 살짝 덮는다
+	if not inn and k in ["slim", "round", "box", "tree", "pine", "legs"] and (STORY_SET in ["", "f01", "f02", "f03", "f04", "f05", "f07", "f11"]) and mg.path_v(p) < 40 and w > .4:
+		var hh := MapGen.hash2(int(p.x) + 7, int(p.y)); var n: int = clampi(int(w * 1.6), 2, 5); var fw: float = w if k != "tree" and k != "pine" else w * .42
+		for i in n:
+			var f: float = (i + .5) / n - .5 + ((hh / (i + 1)) % 10 - 4.5) * .02
+			if k == "legs" and absf(f) < .3: continue
+			var gx: float = (x + f * fw) * 32.0; var gz: float = p.y + 2.0 + (hh / (i + 3)) % 3
+			building = false; art_sprite(["nat_grass_b", "nat_grass_a", "nat_grass_b"][(hh + i) % 3], Vector2(gx, gz), .55 + ((hh / (i + 2)) % 5) * .06, (hh + i) % 2 == 0); building = true
+func _flush_shades() -> void:
+	for tx in sh_blob:
+		var L: Array = sh_blob[tx]; var glow: bool = tx == "glow"
+		var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_texture = tex("res://art/fx_shade_%s.png" % ("soft" if glow else tx)); mat.vertex_color_use_as_albedo = true
+		if glow: mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.render_priority = -2 if not glow else -1
+		var pm := PlaneMesh.new(); pm.size = Vector2.ONE; pm.material = mat
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = pm; mm.instance_count = L.size()
+		for i in L.size():
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(L[i][1].x, 1, L[i][1].y)), L[i][0] + Vector3(0, .022 + (i % 7) * .0006, 0))); mm.set_instance_color(i, L[i][2])
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+	if SH_CAST == null:
+		SH_CAST = Shader.new()
+		SH_CAST.code = "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; uniform sampler2D t : source_color, filter_linear_mipmap, repeat_disable; void fragment(){ float a = 0.; float far = 1. - COLOR.r; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += textureLod(t, UV + vec2(float(i), float(j)) * mix(.004, .022, far), mix(1.5, 3.6, far)).a / 9.; ALBEDO = vec3(.015, .03, .06); ALPHA = a * COLOR.a * mix(.35, 1., COLOR.r); }"      # 물건에서 멀수록 흐리고 옅게
+	for id in sh_cast:
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for c in sh_cast[id]:
+			var P := [c[0], c[1], c[1] + c[2], c[0] + c[2]]; var U := [Vector2(c[3], c[6]), Vector2(c[4], c[6]), Vector2(c[4], c[5]), Vector2(c[3], c[5])]
+			for q in [0, 1, 2, 0, 2, 3]: st.set_color(Color(1.0 if q < 2 else 0.0, 0, 0, c[7])); st.set_uv(U[q]); st.add_vertex(P[q] + Vector3(0, .028, 0))
+		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var sm := ShaderMaterial.new(); sm.shader = SH_CAST; sm.render_priority = -1; sm.set_shader_parameter("t", tex("res://art/%s.png" % id)); mi.material_override = sm; add_child(mi)
+static var SH_CAST: Shader = null
 
 # ---------------- 소품 ----------------
 func add_prop(n: String, p: Vector2, sc := 1.0) -> Node3D:
@@ -878,8 +972,8 @@ func _build_torches() -> void:
 			# 마을 길가: 땅바닥 화로 대신 가로등(불빛은 등 머리 높이)
 			var lp := art_sprite("bld_lamp", t.pos + Vector2(0, 2), .9)
 			var A: Dictionary = Actor.art()["bld_lamp"]; var top: float = (float(A.b[0][3]) - float(A.b[0][1])) * ART_PS * .9
-			var g = glow_quad(Color(1, .78, .45, .9), .7); g.position = Vector3(p.x, top * .92, p.y + .06); add_child(g)
-			add_light(Vector3(p.x, top, p.y + .3), Color(1, .72, .45), 6.0, 1.2)
+			var g = glow_quad(Color(1, .78, .45, .9), .7); g.position = Vector3(p.x - .30, top * .74, p.y + .06); add_child(g)
+			add_light(Vector3(p.x - .3, top, p.y + .3), Color(1, .72, .45), 6.0, 1.2)
 		elif t.lamp:
 			add_prop("brazier", t.pos + Vector2(0, 2), .55)
 			var g = glow_quad(Color(1, .6, .25, .9), .9); g.position = Vector3(p.x, 1.12, p.y + .06); add_child(g)
@@ -957,6 +1051,7 @@ func _flat_ribbon(pts: PackedVector2Array, off: float, bw: float, side: float, m
 # 세워 놓은 띠(경계 생울타리 등): 아래 가장자리가 pts, 높이 h
 func _wall_ribbon(pts: PackedVector2Array, h: float, vbase: float, mat: Material, rep: float) -> void:
 	if pts.size() < 2: return
+	if building and pts[0].y == pts[-1].y: _blob("box", (pts[0].x + pts[-1].x) / 2.0 + .1, pts[0].y - .02, pts[-1].x - pts[0].x + .3, .55, .5)
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u := 0.0
 	for k in range(1, pts.size()):
@@ -991,7 +1086,7 @@ func _build_scene() -> void:
 	for d in mg.flats: _decal(d[0], d[1], d[2], d[3])
 	for d in mg.scene:
 		var sp := art_sprite(d[0], d[1] * 32.0, d[2], d[3])
-		if sp != null and String(d[0]).begins_with("nat_flower"): sp.modulate = Color(1.3, 1.3, 1.3)      # 꽃은 눈에 띄게
+		if sp != null and String(d[0]).begins_with("nat_flower"): sp.modulate = Color(1.2, 1.2, 1.22)      # 꽃은 눈에 띄게
 		if sp != null and (String(d[0]).begins_with("nat_oak") or String(d[0]).begins_with("nat_pine")):
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fade_trees.append([sp, d[1].x * 32.0, d[1].y * 32.0])
 

@@ -450,7 +450,8 @@ func gen_meadow() -> void:
 # 길 가운데 선(paths, 칸 좌표)을 흔들고 폭을 울퉁불퉁하게 한 뒤, 바닥 그림을 섞는 마스크(pmask, 칸당 4×4)에 칠한다
 # radii: 길마다 기본 반지름(칸). 모자라면 마지막 값. 마스크 가운데가 진한 칸은 town.path 로도 표시
 # 돌·벽돌로 깐 길(가장자리가 또렷하고 테두리 돌이 있음). 나머지는 흙길(풀이 살짝 섞임)
-const PAVED := ["f01", "f03", "f05", "f06", "f07", "f09"]
+static func sp_id(ss: String, c: int) -> String: return "bld_bench" if ss == "f02" and c == 2 else "sp_%s_%d" % [ss, c]      # 벤치는 한 가지 그림으로 통일
+const PAVED := ["f01", "f02", "f03", "f04", "f05", "f06", "f07", "f09"]
 var plazas: Array = []       # 길이 넓어지는 작은 광장 [가운데, 반너비]
 var extra_solid := 0
 var scene: Array = []        # 세우는 그림 [이름, 칸 좌표, 크기, 뒤집기]
@@ -493,7 +494,7 @@ const SC := {
 	sign = [["bld_sign", 0, 0, 1.0, 8], ["nat_flower_a", -.9, .2, .8, 0], ["nat_flower_c", .8, .3, .75, 0], ["nat_rock_b", 1.5, -.1, .7, 9]],
 	f01a = [["sp_f01_0", -1.8, 0, .8, 11], ["sp_f01_3", 0, 0, .8, 9], ["sp_f01_0", 1.8, 0, .8, 11], ["nat_flower_a", -.9, .3, .8, 0], ["nat_flower_a", .9, .3, .8, 0], ["dec_f01_6", .3, 1.2, .9]],
 	f01b = [["sp_f01_2", -.9, 0, .8, 16], ["sp_f01_2", 1.0, 0, .8, 16], ["sp_f01_1", 2.4, .1, .8, 8], ["nat_flower_b", -1.4, .5, .8, 0], ["nat_flower_a", -.4, .6, .75, 0], ["nat_flower_b", .7, .6, .8, 0], ["dec_f01_2", 1.8, 1.0, 1.2]],
-	f02a = [["sp_f02_3", 0, -.2, 1.1, 24], ["sp_f02_2", -2.4, .1, .85, 13], ["sp_f02_2", 2.4, .1, .85, 13], ["nat_flower_a", -1.4, .5, .85, 0], ["nat_flower_b", 1.4, .5, .85, 0], ["dec_f02_0", 0, 1.3, 1.6], ["dec_f02_0", -1.8, 1.1, 1.0]],
+	f02a = [["sp_f02_3", 0, -.2, 1.1, 24], ["bld_bench", -2.7, .1, .85, 16], ["bld_bench", 2.7, .1, .85, 16], ["nat_flower_a", -1.4, .5, .85, 0], ["nat_flower_b", 1.4, .5, .85, 0], ["dec_f02_0", 0, 1.3, 1.6], ["dec_f02_0", -1.8, 1.1, 1.0]],
 	f02b = [["sp_f02_1", 0, 0, .95, 0], ["sp_f02_0", -1.9, 0, .8, 11], ["sp_f02_0", 1.9, 0, .8, 11], ["nat_flower_b", -1.1, .4, .8, 0], ["nat_flower_a", 1.1, .4, .8, 0], ["dec_f02_0", 0, .8, 1.4]],
 	f03a = [["sp_f03_0", -1.3, 0, .9, 0], ["sp_f03_0", 1.4, -.3, .9, 0], ["prop_sack_a", .1, .4, .7, 0], ["dec_f03_0", -.8, .9, 1.0], ["nat_flower_c", 2.6, .4, .7, 0]],
 	f03b = [["dec_f03_4", 0, .3, 2.3], ["dec_f03_1", 1.5, .8, .8], ["sp_f03_2", -2.0, -.3, .85, 12], ["sp_f03_1", 1.8, -.6, .85, 12], ["nat_flower_a", 2.4, .1, .75, 0], ["dec_f03_2", -1.4, 1.0, 1.2]],
@@ -1984,7 +1985,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		if hits(p.x, p.y, r) or near_alcove(p, 50) or not far_ok.call(p, 110.0): return false
 		for q in placed:
 			if p.distance_to(q) < 130: return false
-		decor.append({kind = "bld", id = "sp_%s_%d" % [sset, c], pos = p, s = .8 * UP.get("sp_%s_%d" % [sset, c], 1.0)}); obst.append({x = p.x, y = p.y - 4, r = r})
+		decor.append({kind = "bld", id = sp_id(sset, c), pos = p, s = .85 if sp_id(sset, c) == "bld_bench" else .8 * UP.get("sp_%s_%d" % [sset, c], 1.0)}); obst.append({x = p.x, y = p.y - 4, r = r})
 		placed.append(p); return true
 	# 필드 소품: 장소에 맞는 것만(길가용·빈터용). 담장 토막·맨홀처럼 혼자 있으면 뜬금없는 건 안 씀
 	const FROAD := {f01 = [1, 3], f02 = [2, 1], f03 = [2], f04 = [1, 3], f05 = [2, 3], f06 = [1, 3], f07 = [3], f08 = [3], f09 = [0, 2, 3], f10 = [2], f11 = [3]}
@@ -2116,6 +2117,6 @@ func story_dress(sset: String, goal: Vector2) -> void:
 				for q in placed:
 					if p.distance_to(q) < 34: close = true
 				if close: continue
-				decor.append({kind = "bld", id = "sp_%s_%d" % [sset, sp[0]], pos = p, s = kof.call(sp[0])}); obst.append({x = p.x, y = p.y - 4, r = sp[2]})
+				decor.append({kind = "bld", id = sp_id(sset, sp[0]), pos = p, s = .85 if sp_id(sset, sp[0]) == "bld_bench" else kof.call(sp[0])}); obst.append({x = p.x, y = p.y - 4, r = sp[2]})
 				for dx in [-hw, hw]: obst.append({x = p.x + dx, y = p.y - 4, r = 12.0})
 				placed.append(p)

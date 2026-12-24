@@ -695,7 +695,12 @@ func _sync_drops(G, P) -> void:
 			var n = Node3D.new(); add_child(n); drops[d.id] = n
 			# 입체 모형(동전 더미·유리 물약·두루마리·수정·장비)
 			if d.kind in ["gold", "pothp", "potmp", "scroll", "stone", "item"]:
-				var lo := Props3D.loot(d.kind, d.get("it")); lo.name = "spr"; lo.scale = Vector3.ONE * (1.75 if d.kind == "item" else 1.5); n.add_child(lo)
+				var lp: String = "res://art/loot_%s.png" % (("%s_%s" % [d.it.base, d.it.rar]) if d.kind == "item" else String(d.kind))
+				if ResourceLoader.exists(lp):      # 가방 그림과 같은 물건을 픽셀로(주인공과 같은 점 크기)
+					var ls := Sprite3D.new(); ls.texture = load(lp); ls.pixel_size = World.ART_PS * 2.4 / 6.0; ls.billboard = BaseMaterial3D.BILLBOARD_ENABLED; ls.shaded = false
+					ls.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS; ls.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD; ls.offset = Vector2(0, ls.texture.get_height() / 2.0); ls.name = "spr"; n.add_child(ls)
+				else:
+					var lo := Props3D.loot(d.kind, d.get("it")); lo.name = "spr"; lo.scale = Vector3.ONE * (1.75 if d.kind == "item" else 1.5); n.add_child(lo)
 				Props3D.shadow(n, .5, .32, .45)
 			if d.kind == "item" and d.it.rar in ["normal", "magic"]:
 				_glow(n, Color(Color(D.RAR[d.it.rar].color), .3), 30 * S * 1.4, Vector3(0, .12, 0))
@@ -722,7 +727,7 @@ func _sync_drops(G, P) -> void:
 		var sp = n.get_node_or_null("spr")
 		if sp:
 			sp.position.y = _drop_base(d, M) + (d.get("h", 0.0)) * UP + (0.0 if d.kind == "gold" else b * .4 * UP)
-			if d.kind != "gold" and sp is Node3D and not (sp is MeshInstance3D): sp.rotation.y = G.time * 1.4 + d.x * .01
+			if d.kind != "gold" and not (sp is MeshInstance3D or sp is Sprite3D): sp.rotation.y = G.time * 1.4 + d.x * .01
 	for k in drops.keys():
 		if not live.has(k):
 			drops[k].queue_free(); drops.erase(k)

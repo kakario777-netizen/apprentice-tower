@@ -1709,7 +1709,7 @@ func _run_mapshot() -> void:
 	await _frames(10); ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5)
 	var P = game.P; P.rp["prim:fire"] = 1; P.active = "fire"; P.prim["fire"] = 1; P.tut = 9; hud.build_buttons()
 	for a in OS.get_environment("AREAS").split(","):
-		var f := int(a)
+		var f := int(a); seed(77 + f)
 		if f == 0: game.go_town(false)
 		else: game.G.floor = f; game.G.cleared = []; game.G.fcache = {}; game.gen_floor()
 		ui.hide_all(); game.set_state("play"); await _frames(3)
