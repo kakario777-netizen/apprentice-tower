@@ -269,8 +269,11 @@ func gen_town(mode := "tower") -> void:
 		town.homes.append(hp + Vector2(0, 60)); rest_at.append(Vector2(hh[0], hh[1]))
 	# 카엘 교수의 야외 작업터: 모루 둘레로 무기 걸이·통·상자
 	mdl.call("WeaponStand", smith + Vector2(-92, -30), .5, .62, 16.0)
-	for q in [["prop_barrel_a", Vector2(-44, -50), .8, 11.0], ["prop_crate_a", Vector2(58, -52), .85, 13.0], ["nat_stump", Vector2(98, -22), .9, 11.0]]:
+	for q in [["prop_barrel_a", Vector2(-44, -50), .8, 11.0], ["prop_crate_a", Vector2(58, -52), .85, 13.0], ["nat_stump", Vector2(98, -22), .9, 11.0],
+			["prop_armory_shield", Vector2(-146, -22), .55, 12.0], ["prop_crate_c", Vector2(-132, 30), .72, 13.0], ["prop_sack_b", Vector2(104, -62), .7, 11.0], ["prop_prison_bucket", Vector2(34, -72), .8, 7.0],
+			["prop_armory_dummy", Vector2(160, -66), .95, 11.0], ["prop_armory_dummy", Vector2(208, -44), .95, 11.0]]:
 		decor.append({kind = "bld", id = q[0], pos = smith + q[1], s = q[2]}); obst.append({x = smith.x + q[1].x, y = smith.y + q[1].y - 4, r = q[3]})
+	torches.append({pos = smith + Vector2(6, -64), wall = false, lamp = true, fire = true}); obst.append({x = smith.x + 6, y = smith.y - 68, r = 15.0})      # 불 피운 화로
 	mdl.call("Bench", guide + Vector2(58, 18), -1.3, .8, 16.0)
 	mdl.call("BookStand", guide + Vector2(-44, -14), .6, .8, 10.0)
 	mdl.call("Book_Stack_1", guide + Vector2(-30, 22), .3, 1.6, 0.0)

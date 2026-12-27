@@ -731,6 +731,17 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
+	if OS.get_environment("BEATS") != "":
+		var cl2 := CanvasLayer.new(); cl2.layer = 90; add_child(cl2); var cs2 := Cutscene.new(); cl2.add_child(cs2); cs2.play(Cutscene.PROLOGUE, Ui.display, func(): pass)
+		for bs in OS.get_environment("BEATS").split(","):
+			while is_instance_valid(cs2) and cs2.idx < int(bs): cs2._next()
+			while is_instance_valid(cs2) and cs2.idx == int(bs) and cs2.t_cut < cs2.dur - .5: await get_tree().process_frame
+			await _snap("b%s" % bs)
+			var tot := 0.0
+			for q in cs2.shown:
+				if q.placed and is_instance_valid(q.node) and q.node.visible and q.node.modulate.a > .5: tot += q.node.size.x * q.node.size.y
+			print("COVER ", bs, " %.1f%%" % (100.0 * tot / (cs2.vs().x * cs2.vs().y))); cs2.audit("b" + bs)
+		get_tree().quit(); return
 	if OS.get_environment("DETAIL") != "":
 		# 세부 점검: 스킬창 탭 · 통 뒤에 선 주인공 · 물웅덩이 · 탑
 		game.next_mode = "rpg"; game.new_game("norm"); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.recalc(); hud.touch_ui = true; hud.build_buttons(); game.set_state("play"); await _frames(40)

@@ -863,6 +863,7 @@ func _lines(c: Dictionary) -> float:
 				nm = String(NAMES.get(who.rstrip("0123456789"), who))
 		var node := _bubble(kind, t, nm, who)
 		node.modulate.a = 0.0; txt.add_child(node); _fit(node)
+		if node.has_meta("bar"): node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .925 - node.size.y))
 		match kind:
 			"n": node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .075))
 			"x": node.set_meta("fixed", Vector2(v.x * .56, v.y * .10)); node.rotation = deg_to_rad(-6)
@@ -890,7 +891,7 @@ func _lbl(t: String, fs: int, col: Color, wrap: bool) -> Label:
 		# 한 줄이 길면 띄어쓰기에서만 나눔(낱말 중간에서 끊기지 않게), 두 줄 길이가 가장 비슷한 자리
 		var fz := int(fs * k())
 		var wid := func(x: String) -> float: return font.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, fz).x
-		if wid.call(t) > 300.0 * k():
+		if wid.call(t) > (190.0 if style in [1, 3] else 300.0) * k():
 			var bi := -1; var bw := 1e9
 			for i in t.length():
 				if t[i] != " ": continue
@@ -900,7 +901,23 @@ func _lbl(t: String, fs: int, col: Color, wrap: bool) -> Label:
 			if bi > 0: l.text = t.substr(0, bi) + "\n" + t.substr(bi + 1)
 	return l
 
+static var style := int(OS.get_environment("CSTYLE"))
+func _is_bar(kind: String, t: String) -> bool:
+	return kind in ["s", "t"] and (style == 2 or (style == 3 and t.length() > 14))
+# 아래 자막 띠: 이름 + 대사 한 줄(화면 아래 검은 띠 위에 얹음). 인물은 하나도 안 가림
+func _bar(kind: String, t: String, nm: String, who: String) -> Control:
+	var h := Control.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bub := PanelContainer.new(); bub.name = "bub"; bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := _sb(Color(.05, .035, .07, .80), Color("#c9a45c"), 0, 10, 22, 7); bub.add_theme_stylebox_override("panel", st)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", int(12 * k())); row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if nm != "":
+		var nl := _lbl(nm, 14, Color(String(NAME_COL.get(who.rstrip("0123456789"), "#6b4a2a"))).lightened(.55), false); nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(nl)
+	var l := _lbl(t, 17, Color("#fff6e4") if kind == "s" else Color("#cfc4ee"), false); row.add_child(l)
+	bub.add_child(row); h.add_child(bub); h.set_meta("bar", true)
+	return h
 func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
+	if _is_bar(kind, t): return _bar(kind, t, nm, who)
+	var sm: bool = style in [1, 3]
 	var h := Control.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bub := PanelContainer.new(); bub.name = "bub"; bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l: Label
@@ -911,10 +928,10 @@ func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
 			bub.add_theme_stylebox_override("panel", st)
 			l = _lbl(t, 18, Color("#f3e6c8"), true); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		"t":
-			var st := _sb(Color(.985, .965, 1.0, .92), Color("#7a6aa0"), 2, 40, 22, 10)
+			var st := _sb(Color(.985, .965, 1.0, .92), Color("#7a6aa0"), 2, 40, 13 if sm else 22, 5 if sm else 10)
 			st.shadow_color = Color(0, 0, 0, .25); st.shadow_size = 4; st.shadow_offset = Vector2(1, 3)
 			bub.add_theme_stylebox_override("panel", st)
-			l = _lbl(t, 18, Color("#4a3a70"), true)
+			l = _lbl(t, 14 if sm else 18, Color("#4a3a70"), true)
 			var dots := Node2D.new(); dots.name = "dots"
 			for d in [[0.0, 2.0, 7.0], [-5.0, 15.0, 5.0], [-9.0, 25.0, 3.5]]:
 				var c := Panel.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -931,17 +948,17 @@ func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
 			var st := _sb(Color("#f3eee4"), Color("#6e6050"), 2, 14, 14, 7)
 			st.shadow_color = Color(0, 0, 0, .25); st.shadow_size = 3; st.shadow_offset = Vector2(1, 2)
 			bub.add_theme_stylebox_override("panel", st)
-			l = _lbl(t, 15, Color("#3a2a1a"), true)
+			l = _lbl(t, 13 if sm else 15, Color("#3a2a1a"), true)
 			h.add_child(_tail(Color("#f3eee4"), Color("#6e6050"), .75))
 		_:
-			var st := _sb(PAPER, INK, 3, 18, 18, 10)
+			var st := _sb(PAPER, INK, 2 if sm else 3, 12 if sm else 18, 10 if sm else 18, 4 if sm else 10)
 			st.shadow_color = Color(0, 0, 0, .35); st.shadow_size = 5; st.shadow_offset = Vector2(2, 4)
 			bub.add_theme_stylebox_override("panel", st)
-			l = _lbl(t, 19, Color("#3a2210"), true)
-			h.add_child(_tail(PAPER, INK, 1.0))
+			l = _lbl(t, 14 if sm else 19, Color("#3a2210"), true)
+			h.add_child(_tail(PAPER, INK, .6 if sm else 1.0))
 	bub.add_child(l)
 	h.add_child(bub)
-	if nm != "":
+	if nm != "" and not sm:
 		var tab := PanelContainer.new(); tab.name = "tab"; tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ts := _sb(Color(String(NAME_COL.get(who.rstrip("0123456789"), "#6b4a2a"))), INK, 2, 9, 10, 1)
 		tab.add_theme_stylebox_override("panel", ts)
@@ -987,7 +1004,7 @@ func _body(a: Dictionary) -> Rect2:
 # 말풍선 자리 고르기: 말하는 사람 가까이(위 → 옆으로 비킨 위 → 아래)에서, 다른 글과 안 겹치고 누구의 얼굴도 가리지 않는 곳.
 # 꼬리는 늘 말하는 사람을 가리킴(아래에 놓이면 위로 뒤집음)
 func _place_bubble(node: Control, over: String, blocks: Array, area: Rect2) -> void:
-	var me := _body(acts[over]); var sz := node.size; var gap := 24.0 * k()
+	var me := _body(acts[over]); var sz := node.size; var gap := (13.0 if style in [1, 3] else 24.0) * k()
 	var best := Vector2.ZERO; var bs := 1e12
 	for up in [true, false]:
 		for lift in ([0.0, .5, 1.0, 1.6, 2.3] if up else [0.0, .5]):
@@ -1045,7 +1062,7 @@ func _tick_lines() -> void:
 		if snd != null and SFX.has(String(s.text)): snd.play(SFX[String(s.text)])
 		for o in shown:        # 같은 인물의 앞 말, 두 줄 이상 지난 말은 치움(화면에 많아야 두 개)
 			if o == s or not o.placed or not is_instance_valid(o.node): continue
-			if (String(s.who) != "" and String(o.who) == String(s.who)) or int(s.i) - int(o.i) >= 2:
+			if (String(s.who) != "" and String(o.who) == String(s.who)) or int(s.i) - int(o.i) >= 2 or (node.has_meta("bar") and (o.node as Control).has_meta("bar")):
 				var on: Control = o.node
 				if on.visible: var tw0 := create_tween(); tw0.tween_property(on, "modulate:a", 0.0, .15); tw0.tween_callback(func(): on.visible = false)
 		var pos: Vector2
@@ -1059,6 +1076,9 @@ func _tick_lines() -> void:
 			if pp is Control and not (pp is Label) and not pp.has_meta("gone"): blocks.append(Rect2(pp.position, pp.size).grow(12))
 		if node.has_meta("fixed"):
 			pos = node.get_meta("fixed")
+			if node.has_meta("bar"):
+				blocks = []
+				if acts.has(String(s.over)): _emote(acts[s.over], "…")      # 누가 말하는지 머리 위 작은 표시
 			for r in blocks:
 				if Rect2(pos, node.size).intersects(r): pos.y = r.end.y + 4
 			pos.x = clamp(pos.x, area.position.x, max(area.position.x, area.end.x - node.size.x))

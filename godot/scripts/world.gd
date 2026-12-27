@@ -977,7 +977,15 @@ func _entrance_sparkle(cx: float, zf: float, col: Color, k: float) -> void:
 func _build_torches() -> void:
 	for t in mg.torches:
 		var p: Vector2 = t.pos / 32.0
-		if t.lamp and mg.town != null and Actor.art().has("bld_lamp"):
+		if t.get("fire", false):
+			art_sprite("prop_brazier", t.pos, .95)
+			var fl := Sprite3D.new(); fl.texture = tex("res://art/fx_brazier_flame.png"); fl.hframes = 6; fl.pixel_size = ART_PS * 1.5; fl.shaded = false
+			fl.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fl.position = Vector3(p.x, 1.32, p.y + .05); add_child(fl)
+			var ft := fl.create_tween().set_loops()
+			for k in 6: ft.tween_callback(func(): fl.frame = k); ft.tween_interval(.11)
+			var fg = glow_quad(Color(1, .6, .25, .8), 1.5); fg.position = Vector3(p.x, 1.2, p.y + .08); add_child(fg)
+			add_light(Vector3(p.x, 1.5, p.y + .5), Color(1, .62, .32), 5.0, 1.3)
+		elif t.lamp and mg.town != null and Actor.art().has("bld_lamp"):
 			# 마을 길가: 땅바닥 화로 대신 가로등(불빛은 등 머리 높이)
 			var lp := art_sprite("bld_lamp", t.pos + Vector2(0, 2), .9)
 			var A: Dictionary = Actor.art()["bld_lamp"]; var top: float = (float(A.b[0][3]) - float(A.b[0][1])) * ART_PS * .9
