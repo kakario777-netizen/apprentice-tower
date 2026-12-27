@@ -781,6 +781,11 @@ func _run_uishot() -> void:
 			for x in cs.shown:
 				if x.placed: np += 1
 			if np > seen: seen = np; due = cs.t_cut + .5
+			var ev := float(OS.get_environment("EVERY"))      # EVERY=.5 → 0.5초마다 한 장(움직임 확인용)
+			if ev > 0.0:
+				var en := int(cs.t_cut / ev)
+				if en != int(cs.get_meta("en", -1)): cs.set_meta("en", en); await _snap("e%02d_%02d" % [last, en])
+				await get_tree().process_frame; continue
 			if due > 0.0 and cs.t_cut >= due:
 				due = -1.0; var nm := "c%02d_%d" % [last, seen]
 				await _snap(nm)
