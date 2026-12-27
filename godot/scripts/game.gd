@@ -1081,6 +1081,8 @@ func spawn_enemy(type: String, x: float, y: float, scale := 1.0) -> Dictionary:
 		cd = rnd(.6, d.get("cd", 1)), atkCd = 0.0, shield = d.get("shield", 0) * f, shieldMax = d.get("shield", 0) * f,
 		slowT = 0.0, frozenT = 0.0, fearT = 0.0, burnT = 0.0, burnDps = 0.0, aggro = false, flash = 0.0, wob = randf() * TAU, side = 1 if randf() < .5 else -1,
 		dead = false, isBoss = false, boss = "", atkT = 0.0, hitT = 0.0, at = 0.0, anim = "stance"}
+	# 초반 몹은 느리게: 1지역 66% → 12지역쯤 제 속도(처음엔 보고 피할 틈을 줌). 묘지는 웨이브가 조절
+	if G.get("grave") == null and G.floor > 0: e.spd *= lerpf(.66, 1.0, clampf((G.floor - 1) / 11.0, 0.0, 1.0))
 	if type == "mage": e.orb = "ice" if randf() < .5 else "poison"
 	if P.get("mode", "tower") == "rpg" and scale <= 1.5:      # 스토리: 일반 몹은 한두 방에(쓸어버리는 맛)
 		e.hp *= .55; e.max *= .55

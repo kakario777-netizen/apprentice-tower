@@ -26,6 +26,7 @@ if __name__=='__main__':
     import json,re,os,glob
     A=json.load(open(ART+'art.json'));px=set(re.findall(r"'((?:prop|sp|bld|dec)_[a-z0-9_]+)'",open(R+'/tools/furn_pack.py').read()))
     UP={k:float(v) for k,v in re.findall(r'(\w+) = ([\d.]+)',re.search(r'const UP := \{(.*?)\}',open(R+'/godot/scripts/mapgen.gd').read(),re.S).group(1))}
+    MG=open(R+'/godot/scripts/mapgen.gd').read()
     have=set(subprocess.run(['git','-C',R,'ls-tree','--name-only',BASE,'godot/art/'],capture_output=True,text=True).stdout.split());n=0
     def put(k,im): im.save(ART+k+'.png')
     for k in A:
@@ -38,7 +39,10 @@ if __name__=='__main__':
     for f in sorted(have):
         k=os.path.basename(f)[:-4]
         if k.endswith('_ids') or not f.endswith('.png'): continue
-        if k.startswith('dec_') and k not in px: put(k,conv(src(k),5.,28,False,green));n+=1
+        if k.startswith('dec_') and k not in px:
+            ds=max([float(q) for q in re.findall(r'"%s", [-.\d]+, [-.\d]+, ([.\d]+)\]'%k,MG)]+[1.7]);im=conv(src(k),max(2.0,6.07/ds),28,False,green)
+            if k=='dec_f01_5': a=np.asarray(im).copy();a[...,:3]=(a[...,:3]*np.array([.50,.66,.80])).astype(np.uint8);im=Image.fromarray(a)      # 물웅덩이: 대낮 하늘 → 밤하늘
+            put(k,im);n+=1
         elif k.startswith('tile_bd_'): put(k,conv(src(k),7.1,40,True,green,1.1,1.05));n+=1
         elif k.startswith('tile_') and not k.startswith(('tile_pe','tile_wb','tile_col')) and not k.startswith('tile_s_c'):
             im=src(k);opaque=np.asarray(im)[...,3].min()>250

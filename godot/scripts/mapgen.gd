@@ -260,18 +260,17 @@ func gen_town(mode := "tower") -> void:
 		decor.append({kind = "bld", id = id, pos = bp})
 		for k in half * 2 - 1: obst.append({x = bp.x - (half - 1) * T + k * T, y = bp.y - 14, r = 22.0})
 	mdl.call("Anvil", smith + Vector2(66, 4), -.4, 1.0, 16.0)
-	bld.call("bld_forge", smith + Vector2(0, -150), 4)
-	bld.call("bld_shop", shop + Vector2(0, -150), 4)
-	# 주민 집들: 길 바깥쪽 빈터에 띄엄띄엄
+	# 건물은 두지 않는다(학원 앞뜰): 주민 자리마다 쉼터 장면 하나
+	var rest: Array = ["flowers", "bench", "well", "meadow", "log", "rocks"]; var rest_at: Array = []
 	var houses: Array = [[(cx - 30), (cy - 12)], [(cx + 32), (cy - 14)], [(cx - 24), (cy + 20)], [(cx + 26), (cy + 18)], [(cx + 8), (cy - 17)], [(cx - 9), (cy + 21)]]
 	for hh in houses:
 		var hp := Vector2(hh[0] * T, hh[1] * T)
 		if at(hh[0], hh[1]) != 0: continue
-		bld.call("bld_house_a" if randf() < .5 else "bld_house_b", hp, 3)
-		town.homes.append(hp + Vector2(0, 50))
-		mdl.call(pick(["Barrel", "Crate_Wooden", "Bench"]), hp + Vector2(rnd(74, 92) * (1 if randf() < .5 else -1), 30), 0.0, .8, 12.0)      # 문 앞(주민 자리)은 비움
-	mdl.call("WeaponStand", smith + Vector2(-94, -16), .5, .9, 18.0)
-	mdl.call("Workbench", smith + Vector2(4, -56), 0.0, .85, 24.0)
+		town.homes.append(hp + Vector2(0, 60)); rest_at.append(Vector2(hh[0], hh[1]))
+	# 카엘 교수의 야외 작업터: 화로를 가운데 두고 무기 걸이·통·상자
+	mdl.call("WeaponStand", smith + Vector2(-92, -30), .5, .62, 16.0)
+	for q in [["prop_brazier", Vector2(8, -58), 1.0, 14.0], ["prop_barrel_a", Vector2(-44, -50), .8, 11.0], ["prop_crate_a", Vector2(58, -52), .85, 13.0], ["nat_stump", Vector2(98, -22), .9, 11.0]]:
+		decor.append({kind = "bld", id = q[0], pos = smith + q[1], s = q[2]}); obst.append({x = smith.x + q[1].x, y = smith.y + q[1].y - 4, r = q[3]})
 	mdl.call("Bench", guide + Vector2(58, 18), -1.3, .8, 16.0)
 	mdl.call("BookStand", guide + Vector2(-44, -14), .6, .8, 10.0)
 	mdl.call("Book_Stack_1", guide + Vector2(-30, 22), .3, 1.6, 0.0)
@@ -313,6 +312,8 @@ func gen_town(mode := "tower") -> void:
 		var far := true
 		for o in obst:
 			if Vector2(o.x, o.y).distance_to(p) < 80: far = false
+		for q in town.homes + [smith, merchant, guide]:      # 사람 앞을 나무가 가리지 않게
+			if absf(q.x - p.x) < 130 and p.y > q.y - 70 and p.y < q.y + 210: far = false
 		if not far: continue
 		decor.append({kind = "prop", p = TREES[hash2(ti, tj) % TREES.size()], pos = p + Vector2(0, 8), s = rnd(.85, 1.2) * .95})
 		obst.append({x = p.x, y = p.y + 6, r = 12.0}); placed += 1
@@ -331,6 +332,7 @@ func gen_town(mode := "tower") -> void:
 		if not solid_at(q.x, q.y): torches.append({pos = q, wall = false, lamp = true})
 	_paint_paths4(pradii, true)
 	dress_road("town", [fountain / T, start / T, shop / T, merchant / T, smith / T, guide / T, redp / T, ex_n / T, ex_e / T, ex_s / T] + town.homes.map(func(h): return h / T))
+	for k in rest_at.size(): _put_scene(rest[k % rest.size()], rest_at[k])
 	declutter_paths()
 	untangle()
 	build_flow(start.x, start.y)

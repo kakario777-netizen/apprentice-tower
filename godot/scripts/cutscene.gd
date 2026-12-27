@@ -187,7 +187,7 @@ const PROLOGUE := [
 		cmds = [[0.3, "move", "martha", 10.2, 3.9, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"]]},
 	{cmds = [[0.2, "pop", "serena", "p_grip", 3.0]],
 		lines = [["s", "martha", "그 브로치가 로웬가의 전부예요. 언젠가… 누군가는 알아줄 거예요."], ["s", "serena", "뭘…? 마사, 뭘 알아준다는 거야?"]]},
-	{cam = "serena", talk_moving = true, cmds = [[0.2, "move", "martha", 11.0, 3.9, "walk", true], [1.6, "move", "serena", 1.6, 2.6, "run"], [3.2, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
+	{cam = [7.0, 2.7], talk_moving = true, line_at = .5, cmds = [[0.0, "move", "martha", 10.6, 3.9, "walk", true], [1.4, "move", "serena", 1.6, 2.6, "run"], [3.4, "rm", "serena"]], lines = [["s", "martha", "가세요! 돌아보지 말고!"]]},
 	{cam = [13.0, 2.7], put = [["knight", 18.4, 3.6, "west"], ["knight2", 19.4, 4.4, "west"]],
 		cmds = [[0.0, "fx", "shake"], [0.2, "face", "martha", "east"], [0.3, "move", "knight", 14.4, 3.6, "run"], [0.4, "move", "knight2", 15.7, 4.4, "run"], [0.8, "anim", "martha", "block", "hold"]],
 		lines = [["x", "쾅!"], ["s", "knight", "저기다! 로웬의 딸이 뒷문으로 빠졌다!"], ["s", "martha", "못 지나가요!"]]},
@@ -1026,6 +1026,18 @@ func _place_bubble(node: Control, over: String, blocks: Array, area: Rect2) -> v
 func _tick_lines() -> void:
 	var v := vs()
 	var area := Rect2(Vector2(6, v.y * .065), Vector2(v.x - 12, v.y * .87))
+	# 떠 있는 말풍선은 말하는 사람을 따라간다(걷거나 화면이 움직여도 혼자 남지 않게). 화면 밖으로 나가면 사라짐
+	for s in shown:
+		if not s.placed or not s.has("anc") or not is_instance_valid(s.node) or not (s.node as Control).visible: continue
+		var nd: Control = s.node
+		if not acts.has(String(s.over)): nd.modulate.a = move_toward(nd.modulate.a, 0.0, .12); continue
+		var bc: Vector2 = _body(acts[s.over]).get_center(); var mv: Vector2 = bc - (s.anc as Vector2)
+		if mv.length() < .5: continue
+		if bc.x < -20 or bc.x > v.x + 20: nd.modulate.a = move_toward(nd.modulate.a, 0.0, .12); continue
+		var want: Vector2 = (s.base as Vector2) + mv
+		nd.position = Vector2(clamp(want.x, area.position.x, max(area.position.x, area.end.x - nd.size.x)), clamp(want.y, area.position.y, max(area.position.y, area.end.y - nd.size.y)))
+		for nn in ["tail", "dots"]:
+			if nd.has_node(nn): (nd.get_node(nn) as Node2D).position.x = clamp(bc.x - nd.position.x, 30.0, max(30.0, nd.size.x - 30.0))
 	for s in shown:
 		var node: Control = s.node
 		if not is_instance_valid(node) or s.placed or t_cut < float(s.at): continue
@@ -1073,6 +1085,7 @@ func _tick_lines() -> void:
 				if ol.size.y > 4 and ol.intersects(Rect2(node.position, node.size)):
 					var tw2 := create_tween(); tw2.tween_property(oc, "modulate:a", 0.0, .15); tw2.tween_callback(func(): oc.visible = false)
 		else: node.position = Vector2(v.x * .3, v.y * .2)
+		if acts.has(String(s.over)) and not node.has_meta("fixed"): s.anc = _body(acts[s.over]).get_center(); s.base = node.position
 		node.pivot_offset = Vector2(node.size.x / 2, node.size.y)
 		var tw := create_tween(); tw.set_parallel(true)
 		tw.tween_property(node, "modulate:a", 1.0, .18)

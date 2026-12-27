@@ -375,9 +375,7 @@ func handle_input(ev: InputEvent) -> void:
 				if move_id < 0:
 					move_id = ev.index; mo = p; mc = p
 			elif aim_id < 0:
-				aim_id = ev.index; ao = p; ac = p
-				var r0: Vector2 = pad_pos(1)
-				if p.distance_to(r0) < STICKR * 2.4: ao = r0     # 조준 스틱 근처면 스틱은 제자리(스킬 버튼과 자리 고정)
+				aim_id = ev.index; ao = p; ac = p      # 왼쪽과 똑같이: 누른 자리로 스틱이 옴
 		else:
 			if ev.index == move_id: move_id = -1
 			if ev.index == aim_id: aim_id = -1
@@ -641,12 +639,13 @@ class HudDraw extends Control:
 			var L0: Vector2 = hud.pad_pos(0); var R0: Vector2 = hud.pad_pos(1)
 			# 손가락을 대면 마법진이 손가락 자리로 와서 반투명 조이스틱이 되고, 떼면 제자리로
 			if hud.move_id >= 0:
-				stick(hud.mo, "ui_hud_stick_base", .55); tknob(hud.mo, hud.mc, "ui_hud_stick_knob")
-			else: stick(L0, "ui_hud_stick_base", .8); tknob(L0, L0, "ui_hud_stick_knob", .55)
+				stick(hud.mo, "ui_hud_stick_base", PA); tknob(hud.mo, hud.mc, "ui_hud_stick_knob")
+			else: stick(L0, "ui_hud_stick_base", PA); tknob(L0, L0, "ui_hud_stick_knob", PA)
 			if hud.aim_id >= 0:
-				stick(hud.ao, "ui_hud_aim_base", .55); tknob(hud.ao, hud.ac, "ui_hud_aim_knob")
+				stick(hud.ao, "ui_hud_aim_base", PA); aim_icon(hud.ao, hud.ac, P)
 			else:
-				stick(R0, "ui_hud_aim_base", .8)
+				stick(R0, "ui_hud_aim_base", PA); aim_icon(R0, R0, P)
+			if false:
 				var ip := "res://ui/el_%s.png" % P.active      # 가만히 있을 때: 지금 쏘는 마법 그림
 				if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
 				if aim_tex != null: draw_texture_rect(aim_tex, Rect2(R0 - Vector2(25, 25), Vector2(50, 50)), false, Color(1, 1, 1, .92))
@@ -655,6 +654,15 @@ class HudDraw extends Control:
 	var marks: Array = []
 	var aim_path := ""
 	var aim_tex: Texture2D
+	const PA := .62      # 양쪽 스틱 투명도(가만히 있을 때나 움직일 때나 똑같이)
+	# 오른쪽 스틱 손잡이 = 지금 쏘는 마법(동그란 그림). 왼쪽 손잡이와 같은 방식으로 움직임
+	func aim_icon(o: Vector2, c: Vector2, P) -> void:
+		var ip := "res://ui/el_%s.png" % P.active
+		if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
+		if aim_tex == null: tknob(o, c, "ui_hud_aim_knob", PA); return
+		var d := c - o; var l := d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
+		var r: float = Hud.STICKR * .56
+		draw_texture_rect(aim_tex, Rect2(o + d * kk - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, PA + .12))
 	func stick(c: Vector2, n: String, a: float) -> void:
 		var r: float = Hud.STICKR * 1.15
 		var t: Texture2D = hud.v2("hud_skill_ring")      # 양쪽 스틱 같은 모양

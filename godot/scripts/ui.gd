@@ -2334,7 +2334,7 @@ func _tab_skills(body: Control) -> void:
 	var sel_chip: Control = null
 	for t in tabs:
 		var tt: String = t
-		var nm: String = "융합" if t == "fusion" else ("공용 %d" % game.rpg_spent("common") if t == "common" else "%s %d" % [game.rpg_info("prim", t).name, game.rpg_spent(t)])
+		var nm: String = String(SK_TAB[t]) + ("" if t == "fusion" or game.rpg_spent(t) == 0 else " %d" % game.rpg_spent(t))
 		var cb := _chip(chips, nm, func():
 			if sk_drag.moved: return
 			sk_tab = tt; sk_sel = ""; _rerender("magic"), sk_tab == t, false)
@@ -2406,17 +2406,18 @@ func _tab_skills(body: Control) -> void:
 		var b = Button.new(); b.focus_mode = Control.FOCUS_ALL; b.size = Vector2(52, 52); b.position = ctr.call(n) - Vector2(26, 26)
 		var can: bool = why == ""; var sel: bool = sk_sel == key
 		var bc := Color("#fff0c0") if sel else (Color("#e3b04b") if can else (Color("#8a6a3a") if l > 0 else Color(.3, .26, .36)))
-		var st = sb(Color(.08, .06, .11), 10, bc, 3 if sel else 2)
+		var st = sb(Color(.08, .06, .11), 26, bc, 3 if sel else 2)
 		if can and not sel:
 			st.shadow_color = Color(.89, .69, .29, .45); st.shadow_size = 6
 		for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, st)
 		var t = TextureRect.new(); t.texture = load(icon_path(inf.icon)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 4; t.offset_top = 4; t.offset_right = -4; t.offset_bottom = -4; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 2; t.offset_top = 2; t.offset_right = -2; t.offset_bottom = -2; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if l == 0: t.modulate = Color(.42, .42, .46) if not can else Color(.75, .75, .75)
 		b.add_child(t)
-		var bd = label(str(l), 12, Color("#1b1206") if l > 0 else INK, bold); bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var lk: bool = n.has("lv") and l == 0 and game.P.lv < int(n.lv)
+		var bd = label("Lv%d" % int(n.lv) if lk else str(l), 12, Color("#1b1206") if l > 0 else INK, bold); bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bd.add_theme_stylebox_override("normal", sb(Color("#e3b04b") if l > 0 else Color(.2, .17, .25), 8, Color("#2a1606"), 1, Vector4(4, 0, 4, 0)))
-		bd.position = Vector2(34, 36); bd.custom_minimum_size = Vector2(22, 16); b.add_child(bd)
+		bd.position = Vector2(26 if lk else 34, 38); bd.custom_minimum_size = Vector2(22, 16); b.add_child(bd)
 		b.set_meta("key", "sk:" + key)
 		b.pressed.connect(func():
 			main.snd.play("click")
@@ -2424,7 +2425,6 @@ func _tab_skills(body: Control) -> void:
 			sk_sel = key; _rerender("magic"))
 		tree.add_child(b)
 		var ntx: String = inf.name
-		if n.has("lv") and l == 0 and game.P.lv < int(n.lv): ntx = "Lv %d" % int(n.lv)
 		var nl = label(ntx, 11, P_INK if l > 0 or can else P_MUTED); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.position = ctr.call(n) + Vector2(-cw * .5, 27); nl.custom_minimum_size = Vector2(cw, 14); nl.size = Vector2(cw, 14); nl.clip_text = true; tree.add_child(nl)
 	# ---- 오른쪽 장: 고른 스킬 정보
@@ -2449,6 +2449,7 @@ func _tab_skills(body: Control) -> void:
 	lb.disabled = swhy != ""; lb.custom_minimum_size.y = 48; lb.set_meta("key", "sklearn"); rv.add_child(lb)
 	var hint = label("아이콘을 한 번 더 눌러도 배워요", 12, P_MUTED); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rv.add_child(hint)
 
+const SK_TAB := {arcane = "매직", fire = "파이어", storm = "라이트닝", frost = "아이스", common = "보조", fusion = "융합"}      # 위쪽 띠 = 계열 이름(마법 하나의 이름이 아님)
 var sk_drag := {on = false, moved = false, acc = 0.0}
 var sk_strip_x := 0
 func _sk_step(d: int) -> void:

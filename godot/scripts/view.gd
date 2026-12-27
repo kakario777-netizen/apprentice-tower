@@ -357,7 +357,9 @@ func sync(dt: float) -> void:
 	ghost.texture = ps.texture; ghost.region_enabled = ps.region_enabled; ghost.region_rect = ps.region_rect; ghost.centered = ps.centered
 	ghost.pixel_size = ps.pixel_size; ghost.flip_h = ps.flip_h; ghost.offset = ps.offset
 	ghost.global_transform = ps.global_transform; ghost.global_position += Vector3(0, 0, .04)     # 제 몸에는 안 겹치게 살짝 앞
-	ghost.visible = player.visible and ps.visible and not climbing
+	# 푸른 윤곽은 높은 벽 뒤로 완전히 들어갔을 때만. 통·상자 같은 낮은 물건 뒤에서는 그냥 가려진다(앞에 튀어나와 보이던 문제)
+	var gi := int(P.x / 32.0); var gj := int(P.y / 32.0)
+	ghost.visible = player.visible and ps.visible and not climbing and mg.town == null and (mg.at(gi, gj + 1) == 1 or mg.at(gi, gj + 2) == 1)
 	(ghost.material_override as ShaderMaterial).set_shader_parameter("tex", ps.texture)
 	var blink: bool = P.inv > 0 and int(G.time * 30) % 2 == 1
 	player.spr.modulate = Color(2.2, 2.2, 2.2) if blink else Color.WHITE

@@ -367,6 +367,13 @@ func _build_ground() -> void:
 		if r.get("wood", false):
 			for j in range(r.y, r.y + r.h):
 				for i in range(r.x, r.x + r.w): wood[j * mg.MW + i] = true
+	if town != null and not meadow:      # 맵 바깥 여백: 끝으로 걸어가도 땅이 잘린 것처럼 까맣게 보이지 않게
+		var so := SurfaceTool.new(); so.begin(Mesh.PRIMITIVE_TRIANGLES); var W2 := mg.MW; var H2 := mg.MH; const PAD := 14
+		for j in range(-PAD, H2 + PAD):
+			for i in range(-PAD, W2 + PAD):
+				if i >= 0 and j >= 0 and i < W2 and j < H2: continue
+				_quad_floor(so, i, j, Rect2(0, 0, 1, 1), [.74, .74, .74, .74])
+		_add_mesh(so, mforest)
 	for cy in range(0, mg.MH, CHUNK):
 		for cx in range(0, mg.MW, CHUNK):
 			var sf = SurfaceTool.new(); sf.begin(Mesh.PRIMITIVE_TRIANGLES)
