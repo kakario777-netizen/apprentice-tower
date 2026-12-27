@@ -190,7 +190,7 @@ const PROLOGUE := [
 		lines = [["x", "쾅! 쾅!"], ["w", .5], ["s", "serena", "아버지, 저 사람들은…?"], ["s", "father", "내 뒤에 있거라, 세레나."]]},
 	{cmds = [["L1-.2", "emote", "father", "!"]], lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"], ["s", "father", "제대로 된 재판도 없이, 이게 무슨 짓이오!"], ["s", "captain", "백작을 끌어내라!"]]},
 	# 붙잡혀 끌려가는 동안은 말이 없고, 멈춰 세워진 뒤에야 돌아보며 외친다
-	{cam = [10.0, 6.3], cmds = [[0.0, "move", "knight2", 8.9, 7.5, "run"], [0.0, "move", "knight", 8.7, 5.9, "run"], [1.2, "fx", "shake"], [1.3, "emote", "father", "!"], [1.6, "move", "father", 10.4, 7.9, "walk", true], [1.6, "move", "knight2", 11.7, 8.2, "walk"], [1.6, "move", "knight", 8.9, 6.6, "walk"],
+	{cam = [10.0, 6.3], cmds = [[0.0, "move", "knight2", 8.9, 7.5, "run"], [0.0, "move", "knight", 8.7, 5.9, "run"], [1.2, "fx", "shake"], [1.3, "emote", "father", "!"], [1.5, "face", "father", "west"], [1.6, "move", "father", 10.4, 7.9, "walk", true], [1.6, "move", "knight2", 11.7, 8.2, "walk"], [1.6, "move", "knight", 8.9, 6.6, "walk"],
 			["L0", "move", "serena", 7.3, 7.3, "run"], ["L1-.4", "anim", "father", "struggle", "hold"]], talk_moving = true,
 		line_at = 2.0, lines = [["s", "serena", "아버지!"], ["w", .9], ["s", "father", "세레나! 그 브로치를 절대 놓지 마라!"], ["s", "serena", "싫어요! 아버지를 놔주세요!"], ["s", "father", "뒤돌아보지 말고 가거라! 어서!"], ["w", .4]]},
 	{lead = "serena", cam = [10.0, 5.6], cmds = [[0.0, "anim", "father", "idle"], [0.0, "move", "father", 17.6, 8.3, "walk", true], [0.0, "move", "knight2", 18.8, 8.6, "walk"], [0.0, "move", "knight", 16.6, 8.0, "walk"], [1.4, "topple", "flag"], [1.8, "face", "serena", "north"],
