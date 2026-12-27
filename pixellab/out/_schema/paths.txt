@@ -1,6 +1,9 @@
 /generate-image-v2
 /create-image-pixen
 /generate-with-style-v2
+/create-image-pro-flash
+/pro-flash/capabilities
+/pro-flash/cost
 /create-image-pixflux
 /create-image-pixflux-background
 /create-image-bitforge
@@ -12,6 +15,7 @@
 /characters/animations
 /animate-character
 /create-character-state
+/create-character-pro-flash
 /create-character-with-4-directions
 /characters
 /characters/{character_id}
@@ -20,6 +24,7 @@
 /characters/{character_id}/tags
 /create-1-direction-object
 /create-8-direction-object
+/create-object-pro-flash
 /objects/{object_id}/animations
 /objects/{object_id}/states
 /objects/{object_id}/select-frames
@@ -59,8 +64,10 @@
 /edit-images-v2
 /edit-image-pixen
 /save-to-asset
+/edit-image-pro-flash
 /edit-image
 /inpaint-v3
+/inpaint-image-pro-flash
 /inpaint
 /tilesets
 /create-tileset
@@ -142,13 +149,6 @@
 /enhance-animation-v3-prompt
 /image-to-text
 /background-jobs/{job_id}
-/create-image-pro-flash
-/edit-image-pro-flash
-/inpaint-image-pro-flash
-/create-character-pro-flash
-/create-object-pro-flash
-/pro-flash/capabilities
-/pro-flash/cost
 /balance
 /uploads
 /uploads/{ticket}
