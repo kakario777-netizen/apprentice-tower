@@ -276,9 +276,9 @@ const PROLOGUE := [
 	{rain = true, cmds = [[0.0, "anim", "serena", "idle"], [0.0, "face", "serena", "south"], ["L2-.2", "face", "serena", "east"], ["L2+.5", "move", "serena", 3.65, 4.6, "walk", true]],
 		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"], ["s", "serena", "아니야… 난, 난 그냥…"], ["w", .3]]},
 	# 발밑이 무너져 균형을 잃는 순간까지만 보여 주고 천천히 어두워짐. 떨어지는 모습은 다음 검은 화면에서
-	{rain = true, fade = 1.3, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [1.1, "fx", "shake", 4.0], ["L1+.7", "fx", "shake", 5.0], ["L1+.8", "anim", "serena", "fall", "hold"]], line_at = .4, lines = [["x", "우르르——"], ["w", .7], ["s", "captain", "발밑이…!"], ["w", 1.6]]},
+	{rain = true, fade = 1.3, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [1.1, "fx", "shake", 4.0], ["L1+.7", "fx", "shake", 5.0], ["L1+.8", "anim", "serena", "fall", "hold:4"]], line_at = .4, lines = [["x", "우르르——"], ["w", .7], ["s", "captain", "발밑이…!"], ["w", .4]]},
 	# ───── 떨어지는 동안의 독백 ─────
-	{map = "abyss", mood = "abyss", music = "defeat", put = [["serena", 6.0, 3.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
+	{map = "abyss", mood = "abyss", music = "defeat", put = [["serena", 6.0, 2.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
 		lines = [["m", "…아."], ["w", .8], ["m", "떨어지고 있구나, 나."], ["w", 1.6]]},
 	{rm = ["serena"], cmds = [[0.2, "mem", "p_fall", .5, 1.0, 8.0]], line_at = 1.4,
 		lines = [["m", "이상하다. 하나도 무섭지 않아."], ["m", "빗방울들이, 나랑 나란히 떨어지고 있어."]]},
@@ -768,10 +768,11 @@ func _tick_actor(a: Dictionary, dt: float) -> void:
 	if a.has("sink"):          # 위에서 내려다본 추락: 점점 작아지고 흐려지며 어둠에 잠김
 		var q: float = a.sink_t + dt; a.sink_t = q
 		var u: float = clamp(q / float(a.sink_len), 0.0, 1.0); var e: float = 1.0 - pow(1.0 - u, 1.7)
-		var nd: Node2D = a.n; nd.position = (a.sink as Vector2) + Vector2(sin(q * 1.1) * 14.0, 26.0 * e - 60.0 * e)
-		nd.rotation = -1.1 * e + sin(q * 1.6) * .05; nd.scale = Vector2.ONE * lerpf(1.7, .10, e)
+		var nd: Node2D = a.n; nd.position = (a.sink as Vector2) + Vector2(sin(q * 1.1) * 14.0, 20.0 * e)
+		nd.rotation = -.15 + .75 * e + sin(q * 1.6) * .06; nd.scale = Vector2.ONE * lerpf(1.25, .07, e)
 		var bm: ShaderMaterial = (a.spr as Sprite2D).material
 		bm.set_shader_parameter("blur", 6.0 * u * u); bm.set_shader_parameter("dark", u); bm.set_shader_parameter("fade", 1.0 - smoothstep(.62, 1.0, u))
+		return
 	var sh: Dictionary = a.sh
 	var anims: Dictionary = sh.anims
 	var nm: String = a.anim if anims.has(a.anim) else ("walk" if a.anim == "run" and anims.has("walk") else "idle")
@@ -790,6 +791,7 @@ func _tick_actor(a: Dictionary, dt: float) -> void:
 	var kf: int
 	match String(a.mode):
 		"hold": kf = mini(n - 1, f)
+		"hold:4": kf = mini(4, f)          # 휘청하는 순간에서 멈춤
 		"rev": kf = maxi(0, n - 1 - f)
 		_: kf = (n - 1 - f % n) if a.get("drag", false) and String(a.id) != "father" else f % n      # 끄는 병사는 뒷걸음
 	var c: float = float(sh.cell)
@@ -844,8 +846,11 @@ func _cmd(m: Array, instant: bool) -> void:
 			tw.tween_property(sp, "modulate:a", .5, .4)
 		"sink":
 			if a.is_empty(): return
-			(a.n as Node2D).get_child(0).visible = false; (a.spr as Sprite2D).material = _blur_mat()
-			a.sink = (a.n as Node2D).position; a.sink_t = 0.0; a.sink_len = float(m[3]); _set_anim(a, "fall", "hold"); a.t = 9.0
+			var sp: Sprite2D = a.spr
+			(a.n as Node2D).get_child(0).visible = false; sp.material = _blur_mat()
+			# 떨어지는 자세 전용 그림(위에서 내려다본, 등으로 떨어지며 손을 뻗은 모습)
+			sp.texture = load("res://art/cs/serena_fall.png"); sp.region_enabled = false; sp.centered = true; sp.offset = Vector2.ZERO; sp.position = Vector2.ZERO
+			a.sink = (a.n as Node2D).position; a.sink_t = 0.0; a.sink_len = float(m[3])
 		"mem":
 			if not instant: _memory(id, float(m[3]), float(m[4]), float(m[5]))
 		"calm":                 # 허공의 비가 그침
