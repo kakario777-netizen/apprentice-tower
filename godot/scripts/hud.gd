@@ -91,9 +91,9 @@ func _ready() -> void:
 	_hint(pause_b, "ST"); pause_b.get_node("hint").position = Vector2(20, 24)
 	bag_b.custom_minimum_size = Vector2(38, 38); _hint(bag_b, "SEL"); bag_b.get_node("hint").position = Vector2(24, 26)
 	_hint(mini, "L3 지도"); mini.get_node("hint").position = Vector2(-4, -6)
-	toast_l.add_theme_stylebox_override("normal", Ui.parch_box(Vector4(28, 12, 28, 14)))      # 알림도 양피지 창(시스템 창 느낌 없이)
-	toast_l.add_theme_font_size_override("font_size", 16); toast_l.add_theme_font_override("font", Ui.display); toast_l.add_theme_color_override("font_color", Color("#3a1d10")); toast_l.modulate.a = 0; toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(toast_l)
+	toast_l.add_theme_stylebox_override("normal", _pill(.86, Color(.79, .64, .36, .7), 18, 7, 16))
+	toast_l.add_theme_font_size_override("font_size", 14); toast_l.add_theme_font_override("font", Ui.display); toast_l.add_theme_color_override("font_color", Color("#fff0d2")); toast_l.modulate.a = 0; toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tl := CanvasLayer.new(); tl.layer = 95; add_child(tl); tl.add_child(toast_l)      # 가방·상점 책 위에 보이게(전엔 책 뒤에 가려졌음)
 	save_l.text = "자동 저장 중 …"; save_l.add_theme_font_size_override("font_size", 13); save_l.add_theme_color_override("font_color", Color(1, .95, .8))
 	save_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8)); save_l.add_theme_constant_override("outline_size", 4)
 	save_l.modulate.a = 0; save_l.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(save_l)
@@ -114,40 +114,96 @@ func show_saving() -> void:
 	if game.no_save: return
 	save_t = 1.6
 
-# 튜토리얼 도움말: 양피지 창(대화창과 같은 그림)에 잉크 글씨, 아래 가운데
-var tip_p: PanelContainer = null
-var tip_l: Label = null
-var tip_src := ""
-func _tip_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
-	var G = game.G
-	var on: bool = G != null and G.get("tip") != null and G.tip.t > 0 and G.state == "play"
-	if tip_p == null:
-		if not on: return
-		tip_p = PanelContainer.new(); tip_p.add_theme_stylebox_override("panel", Ui.parch_box(Vector4(30, 14, 30, 16))); tip_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tip_l = Label.new(); tip_l.add_theme_font_override("font", Ui.display); tip_l.add_theme_font_size_override("font_size", 16)
-		tip_l.add_theme_color_override("font_color", Color("#3a1d10")); tip_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tip_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tip_p.add_child(tip_l); add_child(tip_p)
-	if not on:
-		tip_p.modulate.a = move_toward(tip_p.modulate.a, 0.0, dt * 4.0); tip_p.visible = tip_p.modulate.a > 0.01; return
-	G.tip.t -= dt
-	if tip_src != G.tip.text:
-		tip_l.text = Ui.kw(G.tip.text); tip_src = G.tip.text; tip_p.modulate.a = 0.0
-	tip_p.visible = true
-	tip_p.modulate.a = minf(1.0, minf(tip_p.modulate.a + dt * 4.0, G.tip.t * 2.0))
-	var f: Font = Ui.display; var maxw: float = minf(vs.x * .62, 720.0)
-	var tw: float = minf(maxw, f.get_string_size(tip_src, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
-	tip_l.custom_minimum_size = Vector2(tw, 0); tip_p.reset_size()
-	tip_p.position = Vector2((vs.x - tip_p.size.x) / 2, vs.y - ins.b - tip_p.size.y - vs.y * .2)
-
+# ---------------- 게임 중 알림: 내용에 따라 자리를 나눈다(화면 가운데는 비움) ----------------
+#  ① 획득·구입·부족 같은 짧은 알림 → 작은 지도 아래에 작게 쌓임(최대 3줄)   ② 루멘 교수·신입생의 말, 도움말 → 양쪽 스틱 사이 맨 아래 한 줄 띠
+#  ③ 새 목표 → 맨 위 목표 글이 잠깐 빛남(같은 글을 두 번 띄우지 않음)       ④ 창(가방·상점)이 열려 있을 때 → 위쪽 가운데 작은 알약
+var feed: Array = []      # [{node, t}]
+var say_p: PanelContainer = null
+var say_l: Label = null
+var say_f: TextureRect = null
+var say_n: Label = null
+var say_t := 0.0
+var say_q: Array = []     # 밀린 말: [이름, 글, 초]
+var say_tip := ""
+var goal_glow := 0.0
+func _pill(bg_a := .72, edge := Color(.79, .64, .36, .55), px := 12, py := 4, r := 13) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new(); b.bg_color = Color(.07, .045, .06, bg_a); b.border_color = edge; b.set_border_width_all(1); b.set_corner_radius_all(r)
+	b.content_margin_left = px; b.content_margin_right = px; b.content_margin_top = py; b.content_margin_bottom = py; return b
 func show_toast(msg: String) -> void:
-	toast_l.text = msg; toast_t = 1.4
+	if not playing():
+		toast_l.text = msg; toast_t = 1.6; return
+	if msg.begins_with("목표: "): goal_glow = 2.6; return
+	var c := msg.find(" · 루멘 교수: ")
+	if c > 0: _feed(msg.left(c), Color("#ffe08a")); _say("루멘 교수", msg.substr(c + 10)); return
+	c = msg.find(": ")
+	if c > 0 and c <= 8 and not msg.begins_with("먼저 목표"): _say(msg.left(c), msg.substr(c + 2)); return
+	if msg.length() > 26: _say("", msg); return
+	var bad: bool = msg.contains("모자라") or msg.contains("부족") or msg.contains("가득") or msg.contains("없어요") or msg.begins_with("먼저")
+	_feed(msg, Color("#ffb9a0") if bad else Color("#fff0d2"))
+func _feed(msg: String, col: Color) -> void:
+	for f in feed:
+		if f.node.text == msg: f.t = 2.4; return      # 같은 말은 쌓지 않고 시간만 늘림
+	var l := Label.new(); l.text = msg; l.add_theme_stylebox_override("normal", _pill(.62, Color(.79, .64, .36, .35), 10, 3, 11)); l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", Ui.display); l.add_theme_font_size_override("font_size", 12); l.add_theme_color_override("font_color", col); l.modulate.a = 0.0
+	draw.get_parent().add_child(l); feed.append({node = l, t = 2.4})
+	while feed.size() > 3: feed.pop_front().node.queue_free()
+func _say(who: String, msg: String) -> void:
+	var d: float = clampf(1.3 + msg.length() * .075, 2.2, 6.0)
+	for q in say_q:
+		if q[1] == msg: return
+	say_q.append([who, msg, d])
+	if say_q.size() > 3: say_q.pop_front()
+func _notice_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
+	var G = game.G; var on := playing()
+	goal_glow = maxf(0.0, goal_glow - dt)
+	# ① 오른쪽 위 작은 줄
+	var fy: float = mini.position.y + mini.size.y + 24.0; var fr: float = vs.x - ins.r - 12.0
+	for f in feed.duplicate():
+		f.t -= dt; var n: Label = f.node
+		if f.t <= 0.0 or G == null: n.queue_free(); feed.erase(f); continue
+		n.visible = on; n.modulate.a = minf(minf(1.0, n.modulate.a + dt * 6.0), f.t * 3.0)
+		n.reset_size(); var ty := Vector2(fr - n.size.x, fy); n.position = ty if n.modulate.a < .2 else n.position.lerp(ty, minf(1.0, dt * 12.0)); n.position.x = ty.x; fy += n.size.y + 4.0
+	# ② 아래 한마디 띠
+	if say_p == null:
+		say_p = PanelContainer.new(); say_p.add_theme_stylebox_override("panel", _pill(.78, Color(.79, .64, .36, .6), 14, 5, 16)); say_p.mouse_filter = Control.MOUSE_FILTER_IGNORE; say_p.modulate.a = 0.0
+		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 9); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; say_p.add_child(row)
+		say_f = TextureRect.new(); say_f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; say_f.custom_minimum_size = Vector2(38, 38); say_f.size_flags_vertical = Control.SIZE_SHRINK_CENTER; say_f.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_child(say_f)
+		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 1); col.alignment = BoxContainer.ALIGNMENT_CENTER; col.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_child(col)
+		say_n = Label.new(); say_n.add_theme_font_override("font", Ui.display); say_n.add_theme_font_size_override("font_size", 11); say_n.add_theme_color_override("font_color", Color("#ffd98a")); col.add_child(say_n)
+		say_l = Label.new(); say_l.add_theme_font_override("font", Ui.display); say_l.add_theme_font_size_override("font_size", 13); say_l.add_theme_color_override("font_color", Color("#fff3dc")); say_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; col.add_child(say_l)
+		draw.get_parent().add_child(say_p)
+	if not on: say_p.modulate.a = move_toward(say_p.modulate.a, 0.0, dt * 5.0); say_p.visible = say_p.modulate.a > .01; return
+	# 도움말(튜토리얼)도 같은 띠로. 대사가 있으면 대사가 먼저
+	var tip: bool = G.get("tip") != null and G.tip.t > 0
+	if say_t <= 0.0 and say_q.size() > 0 and say_p.modulate.a <= .02:
+		var q: Array = say_q.pop_front(); _say_set(q[0], q[1], vs, ins); say_t = q[2]; say_tip = ""
+	elif say_t <= 0.0 and say_q.is_empty() and tip:
+		if say_tip != G.tip.text:
+			if say_p.modulate.a <= .02: _say_set("", G.tip.text, vs, ins); say_tip = G.tip.text
+	else: say_t -= dt
+	if tip and say_tip == G.tip.text: G.tip.t -= dt
+	var show: bool = say_t > 0.0 or (tip and say_tip == G.tip.text and say_q.is_empty())
+	say_p.modulate.a = move_toward(say_p.modulate.a, 1.0 if show else 0.0, dt * 5.0); say_p.visible = say_p.modulate.a > .01
+	say_p.reset_size()
+	var by: float = vs.y - ins.b - 10.0
+	if talk_b.visible: by = talk_b.position.y - 6.0      # 말 걸기 버튼이 있으면 그 위
+	say_p.position = Vector2((vs.x - say_p.size.x) / 2.0, by - say_p.size.y)
+func _say_set(who: String, msg: String, vs: Vector2, ins: Dictionary) -> void:
+	var face: String = "lumen" if who == "루멘 교수" else ("student" if who == "신입생" else "")
+	say_f.visible = face != ""; say_n.visible = who != ""; say_n.text = who
+	if face != "": say_f.texture = load("res://art/say_%s.png" % face)
+	say_l.text = Ui.kw(msg)
+	# 양쪽 스틱 사이에 들어가는 폭까지만(넘치면 두 줄)
+	var maxw: float = maxf(260.0, vs.x - ins.l - ins.r - 2.0 * (STICKR * 3.0 + 24.0) - (75.0 if face != "" else 28.0))
+	var fw: float = Ui.display.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6.0
+	if fw > maxw or fw > 430.0: fw = minf(maxw, fw * .5 + 44.0)      # 길면 두 줄을 비슷한 길이로(끝 단어만 아래로 떨어지지 않게)
+	say_l.custom_minimum_size = Vector2(fw, 0)
 
 func playing() -> bool: return game.G != null and game.G.state == "play"
 
 func _process(dt: float) -> void:
 	var vs = get_viewport().get_visible_rect().size; var ins = inset()
-	_tip_update(dt, vs, ins)
+	_notice_update(dt, vs, ins)
 	toast_t -= dt
 	save_t -= dt
 	save_l.modulate.a = clamp(save_t * 2.0, 0, 1) * (.55 + .15 * sin(Time.get_ticks_msec() / 160.0))
@@ -159,7 +215,7 @@ func _process(dt: float) -> void:
 		fader.modulate.a = clamp((game.G.pull.t - du * .45) / (du * .5), 0, 1)
 	else: fader.modulate.a = move_toward(fader.modulate.a, 0.0, dt * 2.4)
 	toast_l.modulate.a = clamp(toast_t * 4, 0, 1) if toast_t < .25 else min(1.0, toast_l.modulate.a + dt * 4)
-	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 104)
+	toast_l.reset_size(); toast_l.position = Vector2((vs.x - toast_l.size.x) / 2, ins.t + 10); toast_l.visible = toast_l.modulate.a > .01 and not playing()
 	var on = playing()
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
@@ -448,8 +504,10 @@ class HudDraw extends Control:
 		var lh: float = sz + 5
 		var r := Rect2(c.x - w / 2 - 14, c.y - sz - 3, w + 28, lh * lines.size() + 6)
 		var b := StyleBoxFlat.new(); b.bg_color = Color(.07, .04, .08, .72); b.set_corner_radius_all(int(minf(r.size.y, 26.0) / 2)); b.border_color = Color(.79, .6, .28, .55); b.set_border_width_all(1)
+		var gg: float = minf(1.0, hud.goal_glow) * (.65 + .35 * sin(Time.get_ticks_msec() / 130.0)) if hud.goal_glow > 0 else 0.0      # 새 목표: 목표 글이 잠깐 빛남
+		if gg > 0: b.border_color = b.border_color.lerp(Color("#ffe08a"), gg); b.set_border_width_all(2); b.shadow_color = Color(1, .8, .35, .55 * gg); b.shadow_size = 9
 		draw_style_box(b, r)
-		for k in lines.size(): text(Vector2(c.x, c.y + k * lh), lines[k], sz, Color("#f3e6c8"), HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#1a0c10"))
+		for k in lines.size(): text(Vector2(c.x, c.y + k * lh), lines[k], sz, Color("#f3e6c8").lerp(Color("#ffe9a0"), gg), HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#1a0c10"))
 		return r.end.y
 	func _plate(c: Vector2, t: String, sz: int) -> void:
 		var f: Font = dfont(); var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x

@@ -731,16 +731,14 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
-	if OS.get_environment("BEATS") != "":
-		var cl2 := CanvasLayer.new(); cl2.layer = 90; add_child(cl2); var cs2 := Cutscene.new(); cl2.add_child(cs2); cs2.play(Cutscene.PROLOGUE, Ui.display, func(): pass)
-		for bs in OS.get_environment("BEATS").split(","):
-			while is_instance_valid(cs2) and cs2.idx < int(bs): cs2._next()
-			while is_instance_valid(cs2) and cs2.idx == int(bs) and cs2.t_cut < cs2.dur - .5: await get_tree().process_frame
-			await _snap("b%s" % bs)
-			var tot := 0.0
-			for q in cs2.shown:
-				if q.placed and is_instance_valid(q.node) and q.node.visible and q.node.modulate.a > .5: tot += q.node.size.x * q.node.size.y
-			print("COVER ", bs, " %.1f%%" % (100.0 * tot / (cs2.vs().x * cs2.vs().y))); cs2.audit("b" + bs)
+	if OS.get_environment("NOTICE") != "":
+		game.next_mode = "rpg"; game.new_game("norm"); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.P.tut = 99; game.recalc(); hud.touch_ui = true; hud.build_buttons()
+		game.G.floor = 1; game.G.cleared = []; game.G.fcache = {}; game.gen_floor(); game.set_state("play"); ui.hide_all(); game.P.maxhp = 9999; game.P.hp = 9999
+		await get_tree().create_timer(2.6).timeout; await _snap("n1_say")
+		await get_tree().create_timer(3.0).timeout; game.toast.emit("강화석이 떨어졌다!"); game.toast.emit("매직 아이템이 떨어졌다!"); game.toast.emit("마나가 부족해요"); await get_tree().create_timer(.9).timeout; await _snap("n2_feed")
+		game.toast.emit("목표: 정원의 요정 5마리 잡기"); await get_tree().create_timer(.6).timeout; await _snap("n3_goal")
+		await get_tree().create_timer(3.0).timeout; game.G.tip = {text = "왼쪽 스틱으로 움직이고 오른쪽 스틱을 당기면 그쪽으로 마법을 쏴요. 버튼은 한 번 누르면 바로 나가요.", t = 5.0, max = 5.0}; await get_tree().create_timer(1.2).timeout; await _snap("n4_tip")
+		ui.open_tab("bag"); await _frames(6); hud.show_toast("금화 +35"); await get_tree().create_timer(.6).timeout; await _snap("n5_menu")
 		get_tree().quit(); return
 	if OS.get_environment("DETAIL") != "":
 		# 세부 점검: 스킬창 탭 · 통 뒤에 선 주인공 · 물웅덩이 · 탑
