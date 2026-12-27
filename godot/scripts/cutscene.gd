@@ -15,7 +15,7 @@ class_name Cutscene
 #         [초, "troop", [시트...], y, 시작x, 끝x]]
 #  cam:  [x, y] 고정 · "id" 그 인물 따라가기
 #   초 대신 "L1" = 둘째 줄이 뜨는 순간, "L1-.3" = 그 0.3초 앞, "E" = 마지막 줄을 다 읽은 때 → 몸짓을 말에 맞춤(줄 번호는 0부터, 쉼 "w"는 안 셈)
-#         [초, "drop", id, x, y] 떨어져 사라짐 · [초, "sink", id] 허공에 떠서 흔들림 · [초, "mem", 그림, 가로 자리(0~1), 높이(화면 비율), 초] 스쳐 가는 기억 · [초, "glow", id]
+#         [초, "sink", id, 걸리는 초] 멀리 떨어지며 작아지고 흐려짐 · 비트 fade = 끝에 어두워지는 초 · [초, "mem", 그림, 가로 자리(0~1), 높이(화면 비율), 초] 스쳐 가는 기억 · [초, "glow", id]
 #  줄: ["w", 초] 잠깐 쉼 · ["m", 글] 화면 가운데 독백(말풍선 없음) · ["n", 글] 내레이션 · ["t", 글] 속마음(lead 인물 위) · ["x", 글] 효과음 · ["c", 글] 군중(crowd 인물들 위) · ["s", 인물id, 글] 대사
 #  fx: shake · thunder · light · white
 const NAMES := {shadow = "???", granny = "할머니", envoy = "왕실 사자", serena = "세레나", leonard = "레너드", maid = "로라", captain = "기사단장", father = "아버지", martha = "마사",
@@ -275,17 +275,20 @@ const PROLOGUE := [
 		lines = [["t", "브로치가… 뜨거워…?"], ["w", .5], ["x", "번쩍——!"], ["w", 1.4], ["s", "captain", "크윽… 뭐, 뭐냐 이 빛은!"]]},
 	{rain = true, cmds = [[0.0, "anim", "serena", "idle"], [0.0, "face", "serena", "south"], ["L2-.2", "face", "serena", "east"], ["L2+.5", "move", "serena", 3.65, 4.6, "walk", true]],
 		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"], ["s", "serena", "아니야… 난, 난 그냥…"], ["w", .3]]},
-	{rain = true, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [0.9, "fx", "shake", 4.0], [1.1, "anim", "serena", "fall", "hold"], [1.7, "fx", "shake", 5.0], [1.9, "drop", "serena", 1.9, 5.6], ["L1-.5", "move", "captain", 7.6, 4.6, "run"]], line_at = .4, lines = [["x", "우르르——"], ["w", 2.6], ["s", "captain", "발밑이…! 마녀가 떨어졌다!"], ["w", .5]]},
+	# 발밑이 무너져 균형을 잃는 순간까지만 보여 주고 천천히 어두워짐. 떨어지는 모습은 다음 검은 화면에서
+	{rain = true, fade = 1.3, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [1.1, "fx", "shake", 4.0], ["L1+.7", "fx", "shake", 5.0], ["L1+.8", "anim", "serena", "fall", "hold"]], line_at = .4, lines = [["x", "우르르——"], ["w", .7], ["s", "captain", "발밑이…!"], ["w", 1.6]]},
 	# ───── 떨어지는 동안의 독백 ─────
-	{map = "abyss", mood = "abyss", music = "defeat", put = [["serena", 6.0, 3.5, "south"]], cmds = [[0.0, "sink", "serena"], [0.3, "mem", "p_fall", .5, 1.0, 11.0]], line_at = 1.6,
-		lines = [["m", "…아."], ["m", "떨어지고 있구나, 나."], ["m", "이상하다. 하나도 무섭지 않아."], ["m", "빗방울들이, 나랑 나란히 떨어지고 있어."]]},
-	{cmds = [["L0-.4", "mem", "ch_leonard", .24, .92, 4.0], ["L1-.4", "mem", "ch_maid", .76, .92, 4.0], ["L2-.4", "mem", "ch_martha", .24, .92, 4.2], ["L3-.4", "mem", "ch_father", .76, .92, 5.0]], line_at = 1.2,
+	{map = "abyss", mood = "abyss", music = "defeat", put = [["serena", 6.0, 3.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
+		lines = [["m", "…아."], ["w", .8], ["m", "떨어지고 있구나, 나."], ["w", 1.6]]},
+	{rm = ["serena"], cmds = [[0.2, "mem", "p_fall", .5, 1.0, 8.0]], line_at = 1.4,
+		lines = [["m", "이상하다. 하나도 무섭지 않아."], ["m", "빗방울들이, 나랑 나란히 떨어지고 있어."]]},
+	{cmds = [["L0-.4", "mem", "ch_leonard", .36, .92, 4.0], ["L1-.4", "mem", "ch_maid", .64, .92, 4.6], ["L2-.4", "mem", "ch_martha", .36, .92, 4.6], ["L3-.4", "mem", "ch_father", .64, .92, 5.0]], line_at = 1.2,
 		lines = [["m", "레너드. 끝까지, 내 눈을 안 봐 줬네."], ["m", "테오 약은… 구했을까. 로라, 또 울고 있으면 안 되는데."], ["m", "마사는 무사할까. 돌아보지 말라던 목소리가, 떨리고 있었는데."], ["m", "아버지… 어머니 고향, 같이 가기로 했잖아요."]]},
-	{cmds = [["L2-.3", "mem", "p_mouth", .5, 1.0, 6.0]], line_at = .9,
+	{cmds = [["L0-.2", "mem", "p_mouth", .5, 1.0, 14.5]], line_at = .9,
 		lines = [["m", "난 뭘 그렇게 잘못했을까."], ["m", "시든 꽃을 피운 것? 다친 손을 낫게 해 준 것?"], ["m", "그게… 죽어야 할 만큼의 죄였을까."], ["m", "한 번쯤은, 누가 물어봐 주길 바랐는데. 정말 네가 그랬느냐고."]]},
-	{cmds = [["L0-.3", "mem", "p_grip", .5, 1.0, 9.5], ["L2+1.0", "glow", "serena"], ["E+.2", "fx", "white"]], line_at = .9,
+	{cmds = [["L0-.3", "mem", "p_grip", .5, 1.0, 16.0], ["L2+1.0", "glow"], ["E+.2", "fx", "white"]], line_at = .9,
 		lines = [["m", "만약에. 정말 만약에, 다음이 있다면…"], ["m", "온 들판에, 꽃을 피워도 되는 곳에서."], ["m", "이 손을, 숨기지 않아도 되는 곳에서…"], ["m", "다시 한번, 웃어 보고 싶어."]]},
-	{map = "abyss", mood = "abyss", white = true, rm = ["serena"], cmds = [["L1+.6", "calm"]], line_at = 2.0, lines = [["m", "……"], ["m", "얼마나 오래, 잠들어 있었을까."], ["m", "빗소리가 멎고… 어디선가, 작은 소리가 들린다."], ["x", "째깍… 째깍…"], ["w", .8]]},
+	{map = "abyss", mood = "abyss", white = true, cmds = [["L1+.6", "calm"]], line_at = 2.0, lines = [["m", "……"], ["m", "얼마나 오래, 잠들어 있었을까."], ["m", "빗소리가 멎고… 어디선가, 작은 소리가 들린다."], ["x", "째깍… 째깍…"], ["w", .8]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
 	{map = "attic", mood = "now", wake = true, music = "terrace", place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 2.0, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .4]]},
 	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.3, lines = [["s", "girl", "하아…! 살아… 있어?"], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"]]},
@@ -424,7 +427,7 @@ func _process(dt: float) -> void:
 	# 다음이 다른 장소면 끝 0.35초 동안 어두워짐. 새 장소는 0.5초에 걸쳐 밝아짐
 	var va := 0.0
 	if veil_in > 0.0: veil_in -= dt; va = clamp(veil_in / veil_len, 0.0, 1.0)
-	if idx + 1 < cuts.size() and cuts[idx + 1].has("map") and flash.color.a < .5: va = max(va, clamp(1.0 - (dur - t_cut) / .35, 0.0, 1.0))
+	if idx + 1 < cuts.size() and cuts[idx + 1].has("map") and flash.color.a < .5: va = max(va, clamp(1.0 - (dur - t_cut) / float(cuts[idx].get("fade", .35)), 0.0, 1.0))
 	veil.color.a = va
 	if t_cut >= dur: _next()
 
@@ -439,6 +442,9 @@ func _tap() -> void:
 				if tw and (tw as Tween).is_valid() and (tw as Tween).is_running(): (tw as Tween).custom_step(step)
 			t_cut = float(s.at)
 		return
+	var fd: float = float(cuts[idx].get("fade", 0.0)) if idx < cuts.size() else 0.0
+	if fd > 0.0 and t_cut < dur - fd: t_cut = dur - fd; return          # 천천히 어두워지는 장면은 눌러도 어두워진 뒤 넘어감
+	if fd > 0.0 and t_cut < dur: return
 	_next()
 
 func _gui_input(e: InputEvent) -> void:
@@ -564,7 +570,6 @@ func _cmd_len(m: Array) -> float:
 	match String(m[1]):
 		"pop": return float(m[4])
 		"anim": return .9
-		"drop": return 2.4
 		"fx": return .8 if String(m[2]) == "white" else 0.0
 	return 0.0
 
@@ -760,11 +765,13 @@ func _snap_actor(a: Dictionary) -> void:
 
 func _tick_actor(a: Dictionary, dt: float) -> void:
 	a.t = float(a.t) + dt
-	if a.has("sink"):
-		var q := Time.get_ticks_msec() / 1000.0
-		(a.n as Node2D).position = (a.sink as Vector2) + Vector2(sin(q * .9) * 16.0, sin(q * 1.7) * 9.0); (a.n as Node2D).rotation = sin(q * .7) * .10
-		a.far = float(a.get("far", 0.0)) + dt          # 독백이 이어지는 동안 천천히 멀어짐(점점 작고 옅게)
-		var fk: float = clamp(float(a.far) / 50.0, 0.0, 1.0); (a.n as Node2D).scale = Vector2.ONE * lerpf(1.15, .42, fk); (a.n as Node2D).modulate = Color(1, 1, 1, lerpf(1.0, .5, fk))
+	if a.has("sink"):          # 위에서 내려다본 추락: 점점 작아지고 흐려지며 어둠에 잠김
+		var q: float = a.sink_t + dt; a.sink_t = q
+		var u: float = clamp(q / float(a.sink_len), 0.0, 1.0); var e: float = 1.0 - pow(1.0 - u, 1.7)
+		var nd: Node2D = a.n; nd.position = (a.sink as Vector2) + Vector2(sin(q * 1.1) * 14.0, 26.0 * e - 60.0 * e)
+		nd.rotation = -1.1 * e + sin(q * 1.6) * .05; nd.scale = Vector2.ONE * lerpf(1.7, .10, e)
+		var bm: ShaderMaterial = (a.spr as Sprite2D).material
+		bm.set_shader_parameter("blur", 6.0 * u * u); bm.set_shader_parameter("dark", u); bm.set_shader_parameter("fade", 1.0 - smoothstep(.62, 1.0, u))
 	var sh: Dictionary = a.sh
 	var anims: Dictionary = sh.anims
 	var nm: String = a.anim if anims.has(a.anim) else ("walk" if a.anim == "run" and anims.has("walk") else "idle")
@@ -835,30 +842,16 @@ func _cmd(m: Array, instant: bool) -> void:
 			if instant: sp.rotation = deg_to_rad(-80); sp.modulate.a = .5; return
 			var tw := create_tween(); tw.tween_property(sp, "rotation", deg_to_rad(-80), .7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_property(sp, "modulate:a", .5, .4)
-		"drop":                 # 벼랑 아래로 떨어져 어둠 속으로 사라짐
-			if a.is_empty() or instant: return
-			var n: Node2D = a.n; a.dest = Vector2(m[3], m[4]) * T; n.get_child(0).visible = false
-			(a.spr as Sprite2D).material = _blur_mat()
-			var tw := create_tween(); tw.set_parallel(true)
-			# 위에서 내려다보는 벼랑이라, 멀어질수록 점점 작아지고 흐려지며 어둠에 잠김
-			tw.tween_property(n, "position:x", a.dest.x, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			tw.tween_property(n, "position:y", a.dest.y, 2.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
-			tw.tween_property(n, "scale", Vector2(.12, .12), 2.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
-			tw.tween_property(n, "rotation", -.9, 2.4)
-			var bm: ShaderMaterial = (a.spr as Sprite2D).material
-			tw.tween_method(func(x: float): bm.set_shader_parameter("blur", x), 0.0, 6.0, 2.2)
-			tw.tween_method(func(x: float): bm.set_shader_parameter("dark", x), 0.0, 1.0, 1.8)
-			tw.tween_method(func(x: float): bm.set_shader_parameter("fade", x), 1.0, 0.0, .9).set_delay(1.5)
-			a.tw = tw
 		"sink":
 			if a.is_empty(): return
-			(a.n as Node2D).get_child(0).visible = false; (a.spr as Sprite2D).self_modulate = Color(.72, .78, .98); a.sink = (a.n as Node2D).position; _set_anim(a, "idle", "loop")
+			(a.n as Node2D).get_child(0).visible = false; (a.spr as Sprite2D).material = _blur_mat()
+			a.sink = (a.n as Node2D).position; a.sink_t = 0.0; a.sink_len = float(m[3]); _set_anim(a, "fall", "hold"); a.t = 9.0
 		"mem":
 			if not instant: _memory(id, float(m[3]), float(m[4]), float(m[5]))
 		"calm":                 # 허공의 비가 그침
 			if world.has_meta("rain"): (world.get_meta("rain") as CPUParticles2D).emitting = false
 		"glow":
-			if not instant and not a.is_empty(): _spark(a, Color("#bfe0ff")); _emote_glow(a)
+			if not instant: _emote_glow()
 		"grow":
 			var sp: Sprite2D = props.get("grow")
 			if sp == null: return
@@ -1000,7 +993,7 @@ func _build_void() -> void:
 		for x in 2: img.set_pixel(x, y, Color(.75, .83, 1.0, sin(PI * y / 25.0) * .55))
 	p.texture = ImageTexture.create_from_image(img); world.add_child(p); world.set_meta("rain", p)
 
-func _emote_glow(a: Dictionary) -> void:
+func _emote_glow() -> void:
 	flash.color = Color(.75, .88, 1.0, 0.0)
 	var tw := create_tween(); tw.tween_property(flash, "color:a", .28, .8); tw.tween_property(flash, "color:a", .08, .8)
 
