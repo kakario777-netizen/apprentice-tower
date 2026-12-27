@@ -68,12 +68,12 @@ if __name__=='__main__':
                         o[:ny+dy]=0
                         # 몸·손은 되살리고 머리 자리만 비움
                         body=fr[:ny+dy].copy();hd=np.zeros(body.shape[:2],bool);hx=np.where(rf[t:ny,:,3].max(0)>40)[0]
-                        hd[:, max(0,hx.min()+dx-3):hx.max()+dx+(5)]=True;o[:ny+dy][~hd]=body[~hd]
+                        hd[:, max(0,hx.min()+dx-(3 if an=='struggle' else 0)):hx.max()+dx+(5 if an=='struggle' else 1)]=True;o[:ny+dy][~hd]=body[~hd]
                         h=nw[t:ny].copy()
                         if an=='struggle':      # 외치는 입: 작게 벌린 입 하나
                             q=1 if dd==2 else -1;mx=50 if dd==2 else 32
-                            for yy,xs in((39,'mm'),(40,'mrm'),(41,'mm')):
-                                for i,chh in enumerate(xs): h[yy-t,(mx-1+i) if dd==2 else (mx+1-i)]=H('5a2c26' if chh=='m' else 'b8483f')
+                            for yy,xs in((38,'mmm'),(39,'mrrm'),(40,'mrrm'),(41,'mmm')):
+                                for i,chh in enumerate(xs): h[yy-t,(mx-2+i) if dd==2 else (mx+2-i)]=H('3a1418' if chh=='m' else '7a2c2c')
                         tgt=o[t+dy:ny+dy, :];src=np.zeros_like(tgt)
                         xs=np.arange(c);sx=xs-dx;ok=(sx>=0)&(sx<c);src[:,ok]=h[:,sx[ok]];m=src[...,3]>40;tgt[m]=src[m];continue
                     if v<150 and white>=2:
