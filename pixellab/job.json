@@ -1,1 +1,74 @@
-{"tasks":[]}
+{
+ "tasks": [
+  {
+   "name": "tower_px0",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "Straight-on front view of the BASE of a colossal ancient wizard academy tower, 16-bit JRPG pixel art. The tower is so gigantic that only its lowest part fits: massive dark grey-violet stone masonry fills the picture from left to right and continues straight up past the top edge of the image, no roof, no top visible. In the bottom center a huge pointed gothic gate with two CLOSED heavy iron-bound wooden double doors, sealed with a glowing blue magic emblem, framed by deep layered stone arches and tall carved guardian statues in niches on both sides. Thick round buttress pillars at the left and right edges, rows of tall narrow gothic windows glowing faint purple high above, carved rune bands, ivy on old stones, wide stone steps at the very bottom. Overwhelming, solemn, majestic. Clean dark outline, crisp pixels, moonlit from upper left. Plain flat solid light green background only at the outer left and right margins.",
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "detail": "highly detailed",
+    "outline": "selective outline",
+    "view": "side",
+    "direction": "south",
+    "seed": 11
+   }
+  },
+  {
+   "name": "tower_px1",
+   "path": "/create-image-pixen",
+   "body": {
+    "description": "Straight-on front view of the BASE of a colossal ancient wizard academy tower, 16-bit JRPG pixel art. The tower is so gigantic that only its lowest part fits: massive dark grey-violet stone masonry fills the picture from left to right and continues straight up past the top edge of the image, no roof, no top visible. In the bottom center a huge pointed gothic gate with two CLOSED heavy iron-bound wooden double doors, sealed with a glowing blue magic emblem, framed by deep layered stone arches and tall carved guardian statues in niches on both sides. Thick round buttress pillars at the left and right edges, rows of tall narrow gothic windows glowing faint purple high above, carved rune bands, ivy on old stones, wide stone steps at the very bottom. Overwhelming, solemn, majestic. Clean dark outline, crisp pixels, moonlit from upper left. Plain flat solid light green background only at the outer left and right margins.",
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "detail": "highly detailed",
+    "outline": "selective outline",
+    "view": "side",
+    "direction": "south",
+    "seed": 42
+   }
+  },
+  {
+   "name": "tower_fx0",
+   "path": "/create-image-pixflux",
+   "body": {
+    "description": "Straight-on front view of the BASE of a colossal ancient wizard academy tower, 16-bit JRPG pixel art. The tower is so gigantic that only its lowest part fits: massive dark grey-violet stone masonry fills the picture from left to right and continues straight up past the top edge of the image, no roof, no top visible. In the bottom center a huge pointed gothic gate with two CLOSED heavy iron-bound wooden double doors, sealed with a glowing blue magic emblem, framed by deep layered stone arches and tall carved guardian statues in niches on both sides. Thick round buttress pillars at the left and right edges, rows of tall narrow gothic windows glowing faint purple high above, carved rune bands, ivy on old stones, wide stone steps at the very bottom. Overwhelming, solemn, majestic. Clean dark outline, crisp pixels, moonlit from upper left",
+    "image_size": {
+     "width": 400,
+     "height": 400
+    },
+    "no_background": true,
+    "text_guidance_scale": 9,
+    "seed": 7
+   }
+  },
+  {
+   "name": "tower_fx1",
+   "path": "/create-image-pixflux",
+   "body": {
+    "description": "Straight-on front view of the BASE of a colossal ancient wizard academy tower, 16-bit JRPG pixel art. The tower is so gigantic that only its lowest part fits: massive dark grey-violet stone masonry fills the picture from left to right and continues straight up past the top edge of the image, no roof, no top visible. In the bottom center a huge pointed gothic gate with two CLOSED heavy iron-bound wooden double doors, sealed with a glowing blue magic emblem, framed by deep layered stone arches and tall carved guardian statues in niches on both sides. Thick round buttress pillars at the left and right edges, rows of tall narrow gothic windows glowing faint purple high above, carved rune bands, ivy on old stones, wide stone steps at the very bottom. Overwhelming, solemn, majestic. Clean dark outline, crisp pixels, moonlit from upper left",
+    "image_size": {
+     "width": 400,
+     "height": 400
+    },
+    "no_background": true,
+    "text_guidance_scale": 9,
+    "seed": 23
+   }
+  },
+  {
+   "name": "_schema",
+   "schema": [
+    "/inpaint-v3",
+    "/inpaint",
+    "/edit-image",
+    "/edit-image-pixen",
+    "/create-image-pro-flash"
+   ]
+  }
+ ]
+}
