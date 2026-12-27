@@ -26,6 +26,13 @@ P={
 ('martha',2):(dict(L='f7c09a',S='c2c2be',T='333850'),{38:(50,'#'),38.5:(54,'L'),39:(48,'S'),39.5:(50,'#'),39.7:(54,'L'),40:(50,'T'),40.5:(54,'L')},(45,36,55,41)),
 ('martha',1):(dict(B='f7c09a',N='557596',O='333850',S='7f8e9b',P='d9e5e1'),{38:(35,'B'),38.5:(39,'#'),39:(35,'B'),39.5:(39,'##NP'),40:(35,'B'),40.5:(39,'ONSP')},(34,36,43,41)),
 }
+# 아버지 외침·건네기: 머리를 갈아 끼우지 않고(어깨·손이 잘렸음) 원본에서 눈·입만 고침. 좌표는 8번째 프레임 기준
+PO='b9c8d1';WH='e7eff0';F8={
+('struggle',2):{34:(46,[PO,WH,'2d2049','2d2049','000000']),35:(46,[WH,WH,'4f2f65','4f2f65','000000']),36:(46,[WH,WH,'88569b','88569b']+['f7ccaf']*4),37:(46,['f7ccaf',WH,'88569b','88569b']+['f7ccaf']*4+['f4b999']),
+  39:(51,['5d433d']*4),40:(50,['3a1518']*4),41:(50,['3a1518']*3),42:(50,['3a1518','9a3a38','9a3a38']),43:(50,['8f7d68','5d433d','5d433d','8f7d68'])},
+('give',1):{34:(36,['2d2049','2d2049',WH,'c7d1da']),37:(36,['88569b','88569b',WH]),40:(34,['5a2c26']*3+['9d8a73','8f7d68']),41:(33,['9d8a73','b9ac8f','b9ac8f','9d8a73','8f7d68','8f7d68']),42:(33,['9d8a73','b9ac8f','b9ac8f','9d8a73','8f7d68'])},
+('give',2):{39:(49,['9d8a73']*3),40:(48,['9d8a73']+['5a2c26']*4),41:(49,['afa188','afa188','8f7d68','9d8a73']),42:(48,['8f7d68','afa188','afa188'])}}
+OFF={('struggle',2):{4:(1,-1),5:(1,0),6:(1,0),7:(0,0),8:(0,0)},('give',1):{1:(-2,0),2:(-1,0),**{f:(0,0) for f in range(3,9)}},('give',2):{f:(0,0) for f in range(2,9)}}
 def face(cell,key):
     pal,rows,box=P[key];c=cell.copy()
     for y,(x,s) in rows.items():
@@ -60,22 +67,14 @@ if __name__=='__main__':
                     x0,y0,x1,y1=bx;band=fr[y0+dy:y1+1+dy,x0+dx:x1+1+dx];white=((band[...,:3].min(2)>185)&(band[...,3]>40)).sum()
                     o=cell(r,f,out)
                     log.append((n,an,d,f,round(v),dx,dy,int(white)))
-                    if n=='father' and an=='struggle' and f>=4 or n=='father' and an=='give': whole=True
-                    else: whole=False
-                    if whole:           # 머리째 바꿈(입 벌린 얼굴이 주둥이처럼 튀어나오던 것)
-                        ys,_=np.where(rf[...,3]>40);t=ys.min();ny=44
-                        if an=='struggle': dx,dy=(3 if dd==2 else -3),2
-                        o[:ny+dy]=0
-                        # 몸·손은 되살리고 머리 자리만 비움
-                        body=fr[:ny+dy].copy();hd=np.zeros(body.shape[:2],bool);hx=np.where(rf[t:ny,:,3].max(0)>40)[0]
-                        hd[:, max(0,hx.min()+dx-(3 if an=='struggle' else 0)):hx.max()+dx+(5 if an=='struggle' else 1)]=True;o[:ny+dy][~hd]=body[~hd]
-                        h=nw[t:ny].copy()
-                        if an=='struggle':      # 외치는 입: 작게 벌린 입 하나
-                            q=1 if dd==2 else -1;mx=50 if dd==2 else 32
-                            for yy,xs in((38,'mmm'),(39,'mrrm'),(40,'mrrm'),(41,'mmm')):
-                                for i,chh in enumerate(xs): h[yy-t,(mx-2+i) if dd==2 else (mx+2-i)]=H('3a1418' if chh=='m' else '7a2c2c')
-                        tgt=o[t+dy:ny+dy, :];src=np.zeros_like(tgt)
-                        xs=np.arange(c);sx=xs-dx;ok=(sx>=0)&(sx<c);src[:,ok]=h[:,sx[ok]];m=src[...,3]>40;tgt[m]=src[m];continue
+                    if n=='father' and an in('struggle','give'):
+                        mir=an=='struggle' and d==1;q=2 if an=='struggle' else 1 if d<2 else 2
+                        if f in OFF[(an,q)]:
+                            ox,oy=OFF[(an,q)][f]
+                            for yy,(xx,cs) in F8[(an,q)].items():
+                                if an=='give' and f==1 and yy<38: continue
+                                for i,h in enumerate(cs): xp=xx+i+ox;o[yy+oy,c-1-xp if mir else xp]=H(h)
+                            continue
                     if v<150 and white>=2:
                         pb=nw[y0:y1+1,x0:x1+1];m=pb[...,3]>40;tb=o[y0+dy:y1+1+dy,x0+dx:x1+1+dx]
                         tb[m]=pb[m]
