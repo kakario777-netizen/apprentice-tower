@@ -760,16 +760,34 @@ func _run_uishot() -> void:
 		var cs = ui.get_node_or_null("cutlayer/cutscene")
 		print("FLOW cut=", cs != null)
 		# 컷신을 실제 속도로 끝까지 재생하며 비트마다 두 번(시작 1.6초 뒤 · 넘어가기 직전) 찍고 글자 검사
-		var last := -1; var t0 := Time.get_ticks_msec()
+		# 줄이 뜰 때마다(0.5초 뒤) + 넘어가기 직전에 찍음. FROM=번호 부터만 찍기
+		var last := -1; var t0 := Time.get_ticks_msec(); var seen := 0; var due := -1.0; var total := 0.0
+		var from := int(OS.get_environment("FROM"))
 		while is_instance_valid(cs) and cs.idx < cs.cuts.size():
+			if cs.idx < from or (OS.get_environment("ONLY") != "" and not (str(cs.idx) in OS.get_environment("ONLY").split(","))): total += cs.dur; cs._next(); await get_tree().process_frame; continue
+			if OS.get_environment("TAP") != "":          # 계속 눌러 넘기기: 말이 하나씩 나오고 끝까지 가는지
+				await _frames(3)
+				if is_instance_valid(cs):
+					var bi: int = cs.idx; var np0 := 0
+					for x in cs.shown: np0 += 1 if x.placed else 0
+					if bi != last: last = bi; seen = 0
+					cs._tap(); seen += 1
+					if is_instance_valid(cs) and cs.idx != bi: print("TAP %02d 번 누름=%d 나온 말=%d/%d" % [bi, seen, np0, cs.cuts[bi].lines.filter(func(l): return l[0] != "w").size()])
+				continue
 			if cs.idx != last:
-				last = cs.idx
-				await get_tree().create_timer(1.6).timeout
-				if not is_instance_valid(cs): break
-				await _snap("c%02d_a" % last); cs.audit("c%02d_a" % last)
-				while is_instance_valid(cs) and cs.idx == last and cs.t_cut < cs.dur - .35: await get_tree().process_frame
-				if is_instance_valid(cs) and cs.idx == last: await _snap("c%02d_b" % last); cs.audit("c%02d_b" % last)
+				last = cs.idx; seen = 0; due = -1.0; total += cs.dur
+				print("CUT %02d dur=%.1f %s %s" % [last, cs.dur, cs.cur_map, cs.line_t])
+			var np := 0
+			for x in cs.shown:
+				if x.placed: np += 1
+			if np > seen: seen = np; due = cs.t_cut + .5
+			if due > 0.0 and cs.t_cut >= due:
+				due = -1.0; var nm := "c%02d_%d" % [last, seen]
+				await _snap(nm)
+				if is_instance_valid(cs): cs.audit(nm)
+			elif cs.t_cut >= cs.dur - .42 and seen < 90: seen = 99; await _snap("c%02d_z" % last)
 			await get_tree().process_frame
+		print("CUT total=", total)
 		print("FLOW cutscene done sec=", (Time.get_ticks_msec() - t0) / 1000.0)
 		if OS.get_environment("CUTONLY") != "": get_tree().quit(); return
 		await _frames(20); await _snap("f1_intro0"); ui.audit_overflow("f1")
