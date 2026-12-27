@@ -521,6 +521,10 @@ func _place_cam(dt: float) -> void:
 	if G.state == "title":
 		# 타이틀: 마을 위를 천천히 오가며 보여줌
 		px += sin(title_t * .12) * 5 + 3; py -= 3 + sin(title_t * .07) * 1.5
+	if game.mg != null and game.mg.town != null and game.mg.town.has("exits") and G.floor == 0:
+		# 탑 앞에 서면 화면이 위로 올라가 거대한 탑을 올려다보게
+		var tn: Vector2 = game.mg.town.exits.n / 32.0
+		if absf(px - tn.x) < 9.0: py -= 3.4 * smoothstep(9.5, 2.5, py - tn.y) * smoothstep(9.0, 5.0, absf(px - tn.x))
 	var sx = 0.0; var sy = 0.0
 	if G.shake > 0:
 		sx = Game.rnd(-3, 3) * G.shake * 6 / 32.0; sy = Game.rnd(-3, 3) * G.shake * 6 / 32.0
@@ -727,6 +731,20 @@ func _run_decorshot() -> void:
 func _run_uishot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
 	await _frames(10); await _snap("u0_title"); ui.audit_overflow("u0_title")
+	if OS.get_environment("DETAIL") != "":
+		# 세부 점검: 스킬창 탭 · 통 뒤에 선 주인공 · 물웅덩이 · 탑
+		game.next_mode = "rpg"; game.new_game("norm"); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.recalc(); hud.touch_ui = true; hud.build_buttons(); game.set_state("play"); await _frames(40)
+		for t in ["arcane", "common", "fusion"]:
+			ui.sk_tab = t; ui.sk_sel = ""; ui.hide_all(); ui.open_tab("magic"); await _frames(6); await _snap("s_" + t); ui.audit_overflow("s_" + t)
+		ui.hide_all(); game.set_state("play")
+		var bq: Vector2 = game.mg.town.smith + Vector2(-44, -50)
+		game.P.x = bq.x; game.P.y = bq.y - 18; await _frames(20); await _snap("d_barrel")
+		for d in game.mg.flats:
+			if d[0] == "dec_pond": game.P.x = d[1].x * 32 + 30; game.P.y = d[1].y * 32 + 60; await _frames(20); await _snap("d_pond"); break
+		var en: Vector2 = game.mg.town.exits.n
+		game.P.x = en.x; game.P.y = en.y + 80; await _frames(40); await _snap("d_tower")
+		hud.move_id = 5; hud.mo = Vector2(300, 300); hud.mc = Vector2(330, 280); hud.aim_id = 6; hud.ao = Vector2(800, 330); hud.ac = Vector2(780, 300); await _frames(3); await _snap("d_stick")
+		get_tree().quit(); return
 	if OS.get_environment("FLOWONLY") != "":
 		# 스토리 새 게임 흐름: 첫 장면 → 이름 → 루멘 → 볼트 → 정문 → 첫 필드
 		game.next_mode = "rpg"; new_game("norm", 0); await _frames(30)

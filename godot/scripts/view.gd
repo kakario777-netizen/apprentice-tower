@@ -179,8 +179,9 @@ func rebuild() -> void:
 	if game.mg.gate != null:
 		var tw = game.mg.town
 		if tw != null and tw.has("exits"):
-			_build_gate(tw.exits.n)
-			if tw.gdir != "n": _gate_off()          # 다른 모드: 탑 문은 불 꺼지고 돌무더기로 막힘
+			if Actor.art().has("bld_tower_open"): _build_tower(tw.exits.n, tw.gdir == "n")
+			else: _build_gate(tw.exits.n)
+			if tw.gdir != "n" and vm_keep != null: _gate_off()          # 다른 모드: 탑 문은 불 꺼지고 돌무더기로 막힘
 		else: _build_gate(game.mg.gate)
 
 func _sprite(tex: Texture2D) -> Sprite3D:
@@ -252,6 +253,22 @@ func _gate_off() -> void:
 		elif c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh: c.visible = false
 		elif c is Sprite3D: (c as Sprite3D).modulate = Color(.55, .55, .65)
 	if vm_keep: vm_keep.albedo_color = Color(.08, .06, .1); vm_keep.emission_energy_multiplier = 0.0
+
+# 거대한 탑 밑동(픽셀랩 그림, 한 점 = 주인공 한 점): 꼭대기는 화면 밖으로 솟아 안 보인다. 타워 모드면 문이 열려 있고, 다른 모드면 봉인된 닫힌 문
+func _build_tower(g: Vector2, open: bool) -> void:
+	vm_keep = null
+	gate_node = Node3D.new(); gate_node.position = w3(g.x, g.y); add_child(gate_node)
+	var gs := world.art_sprite("bld_tower_open" if open else "bld_tower_closed", Vector2.ZERO, 1.2)
+	gs.get_parent().remove_child(gs); gate_node.add_child(gs)
+	gs.modulate = Color.WHITE; gs.position.x = -(312.0 - 256.0) * 2.0 * gs.pixel_size; gs.position.z = -.2      # 문이 길 한가운데 오게
+	var sd := Sprite3D.new(); sd.texture = load("res://art/fx_shade_box.png"); sd.axis = Vector3.AXIS_Y; sd.pixel_size = 1.0 / 128.0; sd.scale = Vector3(13.2, 1, 2.6); sd.shaded = false
+	sd.modulate = Color(.01, .02, .05, .5); sd.position = Vector3(-1.0, .02, -.2); sd.sorting_offset = -1.0; gate_node.add_child(sd)
+	if open:
+		var ig = world.glow_quad(Color(.7, .4, 1.0, .5), 4.2); ig.position = Vector3(0, 1.9, .1); gate_node.add_child(ig)
+		var fg := world.glow_quad(Color(.7, .4, 1.0, .35), 5.0); fg.rotation.x = -PI / 2; fg.position = Vector3(0, .05, 1.2); gate_node.add_child(fg)
+		_light(gate_node, Vector3(0, 1.2, 1.4), Color(.7, .45, 1.0), 7.0, 1.2)
+	else:
+		var ig2 = world.glow_quad(Color(.35, .75, 1.0, .35), 1.8); ig2.position = Vector3(0, 2.7, .1); gate_node.add_child(ig2)      # 봉인 문장
 
 func _build_gate(g: Vector2) -> void:
 	# 마을 북쪽 탑 입구(디아블로1 대성당 입구처럼): 돌 계단 → 큰 고딕 아치 → 반쯤 열린 나무 문 → 어둠 속 으스스한 빛

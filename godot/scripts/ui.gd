@@ -2326,11 +2326,11 @@ func _tab_skills(body: Control) -> void:
 		b.add_theme_color_override("font_color", P_MUTED); b.add_theme_color_override("font_hover_color", P_INK); b.add_theme_color_override("font_pressed_color", P_INK); b.add_theme_color_override("font_focus_color", P_INK)
 		b.pressed.connect(func(): main.snd.play("book"); _sk_step(d))
 		b.set_meta("key", "skarrow%d" % d); return b
-	top.add_child(arrow.call("◀", -1))
+	# 여섯 계열이 한 줄에 다 보이므로 화살표는 안 씀
 	var strip = ScrollContainer.new(); strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	strip.custom_minimum_size.y = 42; top.add_child(strip)
-	var chips = HBoxContainer.new(); chips.add_theme_constant_override("separation", 6); strip.add_child(chips)
+	var chips = HBoxContainer.new(); chips.add_theme_constant_override("separation", 4); strip.add_child(chips)
 	var sel_chip: Control = null
 	for t in tabs:
 		var tt: String = t
@@ -2344,7 +2344,7 @@ func _tab_skills(body: Control) -> void:
 			# 양피지 띠지 그림(모서리만 장식, 가운데만 늘어남)
 			var sbt := StyleBoxTexture.new(); sbt.texture = ctx
 			sbt.texture_margin_left = 14; sbt.texture_margin_right = 14; sbt.texture_margin_top = 12; sbt.texture_margin_bottom = 12
-			sbt.content_margin_left = 14; sbt.content_margin_right = 14; sbt.content_margin_top = 6; sbt.content_margin_bottom = 8
+			sbt.content_margin_left = 9; sbt.content_margin_right = 9; sbt.content_margin_top = 6; sbt.content_margin_bottom = 8
 			if t != sk_tab: sbt.modulate_color = Color(.82, .78, .72)
 			var sbh: StyleBoxTexture = sbt.duplicate(); sbh.modulate_color = Color(1, .97, .9)
 			for k in ["normal", "focus"]: cb.add_theme_stylebox_override(k, sbt)
@@ -2352,7 +2352,6 @@ func _tab_skills(body: Control) -> void:
 			cb.custom_minimum_size.y = 38
 			for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: cb.add_theme_color_override(k, P_INK if t == sk_tab else P_MUTED)
 		if t == sk_tab: sel_chip = cb
-	top.add_child(arrow.call("▶", 1))
 	# 띠 밀기: 손가락·마우스로 끌면 옆으로 움직이고, 끈 뒤에 손을 떼면 누른 것으로 치지 않음
 	strip.gui_input.connect(func(ev: InputEvent):
 		if (ev is InputEventScreenTouch) or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
@@ -2412,7 +2411,7 @@ func _tab_skills(body: Control) -> void:
 		for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, st)
 		var t = TextureRect.new(); t.texture = load(icon_path(inf.icon)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 2; t.offset_top = 2; t.offset_right = -2; t.offset_bottom = -2; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if l == 0: t.modulate = Color(.42, .42, .46) if not can else Color(.75, .75, .75)
+		if l == 0: t.modulate = Color(.62, .62, .68) if not can else Color(.75, .75, .75)
 		b.add_child(t)
 		var lk: bool = n.has("lv") and l == 0 and game.P.lv < int(n.lv)
 		var bd = label("Lv%d" % int(n.lv) if lk else str(l), 12, Color("#1b1206") if l > 0 else INK, bold); bd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

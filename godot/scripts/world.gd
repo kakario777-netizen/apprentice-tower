@@ -130,6 +130,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fog : filter_linear;
+uniform float fogmin = 0.0;      // 들판: 안 가 본 곳도 까만 구멍이 아니라 어둑한 풀밭으로
 global uniform vec2 map_size;
 uniform vec3 tint = vec3(1.0);
 uniform float scale = .25;
@@ -198,7 +199,7 @@ void fragment() {
 		vec3 g2 = mix(c.rgb, dirt, band * .45);
 		c.rgb = (g2 * b1 + pth.rgb * b2) / (b1 + b2);
 	}
-	float f = texture(fog, wp.xz / map_size).r;
+	float f = max(texture(fog, wp.xz / map_size).r, fogmin);
 	float h = dot(c.rgb, vec3(.3, .59, .11));
 	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
 	vec3 r1 = cross(dpy, NORMAL); vec3 r2 = cross(NORMAL, dpx);
@@ -339,6 +340,7 @@ func _build_ground() -> void:
 		if mg.pmask.size() == mg.MW * mg.MH * 16:
 			# 곡선 길: 바닥 한 장에 길 그림을 마스크로 섞어서(칸 계단 없이)
 			var bm: ShaderMaterial = (mf as ShaderMaterial).duplicate()
+			bm.set_shader_parameter("fogmin", .5)
 			bm.set_shader_parameter("tex2", tex("res://art/tile_s_%s_path.png" % STORY_SET))
 			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
 			if STORY_SET in MapGen.PAVED: bm.set_shader_parameter("ids", tex("res://art/tile_s_%s_path_ids.png" % STORY_SET))
@@ -487,7 +489,7 @@ func _build_forest() -> void:
 		for i in range(t.x0 - 7, t.x0 + t.w + 7):
 			if mg.at(i, j) != 1: continue
 			var gn = mg.town.exits.n if mg.town != null and mg.town.has("exits") else mg.gate
-			if gn != null and absf((i + .5) * 32 - gn.x) < 230 and j * 32 - gn.y > -110 and j * 32 - gn.y < 140: continue
+			if gn != null and (i + .5) * 32 - gn.x > -290 and (i + .5) * 32 - gn.x < 215 and j * 32 - gn.y > -110 and j * 32 - gn.y < 140: continue
 			var h = MapGen.hash2(i, j); var edge = mg.wall_bits(i, j) >= 0
 			# 둘레 숲: 일정한 간격으로 줄 세우면 공원처럼 보이므로, 덩어리(노이즈)에 따라 빽빽한 곳·성긴 곳을 나눈다
 			var dn: float = _vnoise(i, j, 4.0)

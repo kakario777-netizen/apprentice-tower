@@ -267,9 +267,9 @@ func gen_town(mode := "tower") -> void:
 		var hp := Vector2(hh[0] * T, hh[1] * T)
 		if at(hh[0], hh[1]) != 0: continue
 		town.homes.append(hp + Vector2(0, 60)); rest_at.append(Vector2(hh[0], hh[1]))
-	# 카엘 교수의 야외 작업터: 화로를 가운데 두고 무기 걸이·통·상자
+	# 카엘 교수의 야외 작업터: 모루 둘레로 무기 걸이·통·상자
 	mdl.call("WeaponStand", smith + Vector2(-92, -30), .5, .62, 16.0)
-	for q in [["prop_brazier", Vector2(8, -58), 1.0, 14.0], ["prop_barrel_a", Vector2(-44, -50), .8, 11.0], ["prop_crate_a", Vector2(58, -52), .85, 13.0], ["nat_stump", Vector2(98, -22), .9, 11.0]]:
+	for q in [["prop_barrel_a", Vector2(-44, -50), .8, 11.0], ["prop_crate_a", Vector2(58, -52), .85, 13.0], ["nat_stump", Vector2(98, -22), .9, 11.0]]:
 		decor.append({kind = "bld", id = q[0], pos = smith + q[1], s = q[2]}); obst.append({x = smith.x + q[1].x, y = smith.y + q[1].y - 4, r = q[3]})
 	mdl.call("Bench", guide + Vector2(58, 18), -1.3, .8, 16.0)
 	mdl.call("BookStand", guide + Vector2(-44, -14), .6, .8, 10.0)
@@ -277,7 +277,7 @@ func gen_town(mode := "tower") -> void:
 	mdl.call("Barrel_Apples", shop + Vector2(74, 18), 0.0, .85, 13.0)
 	mdl.call("Crate_Wooden", shop + Vector2(108, 14), .3, .75, 13.0)
 	mdl.call("Bag", merchant + Vector2(-34, -10), .8, .9, 0.0)
-	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Planter", ex_n + Vector2(-175, 40), 0.0], ["Planter", ex_n + Vector2(175, 40), 0.0]]:
+	for q in [["Bench", fountain + Vector2(-140, 40), 1.4], ["Bench", fountain + Vector2(140, 40), -1.4], ["Planter", ex_n + Vector2(-165, 46), 0.0], ["Planter", ex_n + Vector2(165, 46), 0.0]]:
 		var qp: Vector2 = q[1]
 		if not solid_at(qp.x, qp.y): mdl.call(q[0], qp, q[2], .8, 12.0)
 	# 우물·수레·표지판
@@ -308,7 +308,7 @@ func gen_town(mode := "tower") -> void:
 				if ti + di >= 0 and tj + dj >= 0 and ti + di < MW and tj + dj < MH and path[(tj + dj) * MW + ti + di]: near_path = true
 		if near_path: continue
 		var p := Vector2((ti + .5) * T, (tj + .5) * T)
-		if p.distance_to(fountain) < 180 or p.distance_to(redp) < 110 or p.distance_to(shop) < 120 or p.distance_to(guide) < 100 or p.distance_to(smith) < 140 or p.distance_to(start) < 100 or p.distance_to(ex_n) < 260: continue
+		if p.distance_to(fountain) < 270 or p.distance_to(redp) < 110 or p.distance_to(shop) < 120 or p.distance_to(guide) < 100 or p.distance_to(smith) < 140 or p.distance_to(start) < 100 or p.distance_to(ex_n) < 260: continue
 		var far := true
 		for o in obst:
 			if Vector2(o.x, o.y).distance_to(p) < 80: far = false
@@ -490,7 +490,7 @@ const SC := {
 	cart = [["bld_cart", 0, 0, 1.0, 18], ["prop_crate_a", 1.8, -.2, .8, 13], ["prop_barrel_a", 2.5, .3, .8, 11], ["prop_sack_a", 1.4, .7, .75, 0], ["prop_sack_b", -1.7, .4, .75, 0], ["nat_grass_c", -2.2, -.2, .8, 0], ["dec_f04_3", .3, 1.2, 1.2]],
 	well = [["bld_well", 0, 0, 1.0, 20], ["bld_flowerpot", -1.7, .1, .8, 9], ["prop_jar_a", 1.5, .2, .75, 9], ["prop_prison_bucket", 1.0, .8, .7, 0], ["nat_flower_c", -2.3, .5, .75, 0], ["dec_f04_4", -.4, 1.2, 1.5]],
 	rocks = [["nat_rock_c", -.5, -.4, 1.0, 14], ["nat_rock_a", .9, 0, 1.0, 15], ["nat_rock_b", -1.6, .3, .9, 12], ["nat_flower_c", .1, .6, .85, 0], ["nat_grass_a", 1.8, .4, .9, 0], ["nat_grass_c", -.8, .8, .8, 0], ["nat_mushroom_b", -2.2, .7, .6, 0]],
-	pond = [["dec_f01_5", 0, .1, 3.0], ["nat_grass_a", -1.5, -.4, 1.0, 0], ["nat_grass_a", 1.4, -.5, .9, 0], ["nat_grass_b", -.4, -.9, .9, 0], ["nat_flower_b", 1.8, .4, .7, 0], ["nat_rock_b", -1.9, .5, .7, 9], ["nat_mushroom_b", .8, -1.0, .6, 0]],
+	pond = [["dec_pond", 0, .1, 3.0], ["nat_grass_a", -1.5, -.4, 1.0, 0], ["nat_grass_a", 1.4, -.5, .9, 0], ["nat_grass_b", -.4, -.9, .9, 0], ["nat_flower_b", 1.8, .4, .7, 0], ["nat_rock_b", -1.9, .5, .7, 9], ["nat_mushroom_b", .8, -1.0, .6, 0]],
 	camp = [["nat_log", -1.7, .1, .8, 13], ["nat_stump", 1.6, .3, .85, 10], ["dec_f06_0", 0, .4, 1.5], ["prop_brazier", 0, .2, .7, 10], ["prop_sack_b", 2.3, -.4, .75, 0], ["prop_crate_b", 1.3, -.9, .75, 12], ["prop_jar_b", -.9, -.8, .65, 0]],
 	ruin = [["prop_pillar_broken", -1.5, -.2, .9, 13], ["prop_pillar", 1.5, -.3, .9, 13], ["prop_rubble", .2, .1, .8, 10], ["nat_bush_c", -.6, .6, .8, 0], ["nat_flower_a", 2.2, .5, .7, 0], ["dec_f05_3", -.1, 1.1, 1.3]],
 	sign = [["bld_sign", 0, 0, 1.0, 8], ["nat_flower_a", -.9, .2, .8, 0], ["nat_flower_c", .8, .3, .75, 0], ["nat_rock_b", 1.5, -.1, .7, 9]],
@@ -535,6 +535,12 @@ func _put_scene(key: String, c: Vector2) -> void:
 	decor = decor.filter(func(d): return not (d.kind in ["prop", "bld"] and box.has_point(d.pos)))
 	torches = torches.filter(func(d): return not box.has_point(d.pos))
 	obst = obst.filter(func(o): return not box.has_point(Vector2(o.x, o.y)))
+	# 장면 바로 앞(화면 아래쪽)의 큰 나무는 잎이 장면을 덮으므로 뺌
+	var gone: Array = []
+	for d in decor:
+		if d.kind == "prop" and String(d.p).left(4) in ["oak1", "oak2", "oak3", "oak4", "birc", "pine"] and absf(d.pos.x - c.x * T) < 3.0 * T and d.pos.y > c.y * T and d.pos.y < (c.y + 6.0) * T: gone.append(d)
+	for d in gone:
+		decor.erase(d); obst = obst.filter(func(o): return Vector2(o.x, o.y).distance_to(d.pos) > 6.0)
 	var fl := -1.0 if randf() < .5 else 1.0
 	for it in SC[key]:
 		var p := c + Vector2(it[1] * fl, it[2])
@@ -2063,6 +2069,7 @@ func story_dress(sset: String, goal: Vector2) -> void:
 		var kp: Array = []
 		for q in keep_off: kp.append(q / T)
 		dress_road(sset, kp)
+		if stairs != null: obst = obst.filter(func(o): return Vector2(o.x, o.y).distance_to(Vector2(stairs.x, stairs.y)) > 78.0 + float(o.r))      # 나가는 곳 바로 앞은 걸리는 것 없이
 		for q in scene_at: placed.append(q * T)
 		# 길가 소품(가로등·담장 등): 일정 간격으로 좌우 번갈아
 		var pl0: PackedVector2Array = paths[0]
