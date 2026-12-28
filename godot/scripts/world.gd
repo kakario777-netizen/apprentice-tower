@@ -4,6 +4,7 @@ extends Node3D
 
 const CHUNK := 8
 const WALLZ := 50.0 / 32.0       # 벽 높이(타일 단위)
+const CLIFFZ := 2.4      # 지옥 골짜기 절벽 높이
 const LOWZ := WALLZ * .3         # 방 아래쪽 테두리 벽(캐릭터를 가리지 않게 낮게)
 const PF := .35                  # 소품 그림 배율(웹 버전과 같음)
 const STAND := 1.305             # 세워 놓은 그림이 비스듬한 카메라에서 납작해 보이는 만큼 보정(1/cos40°)
@@ -153,7 +154,7 @@ void fragment() {
 	else uv = vec2((abs(wn.z) > .5 ? wp.x : wp.z) / urep, clamp(1.0 - wp.y / hrep, .002, .998));
 	vec4 c = texture(tex, uv);
 	if (use2 > 1.5) c.rgb *= .84 + .32 * texture(pnoise, wp.xz * .045 + vec2(.2, .6)).r;      // 넓은 풀밭이 한 색으로만 보이지 않게 밝고 어두운 자리
-	if (use2 > 2.5) {
+	if (use2 > 2.5 && use2 < 3.5) {
 		// 돌 하나하나 단위로 있다/없다를 정한다: 길 가장자리는 돌 모양대로 끊기고, 군데군데 돌이 빠져 풀이 올라옴
 		vec2 uv2 = (wp.xz + (vec2(texture(pnoise, wp.xz * .4).r, texture(pnoise, wp.xz * .4 + .5).r) - .5) * .22) * s2;      // 반듯한 줄도 살짝 비뚤게
 		vec4 pth = texture(tex2, uv2); vec3 id = texture(ids, uv2).rgb;
@@ -170,6 +171,20 @@ void fragment() {
 		st = mix(st, c.rgb * .9, smoothstep(.62, .76, n3 + wild * .14) * wild * .4);                        // 이끼
 		vec3 soil = mix(c.rgb, mix(c.rgb, vec3(.30, .23, .15), .55), smoothstep(-.35, .35, here + (n3 - .5) * .7) * .75);      // 돌이 빠진 자리는 밟힌 흙
 		c.rgb = mix(soil, st, keep);
+	} else if (use2 > 3.5) {
+		// 용암: 도트 크기로 끊은 물결이 천천히 흐르고, 가장자리는 식어 굳은 검은 껍질과 붉은 달아오름
+		vec2 q = floor(wp.xz * 42.0) / 42.0;
+		float n1 = texture(pnoise, q * .5).r; float n3 = texture(pnoise, q * 1.7).r;
+		float sd = (texture(pmask, q / map_size).r - .5) * 1.6 + (n1 - .5) * .75 + (n3 - .5) * .34;
+		vec2 fl = vec2(sin(q.y * .7) * .06, -TIME * .012);
+		float a = texture(pnoise, q * .07 + fl * .6).r; float b = texture(pnoise, q * .15 + vec2(a * .22, 0.0) - vec2(TIME * .006, TIME * .019)).r;
+		float v = 1.0 - abs(a + b - 1.0) * 4.2;                                   // 굳은 껍질 사이로 드러난 밝은 결
+		v = clamp(v, 0.0, 1.0); v = floor(v * 7.0 + .5) / 7.0;
+		vec3 lava = mix(vec3(.30, .035, .01), vec3(.92, .22, .02), smoothstep(.1, .6, v)); lava = mix(lava, vec3(1.0, .72, .20), smoothstep(.72, 1.0, v));
+		float w = step(0.0, sd); float crust = 1.0 - smoothstep(0.0, .16, sd);
+		lava = mix(lava, vec3(.10, .035, .03), crust * .85);
+		vec3 bank = c.rgb * mix(1.0, .42, smoothstep(-.34, -.02, sd)) + vec3(.55, .13, .02) * smoothstep(-.8, -.05, sd) * .28;
+		c.rgb = mix(bank, lava, w); EMISSION = lava * w * (.75 - .6 * crust) + vec3(.30, .06, .01) * smoothstep(-.8, 0.0, sd) * (1.0 - w) * .35;
 	} else if (use2 > 1.5) {
 		float sd = (texture(pmask, wp.xz / map_size).r - .5) * 1.6;
 		float n1 = texture(pnoise, wp.xz * .16).r; float n2 = texture(pnoise, wp.xz * .5 + vec2(.37, .71)).r; float n3 = texture(pnoise, wp.xz * 1.9 + vec2(.13, .57)).r;
@@ -249,9 +264,10 @@ func build(m: MapGen) -> void:
 	for c in get_children(): c.queue_free()
 	lights.clear(); fog_nodes.clear(); fade_trees.clear(); sh_blob.clear(); sh_cast.clear(); building = true
 	_build_ground()
-	if mg.town == null: _build_walls()
+	var hell: bool = mg.town != null and mg.town.get("hell", false)
+	if mg.town == null or hell: _build_walls()
 	else: _build_forest()
-	if mg.town != null: _build_scene()
+	if mg.scene.size() or mg.flats.size(): _build_scene()
 	_build_props()
 	if STORY_SET != "": _build_story_dress()
 	_build_torches()
@@ -345,7 +361,7 @@ func _build_ground() -> void:
 			bm.set_shader_parameter("pmask", ImageTexture.create_from_image(Image.create_from_data(mg.MW * 4, mg.MH * 4, false, Image.FORMAT_L8, mg.pmask)))
 			if STORY_SET in MapGen.PAVED: bm.set_shader_parameter("ids", tex("res://art/tile_s_%s_path_ids.png" % STORY_SET))
 			bm.set_shader_parameter("s2", {f09 = .34}.get(STORY_SET, .25)); bm.set_shader_parameter("isl", 0.0 if STORY_SET in ["f08", "f10"] else 1.0)
-			bm.set_shader_parameter("use2", 3.0 if STORY_SET in MapGen.PAVED else 2.0)
+			bm.set_shader_parameter("use2", 4.0 if town.get("hell", false) else (3.0 if STORY_SET in MapGen.PAVED else 2.0))
 			var nt := NoiseTexture2D.new(); nt.seamless = true; nt.width = 256; nt.height = 256
 			var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 3; fn.seed = mg.MW * 31 + mg.MH; nt.noise = fn
 			bm.set_shader_parameter("pnoise", nt)
@@ -453,6 +469,9 @@ func _build_walls() -> void:
 		mw = amat(art_tile("wall_front"), .25, WALLZ, WALLZ * 2.0)
 		mlow = amat(art_tile("wall_low"), .25, LOWZ, LOWZ * 4.0)
 		mt = amat(art_tile("wall_top"), .5)
+	var hell: bool = mg.town != null and mg.town.get("hell", false)
+	if hell:
+		mw = amat("tile_s_g2_wall_front", .25, CLIFFZ, CLIFFZ * 2.0); mlow = mw; mt = amat("tile_s_g2_wall_top", .25)
 	for cy in range(0, mg.MH, CHUNK):
 		for cx in range(0, mg.MW, CHUNK):
 			var sw = SurfaceTool.new(); sw.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -462,10 +481,17 @@ func _build_walls() -> void:
 			for j in range(cy, min(cy + CHUNK, mg.MH)):
 				for i in range(cx, min(cx + CHUNK, mg.MW)):
 					var w = mg.wall_bits(i, j)
+					if hell:      # 절벽: 용암과 맞닿은 면도 세우고, 윗면은 화면 밖까지 이어 붙임
+						if mg.at(i, j) != 1: continue
+						w = (1 if mg.at(i, j - 1) != 1 else 0) | (2 if mg.at(i + 1, j) != 1 else 0) | (4 if mg.at(i, j + 1) != 1 else 0) | (8 if mg.at(i - 1, j) != 1 else 0)
 					if w < 0: continue
 					if STORY_SET.begins_with("d") and _lone_wall(i, j): continue      # 둥근 기둥 그림으로 대신
 					n += 1
 					var h: float = LOWZ * 1.35 if mg.terrace else (LOWZ if (w & 1) else WALLZ)
+					if hell:
+						h = CLIFFZ
+						for q in range(1, 9):
+							if mg.at(i, j - q) != 1: h = LOWZ      # 남쪽 절벽은 낮게(화면을 가리지 않게)
 					var v = MapGen.hash2(i, j) % 6
 					var uvw = Rect2((v * 128 + 2) / 768.0, 0, 124 / 768.0, 1)
 					var sx: SurfaceTool = sw if h >= WALLZ else swl
@@ -649,11 +675,11 @@ func _shade(id: String, m: Dictionary, p: Vector2, sc: float, flip: bool) -> voi
 		if flip: var tt := u0; u0 = u1; u1 = tt
 		if not sh_cast.has(id): sh_cast[id] = []
 		sh_cast[id].append([Vector3(x - w / 2, 0, z - .05), Vector3(x + w / 2, 0, z - .05), tp, u0, u1, b[1] / float(m.h), b[3] / float(m.h), {slim = .58, legs = .46, box = .46, pine = .44}[k]])
-	if id == "bld_lamp" or id == "prop_brazier" or id == "prop_candle_stand" or id == "sp_f09_0" or id == "sp_f01_1":      # 불빛이 땅에 고인 자리
+	if id == "bld_lamp" or id == "prop_brazier" or id == "prop_candle_stand" or id == "sp_f09_0" or id == "sp_f01_1" or id == "sp_g2_3":      # 불빛이 땅에 고인 자리
 		var side: float = (-1.0 if flip else 1.0) * (-.55 if id == "bld_lamp" else 0.0)
 		_blob("glow", x + side, z + .1, 3.6, 2.6, .30, Color(1, .66, .30))
 	# 밑동 앞에 풀: 풀밭에 놓인 물건은 풀이 밑을 살짝 덮는다
-	if not inn and k in ["slim", "round", "box", "tree", "pine", "legs"] and (STORY_SET in ["", "f01", "f02", "f03", "f04", "f05", "f07", "f11"]) and mg.path_v(p) < 40 and w > .4:
+	if not inn and not mg.town.get("hell", false) and k in ["slim", "round", "box", "tree", "pine", "legs"] and (STORY_SET in ["", "f01", "f02", "f03", "f04", "f05", "f07", "f11"]) and mg.path_v(p) < 40 and w > .4:
 		var hh := MapGen.hash2(int(p.x) + 7, int(p.y)); var n: int = clampi(int(w * 1.6), 2, 5); var fw: float = w if k != "tree" and k != "pine" else w * .42
 		for i in n:
 			var f: float = (i + .5) / n - .5 + ((hh / (i + 1)) % 10 - 4.5) * .02
@@ -991,6 +1017,10 @@ func _build_torches() -> void:
 			for k in 6: ft.tween_callback(func(): fl.frame = k); ft.tween_interval(.11)
 			var fg = glow_quad(Color(1, .6, .25, .8), 1.5); fg.position = Vector3(p.x, 1.2, p.y + .08); add_child(fg)
 			add_light(Vector3(p.x, 1.5, p.y + .5), Color(1, .62, .32), 5.0, 1.3)
+		elif t.get("bowl", false):
+			art_sprite("sp_g2_3", t.pos, .95)
+			var bg = glow_quad(Color(1, .5, .15, .8), 1.4); bg.position = Vector3(p.x, 1.05, p.y + .06); add_child(bg)
+			add_light(Vector3(p.x, 1.4, p.y + .4), Color(1, .5, .22), 5.0, 1.3)
 		elif t.lamp and mg.town != null and Actor.art().has("bld_lamp"):
 			# 마을 길가: 땅바닥 화로 대신 가로등(불빛은 등 머리 높이)
 			var lp := art_sprite("bld_lamp", t.pos + Vector2(0, 2), .9)
@@ -1112,12 +1142,14 @@ func _build_scene() -> void:
 		if sp != null and String(d[0]) == "ent_crypt" and mg.town != null: sp.modulate = Color(.70, .74, .84)      # 달빛 받은 옛 예배당
 		if sp != null and String(d[0]) in ["nat_log", "nat_rock_a", "nat_stump"] and mg.town != null and mg.town.get("grave", false): sp.modulate = Color(.66, .72, .78)
 		if sp != null and mg.town != null and mg.town.get("grave", false) and String(d[0]).begins_with("nat_grass"): sp.modulate = Color(.92, .76, .62)      # 마른 풀
+		if sp != null and mg.town != null and mg.town.get("hell", false) and not String(d[0]).begins_with("sp_g2"): sp.modulate = Color(.74, .58, .54) if String(d[0]).begins_with("nat_rock") else Color(.42, .30, .30) if String(d[0]).begins_with("nat_") else Color(.86, .66, .60)      # 그을린 나무·바위
 		if sp != null and String(d[0]).begins_with("nat_flower"): sp.modulate = Color(1.2, 1.2, 1.22)      # 꽃은 눈에 띄게
 		if sp != null and (String(d[0]).begins_with("nat_oak") or String(d[0]).begins_with("nat_pine")):
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fade_trees.append([sp, d[1].x * 32.0, d[1].y * 32.0])
 
 func _build_story_dress() -> void:
 	var ss := STORY_SET; var rng := RandomNumberGenerator.new(); rng.seed = hash(ss) + mg.MW * 7 + mg.MH
+	if mg.town != null and mg.town.get("hell", false): return
 	if ss.begins_with("f") and mg.town != null:
 		# 길 가장자리 띠: 곡선 양옆
 		var en := "tile_pe_%s" % ss

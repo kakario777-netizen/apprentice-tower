@@ -54,7 +54,7 @@ func hits(x: float, y: float, r: float) -> bool:
 		if (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < (r + o.r) * (r + o.r): return true
 	for i in [-1, 0, 1]:
 		for j in [-1, 0, 1]:
-			if solid_at(x + i * r, y + j * r): return true
+			if at(int(floor((x + i * r) / T)), int(floor((y + j * r) / T))) != 0: return true      # 벽(1)·용암(2)
 	return false
 
 func move(o: Dictionary, dx: float, dy: float) -> void:
@@ -496,6 +496,149 @@ func _gfree(p: Vector2, gap: float) -> bool:
 	for o in obst:
 		if Vector2(o.x, o.y).distance_to(p * T) < gap * T: return false
 	return true
+
+# ================= 지하 납골당 =================
+# 벽으로 막힌 실내. 가운데 기둥 홀을 네 갈래 넓은 통로와 둥글게 도는 복도가 감싸고, 네 귀퉁이 방은 저마다 쓰임이 다름
+# 막다른 곳이 없어 계속 돌며 싸울 수 있음. 가구는 벽에 붙이고 가운데는 비움
+func gen_crypt() -> void:
+	_reset(); floor_no = 150
+	var H := Rect2i(26, 20, 30, 22)
+	carve(H.position.x, H.position.y, H.size.x, H.size.y)
+	carve(12, 11, 58, 6); carve(12, 45, 58, 6); carve(12, 11, 6, 40); carve(64, 11, 6, 40)      # 도는 복도
+	carve(37, 16, 8, 5); carve(37, 41, 8, 5); carve(17, 27, 10, 8); carve(55, 27, 10, 8)          # 네 통로
+	var R: Array = [Rect2i(6, 7, 17, 13), Rect2i(59, 7, 17, 13), Rect2i(6, 42, 17, 13), Rect2i(59, 42, 17, 13)]
+	for q in R: carve(q.position.x, q.position.y, q.size.x, q.size.y)
+	open_cells = []
+	for j in MH:
+		for i in MW:
+			if map[j * MW + i] == 0: open_cells.append(Vector2i(i, j))
+	for q in [H] + R: rooms.append(_room(q.position.x, q.position.y, q.size.x, q.size.y, true))
+	seen.fill(1); start = Vector2(41, 34) * T
+	# 가운데 홀: 기둥 두 줄, 가운데 천사상, 바닥 봉인
+	for px in [30.5, 36.0, 46.0, 51.5]:
+		for py in [25.4, 37.0]:
+			var pp := Vector2(px, py) * T; pillars.append(pp); obst.append({x = pp.x, y = pp.y - 4, r = 17.0})
+	_gd("dec_d09_0", 41, 30.6, 3.4, 0.0)
+	_gp("sp_d09_2", 41, 29.6, 1.35, 24.0)
+	for q in [[39.2, 30.0], [42.8, 30.1]]: _gd("dec_d09_2", q[0], q[1], 1.0)
+	for q in [[33.2, 31.2], [48.8, 31.2]]: _gl(Vector2(q[0], q[1]))
+	for q in [[27.4, 21.0], [54.6, 21.0]]: _gp("sp_d09_corner", q[0], q[1], .95, 13.0)
+	for q in [[30.6, 20.9], [33.4, 20.9], [48.6, 20.9], [51.4, 20.9]]: _gp("sp_d09_0", q[0], q[1], .62, 14.0)
+	for q in [[27.6, 40.6], [54.4, 40.6]]: _gp("prop_candle_stand", q[0], q[1], .9, 9.0)
+	# 귀퉁이 방: 네 가지 쓰임을 판마다 섞어 배치
+	var kinds := [0, 1, 2, 3]; kinds.shuffle()
+	for k in 4:
+		var q: Rect2i = R[k]; var x0: float = q.position.x; var y0: float = q.position.y; var cx: float = x0 + q.size.x / 2.0
+		match kinds[k]:
+			0:      # 관 안치실: 북쪽 벽을 따라 세운 석관
+				for n in 5: _gp("sp_d09_0", x0 + 2.1 + n * 3.2, y0 + 1.1, .74, 16.0, n % 2 == 1)
+				for n in 4: _gd("dec_d09_7" if n % 2 == 0 else "dec_d09_2", x0 + 3.7 + n * 3.2, y0 + 1.5, 1.0)
+				_gd("dec_d09_3", cx + 3.0, y0 + 6.6, 1.8); _gd("dec_d09_0", cx, y0 + 6.0, 2.6, 0.0)
+			1:      # 제사장: 제단과 붉은 진, 촛불
+				_gd("prop_ritual_circle", cx, y0 + 5.6, 4.6, 0.0); _gp("prop_ritual_altar", cx, y0 + 1.7, 1.05, 24.0)
+				for sd in [-1.0, 1.0]:
+					_gp("prop_candle_stand", cx + sd * 3.0, y0 + 1.2, 1.0, 9.0); _gp("prop_ritual_candles", cx + sd * 5.0, y0 + 1.3, .7, 9.0); _gp("sp_d09_corner", cx + sd * 7.4, y0 + 1.0, .9, 13.0)
+				_gd("dec_d09_5", cx + 1.6, y0 + 7.2, 1.0)
+			2:      # 뼈 창고: 벽 밑에 쌓인 해골과 뼈
+				for n in 7: _gp(["sp_d09_1", "prop_bones_b", "prop_bones_a"][n % 3], x0 + 1.6 + n * 2.3, y0 + rnd(.9, 1.4), [1.35, 1.1, 1.0][n % 3], 9.0)
+				_gp("sp_d09_3", cx, y0 + .35, .72, 0.0)
+				for n in 4: _gd("dec_d09_1", x0 + rnd(3, 14), y0 + rnd(4, 9), rnd(1.3, 1.8))
+				_gp("prop_skeleton_lying", cx + 3.0, y0 + 5.0, .9)
+			3:      # 무너진 방: 갈라진 벽에서 뻗은 뿌리와 돌무더기
+				_gp("prop_ruin_wall", x0 + 4.0, y0 + 1.4, 1.0, 16.0); _gp("prop_rubble", x0 + 7.4, y0 + 1.3, 1.1, 12.0); _gp("prop_ruin_roots", x0 + 10.4, y0 + 1.2, 1.1, 9.0)
+				_gp("prop_pillar_broken", x0 + 14.6, y0 + 1.6, 1.0, 14.0); _gp("spare_prop_t2_coffin", x0 + 13.0, y0 + 4.6, .95, 15.0)
+				_gd("dec_d09_6", x0 + 8.0, y0 + 3.4, 2.0); _gd("dec_d09_4", x0 + 3.6, y0 + 4.2, 2.0); _gd("dec_d09_6", x0 + 13.4, y0 + 6.4, 1.6)
+	# 복도 위쪽 벽: 해골 벽감 기둥·석관을 드문드문
+	for q in [[27.0, 11.9], [55.0, 11.9], [27.0, 45.9], [55.0, 45.9]]: _gp("sp_d09_corner", q[0], q[1], .9, 13.0)
+	for q in [[31.6, 11.9], [50.4, 11.9], [31.6, 45.9], [50.4, 45.9]]:
+		if randf() < .75: _gp(["sp_d09_0", "sp_d09_1"][randi() % 2], q[0], q[1], [.62, 1.2][0], 13.0)
+	# 벽 횃불: 북쪽 벽마다 고른 간격(소품 사이)
+	for q in [[29.0, 20], [35.0, 20], [47.0, 20], [53.0, 20], [29.3, 11], [41.0, 11], [52.7, 11], [29.3, 45], [52.7, 45], [22.0, 27], [60.0, 27]]: torches.append({pos = Vector2(q[0], q[1]) * T, wall = true, lamp = false})
+	for q in R:
+		for dx in [3.75, 13.4]: torches.append({pos = Vector2(q.position.x + dx, q.position.y) * T, wall = true, lamp = false})
+	for q in [[14.6, 31.0], [67.4, 31.0], [41.0, 48.0]]: _gl(Vector2(q[0], q[1]))
+	build_flow(start.x, start.y)
+
+# ================= 지옥 골짜기 =================
+# 절벽으로 둘러싸인 긴 골짜기. 용암 강 두 줄기가 땅을 가르고, 식어서 굳은 자리(다리목)로만 건넘
+# 용암 칸 = 2: 걸을 수 없지만 마법은 넘어감. 가운데 땅에는 불타는 봉인진
+func gen_hell() -> void:
+	_reset(); floor_no = 150
+	var B := 4
+	_dig_rect(Vector2(6, 12), Vector2(MW - 8, MH - 12), 2.5, B)
+	for q in [[18, 11, 11, 4], [62, 11, 11, 4], [40, 9, 6, 3], [20, MH - 11, 12, 5], [60, MH - 11, 12, 5]]:
+		_dig_rect(Vector2(q[0] - q[2], q[1] - q[3]), Vector2(q[0] + q[2], q[1] + q[3]), 1.8, B)
+	rooms.append(_room(6, 8, MW - 14, MH - 15, true)); seen.fill(1)
+	var fx: bool = randf() < .5
+	var X := func(x: float) -> float: return MW - x if fx else x
+	start = Vector2(41, 34) * T
+	var pth := PackedByteArray(); pth.resize(MW * MH); pth.fill(0)
+	town = {x0 = 7, y0 = 7, w = MW - 14, h = MH - 14, path = pth, cx = 41, cy = 31, meadow = true, grave = true, hell = true}
+	# 용암 강: 북→남으로 굽이쳐 흐르는 두 줄기와 작은 웅덩이. 다리목(폭 6칸)에서 끊김
+	var L: Array = [[[25, 1], [25, 13], [21, 20], [21, 31], [27, 41], [27, 61]], [[56, 1], [56, 14], [61, 22], [61, 33], [55, 42], [55, 61]]]
+	var gaps: Array = [[21.0, 17.5], [21.0, 30.0], [27.0, 44.5], [61.0, 19.0], [61.0, 31.0], [55.0, 45.5]]
+	paths = []; plazas = []
+	for l in L:
+		var c: Array = []
+		for q in l: c.append(Vector2(X.call(q[0]), q[1]))
+		var run := PackedVector2Array()      # 다리목에서 줄기를 끊음(끝이 둥글게 식음)
+		for p in _meander(_resample(_fillet(c, 4.0, .8), .5), 1.3):
+			var cut := false
+			for g in gaps:
+				if absf(p.y - g[1]) < 4.6 and absf(p.x - X.call(g[0])) < 9.0: cut = true
+			if not cut: run.append(p)
+			elif run.size() > 3: paths.append(run); run = PackedVector2Array()
+			else: run = PackedVector2Array()
+		if run.size() > 3: paths.append(run)
+	for q in [[12, 36], [70, 40], [41, 13], [41, 50]]:
+		var c := Vector2(X.call(q[0]) + rnd(-1, 1), q[1] + rnd(-.6, .6)); paths.append(PackedVector2Array([c - Vector2(1.4, 0), c - Vector2(.5, .2), c + Vector2(.5, .1), c + Vector2(1.3, 0)]))
+	_paint_paths4([1.75], true)
+	town.path.fill(0)
+	for j in MH:
+		for i in MW:
+			if at(i, j) != 0: continue
+			var c := Vector2(i + .5, j + .5) * T
+			if path_v(c) > 118: map[j * MW + i] = 2
+	open_cells = []
+	for j in MH:
+		for i in MW:
+			if map[j * MW + i] == 0: open_cells.append(Vector2i(i, j))
+	# 절벽 밑·골짜기 양옆: 굴러떨어진 바위로 반듯한 선을 가림
+	for c in open_cells:
+		var sd := 0
+		if at(c.x - 1, c.y) == 1: sd = -1
+		elif at(c.x + 1, c.y) == 1: sd = 1
+		var so: bool = at(c.x, c.y + 1) == 1
+		if (sd == 0 and not so) or randf() > (.62 if sd != 0 else .34): continue
+		scene.append([["nat_rock_c", "nat_rock_c", "nat_rock_b"][randi() % 3], Vector2(c.x + .5 + sd * rnd(-.1, .18), c.y + rnd(.5, .95) + (.25 if so and sd == 0 else 0.0)), rnd(.75, 1.35), randf() < .5])
+	# 1) 가운데 땅: 불타는 봉인진과 네 불그릇
+	_gd("dec_g2_ring", 41, 31, 6.0, 0.0)
+	for q in [Vector2(-6.4, -4.4), Vector2(6.4, -4.4), Vector2(-6.4, 5.2), Vector2(6.4, 5.2)]: _gf(Vector2(41, 31) + q)
+	# 2) 북쪽: 지옥문(아치)과 사슬 감긴 돌기둥
+	for sd in [-1.0, 1.0]: _gp("sp_g2_0", 41 + sd * 7.6, 17.4, 1.15, 17.0, sd > 0)
+	# 3) 서·동 끝: 뼈밭과 붉은 수정밭(좌우 뒤집힘)
+	for n in 9: _gp(["prop_bones_b", "sp_d09_1", "prop_bones_a"][n % 3], X.call(12.0 + rnd(-3.6, 3.6)), 20.0 + n * 1.1 + rnd(-.4, .4), rnd(1.0, 1.4), 9.0, randf() < .5)
+	for q in [[70.4, 18.4, 1.15], [73.0, 22.6, .85], [67.6, 24.0, .8], [71.4, 28.4, 1.0], [66.8, 14.6, .7]]:
+		_gp("sp_g2_crystal", X.call(q[0]), q[1], q[2] * 1.1, 13.0, randf() < .5); _gd("dec_g2_ember", X.call(q[0]) + 1.4, q[1] + .5, 1.2)
+	# 4) 남쪽: 처형터(우리·사슬·무너진 기둥)와 옛 성소 폐허
+	for q in [["prop_prison_cage", 14.4, 45.4, 1.15, 11], ["prop_prison_cage", 19.4, 49.2, 1.15, 11], ["prop_pillar_broken", 10.8, 48.8, 1.0, 14], ["sp_g2_0", 16.6, 53.0, .95, 15],
+			["prop_ruin_wall", 66.0, 46.0, 1.05, 16], ["prop_pillar", 70.8, 46.8, 1.0, 14], ["prop_pillar_broken", 63.2, 50.4, 1.0, 14], ["prop_ritual_altar", 67.4, 50.6, .9, 18], ["prop_rubble", 71.6, 51.4, 1.0, 11]]:
+		_gp(q[0], X.call(q[1]), q[2], q[3], float(q[4]), fx)
+	# 5) 다리목마다 불그릇 한 쌍 — 멀리서도 건널 곳이 보이게
+	for g in gaps:
+		for sd in [-1.0, 1.0]: _gf(Vector2(X.call(g[0]) + sd * 3.6, g[1] - 3.3))
+	# 6) 흩어진 것: 불탄 나무·바위·수정·갈라진 틈
+	for k in 90:
+		var c: Vector2 = Vector2(open_cells[randi() % open_cells.size()]) + Vector2(.5, .5)
+		if c.distance_to(Vector2(41, 31)) < 9.0 or not _gfree(c, 3.6): continue
+		var h := randi() % 10
+		_gp("nat_deadtree_a" if h < 3 else ("nat_deadtree_b" if h < 4 else ("nat_rock_b" if h < 6 else ("nat_rock_c" if h < 8 else ("sp_g2_crystal" if h < 9 else "sp_d09_1")))), c.x, c.y, rnd(.8, 1.15) if h < 9 else 1.2, 12.0, randf() < .5)
+	for k in 46:
+		var c: Vector2 = Vector2(open_cells[randi() % open_cells.size()]) + Vector2(.5, .5)
+		if path_v(c * T) < 40 and c.distance_to(Vector2(41, 31)) > 5.0: _gd(["dec_g2_crack", "dec_g2_crack", "dec_d09_1", "dec_g2_ember", "dec_d09_6"][randi() % 5], c.x, c.y, rnd(1.2, 2.2), rnd(0, TAU))
+	build_flow(start.x, start.y)
+func _gf(p: Vector2) -> void:      # 불그릇
+	if at(int(p.x), int(p.y)) == 0 and path_v(p * T) < 110: torches.append({pos = p * T, wall = false, lamp = true, bowl = true}); obst.append({x = p.x * T, y = p.y * T - 4, r = 11.0})
 
 func gen_meadow() -> void:
 	_reset(); floor_no = 150

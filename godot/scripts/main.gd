@@ -173,6 +173,8 @@ func _setup_env(town: bool) -> void:
 		moon.visible = true; moon.light_color = Color(.62, .68, .95); moon.light_energy = .55; plight.visible = false
 		if mg.town.get("grave", false):      # 묘지: 보라 기운을 걷고 차가운 달빛
 			e.ambient_light_color = Color(.42, .48, .56); e.ambient_light_energy = .92; moon.light_color = Color(.70, .80, .95); moon.light_energy = .5
+		if mg.town.get("hell", false):      # 지옥: 용암이 비추는 검붉은 빛
+			e.ambient_light_color = Color(.56, .50, .52); e.ambient_light_energy = 1.0; moon.light_color = Color(.98, .84, .76); moon.light_energy = .5; dm.albedo_color = Color(1, .5, .15, .9)
 	elif mg.terrace:
 		e.background_color = Color(.012, .014, .035)
 		e.ambient_light_color = Color(.4, .44, .62); e.ambient_light_energy = 1.0
@@ -180,6 +182,7 @@ func _setup_env(town: bool) -> void:
 	else:
 		var th: Dictionary = D.THEMES[D.theme(game.G.floor)]
 		e.ambient_light_color = th.amb; e.ambient_light_energy = 1.45
+		if game.G.get("grave") != null: e.ambient_light_color = Color(.44, .47, .50); e.ambient_light_energy = 1.7      # 납골당: 몰려오는 적이 잘 보이게 조금 밝게
 		moon.visible = false; plight.visible = true
 
 func _on_ui(what: String) -> void:
@@ -210,7 +213,8 @@ func _rebuild_level() -> void:
 	if game.G.get("grave") != null and game.mg.town != null:
 		World.STORY_SET = "f11"      # 묘지 모드: 풀밭 대신 묘지 흙바닥(납골당은 돌바닥)
 		if int(game.G.grave.map) == 0: World.GROUND_OVR = "tile_s_g1_ground"
-		if int(game.G.grave.map) == 1: World.GROUND_OVR = "tile_s_d09_floor_a"
+		if int(game.G.grave.map) == 2: World.GROUND_OVR = "tile_s_g2_ground"
+	elif game.G.get("grave") != null: World.STORY_SET = "d09"      # 납골당: 건물 안
 	if World.STORY_SET.begins_with("d"):
 		# 건물 안: 구역 그림 색 그대로, 같은 건물이라도 깊은 층일수록 조금 어둡게
 		var dep := 0

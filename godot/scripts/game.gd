@@ -2032,7 +2032,8 @@ func start_grave(sel: Dictionary) -> void:
 	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
 	randomize(); mg = MapGen.new()
 	if int(sel.map) == 0: mg.gen_grave()
-	else: mg.gen_meadow(); mg.grave_dress()
+	elif int(sel.map) == 1: mg.gen_crypt()
+	else: mg.gen_hell()
 	G.floor = 1; P.x = mg.start.x; P.y = mg.start.y
 	# 캐릭터·퍽 적용
 	var pm: Dictionary = ch.perm.duplicate()

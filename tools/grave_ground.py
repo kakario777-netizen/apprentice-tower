@@ -36,7 +36,7 @@ x,y=grid(W,H); n=noise(W,H,36); d=(abs(x/.60)**5+abs(y/.72)**5)**.2+(n-.5)*.34; 
 t=tilex('tile_s_f08_path.png',W,H); l=t.mean(2,keepdims=True); soil=(l*np.array([1.16,.90,.66])*.62+(noise(W,H,14)[...,None]-.5)*.30)
 deep=np.clip((d-.72)/.28,0,1)[...,None]*np.clip(1.0+.6*y,.35,1.2)[...,None]      # 안쪽은 캄캄, 남쪽 벽만 조금 보임
 soil=soil*1.55; hole=soil*(.24+.16*n[...,None]+.60*deep); k=np.clip((1-d)*16,0,1)[...,None]
-save(hole*k+soil*np.clip(1.15-.4*(x*.6+y*.6),.5,1.4)[...,None]*(1-k),np.clip((1-rim)*6,0,1),'dec_g_pit.png')
+save(hole*k+soil*.62*np.clip(1.15-.4*(x*.6+y*.6),.5,1.4)[...,None]*(1-k),np.clip((1-rim)*6,0,1),'dec_g_pit.png')
 S=510
 for i in range(2):      # 낙엽·맨흙이 드러난 넓은 자리
     x,y=grid(S,S); n=noise(S,S,120); d=np.sqrt(x*x+y*y)+(n-.5)*1.5
