@@ -145,4 +145,5 @@ static func at(d: Dictionary, st: int) -> Variant:      # 단계 이하에서 �
 	for k in range(st, -1, -1):
 		if d.has(k): return d[k]
 	return null
-const FACE := {"루멘 교수": "lumen", "신입생": "freshman", "나": "hero", "토비": "toby", "학생 토비": "toby", "학생 리나": "rina", "사서 오르나": "orna", "사서 할머니 오르나": "orna", "정원사 브람": "bram", "매점 아주머니": "aunt", "상인 미라": "mira", "카엘 교수": "kael", "잠든 신입생": "freshman"}
+const FACE := {"루멘 교수": "lumen", "신입생": "freshman", "나": "hero", "토비": "toby", "학생 토비": "toby", "학생 리나": "rina", "사서 오르나": "orna", "사서 할머니 오르나": "orna", "정원사 브람": "bram", "매점 아주머니": "aunt", "상인 미라": "mira", "카엘 교수": "kael", "잠든 신입생": "freshman",
+	"베개 유령": "pillow", "치즈 대왕": "cheese", "책 골렘": "golem", "식인 꽃 여왕": "flower", "까마귀 왕": "crow", "문지기 석상": "statue", "수석 조교": "headta"}

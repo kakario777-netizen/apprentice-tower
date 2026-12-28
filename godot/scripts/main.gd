@@ -908,8 +908,11 @@ func _run_storysay() -> void:
 			if n.id in ["guide", "v0", "v2", "v3"]: await _snap("t%d_%s" % [st, n.id])
 			ui.close_talk()
 		var sm = G.npcs[1]; P.x = sm.x; P.y = sm.y + 60; hud.say_q = []; hud.say_t = 0.0; G.talkSeen.erase("st:pass:shop:%d" % (0 if st == 0 else (3 if st == 4 else 9))); await get_tree().create_timer(2.0).timeout; await _snap("p%d" % st)
+	for id in [1, 2]:
+		ui.open_talk(G.npcs[id]); await _frames(6); await _snap("trade%d" % id); ui.close_talk()
 	for f in range(1, D.story_n() + 1):
 		if OS.get_environment("TOWNONLY") != "": break
+		if OS.get_environment("FL") != "" and not str(f) in OS.get_environment("FL").split(","): continue
 		var a: Dictionary = D.story_area(f); G.floor = f; G.resume = f; G.cleared = []; G.fcache = {}; hud.say_q = []; hud.say_t = 0.0; game.gen_floor(); P.maxhp = 99999; P.hp = 99999
 		var b = null
 		for e in G.enemies:
@@ -918,7 +921,7 @@ func _run_storysay() -> void:
 		await get_tree().create_timer(1.9).timeout
 		var nq: int = hud.say_q.size() + (1 if hud.say_t > 0 else 0)
 		var toby: int = G.sev.filter(func(e): return e.get("toby", false)).size()
-		if f in [1, 3, 8, 11, 12, 20, 22, 28]: await _snap("a%02d" % f)
+		if f in [3, 7, 11, 39]: await _snap("a%02d" % f)
 		if b != null: b.hp = 1.0; game.kill_enemy(b)
 		elif G.mis != null: game._mis_done()
 		await get_tree().create_timer(1.0).timeout

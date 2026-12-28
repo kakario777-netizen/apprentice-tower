@@ -1485,8 +1485,7 @@ func _render_trade() -> void:
 	var W: float = min(880.0, vs.x - 24)
 	# 머리: 미라 초상 · 가게 이름 명판 + 한마디 · 가진 금화
 	var head = HBoxContainer.new(); head.add_theme_constant_override("separation", 14); _center(head, W)
-	var por = _portrait({id = "shop"}); por.custom_minimum_size = Vector2(64, 64)
-	for ch in por.get_children(): ch.size = Vector2(64, 64)
+	var por = _portrait({id = "shop"}); por.custom_minimum_size = Vector2(68, 68); por.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(por)
 	var hv = HBoxContainer.new(); hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hv.alignment = BoxContainer.ALIGNMENT_BEGIN; hv.add_theme_constant_override("separation", 10); head.add_child(hv)
 	var pt = _plate_title("상인 미라의 가게", 280.0); pt.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hv.add_child(pt)
@@ -1564,8 +1563,7 @@ func _render_enhance() -> void:
 	var vs = uvs()
 	var W: float = min(880.0, vs.x - 24)
 	var head = HBoxContainer.new(); head.add_theme_constant_override("separation", 14); _center(head, W)
-	var por = _portrait({id = "smith"}); por.custom_minimum_size = Vector2(64, 64)
-	for ch in por.get_children(): ch.size = Vector2(64, 64)
+	var por = _portrait({id = "smith"}); por.custom_minimum_size = Vector2(68, 68); por.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(por)
 	var hv = HBoxContainer.new(); hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(hv)
 	var pt = _plate_title("카엘 교수의 강화 마법진", 430.0); pt.size_flags_vertical = Control.SIZE_SHRINK_CENTER; hv.add_child(pt)
@@ -1651,20 +1649,13 @@ func _small(s: StyleBox) -> StyleBox:
 
 func _portrait(n) -> Control:
 	var c = Control.new(); c.custom_minimum_size = Vector2(84, 84); c.clip_contents = true
-	var pv: String = {guide = "pt_npc_lumen", shop = "pt_npc_mira", smith = "pt_npc_kael"}.get(n.id, "")
-	if pv != "" and v2tex(pv) != null:
-		# 새 마법서 초상(원형 액자 포함)
-		c.custom_minimum_size = Vector2(110, 110); c.clip_contents = false
-		var pt = TextureRect.new(); pt.texture = v2tex(pv); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		var bk := Panel.new(); bk.add_theme_stylebox_override("panel", inset_box(Vector4(4, 4, 4, 4), Color(.86, .78, .9))); bk.size = Vector2(110, 110); c.add_child(bk)
-		pt.size = Vector2(110, 110); c.add_child(pt); return c
-	var sf: String = n.get("face", "") if n.get("face", "") != "" else String(Story.FACE.get(n.name, ""))
+	var sf: String = n.get("face", "") if n.get("face", "") != "" else String({guide = "lumen", shop = "mira", smith = "kael"}.get(n.id, Story.FACE.get(n.get("name", ""), "")))
 	if sf != "":      # 마을 사람: 둥근 얼굴
 		c.custom_minimum_size = Vector2(110, 110); c.clip_contents = false
-		var rt := TextureRect.new(); rt.texture = load("res://art/say_%s.png" % sf); rt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; rt.size = Vector2(110, 110); c.add_child(rt); return c
+		var rt := TextureRect.new(); rt.texture = load("res://art/say_%s.png" % sf); rt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; rt.set_anchors_preset(Control.PRESET_FULL_RECT); rt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; c.add_child(rt); return c
 	var bgp = ColorRect.new(); bgp.color = Color("#0e0b14"); bgp.size = Vector2(84, 84); c.add_child(bgp)
 	var sp: String = n.get("spr", n.id)
-	var face: String = {guide = "npc_lumen_face1", shop = "npc_mira_face1", smith = "npc_kael_face1"}.get(n.id, "")
+	var face := ""
 	if face != "" and Actor.art().has(face):
 		# 새 손그림 초상(얼굴이 가운데 원 안에 그려져 있음)
 		var ft = TextureRect.new(); ft.texture = load("res://art/%s.png" % face); ft.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

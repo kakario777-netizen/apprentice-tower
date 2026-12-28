@@ -201,6 +201,7 @@ func _say_set(who: String, msg: String, vs: Vector2, ins: Dictionary) -> void:
 	var face: String = Story.FACE.get(who, "")
 	var think: bool = msg.begins_with("~")      # 속마음
 	if think: msg = msg.substr(1)
+	if who == "나" and String(game.P.get("hero", "girl")) == "boy": face = "hero_boy"
 	if who == "나": who = String(game.P.get("name", "견습생"))
 	say_l.add_theme_color_override("font_color", Color("#d9ccff") if think else Color("#fff3dc"))
 	say_f.visible = face != ""; say_n.visible = who != ""; say_n.text = who
