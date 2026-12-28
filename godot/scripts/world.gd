@@ -484,7 +484,8 @@ func _build_walls() -> void:
 func _build_forest() -> void:
 	const FOREST := ["fpine", "fpine", "foak", "fpine", "foak"]
 	const PL := ["shrub1", "shrub2", "shrub3", "grass1", "grass2", "grass3"]
-	var t = mg.town
+	const GPL := ["rock2", "grass3", "gstump", "rock2", "grass3", "grass3"]; const GTREE := ["gdead", "gdead", "fpine", "gdead", "gdead2"]
+	var t = mg.town; var gv: bool = t.get("grave", false)
 	for j in range(t.y0 - 7, t.y0 + t.h + 4):
 		for i in range(t.x0 - 7, t.x0 + t.w + 7):
 			if mg.at(i, j) != 1: continue
@@ -502,7 +503,7 @@ func _build_forest() -> void:
 			elif edge:
 				var keep: float = (.9 if dn > .4 else .62) if STORY_SET.begins_with("f") or not t.get("meadow", false) else (.85 if dn > .55 else (.45 if dn > .35 else .18)) * (.7 if t.get("meadow", false) else 1.0)
 				if float(h % 100) / 100.0 > keep:
-					if h % 5 < 3: add_prop(PL[(h >> 2) % PL.size()], Vector2((i + .5) * 32 + (h % 13 - 6) * 2, (j + .8) * 32), .8 + (h % 4) * .1)
+					if h % 5 < 3: _gdim(gv, add_prop(GPL[(h >> 2) % GPL.size()] if gv else PL[(h >> 2) % PL.size()], Vector2((i + .5) * 32 + (h % 13 - 6) * 2, (j + .8) * 32), .8 + (h % 4) * .1))
 					continue
 			elif inner:
 				if dn < .5 or h % 3 != 0: continue                # 둘째 줄: 숲이 짙은 곳만 한 그루 더
@@ -512,11 +513,15 @@ func _build_forest() -> void:
 			for k in range(1, 8):
 				if mg.at(i, j - k) == 0: south = true
 			if south:
-				if (edge and h % 3 != 0) or (not edge and h % 7 == 0): add_prop(PL[h % PL.size()], p, 1.0 if edge else .9)
+				if (edge and h % 3 != 0) or (not edge and h % 7 == 0): _gdim(gv, add_prop(GPL[h % GPL.size()] if gv else PL[h % PL.size()], p, 1.0 if edge else .9))
 			else:
 				Props3D.cast = false     # 둘레 숲 나무는 그림자 없이(가볍게)
-				add_prop(FOREST[h % FOREST.size()], p, .7 + (h % 7) * .07)
+				var tr = add_prop(GTREE[h % GTREE.size()] if gv else FOREST[h % FOREST.size()], p, .7 + (h % 7) * .07)
+				if gv and tr is Sprite3D: tr.modulate = Color(.50, .58, .62)      # 묘지 둘레: 어둡고 메마른 숲
 				Props3D.cast = true
+
+static func _gdim(gv: bool, o) -> void:
+	if gv and o is Sprite3D: o.modulate = Color(.50, .55, .60)
 
 # 칸 좌표 값 노이즈(0~1): 숲 덩어리 모양
 static func _vnoise(i: int, j: int, sc: float) -> float:
@@ -534,6 +539,7 @@ const ART_PROP := {
 	skulls = "prop_bones_b", skeleton1 = "prop_skeleton_lying", skeleton2 = "prop_skeleton_lying",
 	barrel1 = "prop_barrel_a", barrel2 = "prop_barrel_b", dcrate1 = "prop_crate_a", dcrate2 = "prop_crate_b",
 	lectern1 = "prop_lib_stand", chain1 = "prop_chain", brazier = "prop_brazier",
+	gdead = ["nat_deadtree_a", "nat_deadtree_b"], gdead2 = ["sp_f11_0", "nat_deadtree_a"], gstump = "nat_stump", glog = "nat_log",
 	oak1 = "nat_oak_a", oak2 = "nat_oak_b", oak3 = "nat_oak_c", oak4 = "nat_oak_a", birch1 = "nat_oak_c", birch3 = "nat_oak_b",
 	pine1 = "nat_pine_a", pine2 = "nat_pine_a", fpine = ["nat_pine_a"], foak = ["nat_oak_a", "nat_oak_b", "nat_oak_c"],
 	flower1 = "nat_flower_a", flower2 = "nat_flower_b", fern1 = "nat_bush_c", leaf1 = "nat_grass_b", grass1 = "nat_grass_a",
@@ -1103,6 +1109,9 @@ func _build_scene() -> void:
 	for d in mg.flats: _decal(d[0], d[1], d[2], d[3])
 	for d in mg.scene:
 		var sp := art_sprite(d[0], d[1] * 32.0, d[2], d[3])
+		if sp != null and String(d[0]) == "ent_crypt" and mg.town != null: sp.modulate = Color(.70, .74, .84)      # 달빛 받은 옛 예배당
+		if sp != null and String(d[0]) in ["nat_log", "nat_rock_a", "nat_stump"] and mg.town != null and mg.town.get("grave", false): sp.modulate = Color(.66, .72, .78)
+		if sp != null and mg.town != null and mg.town.get("grave", false) and String(d[0]).begins_with("nat_grass"): sp.modulate = Color(.92, .76, .62)      # 마른 풀
 		if sp != null and String(d[0]).begins_with("nat_flower"): sp.modulate = Color(1.2, 1.2, 1.22)      # 꽃은 눈에 띄게
 		if sp != null and (String(d[0]).begins_with("nat_oak") or String(d[0]).begins_with("nat_pine")):
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED; fade_trees.append([sp, d[1].x * 32.0, d[1].y * 32.0])
@@ -1160,7 +1169,7 @@ func _build_story_dress() -> void:
 			var c: Vector2i = cells[rng.randi() % cells.size()]
 			var p := Vector2(c.x + rng.randf(), c.y + rng.randf())
 			if p.distance_to(Vector2(mg.start.x, mg.start.y) / 32.0) < 3.0: continue
-			_decal("dec_%s_%d" % [ss, rng.randi() % 8], p, rng.randf_range(1.3, 2.0), rng.randf() * TAU)
+			_decal("dec_%s_%d" % [ss, rng.randi() % 8] if not mg.town.get("grave", false) else ["dec_f11_4", "dec_f11_7", "dec_f11_0", "dec_f11_2", "dec_f11_4", "dec_d09_4"][rng.randi() % 6], p, rng.randf_range(1.3, 2.0), rng.randf() * TAU)
 	elif ss.begins_with("d") and mg.town == null:
 		# 벽 밑동 띠: 북·서·동쪽 벽이 바닥과 닿는 줄
 		var wb := "tile_wb_%s" % ss; var bw: float = _tex_h(wb) / 128.0

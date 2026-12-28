@@ -2030,7 +2030,9 @@ func start_grave(sel: Dictionary) -> void:
 	var ch := grave_char(sel.char)
 	G.grave = {map = sel.map, diff = sel.diff, char = sel.char, perks = sel.perks, wave = 0, state = "break", t = 2.5, left = 0, spT = 0.0, form = 0, tot = 0.0, saved = false}
 	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
-	randomize(); mg = MapGen.new(); mg.gen_meadow(); mg.grave_dress()
+	randomize(); mg = MapGen.new()
+	if int(sel.map) == 0: mg.gen_grave()
+	else: mg.gen_meadow(); mg.grave_dress()
 	G.floor = 1; P.x = mg.start.x; P.y = mg.start.y
 	# 캐릭터·퍽 적용
 	var pm: Dictionary = ch.perm.duplicate()

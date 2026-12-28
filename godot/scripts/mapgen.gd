@@ -371,6 +371,132 @@ func grave_dress() -> void:
 			obst.append({x = p.x, y = p.y - 4, r = [16.0, 28.0, 20.0, 9.0][c]})
 		gy += 150.0
 
+# ================= 묘지(본야드) 전용 맵 =================
+# 가운데 등불 광장(천사상) · 북쪽 예배당 · 옛 무덤 줄 · 마른 나무 언덕 · 파헤친 무덤 · 무너진 터 · 남쪽 철문
+# 몰려오는 적과 싸우는 곳이므로 걸리는 것은 구역 둘레에만, 무덤 사이는 네 칸 이상 비움
+func _gp(id: String, x: float, y: float, sc := 1.0, r := 0.0, fl := false) -> bool:
+	if at(int(x), int(y)) != 0 or path_v(Vector2(x, y) * T) > 120: return false
+	scene.append([id, Vector2(x, y), sc, fl])
+	if r > 0: obst.append({x = x * T, y = y * T - 4, r = r})
+	return true
+func _gd(id: String, x: float, y: float, size: float, rot := 9.0) -> void:
+	flats.append([id, Vector2(x, y), size, rnd(-.35, .35) if rot > 8 else rot])
+
+func gen_grave() -> void:
+	_reset(); floor_no = 150
+	var B := 4
+	_dig_rect(Vector2(7, 9), Vector2(MW - 9, MH - 8), 5.0, B)
+	# 가장자리를 네모난 만(灣)으로 들이고 내서 한 장짜리 네모로 안 보이게
+	for q in [[24, 7, 7, 3], [58, 8, 6, 3], [6, 24, 2, 6], [MW - 8, 40, 2, 7], [30, MH - 8, 7, 3], [62, MH - 7, 6, 3]]:
+		_dig_rect(Vector2(q[0] - q[2], q[1] - q[3]), Vector2(q[0] + q[2], q[1] + q[3]), 2.4, B)
+	for q in [[11, 32, 3, 2], [33, 10, 3, 2], [51, 53, 3, 3], [73, 24, 3, 2]]:
+		for j in range(q[1] - q[3], q[1] + q[3] + 1):
+			for i in range(q[0] - q[2] - 3, q[0] + q[2] + 1):
+				if i < 14 or i > MW - 15 or j < 13 or j > MH - 14: map[j * MW + i] = 1
+	_nibble_edges(B)
+	open_cells = []
+	for j in MH:
+		for i in MW:
+			if map[j * MW + i] == 0: open_cells.append(Vector2i(i, j))
+	rooms.append(_room(6, 8, MW - 14, MH - 15, true)); seen.fill(1)
+	var fx: bool = randf() < .5                      # 판마다 좌우가 뒤집혀 늘 같은 자리가 아니게
+	var X := func(x: float) -> float: return MW - x if fx else x
+	var C := Vector2(41, 31)
+	start = Vector2(C.x, C.y + 3.2) * T
+	var path := PackedByteArray(); path.resize(MW * MH); path.fill(0)
+	town = {x0 = 7, y0 = 7, w = MW - 14, h = MH - 14, path = path, cx = int(C.x), cy = int(C.y), meadow = true, grave = true}
+	# 길: 광장에서 예배당·철문·동서로, 그리고 각 구역으로 갈라지는 샛길
+	var L: Array = [[[7, 34], [22, 34], [22, 31], [41, 31], [59, 31], [59, 27], [75, 27]], [[41, 12], [41, 31], [41, 43], [47, 43], [47, 56]],
+		[[22, 34], [22, 18], [15, 18]], [[59, 31], [59, 45], [66, 45]], [[22, 33], [22, 46], [16, 46]], [[59, 27], [59, 16], [65, 16]]]
+	paths = []
+	for l in L:
+		var c: Array = []
+		for q in l: c.append(Vector2(X.call(q[0]), q[1]))
+		paths.append(_meander(_resample(_fillet(c, 3.2, .8), .5), .8))
+	plazas = [[C + Vector2(0, .4), Vector2(6.2, 4.6)], [Vector2(X.call(41.0), 13.2), Vector2(4.6, 1.9)]]
+	_paint_paths4([1.7, 1.7, 1.0])
+	scene = []; flats = []; scene_at = []
+	# 0) 낙엽 쌓인 맨땅: 풀밭이 한 장짜리 카펫으로 안 보이게(구역마다 넓게, 나머지는 드문드문)
+	for q in [[15, 20], [66, 16], [70, 20], [16, 47], [22, 49], [67, 45], [71, 49], [41, 16], [31, 24], [52, 38], [30, 40], [50, 22]]:
+		var lp := Vector2(X.call(float(q[0])) + rnd(-1, 1), q[1] + rnd(-1, 1))
+		for t in 12:
+			if path_near(lp * T, 2.6 * T) < 40: break
+			lp += Vector2(rnd(-2.5, 2.5), rnd(-2.5, 2.5))
+		if path_near(lp * T, 2.0 * T) < 60: _gd("dec_g_leaf%d" % (randi() % 2), lp.x, lp.y, rnd(2.6, 3.6), rnd(0, TAU))
+	# 1) 광장: 천사상과 촛불, 네 귀퉁이 등불
+	scene.append(["sp_d09_2", C + Vector2(0, -.6), 1.35, false]); obst.append({x = C.x * T, y = (C.y - .6) * T - 6, r = 24.0})
+	_gd("dec_d09_0", C.x, C.y + .6, 2.0, 0.0); _gd("dec_f11_1", C.x - 1.5, C.y + .1, 1.0); _gd("dec_f11_1", C.x + 1.5, C.y + .2, .9); _gd("dec_d09_2", C.x + 1.0, C.y + .9, .8); _gd("dec_d09_7", C.x - .8, C.y + 1.0, 1.0)
+	for q in [Vector2(-7.4, -4.6), Vector2(7.4, -4.6), Vector2(-7.4, 5.4), Vector2(7.4, 5.4)]: _gl(C + q)
+	# 2) 예배당: 북쪽 끝, 양옆에 천사상 대신 마른 나무와 등불
+	var cx: float = 41
+	scene.append(["ent_crypt", Vector2(cx, 10.6), 1.55, false])
+	for k in range(-4, 5): obst.append({x = (cx + k) * T, y = 9.9 * T, r = 20.0})
+	for sd in [-1.0, 1.0]:
+		_gl(Vector2(cx + sd * 5.4, 13.0)); _gp("nat_deadtree_a", cx + sd * 8.2, 11.6, 1.05, 14.0, sd > 0)
+		_gp("spare_prop_t2_tombstone", cx + sd * 6.8, 14.6, 1.25, 11.0); _gp("sp_d09_1", cx + sd * 4.2, 11.6, .9, 9.0)
+	# 3) 옛 무덤: 줄 맞춘 비석, 사이마다 마른 꽃과 촛불. 몇은 기울거나 깨짐
+	for r in 3:
+		for c in 4:
+			var gx: float = X.call(9.6 + c * 4.0 + (r % 2) * .7); var gy: float = 14.4 + r * 4.6 + (1.6 if r > 0 else 0.0)
+			if path_near(Vector2(gx, gy + 1.2) * T, 1.0 * T) > 60: continue
+			var h := randi() % 10
+			if h == 0: _gd("dec_f11_5", gx, gy, 1.7); continue
+			if _gp("spare_prop_t2_tombstone" if h < 7 else "sp_f11_1", gx, gy, rnd(1.2, 1.4) if h < 7 else 1.1, 12.0, randf() < .5):
+				_gd("dec_g_mound%d" % (randi() % 2), gx, gy + 1.25, 2.05, rnd(-.06, .06))
+				if h % 3 == 0: _gd("dec_f11_1", gx + .7, gy + .5, .7)
+				elif h % 3 == 1: _gd("dec_d09_7", gx - .4, gy + .7, .8)
+	_gp("nat_deadtree_b", X.call(8.8), 20.6, 1.3, 11.0); _gp("sp_f11_0", X.call(26.4), 14.0, 1.3, 12.0)
+	# 4) 마른 나무 언덕
+	for q in [["nat_deadtree_a", 63.0, 12.6, 1.25, 15], ["nat_deadtree_a", 71.6, 14.8, 1.1, 14], ["nat_deadtree_b", 67.8, 11.4, 1.5, 11], ["nat_deadtree_b", 73.0, 20.6, 1.4, 11], ["sp_f11_0", 64.6, 21.4, 1.4, 13],
+			["nat_rock_c", 68.8, 13.2, 1.1, 13], ["nat_rock_a", 72.6, 17.6, 1.0, 14], ["nat_log", 67.0, 20.0, 1.0, 14], ["nat_stump", 62.2, 18.4, .9, 9], ["nat_rock_b", 61.6, 13.6, .9, 9]]:
+		_gp(q[0], X.call(q[1]), q[2], q[3], float(q[4]), fx)
+	_gd("dec_f11_7", X.call(66.0), 14.4, 1.8); _gd("dec_f11_4", X.call(70.0), 18.8, 2.0); _gd("dec_f11_2", X.call(68.4), 16.8, 1.2)
+	# 5) 파헤친 무덤: 흙더미, 열린 관, 흩어진 뼈
+	for q in [[11.4, 43.6], [16.6, 42.6], [12.6, 49.4], [18.8, 50.0], [24.6, 47.6]]:
+		var gx: float = X.call(q[0]); var gy: float = q[1]
+		if not _gp("spare_prop_t2_tombstone" if randf() < .6 else "sp_f11_1", gx, gy - 1.3, 1.25, 11.0): continue
+		_gd("dec_g_pit" if randf() < .75 else "dec_g_mound0", gx, gy + .5, 2.2, rnd(-.07, .07)); _gd("dec_g_mound1", gx + 1.9, gy + .4, 1.6, rnd(-.3, .3))
+		var k := randi() % 3
+		if k == 0: _gp("spare_prop_t2_coffin", gx - 1.5, gy + 1.0, .95, 14.0, randf() < .5)
+		elif k == 1: _gd("dec_d09_3", gx, gy + .2, 1.9)
+		else: _gd("dec_d09_1", gx, gy + .3, 1.6)
+	_gp("sp_d09_1", X.call(21.6), 43.6, 1.1, 9.0); _gd("dec_d09_5", X.call(14.4), 46.6, 1.1); _gp("prop_skeleton_lying", X.call(20.8), 47.4, .8)
+	# 6) 무너진 터
+	for q in [["prop_pillar_broken", 63.4, 41.4, 1.05, 14], ["prop_pillar", 69.0, 41.2, 1.05, 14], ["prop_pillar_broken", 73.2, 45.8, 1.0, 14], ["prop_pillar", 63.2, 50.4, 1.0, 14], ["prop_ruin_wall", 66.4, 40.6, 1.0, 16],
+			["prop_rubble", 71.6, 48.8, 1.0, 11], ["prop_rubble", 65.4, 48.6, .8, 9], ["spare_prop_t2_coffin", 69.8, 50.8, 1.0, 15], ["prop_ritual_altar", 68.4, 45.4, .9, 18]]:
+		_gp(q[0], X.call(q[1]), q[2], q[3], float(q[4]), fx)
+	_gd("dec_d09_2", X.call(66.8), 46.6, 1.0); _gd("dec_f11_5", X.call(71.0), 43.4, 1.6); _gd("dec_d09_4", X.call(64.6), 45.0, 1.6)
+	# 7) 남쪽 철문
+	var gxx: float = X.call(47.0)
+	for sd in [-1.0, 1.0]: scene.append(["sp_f11_2", Vector2(gxx + sd * 2.9, 52.4), 1.25, sd > 0]); obst.append({x = (gxx + sd * 2.9) * T, y = 52.3 * T, r = 14.0}); _gl(Vector2(gxx - 5.0, 51.6)); _gl(Vector2(gxx + 5.0, 51.6))
+	# 8) 길가: 등불과 홀로 선 무덤을 번갈아(간격은 고르지 않게)
+	for pi in paths.size():
+		var pl: PackedVector2Array = paths[pi]; var k := ri(14, 20); var sd := 1.0; var n := pi
+		while k < pl.size() - 8:
+			var d: Vector2 = (pl[k + 2] - pl[k - 2]).normalized(); var p: Vector2 = pl[k] + Vector2(-d.y, d.x) * sd * rnd(3.0, 3.8)
+			if _gfree(p, 3.4):
+				if n % 3 == 0: _gl(p)
+				elif n % 3 == 1:
+					if _gp("spare_prop_t2_tombstone", p.x, p.y, 1.25, 11.0): _gd("dec_g_mound%d" % (randi() % 2), p.x, p.y + 1.25, 1.9, 0.0); _gd("dec_f11_1", p.x + .7, p.y + .3, .75)
+				else: _gp(["sp_f11_0", "nat_rock_a", "nat_stump", "sp_f11_3"][randi() % 4], p.x, p.y, 1.05, 10.0)
+				n += 1; sd = -sd
+			k += ri(12, 19)
+	# 9) 마른 풀 무더기: 길섶과 무덤 둘레에만 뭉쳐서
+	for k in 46:
+		var c: Vector2 = Vector2(open_cells[randi() % open_cells.size()]) + Vector2(.5, .5)
+		if c.distance_to(C) < 8.0: continue
+		for m in ri(3, 6):
+			var p := c + Vector2(rnd(-1.5, 1.5), rnd(-.9, .9))
+			if at(int(p.x), int(p.y)) == 0 and path_v(p * T) < 90: scene.append([["nat_grass_c", "nat_grass_c", "nat_grass_b"][randi() % 3], p, rnd(.8, 1.25), randf() < .5])
+	build_flow(start.x, start.y)
+func _gl(p: Vector2) -> void:
+	if at(int(p.x), int(p.y)) == 0: torches.append({pos = p * T, wall = false, lamp = true}); obst.append({x = p.x * T, y = p.y * T, r = 9.0})
+func _gfree(p: Vector2, gap: float) -> bool:
+	if at(int(p.x), int(p.y)) != 0 or path_v(p * T) > 60 or p.distance_to(start / T) < 8.0: return false
+	for o in obst:
+		if Vector2(o.x, o.y).distance_to(p * T) < gap * T: return false
+	return true
+
 func gen_meadow() -> void:
 	_reset(); floor_no = 150
 	var B := 4
