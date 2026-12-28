@@ -776,7 +776,16 @@ class HudDraw extends Control:
 		for n in G.npcs:
 			var near: bool = Game.hyp(P.x - n.x, P.y - n.y) < 54
 			text(wp(n.x, n.y + 13, 49), n.name, 12, Color("#ffd76a") if near else Color("#f3e8d0"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
-			if not G.talkSeen.has(n.id):
+			if game.story() and int(P.get("tut", 99)) >= 2:      # 스토리: 금빛 ! 새 부탁 · 초록 ? 보고할 부탁 · 작은 점은 새 이야기
+				var q: Dictionary = game.q_of(n.name)
+				var qp = wp(n.x, n.y + 13, 63 + sin(G.time * 4) * 2) + Vector2(0, -4)
+				if not q.is_empty() and game.q_ready(q):
+					draw_circle(qp, 9.5, Color("#2c5a1c")); draw_circle(qp, 8.0, Color("#a8e07a")); text(qp + Vector2(0, 5), "?", 13, Color("#16300c"), HORIZONTAL_ALIGNMENT_CENTER, null, 0)
+				elif not q.is_empty() and game.q_state(q.id) == 0:
+					draw_circle(qp, 9.5, Color("#6a4410")); draw_circle(qp, 8.0, Color("#ffd76a")); text(qp + Vector2(0, 5), "!", 13, Color("#1b1206"), HORIZONTAL_ALIGNMENT_CENTER, null, 0)
+				elif not n.get("sleep", false) and not n.id in ["shop", "smith"] and not G.talkSeen.has(game.talk_key(n)):
+					for i in 3: draw_circle(qp + Vector2(-5 + i * 5, 0), 1.9, Color("#fff3d8"))
+			elif not G.talkSeen.has(n.id):
 				var p = wp(n.x, n.y + 13, 63 + sin(G.time * 4) * 2)
 				draw_circle(p + Vector2(0, -4), 7.5, Color("#ffd76a")); text(p, "!", 11, Color("#1b1206"), HORIZONTAL_ALIGNMENT_CENTER, null, 0)
 		if mg.gate != null:

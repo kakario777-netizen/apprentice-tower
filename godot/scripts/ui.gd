@@ -232,6 +232,8 @@ var scroll := ScrollContainer.new()
 var box := VBoxContainer.new()
 var talk_npc = null
 var talk_page := 0
+var diary_p := 0
+var talk_plain := false     # 부탁 말고 평소 이야기
 var bag_sel = null        # {from, i|slot}
 var bag_new_first := true
 var pad_swap := false
@@ -1369,7 +1371,7 @@ func _paginate(lines: Array, maxc: int) -> Array:
 	return out
 
 func open_talk(n) -> void:
-	_no_title_grad(); talk_npc = n; talk_page = 0; game.set_state("talk"); _render_talk()
+	_no_title_grad(); talk_npc = n; talk_page = 0; talk_plain = false; game.set_state("talk"); _render_talk()
 
 func _render_talk() -> void:
 	_begin("talk", .45, BoxContainer.ALIGNMENT_CENTER)
@@ -1387,6 +1389,12 @@ func _render_talk() -> void:
 	elif n.id == "guide" and ckey == "" and game.story():
 		var sl = Story.at(Story.LUMEN, game.story_stage())
 		if sl != null: lines = sl
+	var qq: Dictionary = {} if tutl or talk_plain else game.q_of(n.get("name", ""))
+	if not qq.is_empty():
+		var qs: int = game.q_state(qq.id)
+		if game.q_ready(qq): lines = qq.end
+		elif qs == 0: lines = qq.ask
+		else: lines = ["%s  (%s %d/%d)" % [qq.mid, qq.goal, game.q_count(qq), int(qq.n)]]
 	if game.story(): lines = lines.map(func(l): return String(l).replace("{이름}", String(game.P.get("name", "견습생"))))
 	if n.id != "shop" and n.id != "smith": box.alignment = BoxContainer.ALIGNMENT_END
 	var vs := uvs(); var TW: float = min(780.0, vs.x - 40); var TH := 150.0
@@ -1437,7 +1445,17 @@ func _render_talk() -> void:
 			nb.set_meta("def", true); btns.append(nb)
 		else:
 			game.G.talkSeen[n.id] = 1
-			if tutl:
+			if game.story() and qq.is_empty() and not tutl: game.G.talkSeen[game.talk_key(n)] = 1
+			if not qq.is_empty():
+				if game.q_ready(qq):
+					btns.append(btn("받을게", func(): game.q_finish(qq); talk_plain = true; close_talk()))
+				elif game.q_state(qq.id) == 0:
+					btns.append(btn("다른 얘기", func(): talk_plain = true; talk_page = 0; _render_talk(), true))
+					var ab = btn("맡을게", func(): game.q_accept(qq); close_talk()); ab.set_meta("def", true); btns.append(ab)
+				else:
+					btns.append(btn("다른 얘기", func(): talk_plain = true; talk_page = 0; _render_talk(), true))
+					btns.append(btn("응, 다녀올게", close_talk))
+			elif tutl:
 				btns.append(btn("볼트 고르기", func(): talk_npc = null; open_bolt_pick()))
 			elif ckey == "cow_q" or ckey == "cow_open":
 				btns.append(btn("알겠습니다", func():
@@ -2502,7 +2520,43 @@ func _rerender(id: String) -> void:
 	await get_tree().process_frame
 	scroll.scroll_vertical = sv
 
+# 스토리: 왼쪽 = 할 일과 부탁, 오른쪽 = 견습생의 일기
+func _tab_journal(body: Control) -> void:
+	var G = game.G; var sg: int = game.story_stage()
+	var R: Control = body.get_meta("R"); var wl: float = maxf(200.0, body.custom_minimum_size.x - 14.0)
+	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 6); body.add_child(v)
+	var para := func(t: String, fs: int, col: Color, w: float) -> Label:
+		var l = label(kw(t), fs, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = w; return l
+	v.add_child(_sec_title("지금 할 일"))
+	var ch: Dictionary = D.STORY_E1[mini(sg, D.STORY_E1.size() - 1)]
+	v.add_child(para.call("%s  %s" % [ch.id, ch.name], 16, P_INK, wl)); v.add_child(para.call(ch.goal if sg < 10 else "숲으로 사라진 신입생들을 찾자", 14, P_MUTED, wl))
+	v.add_child(_sec_title("마을 사람의 부탁"))
+	var act := 0; var fin: Array = []
+	for q in Story.QUEST:
+		var st: int = game.q_state(q.id)
+		if st == 3: fin.append(q.name)
+		if st != 1 and st != 2: continue
+		act += 1; var rd: bool = game.q_ready(q)
+		v.add_child(para.call(q.name, 15, P_INK, wl))
+		v.add_child(para.call(("%s에게 돌아가자" % q.who) if rd else ("%s · %s %d/%d" % [q.who, q.goal, game.q_count(q), int(q.n)]), 13, Color("#3f7a2a") if rd else P_MUTED, wl))
+	if act == 0: v.add_child(para.call("맡은 부탁이 없어요. 마을에서 노란 ! 표시를 찾아보세요.", 13, P_MUTED, wl))
+	if fin.size(): v.add_child(para.call("끝낸 부탁 %d · %s" % [fin.size(), ", ".join(fin)], 12, P_MUTED, wl))
+	var g0 = GridContainer.new(); g0.columns = 2; g0.add_theme_constant_override("h_separation", 16); v.add_child(_sec_title("기록")); v.add_child(g0)
+	_statrow(g0, "총 처치", "%d마리" % G.kills); _statrow(g0, "가진 금화", "%d" % G.gold)
+	if R == null: return
+	var wr: float = maxf(200.0, R.custom_minimum_size.x - 14.0)
+	var rv = VBoxContainer.new(); rv.add_theme_constant_override("separation", 6); R.add_child(rv)
+	rv.add_child(_sec_title("견습생의 일기"))
+	if sg == 0: rv.add_child(para.call("아직 아무것도 적지 않았다.", 13, P_MUTED, wr))
+	var nd: int = mini(sg, Story.DIARY.size()); var pages: int = maxi(1, ceili(nd / 3.0)); diary_p = clampi(diary_p, 0, pages - 1)
+	for i in range(nd - 1 - diary_p * 3, maxi(-1, nd - 4 - diary_p * 3), -1):
+		rv.add_child(para.call("%d. %s" % [i + 1, Story.DIARY[i][0]], 15, P_INK, wr)); rv.add_child(para.call(Story.DIARY[i][1], 13, P_MUTED, wr))
+	if pages > 1:
+		var nr = HBoxContainer.new(); nr.add_theme_constant_override("separation", 10); nr.alignment = BoxContainer.ALIGNMENT_CENTER; nr.custom_minimum_size.x = wr; rv.add_child(nr)
+		for q in [["요즘", -1], ["예전", 1]]:
+			var pb = btn(q[0], func(): diary_p += q[1]; open_tab("record"), true); pb.disabled = (diary_p == 0) if q[1] < 0 else (diary_p == pages - 1); nr.add_child(pb)
 func _tab_record(body: Control) -> void:
+	if game.story(): _tab_journal(body); return
 	var G = game.G; var P = game.P
 	var v = VBoxContainer.new(); v.add_theme_constant_override("separation", 8); body.add_child(v)
 	var g0 = GridContainer.new(); g0.columns = 2; g0.add_theme_constant_override("h_separation", 16); v.add_child(g0)

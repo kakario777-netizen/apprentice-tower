@@ -150,6 +150,61 @@ func story_stage() -> int:      # 끝낸 장 수(0~10)
 	var m: int = int(G.resume)
 	for w in G.waypoints: m = maxi(m, int(w))
 	return int(D.story_area(mini(m, D.story_n())).get("ch", 0))
+# 마을 사람의 부탁: P.quest[id] = {st: 1 하는 중 · 2 보고할 차례 · 3 끝, n: 센 수}
+func talk_key(n: Dictionary) -> String: return "tk:%s:%d" % [n.name, story_stage()]
+func q_state(id: String) -> int: return int(P.get("quest", {}).get(id, {}).get("st", 0))
+func q_count(q: Dictionary) -> int:
+	if q.k == "pay": return mini(int(q.n), int(G.gold))
+	return mini(int(q.n), int(P.get("quest", {}).get(q.id, {}).get("n", 0)))
+func q_of(who: String) -> Dictionary:      # 이 사람에게 지금 걸린 부탁(보고 > 하는 중 > 새 부탁)
+	if not story(): return {}
+	var best := {}; var rank := 0; var sg := story_stage()
+	for q in Story.QUEST:
+		if q.who != who or sg < int(q.at): continue
+		var st := q_state(q.id)
+		if st == 3: continue
+		if st == 1 and q.k == "pay" and G.gold >= int(q.n): st = 2
+		var r: int = [1, 2, 3][st]
+		if r > rank: rank = r; best = q
+	return best
+func q_ready(q: Dictionary) -> bool: return q_state(q.id) == 2 or (q_state(q.id) == 1 and q.k == "pay" and G.gold >= int(q.n))
+func q_accept(q: Dictionary) -> void:
+	if not P.has("quest"): P.quest = {}
+	P.quest[q.id] = {st = 1, n = 0}
+	if q.k == "boss" and G.talkSeen.has("st:win:" + String(q.t)): P.quest[q.id] = {st = 2, n = 1}      # 이미 쓰러뜨린 뒤에 맡음
+	toast.emit("부탁 · " + q.name); sfx.emit("item"); save()
+func q_kill(e: Dictionary) -> void:
+	if not story() or e.get("noq", false): return
+	for q in Story.QUEST:
+		if q_state(q.id) != 1: continue
+		var hit := false
+		match q.k:
+			"kill": hit = e.type == q.t and not e.isBoss
+			"elite": hit = e.get("elite", false)
+			"boss": hit = e.isBoss and e.name == q.t
+		if not hit: continue
+		var d: Dictionary = P.quest[q.id]; d.n = int(d.n) + 1
+		if int(d.n) >= int(q.n):
+			d.st = 2; toast.emit("부탁 완료 · 마을로 가자"); sfx.emit("levelup")
+		elif int(q.n) <= 5 or int(d.n) % 5 == 0: toast.emit("%s %d/%d" % [q.goal, int(d.n), int(q.n)])
+func q_finish(q: Dictionary) -> void:
+	if not q_ready(q): return
+	if q.k == "pay": G.gold -= int(q.n)
+	P.quest[q.id] = {st = 3, n = int(q.n)}
+	var got: Array = []; var r: Dictionary = q.rw; var lv: int = maxi(1, D.story_ef(maxi(1, mini(int(G.resume), D.story_n()))))
+	if r.has("gold"): G.gold += int(r.gold); got.append("금화 %d" % int(r.gold))
+	if r.has("stone"): P.stones = int(P.get("stones", 0)) + int(r.stone); got.append("강화석 %d" % int(r.stone))
+	for pk in [["hp", "pothp", "생명 물약"], ["mp", "potmp", "마나 물약"]]:
+		if r.has(pk[0]):
+			var had: int = int(P.pot.get(pk[1], 0)); var add: int = maxi(0, mini(int(r[pk[0]]), pot_max(pk[1]) - had))
+			P.pot[pk[1]] = had + add
+			if add > 0: got.append("%s %d" % [pk[2], add])
+			else: G.gold += 35 * int(r[pk[0]]); got.append("금화 %d" % (35 * int(r[pk[0]])))
+	if r.has("item"):
+		if P.bag.size() < int(P.bagMax): P.bag.append(make_item(r.item, lv)); G.bagNew = true; got.append("%s 장비" % D.RAR[r.item].name)
+		else: G.gold += 400; got.append("금화 400")
+	for t in got: toast.emit(t + " 받음")
+	gain_xp(60 + lv * 25); sfx.emit("levelup"); ui.emit("buttons"); save()
 func s_area() -> Dictionary: return D.story_area(G.floor) if story() else {}
 func lvf() -> int:
 	if G.floor == D.COW: return 85 + 100 * int(G.tier)
@@ -249,7 +304,7 @@ func start_grave_town() -> void:
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf", "cut_pro"]:
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf", "cut_pro", "quest"]:
 		if P.has(k): pd[k] = P[k]
 	pd.hero = P.get("hero", "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
@@ -1262,7 +1317,7 @@ func smoke(x: float, y: float, n: int, c := "#2a2430") -> void:
 
 func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
-	e.dead = true; G.kills += 1
+	e.dead = true; G.kills += 1; q_kill(e)
 	if e.isBoss and story() and e.name == s_area().get("bname", "-"): say_once("win:" + e.name, Story.WIN.get(e.name), true, .8)
 	fx_anim("fx_death_smoke", e.x, e.y, e.r * 2.2 + 34, .5, 0.0, .3)
 	if G.get("mis") != null and G.mis.k == "hunt" and not G.mis.done:

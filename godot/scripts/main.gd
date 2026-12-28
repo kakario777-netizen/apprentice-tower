@@ -911,6 +911,36 @@ func _run_storysay() -> void:
 	for id in [1, 2]:
 		ui.open_talk(G.npcs[id]); await _frames(6); await _snap("trade%d" % id); ui.close_talk()
 	ui.open_bag(); await _frames(8); await _snap("bag"); ui.close_bag()
+	# 부탁: 단계마다 맡기 → 세기 → 보고까지
+	P.bagMax = 60; G.gold = 500
+	for sg in range(1, 10):
+		for f in range(1, D.story_n() + 1):
+			if D.story_area(f).ch == sg: G.resume = f; break
+		game.go_town(false); ui.hide_all(); game.set_state("play")
+		for t in 3:
+			for n in G.npcs:
+				var q: Dictionary = game.q_of(n.name)
+				if q.is_empty(): continue
+				var nm: String = "q%d_%s" % [sg, q.id]
+				if sg in [1, 6] and t == 0: P.x = n.x + 26; P.y = n.y + 60; await _frames(6); await _snap(nm + "_0")
+				ui.open_talk(n); await _frames(3); ui.audit_overflow(nm); ui.talk_page = 9; ui._render_talk(); await _frames(3)
+				if sg in [1, 6] and t == 0: await _snap(nm + "_1")
+				ui.close_talk()
+				if game.q_state(q.id) == 0: game.q_accept(q)
+				if q.k != "pay":
+					for i in int(q.n): game.q_kill({type = String(q.get("t", "s_slime")), name = String(q.get("t", "")), isBoss = q.k == "boss", elite = q.k == "elite"})
+				var g0: int = G.gold
+				if sg == 1 and t == 0: await _snap(nm + "_2")
+				if sg == 6 and t == 0: ui.open_tab("record"); await _frames(8); await _snap("journal_mid"); ui.close_bag()
+				game.q_finish(q); print("QUEST ", sg, " ", q.name, " st=", game.q_state(q.id), " 금화 ", g0, "→", G.gold, " 가방 ", P.bag.size(), " 돌 ", P.get("stones", 0))
+	# 실제 필드에서 잡아 세기 + 저장 뒤에도 남는지
+	P.quest = {}; game.q_accept(Story.QUEST[0]); G.floor = 4; G.resume = 4; G.cleared = []; G.fcache = {}; game.gen_floor()
+	for i in 6: game.kill_enemy(game.spawn_enemy("s_slime", P.x + 40, P.y))
+	game.kill_enemy(game.spawn_enemy("s_sock", P.x + 40, P.y)); P.quest = JSON.parse_string(JSON.stringify(P.quest))
+	print("REAL ", game.q_count(Story.QUEST[0]), " st=", game.q_state("q_slime")); await _frames(20); await _snap("q_field")
+	for i in 4: game.kill_enemy(game.spawn_enemy("s_slime", P.x + 40, P.y))
+	print("REAL2 ", game.q_count(Story.QUEST[0]), " st=", game.q_state("q_slime"))
+	var js: String = JSON.stringify(P.quest); print("QSAVE ", js.length()); ui.open_tab("record"); await _frames(8); await _snap("journal"); ui.audit_overflow("journal"); ui.diary_p = 2; ui.open_tab("record"); await _frames(6); ui.audit_overflow("journal2"); await _snap("journal2"); ui.close_bag()
 	for f in range(1, D.story_n() + 1):
 		if OS.get_environment("TOWNONLY") != "": break
 		if OS.get_environment("FL") != "" and not str(f) in OS.get_environment("FL").split(","): continue
