@@ -45,6 +45,7 @@ var decorshot := false
 var graveshot := false
 var storysay := false
 var baltest := false
+var towershot := false
 var townshot := false
 var simtest := false
 var sim_areas := 39
@@ -101,6 +102,7 @@ func _ready() -> void:
 		elif a == "--graveshot": graveshot = true
 		elif a == "--storysay": storysay = true
 		elif a == "--baltest": baltest = true
+		elif a == "--towershot": towershot = true
 		elif a == "--townshot": townshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
@@ -145,6 +147,7 @@ func _ready() -> void:
 	if graveshot: _run_graveshot(); return
 	if storysay: _run_storysay(); return
 	if baltest: _run_baltest(); return
+	if towershot: _run_towershot(); return
 	if townshot: _run_townshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
@@ -895,6 +898,20 @@ func _run_uishot() -> void:
 	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end"); ui.audit_overflow("u14_end")
 	get_tree().quit()
 
+# 탑 모드 층마다 시작방·먼 방 찍기(개발용): --towershot --samples=DIR (AREAS="1,5,9")
+func _run_towershot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true; await _frames(10); game.no_save = true
+	ui.hide_all(); game.next_mode = "tower"; game.new_game("norm"); await _frames(5); var P = game.P; var G = game.G
+	P.prim["fire"] = 1; P.active = "fire"; P.tut = 99; game.recalc(); hud.build_buttons()
+	for a in OS.get_environment("AREAS").split(","):
+		var f := int(a); seed(31 + f); G.floor = f; G.cleared = []; G.fcache = {}; game.gen_floor(); ui.hide_all(); game.set_state("play"); G.sb = {god = true, mana = true, nocd = true, still = true}
+		var mg = game.mg; var pts: Array = [Vector2(P.x, P.y)]; var rs: Array = mg.rooms.duplicate(); rs.sort_custom(func(x, y): return x.w * x.h > y.w * y.h)
+		for r in rs:
+			if pts.size() < 4 and pts.all(func(q): return q.distance_to(Vector2(r.cx, r.cy)) > 200): pts.append(Vector2(r.cx, r.cy + 20))
+		print("TOWER ", f, " 방 ", mg.rooms.size(), " 테라스 ", mg.terrace, " 테마 ", rs.map(func(r): return r.get("theme", "-")))
+		for i in pts.size():
+			P.x = pts[i].x; P.y = pts[i].y; mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); G.banner.t = 0.0; await _frames(14); await _snap("w%02d_%d" % [f, i])
+	get_tree().quit()
 # 몬스터 밸런스(개발용): 종류마다 셋이 달려들 때 ① 가만히 맞는 피해 ② 보고 피할 때 피해를 60·30·20프레임에서 재고, 볼트 연사도 비교
 func _bal_run(t: String, dt: float, dodge: bool) -> Array:
 	var G = game.G; var P = game.P; seed(7); G.enemies = []; G.eshots = []; G.zones = []; G.fx = []; P.poisonT = 0.0; P.poisonDps = 0.0; P.slowT = 0.0; P.inv = 0.0
