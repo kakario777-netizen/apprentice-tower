@@ -1016,7 +1016,7 @@ func _build_torches() -> void:
 			var ft := fl.create_tween().set_loops()
 			for k in 6: ft.tween_callback(func(): fl.frame = k); ft.tween_interval(.11)
 			var fg = glow_quad(Color(1, .6, .25, .8), 1.5); fg.position = Vector3(p.x, 1.2, p.y + .08); add_child(fg)
-			add_light(Vector3(p.x, 1.5, p.y + .5), Color(1, .62, .32), 5.0, 1.3)
+			add_light(Vector3(p.x, 1.5, p.y + .5), Color(1, .62, .32), 7.0 if mg.wreck else 5.0, 3.0 if mg.wreck else 1.3)
 		elif t.get("bowl", false):
 			art_sprite("sp_g2_3", t.pos, .95)
 			var bg = glow_quad(Color(1, .5, .15, .8), 1.4); bg.position = Vector3(p.x, 1.05, p.y + .06); add_child(bg)
@@ -1036,9 +1036,12 @@ func _build_torches() -> void:
 			var stick = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(.08, .3, .08)
 			stick.mesh = bm; var sm = StandardMaterial3D.new(); sm.albedo_color = Color(.25, .18, .14); stick.material_override = sm
 			stick.position = Vector3(p.x, WALLZ * .55, p.y + .06); add_child(stick)
+			if t.get("out", false):      # 꺼진 횃불: 자루만 기울어 남음
+				stick.rotation.z = .5; fog_nodes.append([stick, t.pos.x, t.pos.y + 14]); continue
 			var g = glow_quad(Color(TORCH.r, TORCH.g * .92, TORCH.b * .7, 1), .7); g.position = Vector3(p.x, WALLZ * .7, p.y + .12); add_child(g)
 			var g2 = glow_quad(Color(1, .9, .6, 1), .22); g2.position = Vector3(p.x, WALLZ * .68, p.y + .14); add_child(g2)
-			var L = add_light(Vector3(p.x, WALLZ * .7, p.y + .6), TORCH, 5.5, 1.5)
+			var L = add_light(Vector3(p.x, WALLZ * .7, p.y + (1.1 if mg.wreck else .6)), TORCH, 5.5, 3.4 if mg.wreck else 1.5)
+			if mg.wreck: L.omni_attenuation = 1.9
 			if mg.town == null:
 				for n in [stick, g, g2, L]: fog_nodes.append([n, t.pos.x, t.pos.y + 14])
 
@@ -1251,7 +1254,7 @@ func _build_story_dress() -> void:
 				cap.mesh = cq; cap.material_override = tm; cap.position = Vector3(i + .5, WALLZ + .04, j + .5); add_child(cap)
 				fog_nodes.append([col, (i + .5) * 32.0, (j + .5) * 32.0]); fog_nodes.append([cap, (i + .5) * 32.0, (j + .5) * 32.0])
 		for pp in mg.pillars:
-			var ps := art_sprite("sp_%s_pillar" % ss, pp, 3.4 / (480.0 * ART_PS))
+			var ps := art_sprite("sp_%s_pillar" % ss, pp, (2.3 if mg.wreck and not mg.boss_room else 3.4) / (480.0 * ART_PS))
 			if ps != null: _decal("fx_shadow_soft", pp / 32.0, 1.6, 0.0) if ResourceLoader.exists("res://art/fx_shadow_soft.png") else null
 		# 계단 굴 입구 아치
 		var A: Dictionary = Actor.art()

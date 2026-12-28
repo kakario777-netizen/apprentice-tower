@@ -2243,6 +2243,60 @@ func wall_bits(i: int, j: int) -> int:
 # ---------- 스토리 구역 꾸미기: 구역 그림 소품(sp_<set>_0~3) + 필드 큰길 ----------
 # 필드: 출발점 → 출구까지 걸어가는 길을 구역 길 타일로 칠하고, 길가·빈터에 소품
 # 건물: 위쪽 벽에 붙여 소품(벽 앞에 세워 둔 가구처럼)
+var wreck := false      # 탑 모드: 몬스터가 휩쓸고 간 상태
+# 난장판: 부서진 가구·돌무더기·뼈는 벽 가까이에, 납작한 것(찢긴 책장·그을음·금)은 바닥에. 가운데는 싸울 자리로 비움
+const WRECK := {
+	d01 = [["prop_meet_chair_broken", .8, 12], ["prop_pillar_broken", .95, 14], ["prop_meet_table_broken", .7, 20]],
+	d02 = [["prop_meet_chair_broken", .8, 12], ["prop_lib_books", .6, 0], ["prop_jar_broken", .8, 0]],
+	d03 = [["prop_jar_broken", .9, 0], ["sp_d08_1", .9, 14], ["prop_rubble", .8, 11]],
+	d04 = [["prop_lib_books", .7, 0], ["prop_lib_books", .6, 0], ["prop_meet_chair_broken", .8, 12], ["prop_meet_table_broken", .7, 20]],
+	d05 = [["prop_jar_broken", .9, 0], ["sp_d05_3", .9, 0], ["prop_meet_table_broken", .7, 20], ["prop_rubble", .9, 11]],
+	d06 = [["prop_jar_broken", .9, 0], ["prop_ruin_roots", 1.0, 9], ["prop_rubble", .8, 11]],
+	d07 = [["prop_rubble", .9, 11], ["sp_d07_3", .8, 14], ["prop_pillar_broken", .95, 14]],
+	d08 = [["prop_rubble", .9, 11], ["sp_d08_3", .9, 10], ["prop_ruin_roots", 1.0, 9]],
+	d09 = [["sp_d09_1", .9, 9], ["prop_pillar_broken", .95, 14], ["prop_rubble", .9, 11]],
+	d10 = [["prop_pillar_broken", .95, 14], ["prop_rubble", .9, 11], ["sp_d10_2", .9, 13]]}
+func wreck_dress() -> void:
+	# 홀로 선 벽 칸 → 제대로 된 기둥 그림. 셋에 하나는 부러져 있다
+	for j in range(1, MH - 1):
+		for i in range(1, MW - 1):
+			if at(i, j) != 1 or at(i - 1, j) != 0 or at(i + 1, j) != 0 or at(i, j - 1) != 0 or at(i, j + 1) != 0: continue
+			map[j * MW + i] = 0
+			var pq := Vector2((i + .5) * T, (j + .75) * T); obst.append({x = pq.x, y = pq.y - 6, r = 14.0})
+			if randf() < .34: decor.append({kind = "bld", id = "prop_pillar_broken", pos = pq, s = 1.0})
+			else: pillars.append(pq)
+	for r in rooms:
+		# 불: 몇은 꺼졌고 몇만 남아 있다(방마다 하나는 꼭 남김)
+		var mine: Array = torches.filter(func(t): return t.wall and t.pos.x >= r.x * T and t.pos.x <= (r.x + r.w) * T and absf(t.pos.y - r.y * T) < 4)
+		mine.shuffle()
+		if not boss_room:
+			for k in range(maxi(1, int(ceil(mine.size() * .6))), mine.size()): mine[k].out = true
+		var pool: Array = WRECK[sset].duplicate(); pool.append(["prop_rubble", .85, 11]); pool.append([["prop_bones_a", "prop_bones_b", "prop_skeleton_lying"].pick_random(), .85, 0])
+		var goal := ri(3, 5) + (2 if boss_room else 0); var put_at: Array = []; var used := {}
+		for tries in 60:
+			if put_at.size() >= goal: break
+			var it: Array = pool.pick_random(); var side := randi() % 4; var d := rnd(.8, 1.9)
+			var q := Vector2(r.x + d, r.y + rnd(1.5, r.h - 1.0))
+			if side == 1: q.x = r.x + r.w - d
+			elif side >= 2: q = Vector2(r.x + rnd(1.2, r.w - 1.2), (r.y + r.h - .6 - d * .4) if side == 3 else r.y + d * .6 + .5)
+			q *= T
+			if not _free(r, q, 20.0) or q.distance_to(start) < 80 or put_at.any(func(o): return o.distance_to(q) < 70) or (it[2] > 11 and used.has(it[0])): continue
+			if it[2] > 14 and not _wide_free(r, q, 70.0): continue
+			used[it[0]] = true; decor.append({kind = "bld", id = it[0], pos = q, s = it[1]}); put_at.append(q)
+			if it[2] > 0: obst.append({x = q.x, y = q.y - 4, r = float(it[2])})
+		# 바닥: 그을음
+		for k in ri(2, 3):
+			var q2 := Vector2(r.x + rnd(1.5, r.w - 1.5), r.y + rnd(1.5, r.h - 1.5)) * T
+			if solid_at(q2.x, q2.y) or near_alcove(q2, 60): continue
+			_gd("dec_d05_4", q2.x / T, q2.y / T, rnd(1.6, 2.6))
+	if boss_room and rooms.size():
+		# 보스방: 가운데 큰 마법진, 네 귀퉁이에 화로
+		var b: Dictionary = rooms[0]
+		_gd("prop_ritual_circle", b.cx / T, b.cy / T - .5, 4.4, 0.0)
+		for c in [[2.0, 2.4], [b.w - 2.0, 2.4], [2.0, b.h - 2.0], [b.w - 2.0, b.h - 2.0]]:
+			var q3 := Vector2((b.x + c[0]) * T, (b.y + c[1]) * T)
+			if not solid_at(q3.x, q3.y): torches.append({pos = q3, wall = false, lamp = true, fire = true}); obst.append({x = q3.x, y = q3.y - 4, r = 14.0})
+
 func story_dress(sset: String, goal: Vector2) -> void:
 	if sset == "": return
 	if boss_room and rooms.size():

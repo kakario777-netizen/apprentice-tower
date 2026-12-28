@@ -193,6 +193,9 @@ func _setup_env(town: bool) -> void:
 		var th: Dictionary = D.THEMES[D.theme(game.G.floor)]
 		e.ambient_light_color = th.amb; e.ambient_light_energy = 1.45
 		if game.G.get("grave") != null: e.ambient_light_color = Color(.44, .47, .50); e.ambient_light_energy = 1.7      # 납골당: 몰려오는 적이 잘 보이게 조금 밝게
+		plight.light_energy = 1.1
+		if mg.wreck:      # 탑 모드: 어디나 고르게 살짝 음침하고, 횃불 둘레만 확 밝다. 주인공 빛은 약하게
+			e.ambient_light_color = Color(.44, .47, .58); e.ambient_light_energy = 1.05; plight.light_energy = .3
 		moon.visible = false; plight.visible = true
 
 func _on_ui(what: String) -> void:
@@ -225,7 +228,10 @@ func _rebuild_level() -> void:
 		if int(game.G.grave.map) == 0: World.GROUND_OVR = "tile_s_g1_ground"
 		if int(game.G.grave.map) == 2: World.GROUND_OVR = "tile_s_g2_ground"
 	elif game.G.get("grave") != null: World.STORY_SET = "d09"      # 납골당: 건물 안
-	if World.STORY_SET.begins_with("d"):
+	elif game.mg.wreck and not game.mg.terrace: World.STORY_SET = game.mg.sset; World.TORCH = Color(1, .80, .56)      # 탑 모드: 마법사의 탑
+	if game.mg.wreck and not game.mg.terrace:      # 바닥 그림이 밝은 곳은 눌러서 어느 층이나 비슷하게 음침하게
+		var tv: float = {d01 = .36, d02 = .5, d04 = .5, d03 = .74, d06 = .84, d10 = 1.3}.get(game.mg.sset, 1.0); World.TINT = Color(tv, tv, tv)
+	elif World.STORY_SET.begins_with("d"):
 		# 건물 안: 구역 그림 색 그대로, 같은 건물이라도 깊은 층일수록 조금 어둡게
 		var dep := 0
 		for f in range(game.G.floor - 1, 0, -1):
@@ -908,6 +914,18 @@ func _run_towershot() -> void:
 		var mg = game.mg; var pts: Array = [Vector2(P.x, P.y)]; var rs: Array = mg.rooms.duplicate(); rs.sort_custom(func(x, y): return x.w * x.h > y.w * y.h)
 		for r in rs:
 			if pts.size() < 4 and pts.all(func(q): return q.distance_to(Vector2(r.cx, r.cy)) > 200): pts.append(Vector2(r.cx, r.cy + 20))
+		if OS.has_environment("CHECK"):      # 막힌 방·계단만 확인
+			mg.build_flow(P.x, P.y); var bad: Array = []
+			for r in mg.rooms:
+				var okr := false
+				for j in range(r.y, r.y + r.h):
+					for i in range(r.x, r.x + r.w): okr = okr or mg.flow[j * mg.MW + i] > 0
+				if not okr: bad.append("방")
+			if mg.stairs != null and mg.flow[int((mg.stairs.y + 30) / 32.0) * mg.MW + int(mg.stairs.x / 32.0)] < 0: bad.append("계단")
+			if mg.hits(P.x, P.y, 9.0): bad.append("시작자리")
+			var eb := 0
+			for e in G.enemies: eb += int(mg.hits(e.x, e.y, 6.0))
+			print("CHK ", f, " ", mg.sset, " ", bad, " 낀몹 ", eb); continue
 		print("TOWER ", f, " 방 ", mg.rooms.size(), " 테라스 ", mg.terrace, " 테마 ", rs.map(func(r): return r.get("theme", "-")))
 		for i in pts.size():
 			P.x = pts[i].x; P.y = pts[i].y; mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); G.banner.t = 0.0; await _frames(14); await _snap("w%02d_%d" % [f, i])

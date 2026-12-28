@@ -451,6 +451,12 @@ const STORY_FSET := {"정문 길": "f01", "정원 산책로": "f02", "기숙사 
 	"뒤뜰 온실 길": "f07", "약초밭": "f08", "시계탑 광장": "f09", "운동장": "f10", "묘지 언덕": "f11"}
 const STORY_DSET := [["대강당", "d01"], ["기숙사", "d02"], ["매점", "d03"], ["도서관", "d04"], ["열람실", "d04"], ["연금술", "d05"], ["온실", "d06"],
 	["시계탑", "d07"], ["수로", "d08"], ["묘지", "d09"], ["봉인실 문", "d09"], ["봉인실", "d10"]]
+# 탑 모드: 5층마다 다른 곳(몬스터가 휩쓸고 간 마법사의 탑). 50층마다 다시 돌아온다
+const TOWER_SETS := ["d01", "d02", "d04", "d05", "d06", "d07", "d03", "d08", "d09", "d10"]
+const TOWER_NAMES := {d01 = "부서진 대강당", d02 = "버려진 기숙사", d03 = "약탈당한 창고", d04 = "흩어진 서고", d05 = "폭발한 연금술실", d06 = "덩굴에 먹힌 온실",
+	d07 = "멈춘 시계탑", d08 = "잠긴 지하 수로", d09 = "파헤쳐진 납골당", d10 = "깨진 봉인실"}
+static func tower_set(f: int) -> String:
+	return TOWER_SETS[int((f - 1) / 5) % TOWER_SETS.size()] if f > 0 and f < ROOF else ""
 static func story_set(a: Dictionary) -> String:
 	if a.is_empty(): return ""
 	var n: String = a.get("name", "")

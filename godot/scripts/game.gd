@@ -502,8 +502,8 @@ func floor_name(f: int) -> String:
 	if story():
 		var a := D.story_area(f)
 		if not a.is_empty(): return "%s · %s" % [D.STORY_E1[a.ch].id, a.name]
-	var th: Dictionary = D.THEMES[D.theme(f)]
-	return "%d층 · %s" % [f, th.name] if f % 20 == 1 else "%d층" % f
+	var ts := D.tower_set(f)
+	return "%d층 · %s" % [f, D.TOWER_NAMES[ts]] if f % 5 == 1 and ts != "" else "%d층" % f
 
 # 층 상태 기억: 다녀온 층은 몬스터·상자·떨어진 물건·밝힌 지도가 그대로(껐다 켜야 새로 생김)
 func stash_floor() -> void:
@@ -538,6 +538,7 @@ func gen_floor() -> void:
 	if not sa.is_empty(): kind = sa.boss
 	seed(G.runSeed * 131 + G.floor * 7919 + int(G.tier) * 104729)
 	mg = MapGen.new(); mg.sset = D.story_set(sa)
+	if sa.is_empty(): mg.sset = D.tower_set(G.floor); mg.wreck = mg.sset != ""
 	if not sa.is_empty() and sa.kind == "F":
 		gen_field(sa); randomize(); _story_enter(sa); return
 	if G.floor == D.ROOF:
@@ -551,6 +552,7 @@ func gen_floor() -> void:
 		return
 	mg.gen_floor(G.floor, kind != "", kind == "" and G.floor >= 2 and randf() < .4 and sa.is_empty(), not sa.is_empty())
 	if not sa.is_empty(): mg.story_dress(D.story_set(sa), Vector2(-1, -1)); mg.untangle_rooms()
+	elif mg.wreck and not mg.terrace: mg.story_dress(mg.sset, Vector2(-1, -1)); mg.untangle_rooms(); mg.wreck_dress()
 	mg.clear_ways()
 	if kind != "":
 		var r: Dictionary = mg.rooms[0]
@@ -591,6 +593,9 @@ func gen_floor() -> void:
 				var t2 = pick_type(); var ex2: float = (r.x + rnd(2, r.w - 2)) * T; var ey2: float = (r.y + rnd(2, r.h - 2)) * T
 				if not mg.hits(ex2, ey2, D.MONSTERS[t2].r * 1.4) and not mg.no_spawn(ex2, ey2):
 					spawn_elite(t2, ex2, ey2); break
+		for e in G.enemies:      # 물건에 끼여 태어난 몬스터는 빈자리로
+			if mg.wreck and mg.hits(e.x, e.y, 6.0):
+				var fp: Vector2 = mg.reach_snap(mg.start, Vector2(e.x, e.y)); e.x = fp.x; e.y = fp.y
 		if G.cowQ == 1 and G.floor == G.cowF and mg.stairs != null: spawn_cow_quest()
 		G.chests = []
 		for i in range(1, mg.rooms.size()):
