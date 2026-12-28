@@ -1,5 +1,5 @@
 # 소리: 배경음(장면마다 바뀌고 부드럽게 넘어감) + 효과음(동시에 여러 개)
-# 모든 소리는 OpenGameArt 의 CC0(자유 이용) 작품 — sound/CREDITS.txt
+# 인트로 음악(cs_*)은 Suno 로 직접 만든 곡, 나머지는 OpenGameArt 의 CC0(자유 이용) 작품 — sound/CREDITS.txt
 class_name Snd
 extends Node
 
@@ -14,6 +14,9 @@ var last := {}            # 같은 소리가 너무 겹치지 않게
 var loop_p := AudioStreamPlayer.new()
 var loop_name := ""
 var cache := {}
+var mtw: Tween
+# 인트로 음악: 한 바퀴 돈 뒤 처음이 아니라 이 지점(초)으로 돌아가야 이음새가 안 들림
+const LOOP_AT := {cs_spring = 22.29, cs_ball = 2.97, cs_shadow = 10.08, cs_betray = 10.26, cs_chase = 3.3, cs_wake = 4.0}
 
 func _ready() -> void:
 	for p in [mA, mB, loop_p]: add_child(p)
@@ -28,6 +31,7 @@ func _stream(path: String, loop := false) -> AudioStream:
 	var s = load(path)
 	if s is AudioStreamOggVorbis:
 		s = s.duplicate(); s.loop = loop
+		if loop: s.loop_offset = float(LOOP_AT.get(path.get_file().get_basename(), 0.0))
 	cache[key] = s
 	return s
 
@@ -39,7 +43,8 @@ func music(id: String) -> void:
 	cur_music = id
 	var back: AudioStreamPlayer = mB if front == mA else mA
 	var s := _stream("res://sound/bgm/%s.ogg" % id, not (id in ["defeat", "victory"]))
-	var tw := create_tween().set_parallel(true)
+	if mtw and mtw.is_valid(): mtw.kill()          # 빨리 넘길 때 앞 곡의 소리 조절이 남아 겹치지 않게
+	var tw := create_tween().set_parallel(true); mtw = tw
 	tw.tween_property(front, "volume_db", -60.0, 1.2)
 	if s != null:
 		back.stream = s; back.volume_db = -60.0; back.play()

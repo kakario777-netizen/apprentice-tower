@@ -9,3 +9,5 @@
   — fire·boom 에는 rubberduck(80 CC0 RPG SFX, 100 CC0 SFX)의 CC0 소리를 낮춰 섞음
 
 토끼 머리: OpenGameArt "Rabbit" — Čestmír Dammer (Kelgar 프로젝트), CC0. tools/rabbit_head 에 8방향으로 그려 미노타우로스 몸에 붙임(눈은 붉게)
+
+인트로 음악 cs_spring, cs_ball, cs_shadow, cs_betray, cs_chase, cs_void, cs_wake: Suno 로 제작(개발자 본인)

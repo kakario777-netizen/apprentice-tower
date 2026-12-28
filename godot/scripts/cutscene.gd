@@ -110,13 +110,13 @@ const MAPS := {
 
 const PROLOGUE := [
 	# ───── 맨 앞: 벼랑 끝을 먼저 잠깐 보여 주고 → 보름 전으로 ─────
-	{map = "cliff", dark = true, rain = true, music = "boss", cam = [6.6, 4.4], put = [["serena", 5.6, 4.6, "east"], ["captain", 11.4, 4.6, "west"], ["knight", 12.6, 3.6, "west"], ["knight3", 12.7, 5.9, "west"]],
+	{music = "cs_chase", map = "cliff", dark = true, rain = true, cam = [6.6, 4.4], put = [["serena", 5.6, 4.6, "east"], ["captain", 11.4, 4.6, "west"], ["knight", 12.6, 3.6, "west"], ["knight3", 12.7, 5.9, "west"]],
 		cmds = [[0.3, "fx", "thunder"], [0.4, "move", "captain", 9.0, 4.6, "run"], [0.5, "move", "knight", 11.2, 3.6, "run"], [0.5, "move", "knight3", 11.3, 5.9, "run"], ["L1+.8", "move", "serena", 3.9, 4.6, "walk", true]],
 		line_at = .5, lines = [["x", "콰르릉!"], ["s", "captain", "더는 도망칠 곳이 없다, 마녀!"], ["w", .5], ["t", "한 걸음만 더 물러서면… 끝이야."]]},
 	{cmds = [["L0-.6", "pop", "serena", "p_mouth", 3.0], ["E+.2", "fx", "white"]], line_at = .9, lines = [["s", "serena", "살려 줘."], ["w", .6], ["t", "겨우 보름 전만 해도… 난 웃고 있었는데."]]},
 	# ───── 기: 빛나던 날들 ─────
 	# 로웬 저택 정원, 봄 아침
-	{map = "garden", white = true, line_at = 1.5, music = "town", place = "보름 전 봄날 · 로웬 백작가의 정원", cam = [10.0, 6.0], put = [["serena", 15.0, 7.3, "west"], ["martha", 16.4, 7.5, "west"]],
+	{music = "cs_spring", map = "garden", white = true, line_at = 1.5, place = "보름 전 봄날 · 로웬 백작가의 정원", cam = [10.0, 6.0], put = [["serena", 15.0, 7.3, "west"], ["martha", 16.4, 7.5, "west"]],
 		cmds = [[0.9, "move", "serena", 8.0, 7.2, "walk"], [0.9, "move", "martha", 9.6, 7.5, "walk"]],
 		lines = [["n", "나는 로웬 백작가의 외동딸, 세레나 로웬."], ["n", "그 봄날까지, 내 세상은 꽃처럼 환했다."]]},
 	{line_at = 2.4, cmds = [[0.0, "move", "serena", 7.8, 7.1, "walk"], [0.4, "face", "serena", "west"], [0.8, "anim", "serena", "cast", "hold"], [1.2, "spark", "serena", "#ffd6ef"], [1.4, "grow"],
@@ -150,7 +150,7 @@ const PROLOGUE := [
 		lines = [["s", "serena", "괜찮으세요? 잠깐만요…"], ["w", .8], ["s", "granny", "…어? 하나도 안 아프네?"], ["s", "granny", "참 따뜻한 손이구먼. 고마워요, 아가씨."], ["w", .3], ["c", "방금… 손이 빛나지 않았어?"], ["c", "로웬가 아가씨가…?"], ["w", .3]]},
 	{crowd = ["v4"], cmds = [["L1-.4", "face", "granny", "west"], ["L1-.2", "emote", "serena", "!"], ["L2-.6", "move", "martha", 10.6, 6.8, "run"], ["L2+.3", "face", "serena", "east"]],
 		lines = [["c", "요즘 저런 걸 두고 마녀라고 한다던데…"], ["w", .3], ["s", "granny", "떼끼! 고쳐 줬으면 고마운 줄 알아야지!"], ["w", .3], ["s", "martha", "아가씨, 어서 가요. 다들 보고 있어요."]]},
-	{lead = "shadow", music = "defeat", cam = [8.4, 5.2], put = [["shadow", 5.4, 5.3, "east"]], cmds = [[0.6, "emote", "shadow", "…"], ["E-.2", "move", "shadow", 1.0, 5.2, "walk"], ["E+.2", "face", "serena", "west"], ["E+2.0", "rm", "shadow"]],
+	{music = "cs_shadow", lead = "shadow", cam = [8.4, 5.2], put = [["shadow", 5.4, 5.3, "east"]], cmds = [[0.6, "emote", "shadow", "…"], ["E-.2", "move", "shadow", 1.0, 5.2, "walk"], ["E+.2", "face", "serena", "west"], ["E+2.0", "rm", "shadow"]],
 		line_at = 1.6, lines = [["t", "…찾았다. 로웬의 딸."], ["w", .4]]},
 	{lead = "serena", cmds = [["L0-.3", "emote", "serena", "…"]], line_at = .6, lines = [["t", "…방금, 누가 보고 있었던 것 같은데."]]},
 	# 아버지 서재, 그날 밤
@@ -184,7 +184,7 @@ const PROLOGUE := [
 	{put = [["shadow", 7.3, 4.6, "west"]], cmds = [["L0+.3", "face", "maid", "east"], ["L0+.4", "emote", "maid", "!"], ["L1+1.8", "move", "shadow", 5.0, 3.9, "walk"], ["L2-.3", "anim", "maid", "tremble", "hold"]], line_at = 1.0,
 		lines = [["s", "shadow", "서랍은… 잘 닫았나?"], ["w", .6], ["s", "maid", "이제 돈은 필요 없어요. 돌려드릴게요! 그러니까 제발…"], ["s", "shadow", "늦었다. 넌 이미, 이쪽 사람이야."], ["w", .7]]},
 	# 황궁 무도회 — 행복의 정점
-	{map = "ballroom", music = "town", place = "그날 밤 · 황궁 무도회", cam = [9.0, 3.7],
+	{music = "cs_ball", map = "ballroom", place = "그날 밤 · 황궁 무도회", cam = [9.0, 3.7],
 		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "west"], ["noble", 13.0, 3.9, "east"], ["noble2", 14.2, 3.9, "west"],
 			["g1", 3.6, 5.7, "east"], ["g2", 4.8, 6.0, "west"], ["g3", 13.7, 6.3, "west"], ["g4", 12.5, 6.5, "east"], ["serena", 14.4, 5.0, "west"], ["leonard", 15.4, 4.9, "west"]],
 		cmds = [[0.3, "move", "serena", 9.2, 5.1, "walk"], [0.3, "move", "leonard", 10.3, 5.0, "walk"], [2.9, "face", "serena", "east"], ["L2+.8", "emote", "serena", "♪"]],
@@ -194,14 +194,14 @@ const PROLOGUE := [
 	{lead = "serena", cmds = [[0.2, "face", "serena", "east"], ["L2+.9", "move", "leonard", 16.6, 4.8, "walk"], ["L2+3.8", "rm", "leonard"]], talk_moving = true,
 		lines = [["t", "…괜찮아. 레너드가 곁에 있으니까."], ["s", "leonard", "잠시 바람 좀 쐬고 오겠소."], ["s", "serena", "네. 금방 돌아오셔야 해요."], ["w", 1.6]]},
 	# 발코니 — 밀담
-	{map = "balcony", dark = true, music = "defeat", place = "같은 시각 · 황궁 발코니", cam = [9.0, 4.0], put = [["leonard", 2.6, 5.0, "east"], ["shadow", 10.6, 4.7, "west"]],
+	{music = "cs_shadow", map = "balcony", dark = true, place = "같은 시각 · 황궁 발코니", cam = [9.0, 4.0], put = [["leonard", 2.6, 5.0, "east"], ["shadow", 10.6, 4.7, "west"]],
 		cmds = [[0.2, "move", "leonard", 7.4, 4.7, "walk"], ["L2+1.0", "emote", "leonard", "…"]],
 		lines = [["s", "shadow", "늦었군, 레너드 경."], ["s", "leonard", "하나만 묻겠소. 그녀는… 정말 마녀요?"], ["s", "shadow", "그게 중요한가? 다들 그렇게 믿게 될 거라는 게 중요하지."], ["w", .4]]},
 	{cmds = [["L1-.3", "face", "leonard", "south"], ["L3-.3", "face", "leonard", "east"], ["L3-.2", "anim", "leonard", "cold", "hold"]],
 		lines = [["s", "shadow", "마녀의 약혼자로 함께 타겠나, 마녀를 고발한 영웅이 되겠나."], ["w", .5], ["s", "leonard", "방금 나더러… 근사하다고 했소. 그렇게, 웃으면서."], ["s", "shadow", "로웬의 영지 절반. 그리고 경의 목숨. 값은 충분할 텐데."], ["w", 1.0], ["s", "leonard", "…오늘 밤, 끝내겠소."]]},
 	{lead = "shadow", cmds = [[0.2, "move", "leonard", 1.6, 5.0, "walk"], [2.9, "rm", "leonard"], ["L0-.4", "emote", "shadow", "…"]], line_at = 1.8, lines = [["t", "약혼자도, 하녀도. 사람은 참… 쉽게 무너져."], ["w", .5]]},
 	# ───── 전: 무너지다 ─────
-	{map = "ballroom", dark = true, cam = [9.0, 3.7], crowd = ["g4"], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "east"], ["noble", 13.0, 3.9, "west"], ["noble2", 14.2, 3.9, "west"],
+	{music = "cs_betray", map = "ballroom", dark = true, cam = [9.0, 3.7], crowd = ["g4"], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "east"], ["noble", 13.0, 3.9, "west"], ["noble2", 14.2, 3.9, "west"],
 			["g1", 3.6, 5.7, "east"], ["g2", 4.8, 6.0, "east"], ["g3", 13.7, 6.3, "west"], ["g4", 12.5, 6.5, "west"], ["serena", 9.0, 5.1, "east"], ["leonard", 14.6, 5.0, "west"]],
 		cmds = [[0.4, "move", "leonard", 10.9, 5.0, "walk"], ["L1-.6", "anim", "leonard", "cold", "hold"]], talk_moving = true,
 		lines = [["s", "serena", "레너드 경! 어디 계셨어요, 한참 찾았…"], ["w", .7], ["s", "leonard", "세레나 영애. 이 약혼은, 없던 일로 하겠소."], ["w", .5], ["c", "…지금, 뭐라고 했지?"]]},
@@ -251,7 +251,7 @@ const PROLOGUE := [
 		cmds = [[0.4, "fx", "shake"], [0.6, "face", "martha", "east"], [0.7, "move", "knight", 14.4, 3.6, "run"], [0.8, "move", "knight2", 15.7, 4.4, "run"], ["L2-.5", "anim", "martha", "block", "hold"]],
 		lines = [["x", "쾅!"], ["w", .3], ["s", "knight", "저기다! 로웬의 딸이 뒷문으로 빠졌다!"], ["w", .3], ["s", "martha", "못 지나가요!"], ["t", "부디… 살아 주세요, 아가씨."], ["w", .4]]},
 	# 5장. 진흙 길(비)
-	{map = "mud", dark = true, rain = true, music = "boss", place = "마을로 가는 길", cam = ["serena", 2.0], put = [["serena", 58.0, 6.0, "west"]], talk_moving = true,
+	{music = "cs_chase", map = "mud", dark = true, rain = true, place = "마을로 가는 길", cam = ["serena", 2.0], put = [["serena", 58.0, 6.0, "west"]], talk_moving = true,
 		cmds = [[0.0, "move", "serena", 32.5, 6.0, "jog"]], lines = [["x", "철벅 철벅"], ["n", "어제까지 비단 구두를 신던 발이었다."], ["n", "마을까지만 가면… 누군가는, 나를 믿어 줄 거야."]]},
 	{lead = "serena", talk_moving = true, cam = ["serena", 4.0], put = [["captain", 38.5, 5.4, "west"]], cmds = [[0.0, "move", "serena", 6.6, 6.2, "jog"],
 			[0.0, "troop", ["kn_spear", "kn_banner", "kn_rider", "kn_torch", "kn_spear"], 6.9, 41.0, 14.6], [0.0, "move", "captain", 11.6, 5.4, "jog"]],
@@ -278,7 +278,7 @@ const PROLOGUE := [
 	# 발밑이 무너져 균형을 잃는 순간까지만 보여 주고 천천히 어두워짐. 떨어지는 모습은 다음 검은 화면에서
 	{rain = true, fade = 1.3, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [1.1, "fx", "shake", 4.0], ["L1+.7", "fx", "shake", 5.0], ["L1+.8", "anim", "serena", "fall", "hold:4"]], line_at = .4, lines = [["x", "우르르——"], ["w", .7], ["s", "captain", "발밑이…!"], ["w", .4]]},
 	# ───── 떨어지는 동안의 독백 ─────
-	{map = "abyss", mood = "abyss", music = "defeat", put = [["serena", 6.0, 2.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
+	{music = "cs_void", map = "abyss", mood = "abyss", put = [["serena", 6.0, 2.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
 		lines = [["m", "…아."], ["w", .8], ["m", "떨어지고 있구나, 나."], ["w", 1.6]]},
 	{rm = ["serena"], cmds = [[0.2, "mem", "p_fall", .5, 1.0, 8.0]], line_at = 1.4,
 		lines = [["m", "이상하다. 하나도 무섭지 않아."], ["m", "빗방울들이, 나랑 나란히 떨어지고 있어."]]},
@@ -290,7 +290,7 @@ const PROLOGUE := [
 		lines = [["m", "만약에. 정말 만약에, 다음이 있다면…"], ["m", "온 들판에, 꽃을 피워도 되는 곳에서."], ["m", "이 손을, 숨기지 않아도 되는 곳에서…"], ["m", "다시 한번, 웃어 보고 싶어."]]},
 	{map = "abyss", mood = "abyss", white = true, cmds = [["L1+.6", "calm"]], line_at = 2.0, lines = [["m", "……"], ["m", "얼마나 오래, 잠들어 있었을까."], ["m", "빗소리가 멎고… 어디선가, 작은 소리가 들린다."], ["x", "째깍… 째깍…"], ["w", .8]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
-	{map = "attic", mood = "now", wake = true, music = "terrace", place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 2.0, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .4]]},
+	{music = "cs_wake", map = "attic", mood = "now", wake = true, place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 2.0, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .4]]},
 	{cmds = [[0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.3, lines = [["s", "girl", "하아…! 살아… 있어?"], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"]]},
 	{cmds = [[0.0, "move", "girl", 6.3, 3.2, "walk"], [1.2, "face", "girl", "north"], ["L0-.4", "pop", "girl", "p_mirror", 4.4]], lines = [["w", .5], ["s", "girl", "이 얼굴… 누구야?"], ["s", "girl", "머리도, 손도… 내가 아니야."]]},
 	{cmds = [[0.0, "face", "girl", "south"], [0.3, "anim", "girl", "hold", "hold"], ["L0-.4", "pop", "girl", "p_brooch", 4.4]], line_at = 1.1, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"], ["s", "girl", "꿈이 아니었어. 전부… 진짜였어."]]},
