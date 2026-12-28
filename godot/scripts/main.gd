@@ -910,6 +910,7 @@ func _run_storysay() -> void:
 		var sm = G.npcs[1]; P.x = sm.x; P.y = sm.y + 60; hud.say_q = []; hud.say_t = 0.0; G.talkSeen.erase("st:pass:shop:%d" % (0 if st == 0 else (3 if st == 4 else 9))); await get_tree().create_timer(2.0).timeout; await _snap("p%d" % st)
 	for id in [1, 2]:
 		ui.open_talk(G.npcs[id]); await _frames(6); await _snap("trade%d" % id); ui.close_talk()
+	ui.open_bag(); await _frames(8); await _snap("bag"); ui.close_bag()
 	for f in range(1, D.story_n() + 1):
 		if OS.get_environment("TOWNONLY") != "": break
 		if OS.get_environment("FL") != "" and not str(f) in OS.get_environment("FL").split(","): continue
