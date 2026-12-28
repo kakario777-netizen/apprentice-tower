@@ -107,7 +107,7 @@ func _apply_px8() -> void:
 	var nm := "idle"; var dur := 1.2; var loop := true
 	if anim == "die": nm = "die"; dur = .8; loop = false
 	elif anim == "hit": nm = "hit"; dur = .35; loop = false
-	elif anim == "attack" or casting: nm = "cast"; dur = .45; loop = casting and anim != "attack"
+	elif anim == "attack" or casting: nm = "cast"; dur = atk_dur; loop = casting and anim != "attack"
 	elif anim == "run": nm = "walk"; dur = .8
 	var A: Dictionary = p8.anims[nm]
 	var d := dir8()
@@ -123,6 +123,7 @@ func _apply_px8() -> void:
 	spr.rotation = Vector3.ZERO; spr.scale = Vector3.ONE
 	_face_cam()
 
+var atk_dur := .45      # 공격 동작 길이(몬스터마다 준비 시간에 맞춤)
 var hd_s := Vector2.ONE
 # A 방식: 한 장 그림을 숨쉬기·출렁임·기울기·찌그러짐으로 움직임
 func _apply_hd() -> void:

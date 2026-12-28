@@ -481,6 +481,24 @@ const GRAVE_POOL := [
 const GRAVE_BOSS := ["g_bonemaster", "g_butcher", "g_darklord"]
 static func story_pool(a: Dictionary) -> Array:
 	return STORY_POOL.get(story_set(a), [])
+# 구역 묶음의 평균 체력·공격을 뒤로 갈수록 고르게 오르는 선에 맞추는 배수(x 체력 · y 공격)
+static var _pmul: Dictionary = {}
+static func pool_mean(p: Array) -> Vector2:
+	var tw := 0.0; var h := 0.0; var a := 0.0
+	for i in p.size():
+		var m: Dictionary = MONSTERS[p[i]]; var w: float = 1.0 if i < 3 else .55
+		tw += w; h += w * (float(m.hp) + .8 * float(m.get("shield", 0))); a += w * float(m.dmg) * (1.3 if m.get("onhit", "") == "poison" else 1.0)
+	return Vector2(h, a) / maxf(tw, .01)
+static func pool_mul(fl: int) -> Vector2:
+	var a := story_area(fl)
+	if a.is_empty(): return Vector2.ONE
+	if not _pmul.has(fl):
+		var p: Array = story_pool(a)
+		if p.is_empty(): _pmul[fl] = Vector2.ONE
+		else:
+			var k: float = (fl - 1) / float(maxi(1, story_n() - 1)); var m := pool_mean(p)
+			_pmul[fl] = Vector2(clampf(pow(lerpf(13.5, 30.0, k) / m.x, .85), .6, 1.6), clampf(pow(lerpf(5.2, 6.7, k) / m.y, .85), .55, 1.35))
+	return _pmul[fl]
 static var _areas: Array = []
 static func story_areas() -> Array:
 	if _areas.is_empty():

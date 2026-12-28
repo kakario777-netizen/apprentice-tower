@@ -878,6 +878,7 @@ func _story_enter(sa: Dictionary) -> void:
 			if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	else:
 		G.banner = {text = floor_name(G.floor), t = 2.4}
+	story_say.emit([], false)      # 지난 구역에서 못 다 한 말은 바로 접음
 	say_once("area:" + sa.name, Story.AREA.get(sa.name), false, 1.4)
 	if sa.kind == "F" and not G.talkSeen.has("field_tip"):
 		G.talkSeen["field_tip"] = true
@@ -1167,6 +1168,8 @@ func spawn_enemy(type: String, x: float, y: float, scale := 1.0) -> Dictionary:
 	# 초반 몹은 느리게: 1지역 66% → 12지역쯤 제 속도(처음엔 보고 피할 틈을 줌). 묘지는 웨이브가 조절
 	if G.get("grave") == null and G.floor > 0: e.spd *= lerpf(.66, 1.0, clampf((G.floor - 1) / 11.0, 0.0, 1.0))
 	if type == "mage": e.orb = "ice" if randf() < .5 else "poison"
+	if story() and scale <= 1.5:      # 구역마다 섞인 몬스터 때문에 들쭉날쭉하던 평균 세기를 완만한 오르막으로(종류별 개성은 남김)
+		var pm: Vector2 = D.pool_mul(G.floor); e.hp *= pm.x; e.max *= pm.x; e.dmg *= pm.y
 	if P.get("mode", "tower") == "rpg" and scale <= 1.5:      # 스토리: 일반 몹은 한두 방에(쓸어버리는 맛)
 		e.hp *= .55; e.max *= .55
 		e.dmg *= (1 + .07 * (lf - 1)) / (1 + .1 * (lf - 1))     # 스토리: 뒤로 갈수록 몹 공격력이 덜 가파르게(자동 플레이에서 후반 사망 많음)
@@ -1450,13 +1453,13 @@ func enemy_shot(e: Dictionary, kind: String, ang: float, speed: float, extra := 
 	G.eshots.append(s)
 
 func enemy_fire(e: Dictionary) -> void:
-	var a = atan2(P.y - e.y, P.x - e.x); e.atkT = anim_dur(spr_name(e), "attack")
+	var a = atan2(P.y - e.y, P.x - e.x)
 	sfx.emit("arrow" if e.d.atk == "arrow" else "eorb")
 	match e.d.atk:
 		"arrow": enemy_shot(e, "arrow", a + rnd(-.05, .05), 270, {r = 4.0, life = 2.0})
-		"orb": enemy_shot(e, e.d.get("orb", e.get("orb", "ice")), a, 130, {r = 7.0, homing = 1.6, life = 5.0})
+		"orb": enemy_shot(e, e.d.get("orb", e.get("orb", "ice")), a, 130, {r = 7.0, homing = 1.0 if story() else 1.6, life = 3.6 if story() else 5.0})
 		"fireball": enemy_shot(e, "fire", a, 190, {r = 9.0, life = 3.0, blast = float(e.d.get("blast", 45))})
-		"skull": enemy_shot(e, "skull", a, 150, {r = 8.0, homing = 2.0, life = 5.0})
+		"skull": enemy_shot(e, "skull", a, 150, {r = 8.0, homing = 1.2 if story() else 2.0, life = 3.6 if story() else 5.0})
 
 func boss_ai(e: Dictionary, dt: float, d: float) -> void:
 	e.t1 -= dt; e.t2 -= dt; e.t3 -= dt
@@ -1578,6 +1581,7 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 			return
 		else: return
 	var sp: float = e.spd * (.4 if e.get("chillT", 0.0) > 0 else (.5 if e.slowT > 0 else 1.0)) * (.35 if in_stasis(e) else 1.0)
+	if e.get("windT", 0.0) > 0 and not e.isBoss: sp *= .25      # 휘두르는 동안은 거의 제자리(따라오며 때리지 않음)
 	var goal: Vector2
 	var see: bool = d < 520 and mg.los(e.x, e.y, P.x, P.y)
 	if e.fearT > 0: goal = Vector2(e.x - dx, e.y - dy)
@@ -1590,8 +1594,8 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 		else: goal = Vector2(P.x, P.y)
 	elif e.d.atk != "melee" and see and d < e.d.range:
 		e.cd -= dt * (.6 if e.get("chillT", 0.0) > 0 else 1.0)       # 얼어 둔해지면 쏘는 것도 느려짐
-		if e.cd <= 0:
-			enemy_fire(e); e.cd = e.d.cd * rnd(.8, 1.2)
+		if e.cd <= 0 and _turn("castT", e, .9):
+			start_attack(e); e.windShot = true; e.cd = e.d.cd * rnd(.8, 1.2)      # 팔을 뻗는 장에서 탄이 나감
 		if d < e.d.range * .45: goal = Vector2(e.x - dx, e.y - dy)
 		else:
 			if randf() < dt * .4: e.side *= -1
@@ -1611,15 +1615,37 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 	# 근접 공격: 붙기 직전(조금 떨어진 거리)에서 휘두르기 시작 → 잠깐 뒤 닿을 거리면 맞음
 	if e.get("windT", 0.0) > 0:
 		e.windT -= dt
-		if e.windT <= 0 and d < e.r + P.r + 20 and e.fearT <= 0: _melee_hit(e)
-	elif d < e.r + P.r + 26 and e.atkCd <= 0 and e.fearT <= 0:
-		e.windT = .22; e.atkCd = 1.0; e.atkT = anim_dur(spr_name(e), "attack")
+		if e.windT <= 0 and e.fearT <= 0:
+			if e.get("windShot", false): e.windShot = false; enemy_fire(e)
+			elif d < e.r + P.r + 16: _melee_hit(e)
+			else: G.swingT = minf(float(G.get("swingT", 0.0)), G.time + .12)      # 헛치면 차례를 바로 넘김
+	elif d < e.r + P.r + 26 and e.atkCd <= 0 and e.fearT <= 0 and _turn("swingT", e, .8):
+		start_attack(e); e.atkCd = 1.0 + (float(e.windMax) - .22)
 
+# 공격 동작: 묵직할수록 준비가 길고(보고 피할 틈), 그림에서 실제로 때리는 장(strike.json)에 맞춰 피해가 들어감
+static var _strike: Dictionary = {}
+static func strike_of(px8: String) -> float:
+	if _strike.is_empty():
+		var f := FileAccess.open("res://art/px8/strike.json", FileAccess.READ); var j = JSON.parse_string(f.get_as_text()) if f else null
+		_strike = j if j is Dictionary else {none = .5}
+	return float(_strike.get(px8, .5))
+func wind_time(e: Dictionary) -> float:
+	if e.isBoss: return .5
+	var w: float = clampf(.40 + (float(e.d.get("dmg", 6)) - 4.0) * .015, .40, .54)
+	return w + (.06 if e.get("elite", false) else 0.0)
+# 스토리: 무리가 한꺼번에 때리지 않고 차례로(둘러싸인 수에 따라 난이도가 널뛰지 않게). 보스·강한 몬스터는 순서 없이
+func _turn(k: String, e: Dictionary, gap: float) -> bool:
+	if not story() or e.isBoss or e.get("elite", false): return true
+	if G.time < float(G.get(k, 0.0)): return false
+	G[k] = G.time + gap; return true
+func start_attack(e: Dictionary) -> void:
+	var w := wind_time(e); var px: Array = px_of(e); var hf: float = strike_of(String(px[0]) if px.size() > 3 else "")
+	e.windT = w; e.windMax = w; e.atkDur = clampf(w / hf, .42, 1.0); e.atkT = e.atkDur; e.at = 0.0
 func _melee_hit(e: Dictionary) -> void:
 		hurt_player(e.dmg)
 		match e.d.get("onhit", ""):
 			"poison":
-				P.poisonT = 4.0; P.poisonDps = max(P.poisonDps, e.dmg * .4)
+				P.poisonT = 3.0; P.poisonDps = max(P.poisonDps, e.dmg * .16)
 			"slow": P.slowT = .7
 			"burn":
 				P.poisonT = max(P.poisonT, 2.5); P.poisonDps = max(P.poisonDps, e.dmg * .5)
@@ -2896,6 +2922,7 @@ func update(dt: float) -> void:
 	P.hp = min(P.maxhp, P.hp + (.4 + (4 if stas else 0)) * dt)
 	if P.poisonT > 0:
 		P.poisonT -= dt; P.hp = max(1.0, P.hp - P.poisonDps * dt)
+		if P.poisonT <= 0: P.poisonDps = 0.0      # 독이 풀리면 세기도 지움(예전엔 가장 셌던 독이 끝까지 남았음)
 	if G.sb != null:
 		if G.sb.god: P.hp = P.maxhp
 		if G.sb.mana: P.mp = P.maxmp
@@ -3050,7 +3077,7 @@ func update(dt: float) -> void:
 			s.life = 0.0; boom = true; hurt_player(s.dmg)
 			if s.kind == "ice": P.slowT = 1.6
 			if s.kind == "poison":
-				P.poisonT = 4.0; P.poisonDps = s.dmg * .7
+				P.poisonT = 3.0; P.poisonDps = maxf(P.poisonDps, s.dmg * .3)
 		if boom:
 			var colr: String = {fire = "#ff6a2a", ice = "#9fd0ff", poison = "#8fd14f", skull = "#b77bff", spit = "#d98a9a"}.get(s.kind, "#d8c8a0")
 			burst(s.x, s.y, colr, 6, 90, .3, 2)

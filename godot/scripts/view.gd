@@ -425,7 +425,7 @@ func sync(dt: float) -> void:
 		a.position = w3(e.x, e.y)
 		a.face = atan2(e.y - P.y, e.x - P.x) if e.fearT > 0 else atan2(P.y - e.y, P.x - e.x)
 		if e.has("herd") and not e.aggro and Game.hyp(e.vx, e.vy) > 6: a.face = atan2(e.vy, e.vx)   # 무리 지어 어슬렁일 땐 가는 쪽을 봄
-		a.set_anim(e.anim); a.at = e.at; a.tick(0)
+		a.set_anim(e.anim); a.atk_dur = float(e.get("atkDur", .45)); a.at = e.at; a.tick(0)
 		var alpha = 1.0
 		if e.d.has("hidden"):
 			var dp = Game.hyp(P.x - e.x, P.y - e.y)

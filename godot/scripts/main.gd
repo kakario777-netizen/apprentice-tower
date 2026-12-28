@@ -44,6 +44,7 @@ var fieldshot := false
 var decorshot := false
 var graveshot := false
 var storysay := false
+var baltest := false
 var townshot := false
 var simtest := false
 var sim_areas := 39
@@ -99,6 +100,7 @@ func _ready() -> void:
 		elif a == "--decorshot": decorshot = true
 		elif a == "--graveshot": graveshot = true
 		elif a == "--storysay": storysay = true
+		elif a == "--baltest": baltest = true
 		elif a == "--townshot": townshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
@@ -142,6 +144,7 @@ func _ready() -> void:
 	if decorshot: _run_decorshot(); return
 	if graveshot: _run_graveshot(); return
 	if storysay: _run_storysay(); return
+	if baltest: _run_baltest(); return
 	if townshot: _run_townshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
@@ -892,6 +895,49 @@ func _run_uishot() -> void:
 	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end"); ui.audit_overflow("u14_end")
 	get_tree().quit()
 
+# 몬스터 밸런스(개발용): 종류마다 셋이 달려들 때 ① 가만히 맞는 피해 ② 보고 피할 때 피해를 60·30·20프레임에서 재고, 볼트 연사도 비교
+func _bal_run(t: String, dt: float, dodge: bool) -> Array:
+	var G = game.G; var P = game.P; seed(7); G.enemies = []; G.eshots = []; G.zones = []; G.fx = []; P.poisonT = 0.0; P.poisonDps = 0.0; P.slowT = 0.0; P.inv = 0.0
+	var c0: Vector2 = _bal_c; P.x = c0.x; P.y = c0.y; P.vx = 0.0; P.vy = 0.0; P.hp = P.maxhp
+	for i in (1 if dodge else _bal_n):
+		var a := i * TAU / maxf(3.0, _bal_n) + .4; var e: Dictionary = game.spawn_enemy(t, c0.x + cos(a) * 110, c0.y + sin(a) * 110); e.aggro = true; e.hp = 1e9; e.max = 1e9
+	var tt := 0.0; var sum := 0.0; var hits := 0; var react := 0.0; var keep := 0.0
+	while tt < 20.0:
+		game.inp.firing = false; game.inp.mx = 0.0; game.inp.my = 0.0
+		if dodge:      # 사람: 휘두르기 시작을 0.2초 뒤에 알아채고 반대로 뜀, 아니면 가운데로 돌아옴
+			var w := Vector2.ZERO
+			for e in G.enemies:
+				if e.get("windT", 0.0) > 0 and float(e.get("windMax", .22)) - e.windT > .2: w += (Vector2(P.x, P.y) - Vector2(e.x, e.y)).normalized()
+			if w.length() > .1: react = .35; _bal_mv = w.normalized()
+			react -= dt
+			var mv: Vector2 = _bal_mv if react > 0 else ((c0 - Vector2(P.x, P.y)) / 60.0).limit_length(.6)
+			game.inp.mx = mv.x; game.inp.my = mv.y
+		P.hp = P.maxhp; game.update(dt); tt += dt
+		if P.hp < P.maxhp - .5: hits += 1
+		sum += maxf(0.0, P.maxhp - P.hp); G.state = "play"
+	return [sum / 20.0 / P.maxhp * 100.0, hits]
+var _bal_n := 3
+var _bal_c := Vector2.ZERO
+var _bal_mv := Vector2.ZERO
+func _run_baltest() -> void:
+	await _frames(5); game.no_save = true; ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); game.set_state("play"); var P = game.P; var G = game.G
+	P.tut = 99; P.lv = 10; P.prim["arcane"] = 1; P.active = "arcane"; game.recalc(); G.floor = 22; game.gen_floor(); G.sev = []; G.mis = null
+	_bal_c = game.mg.reach_snap(game.mg.start, game.mg.start + Vector2(500, 0)); G.chests = []
+	var seen := {}
+	for k in D.STORY_POOL:
+		for t in D.STORY_POOL[k]: seen[t] = true
+	for t in seen:
+		var o: Array = []
+		for nn in [3, 6, 10]: _bal_n = nn; o.append(_bal_run(t, 1.0 / 30, false)[0])
+		var dg: Array = _bal_run(t, 1.0 / 60, true); var d2: Array = _bal_run(t, 1.0 / 20, true)
+		print("BAL %-12s 무리3·6·10 %5.1f %5.1f %5.1f | 피하기 %5.1f %5.1f | %s" % [t, o[0], o[1], o[2], dg[0], d2[0], D.MONSTERS[t].name])
+	for dt in [1.0 / 60, 1.0 / 30, 1.0 / 20]:
+		G.enemies = []; P.mp = 1e6; P.maxmp = 1e6; var n0 := 0; var tt := 0.0; var ids := {}
+		while tt < 20.0:
+			game.inp.firing = true; game.inp.ang = 0.0; P.mp = 1e6; game.update(dt); tt += dt
+			for q in G.shots: ids[q.get("id", str(q.get("born", 0)))] = 1
+		print("FIRE ", 1.0 / dt, " ", ids.size(), " keys ", (G.shots[0].keys() if G.shots.size() else []))
+	get_tree().quit()
 # 이야기 대사 점검(개발용): 마을 단계별 말 걸기 + 모든 구역 진입·목표·보스 대사가 띠에 들어가는지
 func _run_storysay() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); await _frames(10); game.no_save = true; hud.touch_ui = true
