@@ -18,10 +18,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('../keystore/release.jks')
-            storePassword 'towerpass'
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: '../keystore/release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
             keyAlias 'tower'
-            keyPassword 'towerpass'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
         }
     }
 

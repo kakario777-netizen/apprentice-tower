@@ -40,8 +40,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: 서명 키 꺼내기(GitHub Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "KEYSTORE_BASE64 가 등록돼 있지 않음"; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+
       - name: APK 빌드
         working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
       - name: 파일 이름 정리
