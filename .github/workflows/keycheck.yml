@@ -1,0 +1,19 @@
+name: 서명 키 확인
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets의 키가 기존 키와 같은지 비교
+        env:
+          B64: ${{ secrets.KEYSTORE_BASE64 }}
+          PW: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$B64" ] && echo "RESULT base64=있음" || echo "RESULT base64=없음"
+          [ -n "$PW" ] && echo "RESULT password=있음" || echo "RESULT password=없음"
+          printf '%s' "$B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/k.jks" && echo "RESULT decode=ok" || echo "RESULT decode=fail"
+          [ -f android/keystore/release.jks ] && { cmp -s "$RUNNER_TEMP/k.jks" android/keystore/release.jks && echo "RESULT same=yes" || echo "RESULT same=no"; }
+          keytool -list -keystore "$RUNNER_TEMP/k.jks" -storepass:env PW -alias tower >/dev/null 2>&1 && echo "RESULT open=ok" || echo "RESULT open=fail"
+          rm -f "$RUNNER_TEMP/k.jks"
