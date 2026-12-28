@@ -48,6 +48,7 @@ var baltest := false
 var towershot := false
 var townshot := false
 var simtest := false
+var voiceids := false
 var sim_areas := 39
 var sim_start := 1
 var sim_limit := 1500.0
@@ -105,6 +106,7 @@ func _ready() -> void:
 		elif a == "--towershot": towershot = true
 		elif a == "--townshot": townshot = true
 		elif a == "--simtest": simtest = true
+		elif a == "--voiceids": voiceids = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
 		elif a.begins_with("--limit="): sim_limit = float(a.substr(8))
 		elif a.begins_with("--start="): sim_start = int(a.substr(8))
@@ -139,6 +141,7 @@ func _ready() -> void:
 	_title_scene()
 	ui.open_title()
 	if test_floor > 0 or shot_mode != "": _test_setup()
+	if voiceids: _run_voiceids(); return
 	if simtest: _run_simtest(); return
 	if rpgshot: _run_rpgshot(); return
 	if fieldshot: _run_fieldshot(); return
@@ -1717,6 +1720,19 @@ func _run_bosstest() -> void:
 		print("BOSS f%d after fight hp=%d/%d" % [f, int(b.hp), int(b.max)])
 	print("BOSSTEST done"); get_tree().quit()
 
+
+# 인트로 목소리 파일 이름 뽑기·빠진 것 확인(개발용): VOICEIDS=1 … --voiceids
+func _run_voiceids() -> void:
+	await get_tree().process_frame
+	var cs := Cutscene.new(); var pv := OS.get_environment("VOICEPLAY")
+	if pv != "":      # VOICEPLAY="처음,끝" 장면만 실제로 재생(영상 뽑기: --write-movie)
+		ui.root.visible = false; hud.visible = false; cs.snd = snd; var cl := CanvasLayer.new(); cl.layer = 50; add_child(cl); cl.add_child(cs)
+		var part: Array = Cutscene.PROLOGUE.slice(int(pv.get_slice(",", 0)), int(pv.get_slice(",", 1)))
+		cs.play(part, ui.display, func(): get_tree().quit()); return
+	add_child(cs); cs.play(Cutscene.PROLOGUE, ui.display, func(): print("VID END"); get_tree().quit())
+	for i in 400:
+		if not is_instance_valid(cs) or cs.is_queued_for_deletion(): break
+		print("VBEAT ", cs.idx, " ", snappedf(cs.dur, .1)); cs._next(); await get_tree().process_frame
 
 # ================= 자동 플레이 테스트(깃헙에서 돌림): --simtest [--areas=N] =================
 # 봇이 스토리 모드를 처음부터 진행: 가까운 적을 쏘고, 미션 물건·사람을 챙기고, 계단으로 간다.

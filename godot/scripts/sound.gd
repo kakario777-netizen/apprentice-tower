@@ -48,12 +48,24 @@ func music(id: String) -> void:
 	tw.tween_property(front, "volume_db", -60.0, 1.2)
 	if s != null:
 		back.stream = s; back.volume_db = -60.0; back.play()
-		tw.tween_property(back, "volume_db", db(music_vol * .8), 1.4)
+		tw.tween_property(back, "volume_db", db(music_vol * .8 * ducked), 1.4)
+		tw.chain().tween_callback(func(): if front == back: back.volume_db = db(music_vol * .8 * ducked))
 	front = back
 
 func set_music_vol(v: float) -> void:
 	music_vol = v
-	if front.playing: front.volume_db = db(music_vol * .8)
+	if front.playing: front.volume_db = db(music_vol * .8 * ducked)
+
+# 목소리가 나오는 동안 배경음을 낮췄다가 끝나면 되돌림
+var ducked := 1.0
+var dtw: Tween
+func duck(on: bool) -> void:
+	var to := .4 if on else 1.0
+	if is_equal_approx(to, ducked): return
+	ducked = to
+	if dtw and dtw.is_valid(): dtw.kill()
+	if mtw and mtw.is_valid() and mtw.is_running(): return      # 곡이 바뀌는 중이면 그쪽 목표가 이미 반영됨
+	dtw = create_tween(); dtw.tween_property(front, "volume_db", db(music_vol * .8 * ducked), .25 if on else .8)
 
 # ---------------- 효과음 ----------------
 # 전체적으로 크다는 의견 → 모든 효과음을 한 단계(약 -3dB) 낮춤

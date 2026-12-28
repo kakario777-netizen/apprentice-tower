@@ -410,6 +410,7 @@ func zoom() -> float: return vs().y / VIEW_H
 
 func _process(dt: float) -> void:
 	var v := vs()
+	if snd != null and voice_pl != null and not voice_pl.playing: snd.duck(false)
 	hint.position = Vector2(v.x - hint.get_minimum_size().x - 18, v.y - 30)
 	hint.visible = idx < 2
 	skip_bar.size = Vector2(160, 5); skip_bar.position = Vector2(v.x - 178, v.y - 38)
@@ -463,6 +464,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _finish() -> void:
 	set_process(false)
+	if snd != null: snd.duck(false)
 	var cb := done_cb; done_cb = Callable()
 	queue_free()
 	if cb.is_valid(): cb.call()
@@ -1085,6 +1087,7 @@ func _lines(c: Dictionary) -> float:
 		shown.append({node = node, text = t, kind = kind, at = at, who = who, over = over, placed = false, off = Vector2.ZERO, i = n})
 		var vid := voice_id(kind, who if kind in ["s", "c"] else over, t); var vs0 := _voice(vid)
 		shown[-1].voice = vs0
+		if OS.has_environment("VOICEIDS") and kind != "x": print("VID ", vid, "|", kind, "|", vs0 != null, "|", t)
 		at += max(_read_time(l), vs0.get_length() + .25) if vs0 else _read_time(l)
 		n += 1
 	return at
@@ -1320,7 +1323,8 @@ func _tick_lines() -> void:
 		s.placed = true
 		if s.get("voice") != null:
 			if voice_pl == null: voice_pl = AudioStreamPlayer.new(); add_child(voice_pl)
-			voice_pl.stream = s.voice; voice_pl.play()
+			voice_pl.stream = s.voice; voice_pl.volume_db = linear_to_db(clampf(snd.sfx_vol / .9, .0001, 1.0)) if snd != null else 0.0      # 효과음 크기 설정을 따름
+			voice_pl.play(); if snd != null: snd.duck(true)
 		if snd != null and SFX.has(String(s.text)): snd.play(SFX[String(s.text)])
 		for o in shown:        # 같은 인물의 앞 말, 두 줄 이상 지난 말은 치움(화면에 많아야 두 개)
 			if o == s or not o.placed or not is_instance_valid(o.node): continue
