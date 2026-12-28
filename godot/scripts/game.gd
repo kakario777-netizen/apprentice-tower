@@ -3,6 +3,7 @@ class_name Game
 extends Node
 
 signal toast(msg: String)
+signal story_say(lines: Array, keep: bool)      # 이야기 대사(아래 띠). keep = 다음 구역으로 넘어가도 남김
 signal ui(what: String)        # "buttons" "belt" "bag" "levelup" "end" "state" "talk"
 signal rumble(ms: int, strength: float)
 const GOLD_RATE := .1   # 떨어지는 금화 양(예전의 1/10)
@@ -135,6 +136,20 @@ func tut_tick(dt: float) -> void:
 		if G.floor >= 3 and P.tutf.size() >= 5: P.tut = 9
 
 func story() -> bool: return P != null and P.get("mode", "tower") == "rpg" and G.get("grave") == null
+# 이야기 대사: 저장마다 한 번만
+func say_once(key: String, lines, keep := false, delay := 0.0) -> bool:
+	if not story() or lines == null or lines.is_empty() or G.talkSeen.has("st:" + key): return false
+	G.talkSeen["st:" + key] = 1
+	if delay <= 0.0: story_say.emit(lines, keep)
+	else:
+		var g = G; var f: int = G.floor
+		get_tree().create_timer(delay).timeout.connect(func(): if G == g and G.floor == f: story_say.emit(lines, keep))
+	return true
+func story_stage() -> int:      # 끝낸 장 수(0~10)
+	if G.talkSeen.has("st:win:수석 조교"): return 10
+	var m: int = int(G.resume)
+	for w in G.waypoints: m = maxi(m, int(w))
+	return int(D.story_area(mini(m, D.story_n())).get("ch", 0))
 func s_area() -> Dictionary: return D.story_area(G.floor) if story() else {}
 func lvf() -> int:
 	if G.floor == D.COW: return 85 + 100 * int(G.tier)
@@ -385,10 +400,16 @@ func go_town(first: bool) -> void:
 		{name = "정원사 브람", px8 = "npc_gardener", lines = ["동쪽 들판엔 토끼가 많아. 귀여워 보여도 이빨은 날카로워.", "분수 둘레 꽃은 내가 심었지. 밟지 말아 줘."]},
 	]
 	var homes: Array = t.get("homes", [])
+	if story():
+		VL = []; var sg := story_stage()
+		for q in Story.TOWN:
+			if sg < int(q.from): continue
+			var sl: bool = sg < int(q.get("sleep", 0))
+			VL.append({name = q.name if sl or not q.has("awake") else q.awake, px8 = q.px8, lines = Story.at(q.lines, sg), face = q.face, sleep = sl})
 	for i in VL.size():
 		var hp: Vector2 = homes[i % homes.size()] if homes.size() else t.fountain + Vector2(rnd(-200, 200), rnd(60, 160))
 		var v: Dictionary = VL[i]
-		G.npcs.append({id = "v%d" % i, name = v.name, px8 = v.px8, lines = v.lines, h = 36.0, x = hp.x, y = hp.y, hx = hp.x, hy = hp.y, tx = hp.x, ty = hp.y, vx = 0.0, vy = 1.0, wait = rnd(.5, 3.0), mv = false, wander = true, trim = "#c8d8ff"})
+		G.npcs.append({id = "v%d" % i, name = v.name, px8 = v.px8, lines = v.lines, h = 36.0, x = hp.x, y = hp.y, hx = hp.x, hy = hp.y, tx = hp.x, ty = hp.y, vx = 0.0, vy = 1.0, wait = rnd(.5, 3.0), mv = false, wander = not v.get("sleep", false), sleep = v.get("sleep", false), face = v.get("face", ""), trim = "#c8d8ff"})
 	P.x = mg.start.x; P.y = mg.start.y
 	if G.townRet != null:
 		# 포탈로 왔으면 마을에도 돌아가는 포탈이 서 있다(디아블로3처럼)
@@ -619,6 +640,11 @@ func gen_field(sa: Dictionary) -> void:
 	for k in (2 if sa.ch == 0 else ri(3, 4)): _add_ev("ambush", mg.far_cell(mg.start, 500.0))
 	for k in ri(2, 3): _add_ev(pick(["heal", "wis"]), mg.far_cell(mg.start, 400.0))
 	for k in ri(1, 2): _add_ev("rescue", mg.far_cell(mg.start, 700.0))
+	if G.floor == 1 and not G.talkSeen.has("st:toby"):      # 첫 비명의 주인공 토비는 꼭 있어야 함
+		for t in 30:
+			var rs: Array = G.sev.filter(func(e): return e.k == "rescue")
+			if rs.size(): rs[0].toby = true; rs[0].px = "npc_student_boy"; break
+			_add_ev("rescue", mg.far_cell(mg.start, 500.0))
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
 
 func _field_chest(c: Vector2, kind := "") -> bool:
@@ -686,7 +712,8 @@ func _story_events() -> void:
 			"rescue":
 				if d < 36:
 					e.done = true; sfx.emit("levelup")
-					toast.emit(pick(["신입생: 살았다…! 이거라도 받아 줘!", "신입생: 고마워! 안뜰에서 다시 보자!", "신입생: 지팡이를 잃어버렸어… 이것 좀 가져가!"]))
+					if e.get("toby", false) and say_once("toby", Story.TOBY, true): pass
+					else: toast.emit(pick(["신입생: 살았다…! 이거라도 받아 줘!", "신입생: 고마워! 안뜰에서 다시 보자!", "신입생: 지팡이를 잃어버렸어… 이것 좀 가져가!"]))
 					gain_xp(30 + lvf() * 12)
 					for i in ri(4, 7): G.drops.append({id = nid(), x = e.x + rnd(-30, 30), y = e.y + rnd(-18, 18), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2))), t = .5, vx = rnd(-80, 80), vy = rnd(-60, 60), h = 4.0, vh = rnd(100, 160)})
 					drop_item(e.x, e.y + 10, "", 2.0)
@@ -725,6 +752,7 @@ func _mis_done() -> void:
 	if G.get("fcleared") == null: G.fcleared = {}
 	G.fcleared[G.floor] = true
 	G.banner = {text = "목표 완료!", t = 2.0}; sfx.emit("levelup"); gain_xp(40 + lvf() * 15)
+	var an: String = s_area().get("name", ""); say_once("done:" + an, Story.DONE.get(an), true)
 
 func mis_text() -> String:
 	if G.get("mis") == null: return ""
@@ -784,10 +812,9 @@ func _story_enter(sa: Dictionary) -> void:
 	if sa.first and sa.ch > 0 and not G.get("finSeen", {}).has(sa.ch - 1):
 		if G.get("finSeen") == null: G.finSeen = {}
 		G.finSeen[sa.ch - 1] = true
-		toast.emit("%s 완료 · 루멘 교수: %s" % [D.STORY_E1[sa.ch - 1].id, D.STORY_E1[sa.ch - 1].fin])
+		toast.emit("%s 완료" % D.STORY_E1[sa.ch - 1].id)
 	if sa.first:
 		G.banner = {text = "%s  %s" % [ch.id, ch.name], t = 3.2}
-		get_tree().create_timer(1.2).timeout.connect(func(): toast.emit("루멘 교수: " + ch.say))
 		if G.floor > 1:
 			if not G.floor in G.waypoints:
 				G.waypoints.append(G.floor)
@@ -796,6 +823,7 @@ func _story_enter(sa: Dictionary) -> void:
 			if mg.hits(G.portal.x, G.portal.y, 14): G.portal.x = P.x + 70
 	else:
 		G.banner = {text = floor_name(G.floor), t = 2.4}
+	say_once("area:" + sa.name, Story.AREA.get(sa.name), false, 1.4)
 	if sa.kind == "F" and not G.talkSeen.has("field_tip"):
 		G.talkSeen["field_tip"] = true
 		get_tree().create_timer(4.5).timeout.connect(func(): toast.emit("넓은 필드예요 · 성소·갇힌 신입생·숨은 상자를 찾아보고, 빛나는 계단으로 다음 지역에 가요"))
@@ -1235,6 +1263,7 @@ func smoke(x: float, y: float, n: int, c := "#2a2430") -> void:
 func kill_enemy(e: Dictionary) -> void:
 	if e.dead: return
 	e.dead = true; G.kills += 1
+	if e.isBoss and story() and e.name == s_area().get("bname", "-"): say_once("win:" + e.name, Story.WIN.get(e.name), true, .8)
 	fx_anim("fx_death_smoke", e.x, e.y, e.r * 2.2 + 34, .5, 0.0, .3)
 	if G.get("mis") != null and G.mis.k == "hunt" and not G.mis.done:
 		G.mis.got += 1
@@ -2712,6 +2741,13 @@ func swap_active() -> void:
 
 func _wander_npcs(dt: float) -> void:
 	for n in G.npcs:
+		if n.get("sleep", false):      # 저주에 잠든 사람: 새근새근
+			if G.time > float(n.get("zT", 0.0)): n.zT = G.time + rnd(1.6, 2.6); float_text(n.x + 10, n.y - 40, "z", "#cfd8ff")
+		if story() and Story.PASS.has(n.id) and int(P.get("tut", 99)) >= 2 and hyp(P.x - n.x, P.y - n.y) < 130:
+			var sg := story_stage(); var tx = null
+			for k in range(sg, -1, -1):
+				if Story.PASS[n.id].has(k): tx = Story.PASS[n.id][k]; sg = k; break
+			if tx != null: say_once("pass:%s:%d" % [n.id, sg], [[n.name, tx]])
 		if not n.get("wander", false): continue
 		if hyp(P.x - n.x, P.y - n.y) < 60:          # 주인공이 가까이 오면 멈춰서 바라봄
 			n.mv = false; continue

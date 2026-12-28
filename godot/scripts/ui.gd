@@ -1384,6 +1384,10 @@ func _render_talk() -> void:
 			"입학식 도중에 누군가 학교에 저주를 걸었어. 선생도 학생도 그 자리에서 전부 잠들어 버렸다네.",
 			"방금 그 비명은 정문 쪽이야. 실습실에서 풀려난 마법 생물들이 학교를 돌아다니고 있지.",
 			"맨손으론 위험해. %s, 자네도 볼트 하나쯤은 쏠 줄 알겠지? 가장 자신 있는 걸 골라 보게." % String(game.P.get("name", "견습생"))]
+	elif n.id == "guide" and ckey == "" and game.story():
+		var sl = Story.at(Story.LUMEN, game.story_stage())
+		if sl != null: lines = sl
+	if game.story(): lines = lines.map(func(l): return String(l).replace("{이름}", String(game.P.get("name", "견습생"))))
 	if n.id != "shop" and n.id != "smith": box.alignment = BoxContainer.ALIGNMENT_END
 	var vs := uvs(); var TW: float = min(780.0, vs.x - 40); var TH := 150.0
 	lines = _paginate(lines, int((TW - 200.0) / 15.5 * 3 * .85))
@@ -1654,6 +1658,10 @@ func _portrait(n) -> Control:
 		var pt = TextureRect.new(); pt.texture = v2tex(pv); pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		var bk := Panel.new(); bk.add_theme_stylebox_override("panel", inset_box(Vector4(4, 4, 4, 4), Color(.86, .78, .9))); bk.size = Vector2(110, 110); c.add_child(bk)
 		pt.size = Vector2(110, 110); c.add_child(pt); return c
+	var sf: String = n.get("face", "") if n.get("face", "") != "" else String(Story.FACE.get(n.name, ""))
+	if sf != "":      # 마을 사람: 둥근 얼굴
+		c.custom_minimum_size = Vector2(110, 110); c.clip_contents = false
+		var rt := TextureRect.new(); rt.texture = load("res://art/say_%s.png" % sf); rt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; rt.size = Vector2(110, 110); c.add_child(rt); return c
 	var bgp = ColorRect.new(); bgp.color = Color("#0e0b14"); bgp.size = Vector2(84, 84); c.add_child(bgp)
 	var sp: String = n.get("spr", n.id)
 	var face: String = {guide = "npc_lumen_face1", shop = "npc_mira_face1", smith = "npc_kael_face1"}.get(n.id, "")

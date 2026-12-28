@@ -151,8 +151,17 @@ func _say(who: String, msg: String) -> void:
 	var d: float = clampf(1.3 + msg.length() * .075, 2.2, 6.0)
 	for q in say_q:
 		if q[1] == msg: return
+	for q in say_q:
+		if q.size() > 3: say_q.push_front([who, msg, d]); return      # 이야기 중이면 짧은 안내를 먼저 끼워 줌
 	say_q.append([who, msg, d])
 	if say_q.size() > 3: say_q.pop_front()
+# 이야기 대사 한 묶음: 차례로 흐름. 새 묶음이 오면 지난 구역에서 못 다 한 말은 접음(keep 은 남김)
+func story_lines(lines: Array, keep: bool) -> void:
+	say_q = say_q.filter(func(q): return q.size() < 4 or q[3])
+	var me: String = String(game.P.get("name", "견습생"))
+	for l in lines:
+		var t: String = String(l[1]).replace("{이름}", me)
+		say_q.append([l[0], t, clampf(1.5 + t.length() * .085, 2.4, 6.0), keep])
 func _notice_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
 	var G = game.G; var on := playing()
 	goal_glow = maxf(0.0, goal_glow - dt)
@@ -189,7 +198,11 @@ func _notice_update(dt: float, vs: Vector2, ins: Dictionary) -> void:
 	if talk_b.visible: by = talk_b.position.y - 6.0      # 말 걸기 버튼이 있으면 그 위
 	say_p.position = Vector2((vs.x - say_p.size.x) / 2.0, by - say_p.size.y)
 func _say_set(who: String, msg: String, vs: Vector2, ins: Dictionary) -> void:
-	var face: String = "lumen" if who == "루멘 교수" else ("student" if who == "신입생" else "")
+	var face: String = Story.FACE.get(who, "")
+	var think: bool = msg.begins_with("~")      # 속마음
+	if think: msg = msg.substr(1)
+	if who == "나": who = String(game.P.get("name", "견습생"))
+	say_l.add_theme_color_override("font_color", Color("#d9ccff") if think else Color("#fff3dc"))
 	say_f.visible = face != ""; say_n.visible = who != ""; say_n.text = who
 	if face != "": say_f.texture = load("res://art/say_%s.png" % face)
 	say_l.text = Ui.kw(msg)

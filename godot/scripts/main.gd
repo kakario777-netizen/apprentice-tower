@@ -43,6 +43,7 @@ var rpgshot := false
 var fieldshot := false
 var decorshot := false
 var graveshot := false
+var storysay := false
 var townshot := false
 var simtest := false
 var sim_areas := 39
@@ -97,6 +98,7 @@ func _ready() -> void:
 		elif a == "--fieldshot": fieldshot = true
 		elif a == "--decorshot": decorshot = true
 		elif a == "--graveshot": graveshot = true
+		elif a == "--storysay": storysay = true
 		elif a == "--townshot": townshot = true
 		elif a == "--simtest": simtest = true
 		elif a.begins_with("--areas="): sim_areas = int(a.substr(8))
@@ -124,6 +126,7 @@ func _ready() -> void:
 	hud = Hud.new(); hud.main = self; hud.game = game; hud.cam = cam; add_child(hud)
 	ui = Ui.new(); ui.main = self; ui.game = game; add_child(ui)
 	game.toast.connect(hud.show_toast)
+	game.story_say.connect(hud.story_lines)
 	game.saved.connect(hud.show_saving)
 	add_child(snd); game.sfx.connect(snd.play)
 	game.ui.connect(_on_ui)
@@ -138,6 +141,7 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--exitshot"): _run_exitshot(); return
 	if decorshot: _run_decorshot(); return
 	if graveshot: _run_graveshot(); return
+	if storysay: _run_storysay(); return
 	if townshot: _run_townshot(); return
 	if gravetest: _run_gravetest(); return
 	if uishot: _run_uishot(); return
@@ -888,6 +892,46 @@ func _run_uishot() -> void:
 	ui.hide_all(); game.set_state("play"); game.P.hp = 0; await _frames(60); await _snap("u14_end"); ui.audit_overflow("u14_end")
 	get_tree().quit()
 
+# 이야기 대사 점검(개발용): 마을 단계별 말 걸기 + 모든 구역 진입·목표·보스 대사가 띠에 들어가는지
+func _run_storysay() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); await _frames(10); game.no_save = true; hud.touch_ui = true
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5); var P = game.P; var G = game.G
+	P.name = "아리아"; P.tut = 99; P.maxhp = 99999; P.prim["arcane"] = 1; P.active = "arcane"; game.recalc(); hud.build_buttons()
+	for st in [0, 4, 9]:
+		for f in range(1, D.story_n() + 1):
+			if D.story_area(f).ch == st: G.resume = f; break
+		game.go_town(false); ui.hide_all(); game.set_state("play"); await _frames(20)
+		print("STAGE ", st, " -> ", game.story_stage(), " ", G.npcs.map(func(n): return n.name))
+		for n in G.npcs:
+			if n.id in ["shop", "smith"]: continue
+			P.x = n.x + 26; P.y = n.y + 30; await _frames(8); ui.open_talk(n); await _frames(4); ui.audit_overflow("t%d_%s" % [st, n.id])
+			if n.id in ["guide", "v0", "v2", "v3"]: await _snap("t%d_%s" % [st, n.id])
+			ui.close_talk()
+		var sm = G.npcs[1]; P.x = sm.x; P.y = sm.y + 60; hud.say_q = []; hud.say_t = 0.0; G.talkSeen.erase("st:pass:shop:%d" % (0 if st == 0 else (3 if st == 4 else 9))); await get_tree().create_timer(2.0).timeout; await _snap("p%d" % st)
+	for f in range(1, D.story_n() + 1):
+		if OS.get_environment("TOWNONLY") != "": break
+		var a: Dictionary = D.story_area(f); G.floor = f; G.resume = f; G.cleared = []; G.fcache = {}; hud.say_q = []; hud.say_t = 0.0; game.gen_floor(); P.maxhp = 99999; P.hp = 99999
+		var b = null
+		for e in G.enemies:
+			if e.isBoss: b = e
+		G.enemies = [b] if b != null else []
+		await get_tree().create_timer(1.9).timeout
+		var nq: int = hud.say_q.size() + (1 if hud.say_t > 0 else 0)
+		var toby: int = G.sev.filter(func(e): return e.get("toby", false)).size()
+		if f in [1, 3, 8, 11, 12, 20, 22, 28]: await _snap("a%02d" % f)
+		if b != null: b.hp = 1.0; game.kill_enemy(b)
+		elif G.mis != null: game._mis_done()
+		await get_tree().create_timer(1.0).timeout
+		print("SAY ", f, " ", a.name, " 진입 ", nq, " 뒤 ", hud.say_q.size(), " 토비 ", toby, " 보스 ", b.name if b != null else "-")
+	# 띠 글자가 두 줄 안에 드는지: 모든 말을 한 번씩 얹어 봄
+	var worst := 0
+	for tb in [Story.AREA, Story.WIN, Story.DONE, {t = Story.TOBY}]:
+		for k in tb:
+			for l in tb[k]:
+				hud._say_set(l[0], String(l[1]).replace("{이름}", "아리아"), hud.get_viewport().get_visible_rect().size, hud.inset()); await _frames(1)
+				var n: int = hud.say_l.get_line_count(); worst = maxi(worst, n)
+				if n > 2: print("LONG ", k, " ", n, " ", l[1])
+	print("WORST ", worst); get_tree().quit()
 # 묘지(본야드) 모드 여기저기(개발용): --samples=DIR --graveshot
 func _run_graveshot() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true
