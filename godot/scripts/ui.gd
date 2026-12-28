@@ -966,13 +966,13 @@ func open_new(slot_i := -1) -> void:
 # ================= 스토리 첫 장면: 비명 → 조용한 학교 → 이름 =================
 var intro_page := 0
 func open_intro() -> void:
-	intro_page = 0
+	intro_page = 2
 	var test_run: bool = OS.get_cmdline_user_args().size() > 0 and OS.get_environment("FLOWONLY") == ""     # 개발용 촬영·테스트는 프롤로그 건너뜀
 	if test_run: return
 	if not bool(game.P.get("cut_pro", false)):
 		open_prologue(); return
 	_render_intro()
-# 프롤로그 컷신(조작 없음): 끝나면 비명 → 이름 장면
+# 프롤로그 컷신(조작 없음): 끝나면(종이새 편지에 쫓겨 나온 뒤) 이름 장면
 func open_prologue() -> void:
 	hide_all(); cur = "cut"; root.visible = false
 	var cl := CanvasLayer.new(); cl.layer = 5; cl.name = "cutlayer"; add_child(cl)
@@ -980,7 +980,7 @@ func open_prologue() -> void:
 	cs.tree_exited.connect(func(): if is_instance_valid(cl): cl.queue_free())
 	cs.play(Cutscene.PROLOGUE, display, func():
 		game.P.cut_pro = true; main.snd.music("town")
-		intro_page = 0; _render_intro())
+		intro_page = 2; _render_intro())
 func _intro_clear() -> void:
 	var o = root.get_node_or_null("introlay")
 	if o: root.remove_child(o); o.queue_free()
@@ -1021,13 +1021,6 @@ func _render_intro() -> void:
 	var next := func():
 		main.snd.play("click"); intro_page += 1; _render_intro()
 	match intro_page:
-		0:
-			main.snd.play("roar")
-			_bubble(lay, "꺄아아아악——!!", 46, 1, Vector2(vs.x * .74, vs.y * .34), true)
-			box.add_child(narr.call("창밖 멀리서 비명이 들렸다."))
-		1:
-			box.add_child(narr.call("멈춘 자명종은 입학식 시간을 한참 지나 있었다. 일단 낯선 교복을 걸치고 학교 앞마당까지 달려 나왔다."))
-			box.add_child(narr.call("그런데… 학교가 이상하게 조용하다. 방금 그 비명은 뭐였지?"))
 		2:
 			# 이름 정하기: 게임 안 한글 글자판(휴대폰 글자판을 쓰지 않음 — 가로 화면에서 화면을 덮거나 검은 화면으로 멈추던 문제)
 			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(20, 10, 20, 12))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1073,7 +1066,7 @@ func open_bolt_pick() -> void:
 		var P = game.P
 		P.prim[o.id] = 1; P.active = o.id; P.rp["prim:" + o.id] = 1; game.recalc()
 		hide_all(); game.P.tut = 2; game.set_state("play"); main.hud.build_buttons()
-		game.tip("%s! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자" % D.RPG_BOLT[o.id].name, 6.0); game.save(), 980.0))
+		game.tip("%s! 좋아. 이제 정문으로 나가 야외 수업에 가자" % D.RPG_BOLT[o.id].name, 6.0); game.save(), 980.0))
 	_focus_first()
 
 func open_first() -> void:      # 1) 이름 → 2) 첫 마법(한 화면에 다 넣으면 카드가 잘림)
@@ -1382,12 +1375,12 @@ func _render_talk() -> void:
 		lines = ["묘지에 가려고? 그 몸으로는 금방 쓰러질 거야. 내 마법을 빌려 줄 테니, 누구의 힘을 빌릴지 골라 보렴."]
 	var tutl: bool = n.id == "guide" and game.story() and int(game.P.get("tut", 99)) == 1
 	if tutl:
-		lines = ["냐… 크흠! 자네! 거기 신입생! …휴, 깨어 있는 사람이 또 있었군. 나는 루멘 교수일세.",
-			"입학식 도중에 누군가 학교에 저주를 걸었어. 선생도 학생도 그 자리에서 전부 잠들어 버렸다네.",
-			"방금 그 비명은 정문 쪽이야. 실습실에서 풀려난 마법 생물들이 학교를 돌아다니고 있지.",
-			"맨손으론 위험해. %s, 자네도 볼트 하나쯤은 쏠 줄 알겠지? 가장 자신 있는 걸 골라 보게." % String(game.P.get("name", "견습생"))]
+		lines = ["%s %s. 종이 친 지 십 분일세." % [String(game.P.get("name", "견습생")), "군" if String(game.P.get("hero", "girl")) == "boy" else "양"],
+			"나는 야외 실습을 맡은 루멘 교수네. 고양이인 건 신경 쓰지 말게. 변신술 시범을 보이다 안 풀렸어. 흔한 일이지.",
+			"입학식은 점심이니, 그 전에 첫 수업부터 하세. 정문 밖 공터에서 볼트 맞히기를 할 걸세.",
+			"출석부에 적어야 하니, 가장 자신 있는 볼트를 하나 고르게."]
 	elif n.id == "guide" and ckey == "" and game.story():
-		var sl = Story.at(Story.LUMEN, game.story_stage())
+		var sl = Story.at(Story.LUMEN, game.story_stage()) if game.lesson() >= 2 else Story.MORNING_LUMEN
 		if sl != null: lines = sl
 	var qq: Dictionary = {} if tutl or talk_plain else game.q_of(n.get("name", ""))
 	if not qq.is_empty():

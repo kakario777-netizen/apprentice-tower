@@ -99,7 +99,9 @@ func tut_move_text() -> String:
 func tut_fire_text() -> String:
 	return {touch = "오른쪽 원을 끌면 그쪽으로 볼트를 쏴요 · 짧게 누르면 가까운 적을 노려요", pad = "오른쪽 스틱으로 겨누고 RT로 볼트를 쏴요", key = "마우스로 겨누고 왼쪽 버튼으로 볼트를 쏴요"}[ctl()]
 func tut_marker() -> Variant:      # 지금 가야 할 곳(머리 위 화살표)
-	if not story() or G.floor != 0: return null
+	if not story(): return null
+	if G.floor == 1: return _lesson_marker()
+	if G.floor != 0: return null
 	var tu: int = int(P.get("tut", 99))
 	if tu == 1:
 		for n in G.npcs:
@@ -108,8 +110,8 @@ func tut_marker() -> Variant:      # 지금 가야 할 곳(머리 위 화살표)
 	return null
 func tut_goal() -> String:
 	match int(P.get("tut", 99)):
-		1: return "분수 옆 루멘 교수에게 무슨 일인지 물어보자"
-		2: return "정문으로 나가 비명이 난 곳으로"
+		1: return "분수 옆 루멘 교수에게 출석하자"
+		2: return "정문으로 나가 야외 수업에 가자" if lesson() < 2 else "정문으로 나가 토비를 찾자"
 	return ""
 func tut_tick(dt: float) -> void:
 	if not story(): return
@@ -122,7 +124,7 @@ func tut_tick(dt: float) -> void:
 			P.tutf.move = 2; tip("좋아요! 분수 옆 루멘 교수에게 다가가 말을 걸어요", 5.0)
 	if G.floor >= 1 and tu < 3: P.tut = 3
 	if G.floor >= 1:
-		tut_once("fire", tut_fire_text(), 7.0)
+		if lesson() > 0: tut_once("fire", tut_fire_text(), 7.0)
 		if P.hp < P.maxhp * .5: tut_once("hp", "생명이 절반 아래예요! 빨간 물약을 눌러 마셔요", 5.0)
 		if P.mp < 4: tut_once("mp", "마나가 바닥났어요. 잠깐 기다리면 차오르고, 파란 물약으로도 채울 수 있어요", 5.5)
 		for c in G.chests:
@@ -290,7 +292,7 @@ func new_game(diff: String, slot_i := -1) -> void:
 	no_save = false
 	if slot_i >= 0: slot = slot_i
 	G = fresh_g(diff); P = fresh_p(); P.mode = next_mode; P.hero = next_hero; recalc()
-	if P.mode == "rpg": P.next = xp_story(1); P.tut = 0; P.tutf = {}; P.pot.pothp = 4; P.pot.potmp = 3      # 스토리 첫 가방은 넉넉히
+	if P.mode == "rpg": P.next = xp_story(1); P.tut = 0; P.lesson = 0; P.tutf = {}; P.pot.pothp = 4; P.pot.potmp = 3      # 스토리 첫 가방은 넉넉히
 	go_town(true)
 	if story() and int(P.get("tut", 99)) == 0:
 		set_state("intro"); ui.emit("intro")        # 스토리 첫 장면: 비명 → 이름 → 루멘 교수 찾기
@@ -304,7 +306,7 @@ func start_grave_town() -> void:
 func save() -> void:
 	if G == null or G.sb != null or no_save: return
 	var pd = {}
-	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf", "cut_pro", "quest"]:
+	for k in ["lv", "xp", "next", "prim", "subs", "sec", "secOrder", "pass", "fusion", "active", "pot", "bag", "bagMax", "eq", "stones", "name", "potMax", "mode", "sp", "stp", "stat", "rp", "tut", "tutf", "cut_pro", "quest", "lesson"]:
 		if P.has(k): pd[k] = P[k]
 	pd.hero = P.get("hero", "girl")
 	var ret: int = int(G.townRet.floor) if G.townRet != null else 0
@@ -457,7 +459,8 @@ func go_town(first: bool) -> void:
 	var homes: Array = t.get("homes", [])
 	if story():
 		VL = []; var sg := story_stage()
-		for q in Story.TOWN:
+		if lesson() < 2: VL = Story.MORNING.duplicate()
+		for q in (Story.TOWN if VL.is_empty() else []):
 			if sg < int(q.from): continue
 			var sl: bool = sg < int(q.get("sleep", 0))
 			VL.append({name = q.name if sl or not q.has("awake") else q.awake, px8 = q.px8, lines = Story.at(q.lines, sg), face = q.face, sleep = sl})
@@ -526,6 +529,7 @@ func restore_floor() -> bool:
 	P.x = mg.start.x; P.y = mg.start.y
 	mg.dirty = true; mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
 	G.banner = {text = floor_name(G.floor), t = 1.8}
+	if lesson_on(): _lesson_npcs()
 	return true
 
 func gen_floor() -> void:
@@ -706,6 +710,8 @@ func gen_field(sa: Dictionary) -> void:
 			var rs: Array = G.sev.filter(func(e): return e.k == "rescue")
 			if rs.size(): rs[0].toby = true; rs[0].px = "npc_student_boy"; break
 			_add_ev("rescue", mg.far_cell(mg.start, 500.0))
+	G.ls = null
+	if G.floor == 1 and lesson() < 3: _lesson_setup()
 	mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); level_changed = true
 
 func _field_chest(c: Vector2, kind := "") -> bool:
@@ -734,6 +740,180 @@ func _dungeon_events() -> void:
 	if randf() < .4:
 		var r2: Dictionary = mg.rooms[ri(1, mg.rooms.size() - 1)]
 		if not used.has(r2): _add_ev("ambush", Vector2(r2.cx, r2.cy))
+
+# ================= 1-1 앞부분: 등굣길 → 야외 수업 → 습격 =================
+# P.lesson: 0 수업 가는 길 · 1 수업 중 · 2 습격 · 3 끝(보통 필드). 예전 저장과 개발용 시험은 3
+# G.ls = {c 공터, ci 큰길에서의 번호, dir 큰길 방향, step, t 남은 시간, dum 허수아비, hits, sky 하늘 물듦, hold 습격 뒤에 풀 몬스터·이벤트}
+func lesson() -> int:
+	if not story() or int(P.get("tut", 99)) >= 9: return 3
+	return int(P.get("lesson", 3))
+func lesson_on() -> bool: return G.floor == 1 and G.get("ls") != null and story()
+func lesson_text() -> String:
+	if not lesson_on(): return ""
+	match int(G.ls.step):
+		0: return "길을 따라 야외 수업에 가자"
+		1: return "볼트로 허수아비를 맞히자 %d/3" % int(G.ls.hits)
+		2, 3: return "야외 수업 중"
+	return "몰려드는 몬스터를 막아 내자"
+func _lesson_marker() -> Variant:
+	if lesson_on():
+		if int(G.ls.step) in [0, 5]: return G.ls.c
+		if int(G.ls.step) == 1:
+			for d in G.ls.dum:
+				if not d.hit: return Vector2(d.x, d.y)
+		return null
+	for e in G.get("sev", []):
+		if e.get("toby", false) and not e.done: return Vector2(e.x, e.y)
+	return null
+func _lesson_len(lines: Array) -> float:      # 띠에 다 흐를 때까지 걸리는 시간
+	var t := .6
+	for l in lines: t += clampf(1.5 + String(l[1]).length() * .085, 2.4, 6.0) + .45
+	return t
+func _lesson_free(p: Vector2, r := 14.0) -> Vector2:
+	for k in 24:
+		var q := p + Vector2.from_angle(k * 2.4) * (k * 5.0)
+		if not mg.hits(q.x, q.y, r): return q
+	return p
+func _lesson_setup() -> void:
+	if lesson() == 1: P.lesson = 0
+	mg.build_flow(mg.start.x, mg.start.y)
+	var W: int = mg.MW; var rl: PackedVector2Array = mg.road_line
+	var steps := func(p: Vector2) -> int: return mg.flow[int(p.y) * W + int(p.x)] if int(p.x) >= 0 and int(p.x) < W and int(p.y) >= 0 and int(p.y) < mg.MH else -1
+	var bi := -1; var bs := 1e9
+	for i in rl.size():      # 출발점에서 42~62칸 떨어진 큰길 가운데 둘레가 가장 트인 곳
+		var f: int = steps.call(rl[i])
+		if f < 42 or f > 62: continue
+		var bad := 0.0
+		for a in 16:
+			for r in [70.0, 130.0, 180.0]:
+				var q: Vector2 = rl[i] * T + Vector2.from_angle(a * TAU / 16.0) * r
+				if mg.solid_at(q.x, q.y): bad += 1.0
+		if bad < bs: bs = bad; bi = i
+	if bi < 0: P.lesson = 3; return
+	var c: Vector2 = rl[bi] * T
+	# 공터 정리: 가운데 물건을 치움
+	mg.decor = mg.decor.filter(func(d): return not d.has("pos") or (d.pos as Vector2).distance_to(c) > 165.0 or d.kind == "circle")
+	mg.obst = mg.obst.filter(func(o): return Vector2(o.x, o.y).distance_to(c) > 150.0)
+	var tn: Array = mg.torches.filter(func(t): return (t.pos as Vector2).distance_to(c) > 165.0); mg.torches = tn
+	var j := bi
+	while j + 1 < rl.size() and steps.call(rl[j]) <= steps.call(rl[bi]): j += 1
+	var dir: int = 1 if rl.size() < 2 or steps.call(rl[mini(bi + 6, rl.size() - 1)]) >= steps.call(rl[maxi(bi - 6, 0)]) else -1
+	# 원래 있을 몬스터·매복·구출은 습격 뒤에 풀림
+	var hold := {en = G.enemies.filter(func(e): return Vector2(e.x, e.y).distance_to(c) > 380.0), sev = G.sev.filter(func(e): return e.k in ["ambush", "rescue"])}
+	for e in hold.sev:      # 토비가 묶인 곳: 공터에서 조금 더 간 큰길 옆
+		if e.get("toby", false):
+			var ti: int = clampi(bi, 0, rl.size() - 1)
+			while ti + dir >= 0 and ti + dir < rl.size() and steps.call(rl[ti]) < steps.call(rl[bi]) + 34: ti += dir
+			var tp := _lesson_free(rl[ti] * T + Vector2(20, -80), 20.0); e.x = tp.x; e.y = tp.y
+	G.enemies = []; G.sev = G.sev.filter(func(e): return not (e.k in ["ambush", "rescue"]))
+	G.ls = {c = c, ci = bi, dir = dir, step = 0 if lesson() < 2 else 5, t = 0.0, dum = [], hits = 0, sky = 0.0, hold = hold}
+	for k in 3:
+		var dp := _lesson_free(c + Vector2(-78 + 78 * k, -112), 12.0)
+		G.ls.dum.append({x = dp.x, y = dp.y, hit = false})
+		mg.decor.append({kind = "bld", id = "prop_armory_dummy", pos = dp, s = .95}); mg.obst.append({x = dp.x, y = dp.y - 4, r = 9.0})
+	if lesson() < 2:
+		var fc: int = steps.call(rl[bi])
+		for f in [13, 22, fc - 15]:      # 등굣길 슬라임: 먼저 덤비지 않음(수업 자리에서는 떨어져 있음)
+			for i in rl.size():
+				if steps.call(rl[i]) == f:
+					var sp := _lesson_free(rl[i] * T + Vector2(0, 74 if f != 22 else -70))
+					var e := spawn_enemy("s_slime", sp.x, sp.y); e.calm = true; e.wander = true; e.wt = rnd(1, 3); e.wx = sp.x; e.wy = sp.y; e.home = sp; break
+		_lesson_npcs()
+func _lesson_npcs() -> void:
+	G.npcs = []
+	if int(G.ls.step) >= 4: return
+	var c: Vector2 = G.ls.c
+	for q in [["ls0", "루멘 교수", "", Vector2(-150, -62)], ["ls1", "리나", "npc_student_girl", Vector2(-120, 40)], ["ls2", "신입생", "npc_freshman", Vector2(118, 44)], ["ls3", "신입생", "npc_librarian_", Vector2(152, -20)]]:
+		if q[2] == "npc_librarian_": continue
+		var p := _lesson_free(c + q[3])
+		G.npcs.append({id = q[0], name = q[1], px8 = q[2] if q[2] != "" else "npc_lumen", h = 36.0 if q[2] != "" else 34.0, x = p.x, y = p.y, vx = 0.0, vy = -1.0, mv = false})
+	var tp := _lesson_free(Vector2(P.x - 34, P.y + 22) if int(G.ls.step) == 0 else c + Vector2(76, 74))
+	G.npcs.append({id = "ls4", name = "토비", px8 = "npc_student_boy", h = 36.0, x = tp.x, y = tp.y, vx = 0.0, vy = -1.0, mv = false, seat = c + Vector2(76, 74)})
+func _walk_to(n: Dictionary, to: Vector2, sp: float, dt: float) -> bool:      # 닿으면 true
+	var d := Vector2(to.x - n.x, to.y - n.y); var L := d.length()
+	if L < 8: n.mv = false; return true
+	var v := d / L; var np := Vector2(n.x, n.y) + v * minf(L, sp * dt)
+	if mg.solid_at(np.x, np.y): n.mv = false; return false
+	n.x = np.x; n.y = np.y; n.vx = v.x; n.vy = v.y; n.mv = true; return false
+func _lesson_say(k: String) -> void:
+	say_once("ls:" + k, Story.LESSON[k]); G.ls.t = _lesson_len(Story.LESSON[k])
+func _lesson_tick(dt: float) -> void:
+	var s: Dictionary = G.ls; var c: Vector2 = s.c; var me := Vector2(P.x, P.y); var dc := me.distance_to(c)
+	s.t = maxf(0.0, float(s.t) - dt)
+	var toby = null
+	for n in G.npcs:
+		if n.id == "ls4": toby = n
+	match int(s.step):
+		0:
+			if toby != null:      # 토비는 뒤에서 따라옴
+				var dt0 := me.distance_to(Vector2(toby.x, toby.y))
+				if dt0 > 52: _walk_to(toby, me, minf(230.0, 60.0 + dt0), dt)
+				else: toby.mv = false
+				if dt0 > 420: var bp := _lesson_free(me + Vector2(-40, 20)); toby.x = bp.x; toby.y = bp.y
+			for e in G.enemies:
+				if not e.dead and hyp(e.x - P.x, e.y - P.y) < 210: say_once("ls:slime", Story.LESSON.slime)
+			if dc < 135: s.step = 1; P.lesson = 1; _lesson_say("start"); sfx.emit("ok"); P.tutf.erase("fire")
+		1:
+			if toby != null: _walk_to(toby, toby.seat, 120.0, dt)
+			P.mp = maxf(P.mp, 12.0)
+			for d in s.dum:
+				if d.hit: continue
+				for q in G.shots:
+					if hyp(q.x - d.x, q.y - (d.y - 10)) < 27.0 and q.life > 0:
+						d.hit = true; q.life = 0.0; s.hits += 1; sfx.emit("cs_dummy"); burst(d.x, d.y - 14, "#e8c66a", 16, 90, .6, 2.2); float_text(d.x, d.y - 46, "명중!", "#ffe49a")
+						if s.hits == 1: _lesson_say("hit1")
+						elif s.hits >= 3: s.step = 2; G.tip = null; _lesson_say("done")
+						break
+			if dc > 420 and G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 6.0; toast.emit("루멘 교수: 어디 가나? 아직 수업 중일세!")
+		2:
+			if s.t <= 0.0:
+				s.step = 3; sfx.emit("cs_curse"); G.shake = maxf(G.shake, .3); _lesson_say("sky")
+				for n in G.npcs: float_text(n.x, n.y - 46, "!", "#ffe066")
+		3:
+			s.sky = minf(1.0, float(s.sky) + dt / 3.0)
+			if s.t <= 0.0: _lesson_raid()
+		4:
+			var rl: PackedVector2Array = mg.road_line
+			for n in G.npcs.duplicate():      # 학생들은 온 길로, 토비는 반대쪽으로 끌려감
+				var away: bool = n.id in ["ls4", "ls5", "ls6"]
+				var dr: int = int(s.dir) * (1 if away else -1)
+				if not n.has("ri"): n.ri = int(s.ci) + dr * 2
+				if n.ri >= 0 and n.ri < rl.size():
+					if _walk_to(n, rl[n.ri] * T + n.get("off", Vector2.ZERO), 215.0 if away else 185.0, dt) or not n.mv: n.ri += dr
+				else: n.gone = true
+				if hyp(n.x - P.x, n.y - P.y) > 640.0 or n.get("gone", false): G.npcs.erase(n)
+			var left := 0
+			for e in G.enemies:
+				if not e.dead and e.get("raid", false): left += 1
+			s.raidT = float(s.get("raidT", 0.0)) + dt
+			if left <= 1 or s.raidT > 75.0: _lesson_end()
+		5:
+			if dc < 230: s.sky = 1.0; _lesson_raid()
+func _lesson_raid() -> void:
+	var s: Dictionary = G.ls; var c: Vector2 = s.c
+	s.step = 4; P.lesson = 2; sfx.emit("cs_swarm"); G.shake = maxf(G.shake, .4)
+	P.hp = P.maxhp; P.mp = P.maxmp      # 첫 실전은 꽉 채우고 시작
+	for n in G.npcs:
+		if n.id == "ls4":      # 까마귀 둘이 토비를 채 감
+			n.off = Vector2(0, -6)
+			for k in 2: G.npcs.append({id = "ls%d" % (5 + k), name = "", px8 = "mon_crow", h = 36.0, x = n.x + (-24 + 48 * k), y = n.y - 12, vx = 1.0, vy = 0.0, mv = true, off = Vector2(-24 + 48 * k, -14)})
+			break
+	var kinds := ["s_slime", "s_crow", "s_slime", "s_paperbat", "s_slime", "s_crow", "s_slime", "s_paperbat", "s_slime"]
+	mg.build_flow(P.x, P.y)
+	for i in kinds.size():      # 숲 쪽에서 우르르. 앞뒤로 조금씩 시차
+		for k in 10:
+			var p := Vector2(P.x, P.y) + Vector2.from_angle(i * TAU / kinds.size() + rnd(-.25, .25)) * Vector2(rnd(300, 420), rnd(230, 320))
+			var fx: int = int(p.y / T) * mg.MW + int(p.x / T)
+			if p.x < 0 or p.y < 0 or fx >= mg.flow.size() or mg.flow[fx] < 0 or mg.flow[fx] > 26 or mg.hits(p.x, p.y, 16): continue
+			var e := spawn_enemy(kinds[i], p.x, p.y); e.aggro = true; e.raid = true; break
+	if lesson() == 2 and not G.talkSeen.has("st:ls:raid"): _lesson_say("raid")
+func _lesson_end() -> void:
+	var s: Dictionary = G.ls; P.lesson = 3; P.hp = P.maxhp; P.mp = P.maxmp
+	for e in s.hold.en:
+		if hyp(e.x - P.x, e.y - P.y) > 420.0: G.enemies.append(e)
+	G.sev.append_array(s.hold.sev)
+	say_once("ls:after", Story.LESSON.after, true)
+	G.ls = null; G.npcs = []; G.banner = {text = "붙잡힌 토비를 구하자", t = 3.0}; save()
 
 const EV_NAME := {heal = "회복의 성소", wis = "지혜의 성소", rescue = "갇힌 신입생"}
 func _story_events() -> void:
@@ -827,6 +1007,7 @@ func mis_text() -> String:
 	return m.txt
 
 func mis_blocks_stairs() -> bool:
+	if lesson_on(): return true
 	if G.get("mis") == null: return false
 	var m: Dictionary = G.mis
 	if m.k == "rescue" and not m.done:
@@ -885,6 +1066,8 @@ func _story_enter(sa: Dictionary) -> void:
 	else:
 		G.banner = {text = floor_name(G.floor), t = 2.4}
 	story_say.emit([], false)      # 지난 구역에서 못 다 한 말은 바로 접음
+	if lesson_on():
+		say_once("ls:enter", Story.LESSON.enter if lesson() < 2 else null, false, 1.6); return
 	say_once("area:" + sa.name, Story.AREA.get(sa.name), false, 1.4)
 	if sa.kind == "F" and not G.talkSeen.has("field_tip"):
 		G.talkSeen["field_tip"] = true
@@ -1571,14 +1754,14 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 			e.vx += (tv.x - e.vx) * k0; e.vy += (tv.y - e.vy) * k0; mg.move(e, e.vx * dt, e.vy * dt)
 			return
 	if not e.aggro:
-		if (d < 360 and mg.los(e.x, e.y, P.x, P.y)) or d < 150: e.aggro = true
+		if not e.get("calm", false) and (d < 360 and mg.los(e.x, e.y, P.x, P.y) or d < 150): e.aggro = true
 		elif e.get("wander", false):
 			# 혼자 어슬렁: 가끔 새 자리를 골라 천천히 걸어감
 			e.wt -= dt
 			if e.wt <= 0 or hyp(e.wx - e.x, e.wy - e.y) < 8:
 				e.wt = rnd(2.5, 5.0)
 				var a := rnd(0, TAU); var nx: float = e.x + cos(a) * rnd(60, 160); var ny: float = e.y + sin(a) * rnd(60, 160)
-				if not mg.hits(nx, ny, e.r): e.wx = nx; e.wy = ny
+				if not mg.hits(nx, ny, e.r) and (not e.has("home") or (e.home as Vector2).distance_to(Vector2(nx, ny)) < 130.0): e.wx = nx; e.wy = ny
 			var gx0: float = e.wx - e.x; var gy0: float = e.wy - e.y; var gl0 := hyp(gx0, gy0)
 			var tv := Vector2.ZERO
 			if gl0 > 4: tv = Vector2(gx0, gy0) / gl0 * e.spd * .4
@@ -2701,6 +2884,7 @@ func portal_back() -> void:
 		mg.dirty = true; mg.build_flow(P.x, P.y); level_changed = true
 	else:
 		G.floor = int(r.floor); gen_floor()
+	if lesson_on(): _lesson_npcs()
 	ring(P.x, P.y, 4, 40, .5, "#7fb2ff")
 	ui.emit("buttons"); set_state("play"); save()
 
@@ -2746,7 +2930,7 @@ func revive() -> void:
 # ================= 효과 =================
 # 층의 몬스터를 모두 잡으면 "이 층은 깨끗하다"(솔로몬킵) + 작은 보상
 func _check_clean(n: int) -> void:
-	if G.get("grave") != null: return
+	if G.get("grave") != null or lesson_on(): return
 	if G.floor <= 0 or G.get("cleanDone", true) or n > 0 or G.get("cowQ", 0) > 0: return
 	G.cleanDone = true
 	G.banner = {text = "이 층은 깨끗하다!", t = 2.6}
@@ -2835,7 +3019,8 @@ func _wander_npcs(dt: float) -> void:
 			var sg := story_stage(); var tx = null
 			for k in range(sg, -1, -1):
 				if Story.PASS[n.id].has(k): tx = Story.PASS[n.id][k]; sg = k; break
-			if tx != null: say_once("pass:%s:%d" % [n.id, sg], [[n.name, tx]])
+			if lesson() < 2: say_once("pass0:" + String(n.id), [[n.name, Story.MORNING_PASS[n.id]]])
+			elif tx != null: say_once("pass:%s:%d" % [n.id, sg], [[n.name, tx]])
 		if not n.get("wander", false): continue
 		if hyp(P.x - n.x, P.y - n.y) < 60:          # 주인공이 가까이 오면 멈춰서 바라봄
 			n.mv = false; continue
@@ -2884,7 +3069,7 @@ func update(dt: float) -> void:
 		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50) and story() and int(P.get("tut", 99)) < 2:
 			# 튜토리얼: 마법을 받기 전엔 못 나간다
 			P.x -= gv.x * 50; P.y -= gv.y * 50; P.vx = 0.0; P.vy = 0.0
-			tip("맨손으로 나가긴 무서워… 먼저 분수 옆 루멘 교수에게 가 보자", 3.5)
+			tip("출석부터 해야 해. 먼저 분수 옆 루멘 교수에게 가 보자", 3.5)
 		elif hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
 			sfx.emit("step")
 			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}
@@ -2979,7 +3164,7 @@ func update(dt: float) -> void:
 				# 동·서·남쪽 문(필드 옆길·건물 입구 포함): 문턱에 닿으면 그쪽으로 걸어 나간다
 				var rr: float = 60.0 if st.get("road", false) else (34.0 if st.has("ent") else 30.0)
 				if hyp(P.x - st.x, P.y - st.y) < rr and o[1] == "stairs" and mis_blocks_stairs():
-					if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
+					if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + (lesson_text() if lesson_on() else G.mis.txt))
 					continue
 				if hyp(P.x - st.x, P.y - st.y) < rr:
 					sfx.emit("step")
@@ -2988,13 +3173,14 @@ func update(dt: float) -> void:
 				continue
 			var near: bool = hyp(P.x - st.x, P.y - st.y) < (44 if st.get("alcove", false) else 20) and P.y >= st.y - 4
 			if near and o[1] == "stairs" and mis_blocks_stairs():
-				if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + G.mis.txt)
+				if G.time > float(G.get("misNag", 0.0)): G.misNag = G.time + 3.0; toast.emit("먼저 목표를 끝내요: " + (lesson_text() if lesson_on() else G.mis.txt))
 				continue
 			if near and (st.get("alcove", false) or o[1] == "stairs"):
 				var stair: bool = o[1] == "stairs" or o[1] == "down"
 				sfx.emit("step")
 				G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x, ty = st.y - (58 if stair else 24), what = o[1], dur = 1.6 if stair else 1.0}
 				return
+	if lesson_on(): _lesson_tick(dt)
 	if G.floor > 0 and G.get("sev", []).size(): _story_events(); _mis_tick(dt)
 	G.flowT -= dt
 	if G.flowT <= 0:

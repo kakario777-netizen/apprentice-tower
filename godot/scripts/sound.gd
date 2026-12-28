@@ -67,6 +67,27 @@ func duck(on: bool) -> void:
 	if mtw and mtw.is_valid() and mtw.is_running(): return      # 곡이 바뀌는 중이면 그쪽 목표가 이미 반영됨
 	dtw = create_tween(); dtw.tween_property(front, "volume_db", db(music_vol * .8 * ducked), .25 if on else .8)
 
+# 둘레 소리(비·새·밤벌레·장터 웅성거림): 배경음과 따로 도는 한 줄. 장면이 바뀌면 부드럽게 갈아탐
+var amb_p := AudioStreamPlayer.new()
+var amb_name := ""
+var amb_vol := 0.0
+var atw: Tween
+func amb(name: String, vol := 1.0) -> void:
+	if name == amb_name and is_equal_approx(vol, amb_vol): return
+	if amb_p.get_parent() == null: add_child(amb_p)
+	if atw and atw.is_valid(): atw.kill()
+	atw = create_tween()
+	var target := db(sfx_vol * vol)
+	if name == amb_name: atw.tween_property(amb_p, "volume_db", target, .8)
+	else:
+		if amb_p.playing: atw.tween_property(amb_p, "volume_db", -60.0, .5)
+		if name == "": atw.tween_callback(amb_p.stop)
+		else:
+			var s := _stream("res://sound/sfx/%s.ogg" % name, true)
+			atw.tween_callback(func(): amb_p.stream = s; amb_p.volume_db = -50.0; amb_p.play())
+			atw.tween_property(amb_p, "volume_db", target, .9)
+	amb_name = name; amb_vol = vol
+
 # ---------------- 효과음 ----------------
 # 전체적으로 크다는 의견 → 모든 효과음을 한 단계(약 -3dB) 낮춤
 const MASTER := .68

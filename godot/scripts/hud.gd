@@ -640,7 +640,7 @@ class HudDraw extends Control:
 		if int(G.get("tier", 0)) > 0: wh = "%s %s" % [game.tier_name(), wh]
 		if game.P.get("mode", "tower") == "rpg" and G.floor > 0:
 			var ch: Dictionary = D.story_ch(G.floor)
-			wh = "%s · %s · %s" % [ch.id, D.story_area(G.floor).get("name", "%d층" % G.floor), game.mis_text() if game.mis_text() != "" else ch.goal]
+			wh = "%s · %s · %s" % [ch.id, D.story_area(G.floor).get("name", "%d층" % G.floor), game.lesson_text() if game.lesson_on() else "붙잡힌 토비를 구하자" if G.floor == 1 and game._lesson_marker() != null else (game.mis_text() if game.mis_text() != "" else ch.goal)]
 		if G.get("grave") != null:
 			var gv: Dictionary = G.grave
 			wh = "%s · 웨이브 %d · 처치 %d · 금화 %d" % [game.GRAVE_MAPS[gv.map].name, gv.wave, G.kills, G.gold]
@@ -694,7 +694,7 @@ class HudDraw extends Control:
 		# 튜토리얼: 가야 할 곳 위에 통통 튀는 금빛 화살표
 		var mk = game.tut_marker()
 		if mk != null and G.state == "play":
-			var sp: Vector2 = wp(mk.x, mk.y, 96)
+			var sp: Vector2 = wp(mk.x, mk.y, 96 if G.floor == 0 else 58)
 			if sp.x > -1000:
 				var bob: float = sin(G.time * 5.0) * 6.0
 				var tp := sp + Vector2(0, bob - 8)
@@ -776,6 +776,7 @@ class HudDraw extends Control:
 		for n in G.npcs:
 			var near: bool = Game.hyp(P.x - n.x, P.y - n.y) < 54
 			text(wp(n.x, n.y + 13, 49), n.name, 12, Color("#ffd76a") if near else Color("#f3e8d0"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
+			if G.floor > 0 or (game.story() and game.lesson() < 2 and int(P.get("tut", 99)) >= 2): continue      # 수업 중·습격 전 아침에는 표시 없음
 			if game.story() and int(P.get("tut", 99)) >= 2:      # 스토리: 금빛 ! 새 부탁 · 초록 ? 보고할 부탁 · 작은 점은 새 이야기
 				var q: Dictionary = game.q_of(n.name)
 				var qp = wp(n.x, n.y + 13, 63 + sin(G.time * 4) * 2) + Vector2(0, -4)

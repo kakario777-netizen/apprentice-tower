@@ -44,6 +44,7 @@ var fieldshot := false
 var decorshot := false
 var graveshot := false
 var storysay := false
+var lessontest := false
 var baltest := false
 var towershot := false
 var townshot := false
@@ -102,6 +103,7 @@ func _ready() -> void:
 		elif a == "--decorshot": decorshot = true
 		elif a == "--graveshot": graveshot = true
 		elif a == "--storysay": storysay = true
+		elif a == "--lessontest": lessontest = true
 		elif a == "--baltest": baltest = true
 		elif a == "--towershot": towershot = true
 		elif a == "--townshot": townshot = true
@@ -149,6 +151,7 @@ func _ready() -> void:
 	if decorshot: _run_decorshot(); return
 	if graveshot: _run_graveshot(); return
 	if storysay: _run_storysay(); return
+	if lessontest: _run_lesson(); return
 	if baltest: _run_baltest(); return
 	if towershot: _run_towershot(); return
 	if townshot: _run_townshot(); return
@@ -184,6 +187,8 @@ func _setup_env(town: bool) -> void:
 	if town:
 		e.ambient_light_color = Color(.42, .44, .58); e.ambient_light_energy = 1.0
 		moon.visible = true; moon.light_color = Color(.62, .68, .95); moon.light_energy = .55; plight.visible = false
+		if game.story() and game.lesson() < 2:      # 습격 전: 햇살 드는 아침 광장
+			e.ambient_light_color = Color(.86, .82, .72); e.ambient_light_energy = 1.25; moon.light_color = Color(1.0, .93, .76); moon.light_energy = .7
 		if mg.town.get("grave", false):      # 묘지: 보라 기운을 걷고 차가운 달빛
 			e.ambient_light_color = Color(.42, .48, .56); e.ambient_light_energy = .92; moon.light_color = Color(.70, .80, .95); moon.light_energy = .5
 		if mg.town.get("hell", false):      # 지옥: 용암이 비추는 검붉은 빛
@@ -201,6 +206,17 @@ func _setup_env(town: bool) -> void:
 		if mg.wreck:      # 탑 모드: 어디나 고르게 살짝 음침하고, 횃불 둘레만 확 밝다. 주인공 빛은 약하게
 			e.ambient_light_color = Color(.44, .47, .58); e.ambient_light_energy = 1.05; plight.light_energy = .3
 		moon.visible = false; plight.visible = true
+
+# 1-1: 수업까지는 환한 아침, 습격이 시작되면 보랏빛으로 물들고 끝나면 천천히 걷힘
+var sky_k := 0.0; var morn_k := 0.0
+func _lesson_sky() -> void:
+	var on: bool = game.G != null and game.G.floor == 1 and game.G.state != "title" and game.lesson_on()
+	var dt := get_process_delta_time()
+	sky_k = move_toward(sky_k, float(game.G.ls.sky) if on else 0.0, dt * .4) if game.G != null else 0.0
+	morn_k = move_toward(morn_k, 1.0 if on and int(game.G.ls.step) < 3 else 0.0, dt * (9.0 if on and int(game.G.ls.step) == 0 else .5))
+	if game.G == null or game.G.floor != 1 or not game.story() or env == null: return
+	var e: Environment = env.environment; var b: Color = D.THEMES[D.theme(1)].amb
+	e.ambient_light_color = b.lerp(Color(1.0, .95, .84), .45 * morn_k).lerp(Color(.62, .36, .95), .6 * sky_k); e.ambient_light_energy = 1.45 + .35 * morn_k - .45 * sky_k
 
 func _on_ui(what: String) -> void:
 	match what:
@@ -536,7 +552,7 @@ func _process(dt: float) -> void:
 	elif G != null and G.state == "title":
 		title_t += dt
 	if game.level_changed: _rebuild_level()
-	_sound_frame()
+	_sound_frame(); _lesson_sky()
 	if game.G != null:
 		view.sync(dt)
 		_place_cam(dt)
@@ -826,7 +842,6 @@ func _run_uishot() -> void:
 		if OS.get_environment("CUTONLY") != "": get_tree().quit(); return
 		await _frames(20); await _snap("f1_intro0"); ui.audit_overflow("f1")
 		print("FLOW state=", game.G.state, " ui=", ui.cur)
-		ui.intro_page = 1; ui._render_intro(); await _frames(10); await _snap("f2_intro1"); ui.audit_overflow("f2")
 		ui.intro_page = 2; ui._render_intro(); await _frames(20)
 		for le in ui.box.find_children("*", "", true, false):
 			if le is HangulPad: (le as HangulPad).set_text("세린")
@@ -848,7 +863,7 @@ func _run_uishot() -> void:
 			if b.text == "볼트 고르기": b.pressed.emit()
 		await _frames(10); await _snap("f8_pick"); ui.audit_overflow("f8")
 		ui.hide_all(); game.P.prim["arcane"] = 1; game.P.active = "arcane"; game.P.rp["prim:arcane"] = 1; game.recalc(); game.P.tut = 2; game.set_state("play"); hud.build_buttons()
-		game.tip("매직 볼트! 좋아. 이제 정문으로 나가 비명이 난 곳으로 가 보자", 6.0)
+		game.tip("매직 볼트! 좋아. 이제 정문으로 나가 야외 수업에 가자", 6.0)
 		game.P.x = game.mg.gate.x; game.P.y = game.mg.gate.y + 200; await _frames(30); await _snap("f9_gate")
 		game.enter_tower(); await _frames(40); await _snap("f10_field")
 		# 첫 필드에서 잠깐 싸워 보기(모션·타격·팁 확인)
@@ -982,6 +997,56 @@ func _run_baltest() -> void:
 		print("FIRE ", 1.0 / dt, " ", ids.size(), " keys ", (G.shots[0].keys() if G.shots.size() else []))
 	get_tree().quit()
 # 이야기 대사 점검(개발용): 마을 단계별 말 걸기 + 모든 구역 진입·목표·보스 대사가 띠에 들어가는지
+# 1-1 앞부분 시험(개발용): 아침 광장 → 등굣길 → 수업 → 습격 → 토비
+func _run_lesson() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); await _frames(10); game.no_save = true; hud.touch_ui = true; seed(int(OS.get_environment("SEED")))
+	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5); var P = game.P; var G = game.G; var quick: bool = OS.get_environment("QUICK") != ""
+	P.name = "세린"; P.tut = 1; ui.hide_all(); game.set_state("play"); hud.build_buttons(); await _frames(20)
+	if not quick:
+		await _snap("a1_town"); ui.audit_overflow("a1")
+		for n in G.npcs:
+			P.x = n.x + 26; P.y = n.y + 40; await _frames(12); ui.open_talk(n); await _frames(4); ui.audit_overflow("a2_" + n.id)
+			if n.id in ["guide", "v0", "v2"]:
+				await _snap("a2_" + n.id)
+				if n.id == "guide":
+					for tp in [1, 2, 3]: ui.talk_page = tp; ui._render_talk(); await _frames(3); ui.audit_overflow("a2g%d" % tp); await _snap("a2_guide%d" % tp)
+			ui.close_talk()
+	P.prim["arcane"] = 1; P.active = "arcane"; P.rp["prim:arcane"] = 1; P.tut = 2; game.recalc(); hud.build_buttons(); hud.say_q = []; hud.say_t = 0.0
+	game.enter_tower(); ui.hide_all(); game.set_state("play")
+	print("LS step=", G.ls.step if G.ls != null else -1, " c=", G.ls.c if G.ls != null else "-", " start=", game.mg.start, " toby=", G.ls.hold.sev.filter(func(e): return e.get("toby", false)).map(func(e): return Vector2(e.x, e.y).distance_to(G.ls.c)) if G.ls != null else [])
+	var t := 0.0; var rp := 0.0; var last := -1; var nx := 2.0; var n_ := 0; var hurt := 0.0; var ph: float = P.hp; var deaths := 0; var ended := -1.0
+	while t < 200.0:
+		var s = G.ls; var goal := Vector2(P.x, P.y); var fire_ := false; var ang := 0.0; var mv := Vector2.ZERO
+		if s != null and int(s.step) != last: last = int(s.step); print("LS t=%.1f step=%d hp=%d lv=%d" % [t, last, int(P.hp), P.lv]); nx = minf(nx, t + 1.2)
+		if s != null and int(s.step) in [0, 5]: goal = s.c
+		elif s != null and int(s.step) == 1:
+			goal = (s.c as Vector2) + Vector2(0, 30)
+			for d in s.dum:
+				if not d.hit and s.t < 16.0: fire_ = true; ang = atan2(d.y - 10 - P.y, d.x - P.x); break
+		elif s == null or int(s.step) == 4:
+			var near = game.nearest_enemy(P.x, P.y, 330, true, null)
+			if s == null:
+				if ended < 0: ended = t; print("LS end t=%.1f hp=%d lv=%d 적 %d" % [t, int(P.hp), P.lv, G.enemies.size()]); nx = t + 1.0
+				var m = game._lesson_marker()
+				if m == null: print("LS 토비 구함 t=%.1f" % t); await _frames(60); await _snap("z_toby"); break
+				goal = m
+			if near != null:
+				fire_ = true; ang = atan2(near.y - P.y, near.x - P.x); var nd := Game.hyp(near.x - P.x, near.y - P.y)
+				if nd < 120: mv = (Vector2(P.x, P.y) - Vector2(near.x, near.y)).normalized() * .8
+		rp -= get_process_delta_time()
+		if mv == Vector2.ZERO and goal.distance_to(Vector2(P.x, P.y)) > 24.0:
+			if rp <= 0: _sim_bfs(goal); rp = .5
+			mv = _sim_dir(P)
+		test_inp = {mx = mv.x, my = mv.y, firing = fire_, ang = ang}
+		await get_tree().process_frame; t += get_process_delta_time()
+		if P.hp < ph: hurt += ph - P.hp
+		ph = P.hp
+		if P.hp < P.maxhp * .35 and int(P.pot.pothp) > 0: game.use_pot("pothp")
+		if G.state != "play": print("LS state=", G.state, " t=", t); deaths += 1; break
+		if t >= nx and not quick: nx = t + 3.0; n_ += 1; await _snap("b%02d_s%d" % [n_, last if s != null else 9])
+	if t >= 200.0 and game._lesson_marker() != null:
+		var tm: Vector2 = game._lesson_marker(); game.mg.build_flow(P.x, P.y); print("LS 멈춤 P=", Vector2(P.x, P.y), " 토비=", tm, " 걸음=", game.mg.flow[int(tm.y / 32) * game.mg.MW + int(tm.x / 32)], " 부딪힘=", game.mg.hits(tm.x, tm.y, 8), " 이음=", game.mg.reach_snap(Vector2(P.x, P.y), tm))
+	print("LS done t=%.1f hurt=%d 물약 %d 죽음 %d" % [t, int(hurt), int(P.pot.pothp), deaths]); get_tree().quit()
 func _run_storysay() -> void:
 	DirAccess.make_dir_recursive_absolute(samples_dir); await _frames(10); game.no_save = true; hud.touch_ui = true
 	ui.hide_all(); game.next_mode = "rpg"; game.new_game("norm"); await _frames(5); var P = game.P; var G = game.G
@@ -1260,7 +1325,8 @@ func _sound_frame() -> void:
 				var boss := false
 				for e in G.enemies:
 					if e.isBoss and not e.dead: boss = true
-				if boss: id = "final" if G.floor == D.ROOF else "boss"
+				if game.lesson_on() and int(G.ls.step) < 4: id = "town" if int(G.ls.step) < 3 else ""      # 수업까지는 평화로운 음악 → 습격 직전 뚝 끊김
+				elif boss: id = "final" if G.floor == D.ROOF else "boss"
 				else: id = "d%d" % (D.theme(G.floor) + 1)
 	snd.music(id)
 	var lp := ""
