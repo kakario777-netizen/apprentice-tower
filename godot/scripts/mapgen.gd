@@ -1575,13 +1575,17 @@ func gen_terrace(fl: int, roof := false, dir := "s") -> void:
 				for j in range(q[1], q[1] + ch):
 					for i in range(q[0], q[0] + cw): map[j * MW + i] = 1
 		"garden":
-			for py in range(y + 3, y + h - 4, 5):
-				for px in range(x + 3, x + w - 4, 6):
-					for j in 2:
-						for i in 3: map[(py + j) * MW + px + i] = 1
+			# 망가진 화단: 돌 블록 대신 덤불과 깨진 화분 무리
+			for py in range(y + 4, y + h - 3, 6):
+				for px in range(x + 4 + (py % 2) * 3, x + w - 3, 8):
+					if randf() < .2: continue
+					var gp := Vector2(px + rnd(-1.0, 1.0), py + rnd(-.8, .8)) * T; var gi: String = ["sp_d06_0", "bld_flowerpot", "prop_jar_broken", "sp_d06_0"].pick_random()
+					decor.append({kind = "bld", id = gi, pos = gp, s = .9}); obst.append({x = gp.x, y = gp.y - 4, r = 12.0})
+					if randf() < .6: decor.append({kind = "bld", id = "nat_bush_c", pos = gp + Vector2([-30, 30].pick_random(), rnd(-6, 10)), s = rnd(.7, .95)})
 		"pillars":
-			for py in range(y + 2, y + h - 2, 4):
-				for px in range(x + 3, x + w - 2, 5): map[py * MW + px] = 1
+			for py in range(y + 3, y + h - 2, 5):
+				for px in range(x + 4, x + w - 3, 6):
+					var pp := Vector2(px + .5, py + .7) * T; decor.append({kind = "bld", id = "prop_pillar_broken" if randf() < .5 else "prop_pillar", pos = pp, s = 1.0}); obst.append({x = pp.x, y = pp.y - 5, r = 14.0})
 	seen.fill(1)
 	if roof:
 		start = Vector2(R.cx, (y + h - 3) * T)
@@ -1592,12 +1596,31 @@ func gen_terrace(fl: int, roof := false, dir := "s") -> void:
 		var dv: Vector2 = Vector2(door.get("dx", 0.0), door.get("dy", -1.0))
 		start = Vector2(door.x, door.y) - dv * 46
 		if solid_at(start.x, start.y): start = Vector2(R.cx, R.cy)
-	for c in [[x + 1, y + 1], [x + w - 2, y + 1], [x + 1, y + h - 2], [x + w - 2, y + h - 2]]:
-		if at(c[0], c[1]) == 0: torches.append({pos = Vector2((c[0] + .5) * T, (c[1] + .5) * T), wall = false, lamp = true})
-	const PL := ["flower1", "flower2", "fern1", "shrub1", "shrub2", "grass1", "grass3", "rock1", "rock2"]
-	for k in 30:
-		var p := Vector2((x + rnd(1, w - 1)) * T, (y + rnd(2, h - 1)) * T)
-		if not hits(p.x, p.y, 8) and (door == null or p.distance_to(Vector2(door.x, door.y)) > 60): decor.append({kind = "prop", p = pick(PL), pos = p, s = .8})
+	# 화로: 네 귀퉁이와 긴 변 가운데(탁 트인 밤, 불 둘레만 밝다)
+	for c in [[x + 1.6, y + 1.8], [x + w - 1.6, y + 1.8], [x + 1.6, y + h - 1.6], [x + w - 1.6, y + h - 1.6], [x + w * .5 + 3.5, y + 1.8], [x + w * .5 - 4.0, y + h - 1.6]]:
+		var q := Vector2(c[0], c[1]) * T
+		if hits(q.x, q.y, 12.0) or q.distance_to(start) < 70: continue
+		torches.append({pos = q, wall = false, lamp = true, fire = true}); obst.append({x = q.x, y = q.y - 4, r = 14.0})
+	# 가장자리에만: 무너진 난간 돌, 부서진 물건, 틈새에 자란 풀. 가운데는 싸울 자리
+	const EDGE := [["prop_rubble", .9, 11], ["prop_rubble", .8, 11], ["prop_pillar_broken", .95, 14], ["prop_meet_chair_broken", .8, 12], ["prop_jar_broken", .9, 0], ["nat_bush_c", .9, 12], ["nat_bush_c", .8, 12], ["prop_ruin_roots", 1.0, 9], ["prop_bones_a", .85, 0], ["prop_skeleton_lying", .85, 0]]
+	var got: Array = []
+	for tries in 260:
+		if got.size() >= (w + h) / 3: break
+		var i := ri(x, x + w - 1); var j := ri(y, y + h - 1)
+		if at(i, j) != 0 or (at(i - 1, j) == 0 and at(i + 1, j) == 0 and at(i, j - 1) == 0 and at(i, j + 1) == 0): continue
+		var p := Vector2(i + .5, j + .7) * T; var it: Array = EDGE.pick_random()
+		if hits(p.x, p.y, 12.0) or p.distance_to(start) < 90 or (door != null and p.distance_to(Vector2(door.x, door.y)) < 90) or got.any(func(o): return o.distance_to(p) < 80): continue
+		decor.append({kind = "bld", id = it[0], pos = p, s = it[1]}); got.append(p)
+		if it[2] > 0: obst.append({x = p.x, y = p.y - 4, r = float(it[2])})
+	for k in 6:
+		var p2 := Vector2(x + rnd(2, w - 2), y + rnd(2, h - 2))
+		if at(int(p2.x), int(p2.y)) == 0: _gd("dec_d05_4", p2.x, p2.y, rnd(1.6, 2.6))
+	if roof:      # 마지막 보스: 큰 마법진과 둘러선 기둥
+		_gd("prop_ritual_circle", R.cx / T, R.cy / T - 1.0, 5.4, 0.0)
+		for k in 6:
+			var ca := k * TAU / 6.0; var cp := Vector2(R.cx + cos(ca) * 9.5 * T, R.cy + sin(ca) * 6.6 * T)
+			if hits(cp.x, cp.y, 14.0) or cp.distance_to(start) < 80: continue
+			decor.append({kind = "bld", id = "prop_pillar_broken" if k % 3 == 1 else "prop_pillar", pos = cp, s = 1.1}); obst.append({x = cp.x, y = cp.y - 5, r = 14.0})
 	build_flow(start.x, start.y)
 
 func near_alcove(p: Vector2, r := 80.0) -> bool:

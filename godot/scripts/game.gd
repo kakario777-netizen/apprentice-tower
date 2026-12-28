@@ -543,7 +543,7 @@ func gen_floor() -> void:
 		gen_field(sa); randomize(); _story_enter(sa); return
 	if G.floor == D.ROOF:
 		# 옥상: 탁 트인 하늘 아래 최종 보스
-		mg.gen_terrace(G.floor, true)
+		mg.wreck = true; mg.gen_terrace(G.floor, true)
 		P.x = mg.start.x; P.y = mg.start.y
 		var r0: Dictionary = mg.rooms[0]
 		var fb := spawn_floor_boss("final", r0.cx, r0.cy - 40)
@@ -2589,7 +2589,7 @@ func enter_terrace(force_ev := "") -> void:
 	G.enemies = []; G.chests = []; G.drops = []; G.corpses = []; G.shots = []; G.eshots = []; G.zones = []; G.portal = null
 	var dir: String = mg.door.get("dir", "n")
 	randomize()
-	mg = MapGen.new(); mg.gen_terrace(G.floor, false, dir)
+	mg = MapGen.new(); mg.wreck = true; mg.gen_terrace(G.floor, false, dir)
 	var r: Dictionary = mg.rooms[0]
 	var tot := 0
 	for e in TERRACE_EV: tot += e[1]
@@ -2634,6 +2634,7 @@ func enter_terrace(force_ev := "") -> void:
 			for k in 3:
 				var p: Vector2 = spot.call(80.0)
 				mg.decor.append({kind = "model", name = pick(["Bench", "Vase_2", "Barrel"]), pos = p, rot = rnd(0, TAU), s = .7}); mg.obst.append({x = p.x, y = p.y, r = 14.0})
+	G.enemies = G.enemies.filter(func(e): return e.get("elite", false) or not mg.hits(e.x, e.y, 6.0))      # 상자에 끼인 몬스터 정리
 	P.x = mg.start.x; P.y = mg.start.y; P.vx = 0.0; P.vy = 0.0
 	G.banner = {text = "%d층 · %s" % [G.floor, nm[ev]], t = 2.4}
 	if ev == "survive": toast.emit("60초 동안 버텨라!")

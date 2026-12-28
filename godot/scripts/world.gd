@@ -378,7 +378,7 @@ func _build_ground() -> void:
 			var fn2 := FastNoiseLite.new(); fn2.frequency = .02; fn2.fractal_octaves = 3; fn2.seed = 977; nt2.noise = fn2
 			bm2.set_shader_parameter("pnoise", nt2)
 			mf = bm2; mp = bm2; mforest = bm2      # 숲 바닥도 같은 풀밭이 서서히 어두워지게(까만 직선 경계 없음)
-	elif mg.terrace: mf = amat("tile_roof_floor" if mg.floor_no > 99 else "tile_terrace_floor")
+	elif mg.terrace: mf = amat("tile_terrace_floor")
 	else: mf = amat(art_tile("floor_a"))
 	var wood := {}     # 숙소 방: 나무 바닥
 	for r in mg.rooms:

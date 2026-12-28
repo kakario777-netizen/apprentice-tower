@@ -187,8 +187,9 @@ func _setup_env(town: bool) -> void:
 			e.ambient_light_color = Color(.56, .50, .52); e.ambient_light_energy = 1.0; moon.light_color = Color(.98, .84, .76); moon.light_energy = .5; dm.albedo_color = Color(1, .5, .15, .9)
 	elif mg.terrace:
 		e.background_color = Color(.012, .014, .035)
-		e.ambient_light_color = Color(.4, .44, .62); e.ambient_light_energy = 1.0
-		moon.visible = true; moon.light_color = Color(.66, .72, 1); moon.light_energy = .7; plight.visible = true
+		# 탑 안과 이어지는 밤: 파란 기운을 걷고 살짝 어둡게, 화로 둘레만 밝다
+		e.ambient_light_color = Color(.45, .47, .56); e.ambient_light_energy = .8
+		moon.visible = true; moon.light_color = Color(.74, .78, .92); moon.light_energy = .28; plight.visible = true; plight.light_energy = .3
 	else:
 		var th: Dictionary = D.THEMES[D.theme(game.G.floor)]
 		e.ambient_light_color = th.amb; e.ambient_light_energy = 1.45
@@ -229,7 +230,8 @@ func _rebuild_level() -> void:
 		if int(game.G.grave.map) == 2: World.GROUND_OVR = "tile_s_g2_ground"
 	elif game.G.get("grave") != null: World.STORY_SET = "d09"      # 납골당: 건물 안
 	elif game.mg.wreck and not game.mg.terrace: World.STORY_SET = game.mg.sset; World.TORCH = Color(1, .80, .56)      # 탑 모드: 마법사의 탑
-	if game.mg.wreck and not game.mg.terrace:      # 바닥 그림이 밝은 곳은 눌러서 어느 층이나 비슷하게 음침하게
+	if game.mg.terrace: World.TINT = Color(.80, .74, .68)      # 푸른 돌바닥을 회색 돌로
+	elif game.mg.wreck:      # 바닥 그림이 밝은 곳은 눌러서 어느 층이나 비슷하게 음침하게
 		var tv: float = {d01 = .36, d02 = .5, d04 = .5, d03 = .74, d06 = .84, d10 = 1.3}.get(game.mg.sset, 1.0); World.TINT = Color(tv, tv, tv)
 	elif World.STORY_SET.begins_with("d"):
 		# 건물 안: 구역 그림 색 그대로, 같은 건물이라도 깊은 층일수록 조금 어둡게
@@ -911,6 +913,9 @@ func _run_towershot() -> void:
 	P.prim["fire"] = 1; P.active = "fire"; P.tut = 99; game.recalc(); hud.build_buttons()
 	for a in OS.get_environment("AREAS").split(","):
 		var f := int(a); seed(31 + f); G.floor = f; G.cleared = []; G.fcache = {}; game.gen_floor(); ui.hide_all(); game.set_state("play"); G.sb = {god = true, mana = true, nocd = true, still = true}
+		if OS.has_environment("TERR") and f < D.ROOF:      # 바깥 테라스
+			if game.mg.door == null: game.mg.door = {x = P.x, y = P.y, dir = ["n", "s", "e", "w"][f % 4]}
+			game.enter_terrace("fight"); await _frames(2); game.set_state("play")
 		var mg = game.mg; var pts: Array = [Vector2(P.x, P.y)]; var rs: Array = mg.rooms.duplicate(); rs.sort_custom(func(x, y): return x.w * x.h > y.w * y.h)
 		for r in rs:
 			if pts.size() < 4 and pts.all(func(q): return q.distance_to(Vector2(r.cx, r.cy)) > 200): pts.append(Vector2(r.cx, r.cy + 20))
@@ -928,7 +933,7 @@ func _run_towershot() -> void:
 			print("CHK ", f, " ", mg.sset, " ", bad, " 낀몹 ", eb); continue
 		print("TOWER ", f, " 방 ", mg.rooms.size(), " 테라스 ", mg.terrace, " 테마 ", rs.map(func(r): return r.get("theme", "-")))
 		for i in pts.size():
-			P.x = pts[i].x; P.y = pts[i].y; mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); G.banner.t = 0.0; await _frames(14); await _snap("w%02d_%d" % [f, i])
+			P.x = pts[i].x; P.y = pts[i].y; mg.reveal(P.x, P.y); mg.build_flow(P.x, P.y); G.banner.t = 0.0; await _frames(14); await _snap("w%03d_%d" % [f, i])
 	get_tree().quit()
 # 몬스터 밸런스(개발용): 종류마다 셋이 달려들 때 ① 가만히 맞는 피해 ② 보고 피할 때 피해를 60·30·20프레임에서 재고, 볼트 연사도 비교
 func _bal_run(t: String, dt: float, dodge: bool) -> Array:
