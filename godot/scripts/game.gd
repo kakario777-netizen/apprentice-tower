@@ -596,6 +596,7 @@ func gen_floor() -> void:
 		for e in G.enemies:      # 물건에 끼여 태어난 몬스터는 빈자리로
 			if mg.wreck and mg.hits(e.x, e.y, 6.0):
 				var fp: Vector2 = mg.reach_snap(mg.start, Vector2(e.x, e.y)); e.x = fp.x; e.y = fp.y
+		if mg.wreck: G.enemies = G.enemies.filter(func(e): return not mg.hits(e.x, e.y, 6.0))
 		if G.cowQ == 1 and G.floor == G.cowF and mg.stairs != null: spawn_cow_quest()
 		G.chests = []
 		for i in range(1, mg.rooms.size()):
