@@ -593,10 +593,6 @@ func gen_floor() -> void:
 				var t2 = pick_type(); var ex2: float = (r.x + rnd(2, r.w - 2)) * T; var ey2: float = (r.y + rnd(2, r.h - 2)) * T
 				if not mg.hits(ex2, ey2, D.MONSTERS[t2].r * 1.4) and not mg.no_spawn(ex2, ey2):
 					spawn_elite(t2, ex2, ey2); break
-		for e in G.enemies:      # 물건에 끼여 태어난 몬스터는 빈자리로
-			if mg.wreck and mg.hits(e.x, e.y, 6.0):
-				var fp: Vector2 = mg.reach_snap(mg.start, Vector2(e.x, e.y)); e.x = fp.x; e.y = fp.y
-		if mg.wreck: G.enemies = G.enemies.filter(func(e): return not mg.hits(e.x, e.y, 6.0))
 		if G.cowQ == 1 and G.floor == G.cowF and mg.stairs != null: spawn_cow_quest()
 		G.chests = []
 		for i in range(1, mg.rooms.size()):
@@ -606,6 +602,10 @@ func gen_floor() -> void:
 			if hyp(cx - mg.stairs.x, cy - mg.stairs.y) < 70 or mg.near_alcove(Vector2(cx, cy)) or mg.hits(cx, cy, 16) or mg.no_spawn(cx, cy): continue
 			G.chests.append({x = cx, y = cy, open = false, t = 0.0, id = nid()})
 			mg.obst.append({x = cx, y = cy + 2, r = 16.0})         # 상자에 부딪힘
+		for e in G.enemies:      # 물건에 끼여 태어난 몬스터는 빈자리로
+			if mg.wreck and mg.hits(e.x, e.y, 6.0):
+				var fp: Vector2 = mg.reach_snap(mg.start, Vector2(e.x, e.y)); e.x = fp.x; e.y = fp.y
+		if mg.wreck: G.enemies = G.enemies.filter(func(e): return not mg.hits(e.x, e.y, 6.0))
 		G.banner = {text = floor_name(G.floor), t = 2.2}
 		if not sa.is_empty(): _dungeon_events()
 	randomize()
