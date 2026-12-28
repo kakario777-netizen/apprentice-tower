@@ -771,6 +771,7 @@ func _run_uishot() -> void:
 					var bi: int = cs.idx; var np0 := 0
 					for x in cs.shown: np0 += 1 if x.placed else 0
 					if bi != last: last = bi; seen = 0
+					if snd.cur_music != str(get_meta("mlog", "")): set_meta("mlog", snd.cur_music); print("MUSIC %02d %s" % [bi, snd.cur_music])
 					cs._tap(); seen += 1
 					if is_instance_valid(cs) and cs.idx != bi: print("TAP %02d 번 누름=%d 나온 말=%d/%d" % [bi, seen, np0, cs.cuts[bi].lines.filter(func(l): return l[0] != "w").size()])
 				continue
@@ -1064,7 +1065,7 @@ func _run_samples() -> void:
 # ---------------- 소리: 장면에 맞는 배경음 · 누르는 동안 나는 소리 ----------------
 func _sound_frame() -> void:
 	var G = game.G
-	if G == null: return
+	if G == null or (ui != null and ui.get_node_or_null("cutlayer/cutscene") != null): return          # 컷신 동안은 컷신이 음악을 고름
 	var id := ""
 	match G.state:
 		"title": id = "title"
