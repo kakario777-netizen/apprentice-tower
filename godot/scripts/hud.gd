@@ -4,11 +4,22 @@ class_name Hud
 extends CanvasLayer
 
 const STICKR := 54.0
+# 픽셀 틀(art/hud, 픽셀랩): 한 점 = U. 화면 점의 정수배로 맞춰 도트가 들쭉날쭉하지 않게
+static var U := 1.0
+static var HX := {}
+static func hx(n: String) -> Texture2D:
+	if not HX.has(n): HX[n] = load("res://art/hud/%s.png" % n)
+	return HX[n]
+static func set_u(vp: Viewport) -> void:
+	var k: float = float(vp.get_window().size.y) / maxf(1.0, vp.get_visible_rect().size.y)
+	U = roundf(k) / k if k >= 2.5 else 1.0
+static func hsz(n: String) -> Vector2: return hx(n).get_size() * U
 
 var main            # main.gd
 var game: Game
 var cam: Camera3D
 var draw := HudDraw.new()
+var px := HudPx.new()          # 픽셀 틀(또렷하게 그림)
 var mini := TextureRect.new()
 var mini_pic := ColorRect.new()      # 지도 그림(셰이더)
 var mini_top := Control.new()         # 표시 점
@@ -20,7 +31,7 @@ var fader := ColorRect.new()
 
 # 버튼(터치를 직접 나눠 주므로 그림 역할만)
 var pause_b := Control.new()
-var bag_b := TextureRect.new()
+var bag_b := Control.new()
 var bag_dot := ColorRect.new()
 var belt := GridContainer.new()
 var skills := Control.new()     # 보조 마법: 조준 스틱 둘레에 부채꼴로(직접 배치)
@@ -49,18 +60,21 @@ func v2(n: String) -> Texture2D:
 
 func _ready() -> void:
 	layer = 1
-	for n in ["hud_orb_frame", "hud_orb_hp", "hud_orb_mp", "hud_orb_glass", "hud_minimap_frame", "pt_hero_girl", "pt_hero_boy", "hud_stick", "hud_skill_ring", "hud_skill_ring_small", "bk_tab_icons"]: v2(n)
+	for n in ["pt_hero_girl", "pt_hero_boy", "bk_tab_icons"]: v2(n)
+	for n in ["panel", "map", "ring", "knob", "knob_ring", "btn", "slot", "slot_big"]: hx(n)
+	set_u(get_viewport())
 	var root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	px.hud = self; px.set_anchors_preset(Control.PRESET_FULL_RECT); px.mouse_filter = Control.MOUSE_FILTER_IGNORE; px.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; root.add_child(px)
 	draw.hud = self; draw.set_anchors_preset(Control.PRESET_FULL_RECT); draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(draw)
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(mini)
 	mini_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini_top.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini.add_child(mini_pic); mini.add_child(mini_top)
+	mini_top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mini_top.draw.connect(func():
 		if game.P == null: return
-		var fk0: float = mini.size.x / 352.0      # 틀은 지도 그림 위에
-		mini_top.draw_texture_rect(v2("hud_minimap_frame"), Rect2(-Vector2(43, 77) * fk0, Vector2(440, 320) * fk0), false)
+		mini_top.draw_texture_rect(hx("map"), Rect2(-Vector2(6, 5) * U, hsz("map")), false)      # 틀은 지도 그림 위에
 		for m in draw.marks:
 			var c: Vector2 = m[0] - mini.position
 			mini_top.draw_circle(c, 4.2, Color(.1, .04, .06)); mini_top.draw_circle(c, 3.0, m[1])
@@ -69,14 +83,12 @@ func _ready() -> void:
 		var ar := func(r: float) -> PackedVector2Array: return PackedVector2Array([dp + dl * r * 1.25, dp + dl.rotated(2.5) * r, dp - dl * r * .35, dp + dl.rotated(-2.5) * r])
 		mini_top.draw_colored_polygon(ar.call(9.0), Color(.98, .93, .78)); mini_top.draw_colored_polygon(ar.call(6.6), Color("#c8321e")))
 	# 일시정지 버튼(두 줄)
-	pause_b.custom_minimum_size = Vector2(40, 40); pause_b.size = Vector2(40, 40); pause_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pause_b.draw.connect(func():
-		pause_b.draw_texture_rect(v2("hud_skill_ring_small"), Rect2(-2, -2, 44, 44), false)
-		pause_b.draw_texture_rect_region(v2("bk_tab_icons"), Rect2(8, 8, 24, 24), Rect2(256 * 4 + 38, 38, 180, 180)))
+	for q in [[pause_b, 4], [bag_b, 1]]:
+		var qb: Control = q[0]; qb.custom_minimum_size = hsz("btn"); qb.size = hsz("btn"); qb.mouse_filter = Control.MOUSE_FILTER_IGNORE; qb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		qb.draw.connect(func(): qb.draw_texture_rect(hx("btn"), Rect2(Vector2.ZERO, hsz("btn")), false))
+		var bat := AtlasTexture.new(); bat.atlas = v2("bk_tab_icons"); bat.region = Rect2(256 * int(q[1]) + 38, 38, 180, 180)
+		var bic := TextureRect.new(); bic.texture = bat; bic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bic.position = hsz("btn") / 2 - Vector2(14, 14); bic.size = Vector2(28, 28); bic.modulate = Color(1.45, 1.4, 1.35) if int(q[1]) == 1 else Color(1.15, 1.15, 1.15); bic.mouse_filter = Control.MOUSE_FILTER_IGNORE; bic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; qb.add_child(bic)
 	root.add_child(pause_b)
-	bag_b.texture = v2("hud_skill_ring_small"); bag_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bag_b.size = Vector2(40, 40); bag_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bat := AtlasTexture.new(); bat.atlas = v2("bk_tab_icons"); bat.region = Rect2(256 + 38, 38, 180, 180)
-	var bic = TextureRect.new(); bic.texture = bat; bic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bic.position = Vector2(8, 8); bic.size = Vector2(24, 24); bic.mouse_filter = Control.MOUSE_FILTER_IGNORE; bag_b.add_child(bic)
 	root.add_child(bag_b)
 	bag_dot.color = Color(0, 0, 0, 0); bag_dot.size = Vector2(13, 13); bag_dot.position = Vector2(29, -1); bag_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var dot = TextureRect.new(); dot.texture = tx("ui_hud_newdot"); dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; dot.size = Vector2(13, 13); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; bag_dot.add_child(dot)
@@ -89,7 +101,7 @@ func _ready() -> void:
 	root.add_child(talk_b)
 	# 패드를 쓰면 일시정지·가방·지도 옆에도 버튼 이름
 	_hint(pause_b, "ST"); pause_b.get_node("hint").position = Vector2(20, 24)
-	bag_b.custom_minimum_size = Vector2(38, 38); _hint(bag_b, "SEL"); bag_b.get_node("hint").position = Vector2(24, 26)
+	_hint(bag_b, "SEL"); bag_b.get_node("hint").position = Vector2(24, 26)
 	_hint(mini, "L3 지도"); mini.get_node("hint").position = Vector2(-4, -6)
 	toast_l.add_theme_stylebox_override("normal", _pill(.86, Color(.79, .64, .36, .7), 18, 7, 16))
 	toast_l.add_theme_font_size_override("font_size", 14); toast_l.add_theme_font_override("font", Ui.display); toast_l.add_theme_color_override("font_color", Color("#fff0d2")); toast_l.modulate.a = 0; toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -234,7 +246,8 @@ func _process(dt: float) -> void:
 	for c in [pause_b, bag_b, belt, skills]: c.visible = on
 	if not on: talk_b.visible = false
 	# 물약: 왼쪽 스틱 위에 한 줄로 쌓되, 위쪽 생명·마나 틀에 닿으면 두 줄로
-	var top_lim: float = ins.t + 8 + 280.0 * min(210.0, vs.x * .24) / 640.0 + 18
+	set_u(get_viewport())
+	var top_lim: float = ins.t + 6 + hsz("panel").y + 8
 	if pad_on:
 		# 컨트롤러: 스틱 그림이 없으니 물약은 왼쪽 아래 한 줄(버튼 이름표 붙음)
 		belt.columns = maxi(1, belt.get_child_count()); belt.reset_size()
@@ -243,8 +256,8 @@ func _process(dt: float) -> void:
 	else:
 		belt.modulate.a = 1.0
 		belt.columns = 1; belt.reset_size()
-		if pad_pos(0).y - STICKR - 16 - belt.size.y < top_lim: belt.columns = 2; belt.reset_size()
-		belt.position = Vector2(ins.l + 14, pad_pos(0).y - STICKR - 16 - belt.size.y)
+		if pad_pos(0).y - hsz("ring").y / 2 - 8 - belt.size.y < top_lim: belt.columns = 2; belt.reset_size()
+		belt.position = Vector2(ins.l + 14, pad_pos(0).y - hsz("ring").y / 2 - 8 - belt.size.y)
 	_arc_skills()
 	if on:
 		bag_dot.visible = game.G.bagNew
@@ -256,27 +269,18 @@ func _process(dt: float) -> void:
 			talk_b.position = Vector2((vs.x - talk_b.size.x) / 2, vs.y - ins.b - 28 - talk_b.size.y)   # 아래 가운데(마법 버튼·조이스틱과 안 겹치게)
 		_upd_cooldowns()
 	# 지도: 평소 크기 그대로, 화면이 좁거나 낮아서 틀이 잘릴 만한 해상도에서만 줄인다
-	var mw: float = min(120.0, vs.x * .15, vs.y * .2)
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
-	# 지도 자리 = 새 틀 안쪽(352×197 비율), 지도는 비율 그대로 가운데
-	var fkm: float = mw / 352.0
-	mini.custom_minimum_size = Vector2.ZERO; mini.size = Vector2(mw, 197.0 * fkm)     # 큰 필드 지도 그림이 칸을 키워 틀이 오른쪽으로 삐져나가던 것 막기
-	var rm: float = max(14.0, vs.x * .012)      # 틀 오른쪽 끝과 화면 끝 사이
-	mini.position = Vector2(vs.x - ins.r - rm - mw - 45 * fkm, ins.t + 14 + 77 * fkm)
-	
-	# 설정·가방: 지도 틀 왼쪽에 조금 띄워 세로로(위 설정, 아래 가방), 틀 높이 가운데
-	if _frame_l < 0.0:
-		var ft: Texture2D = v2("hud_minimap_frame")
-		_frame_l = float(ft.get_image().get_used_rect().position.x) * 440.0 / ft.get_width() if ft else 16.0
-	var frl: float = mini.position.x - 43 * fkm + _frame_l * fkm          # 지도 틀(깃털 장식 포함) 왼쪽 끝
-	var bty: float = ins.t + 14 + (320 * fkm - 88) / 2.0
-	pause_b.position = Vector2(frl - 14 - 40, bty)
-	bag_b.position = Vector2(frl - 14 - 40, bty + 48)
+	mini.custom_minimum_size = Vector2.ZERO; mini.size = Vector2(92, 72) * U      # 틀(103×82) 안쪽
+	mini.position = Vector2(vs.x - ins.r - 8 - 97 * U, ins.t + 6 + 5 * U)
+	# 설정·가방: 지도 바로 왼쪽에 세로로
+	var bx: float = mini.position.x - 6 * U - 4 - hsz("btn").x
+	pause_b.position = Vector2(bx, ins.t + 6)
+	bag_b.position = Vector2(bx, ins.t + 6 + hsz("map").y - hsz("btn").y)
 	save_l.position = Vector2((vs.x - save_l.size.x) / 2.0, vs.y - ins.b - 26)      # 목표 글과 겹치지 않게 아래 가운데
 	if game.G != null:
 		if game.mg.dirty or ink.mg_ref != game.mg: _upd_minimap()
 		_paint_mini()
-	draw.queue_redraw()
+	draw.queue_redraw(); px.queue_redraw()
 
 func _upd_minimap() -> void:
 	var mg = game.mg
@@ -292,7 +296,7 @@ var ink_mat: ShaderMaterial
 func _paint_mini() -> void:
 	if game.P == null or ink.tex == null: return
 	if ink_mat == null: ink_mat = MapInk.mat(); mini_pic.material = ink_mat
-	mini_pic.position = Vector2(-1, -7); mini_pic.size = mini.size + Vector2(2, 14)      # 틀 안쪽을 빈틈없이 채움
+	mini_pic.position = Vector2.ZERO; mini_pic.size = mini.size      # 틀 안쪽을 빈틈없이 채움
 	var sp: Vector2 = mini_pic.size * MINI_W / max(1.0, mini.size.x)
 	ink.apply(ink_mat, Vector2(game.P.x, game.P.y) / 32.0 - sp / 2.0, sp, MINI_W / max(1.0, mini.size.x), true)
 func mini_pos(x: float, y: float) -> Vector2:      # 세상 좌표 → 작은 지도 위 화면 좌표(틀 밖은 가장자리에 붙임)
@@ -317,21 +321,26 @@ func build_buttons() -> void:
 		_hint(b, "LT")
 	for si in P.secOrder.size():
 		var id: String = P.secOrder[si]
-		var b = TextureRect.new(); b.texture = v2("hud_skill_ring_small"); b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		b.custom_minimum_size = Vector2(54, 54); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.set_meta("sec", id)
+		var b = _slot("slot_big")
+		var bc: Vector2 = b.custom_minimum_size / 2
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.set_meta("sec", id)
 		var ic = TextureRect.new(); ic.texture = load("res://ui/sec_%s_p.png" % id); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.position = Vector2(11, 11); ic.size = Vector2(32, 32); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
+		ic.position = bc - Vector2(18, 18); ic.size = Vector2(36, 36); ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(ic)
 		var cd = Control.new(); cd.set_anchors_preset(Control.PRESET_FULL_RECT); cd.mouse_filter = Control.MOUSE_FILTER_IGNORE; cd.name = "cd"
 		cd.draw.connect(func():
 			var f: float = cd.get_meta("f", 0.0)
-			if f > 0: cd.draw_arc(Vector2(27, 27), 10, -PI / 2, -PI / 2 + TAU * f, 32, Color(.016, .008, .03, .8), 20))
+			if f > 0: cd.draw_arc(bc, 10, -PI / 2, -PI / 2 + TAU * f, 32, Color(.016, .008, .03, .8), 20))
 		b.add_child(cd)
 		skills.add_child(b); hot.append([b, func(): game.cast_sec(id)])
 		_hint(b, ["X", "Y", "B"][si])
 	build_belt()
 
 # 보조 마법 버튼을 오른쪽 조준 스틱 둘레(9시→12시)에 부채꼴로. 스틱 기준이라 해상도가 바뀌어도 안 겹침
-var _frame_l := -1.0
+# 둥근 칸(보조 마법·물약)
+func _slot(n: String) -> Control:
+	var c := Control.new(); c.custom_minimum_size = hsz(n); c.size = hsz(n); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	c.draw.connect(func(): c.draw_texture_rect(hx(n), Rect2(Vector2.ZERO, hsz(n)), false, Color(1, 1, 1, .92)))
+	return c
 func _arc_skills() -> void:
 	skills.position = Vector2.ZERO
 	var c: Vector2 = pad_pos(1)
@@ -356,7 +365,7 @@ func _arc_skills() -> void:
 			if hh: hh.position = Vector2(act.size.x - 16, -10)
 		return
 	skills.modulate.a = 1.0
-	var R: float = STICKR * 1.15 + 40.0
+	var R: float = hsz("ring").x / 2 + hsz("slot_big").x / 2 + 6.0
 	var a0: float = deg_to_rad(188.0); var a1: float = deg_to_rad(262.0)
 	if n == 1: a0 = deg_to_rad(225.0); a1 = a0
 	elif n == 2: a0 = deg_to_rad(200.0); a1 = deg_to_rad(250.0)
@@ -395,6 +404,14 @@ func _upd_cooldowns() -> void:
 		var cd: Control = b.get_node("cd"); cd.set_meta("f", f); cd.queue_redraw()
 		b.modulate = Color(.7, .7, .75) if f > 0 else Color.WHITE
 
+func _knob_at(o: Vector2, c: Vector2) -> Vector2:
+	var d := c - o; var l := d.length()
+	return o + d * (STICKR * .7 / l if l > STICKR * .7 else 1.0)
+func stick_items() -> Array:
+	if pad_on or not touch_ui or game.G.state != "play": return []
+	var l0: Vector2 = mo if move_id >= 0 else pad_pos(0); var r0: Vector2 = ao if aim_id >= 0 else pad_pos(1)
+	return [["ring", l0, .85], ["ring", r0, .85], ["knob", _knob_at(l0, mc if move_id >= 0 else l0), .9]]
+
 func build_belt() -> void:
 	for c in belt.get_children(): c.queue_free()
 	hot = hot.filter(func(h): return h[0].get_parent() != belt)
@@ -402,22 +419,19 @@ func build_belt() -> void:
 	for id in ["pothp", "potmp", "scroll"]:
 		var n: int = game.P.pot.get(id, 0)
 		if id == "scroll" and (n == 0 or game.G.floor == 0): continue
-		var b = Control.new(); b.custom_minimum_size = Vector2(52, 52); b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# 칸 틀 대신 은은한 동그란 받침
-		var bg = TextureRect.new(); bg.texture = v2("hud_skill_ring_small"); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.size = Vector2(52, 52); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(bg)
+		var b = _slot("slot"); var bh: Vector2 = b.custom_minimum_size / 2
 		var t = TextureRect.new(); t.texture = load("res://ui/item_%s.png" % id); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.position = Vector2(8, 8); t.size = Vector2(36, 36); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
+		t.position = bh - Vector2(17, 17); t.size = Vector2(34, 34); t.modulate = Color(1.3, 1.3, 1.3); t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 		var l = Label.new(); l.text = str(n); l.add_theme_font_size_override("font_size", 13); l.add_theme_font_override("font", Ui.display)
 		l.add_theme_color_override("font_color", Color("#fff3d0")); l.add_theme_color_override("font_outline_color", Color("#1a0c10")); l.add_theme_constant_override("outline_size", 4)
-		l.position = Vector2(31, 28); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+		l.position = bh + Vector2(6, 2); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 		if n == 0: b.modulate.a = .4
 		belt.add_child(b); hot.append([b, func(): game.use_pot(id)])
 		_hint(b, {pothp = "LB", potmp = "RB", scroll = "R3"}[id])
 
 # ---------------- 터치 ----------------
 func pad_pos(side: int) -> Vector2:
-	var vs = get_viewport().get_visible_rect().size; var ins = inset(); var m = STICKR + 22
+	var vs = get_viewport().get_visible_rect().size; var ins = inset(); var m = hsz("ring").x / 2 + 12
 	return Vector2(vs.x - ins.r - m, vs.y - ins.b - m) if side else Vector2(ins.l + m, vs.y - ins.b - m)
 
 func _hit_button(p: Vector2) -> bool:
@@ -426,7 +440,7 @@ func _hit_button(p: Vector2) -> bool:
 	if talk_b.visible: fixed.append([talk_b, func(): main.try_talk()])
 	for h in fixed + hot:
 		var c: Control = h[0]
-		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().grow(4).has_point(p):
+		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().grow(5).has_point(p):
 			h[1].call(); return true
 	return false
 
@@ -469,6 +483,33 @@ func read_touch(P, PSX: Vector2) -> Dictionary:
 	return r
 
 # ---------------- 그리기 ----------------
+# 도트 틀 전용(가장 가까운 점으로 그려 또렷함). HudDraw 아래에 깔림
+class HudPx extends Control:
+	var hud
+	func _bar(p: Vector2, f: float, c: Color) -> void:
+		var u: float = Hud.U; var w: float = roundf(100.0 * clampf(f, 0, 1)) * u
+		if f > 0 and w < u: w = u
+		draw_rect(Rect2(p, Vector2(w, 10 * u)), c)
+		draw_rect(Rect2(p, Vector2(w, 1 * u)), c.lightened(.2)); draw_rect(Rect2(p + Vector2(0, 1 * u), Vector2(w, 2 * u)), c.lightened(.45))
+		draw_rect(Rect2(p + Vector2(0, 7 * u), Vector2(w, 3 * u)), c.darkened(.32))
+		if w > 2 * u and f < 1.0: draw_rect(Rect2(p + Vector2(w - u, 0), Vector2(u, 10 * u)), c.lightened(.6))
+	func _draw() -> void:
+		var game = hud.game
+		var its: Array = hud.stick_items()
+		if game.G == null or game.P == null or not (game.G.state in ["play", "pause", "levelup", "talk", "first"]): return
+		var P = game.P; var u: float = Hud.U; var ins: Dictionary = hud.inset(); var o := Vector2(ins.l + 8, ins.t + 6)
+		draw_texture_rect(Hud.hx("panel"), Rect2(o, Hud.hsz("panel")), false)
+		var fn := "face_" + String(P.get("hero", "girl"))
+		if not ResourceLoader.exists("res://art/hud/%s.png" % fn): fn = "face_girl"
+		draw_texture_rect(Hud.hx(fn), Rect2(o + Vector2(4, 5) * u, Hud.hsz(fn)), false)
+		draw_rect(Rect2(o + Vector2(4, 34) * u, Vector2(37, 11) * u), Color(.09, .05, .12, .78))      # 레벨 글자 받침
+		_bar(o + Vector2(49, 8) * u, P.hp / maxf(1.0, float(P.maxhp)), Color("#7fae2e") if P.poisonT > 0 else Color("#c9283c"))
+		if P.ward > 0: draw_rect(Rect2(o + Vector2(49, 8) * u, Vector2(roundf(100.0 * minf(1.0, P.ward / P.maxhp)), 3) * u), Color("#a9d4ff"))
+		_bar(o + Vector2(49, 30) * u, P.mp / maxf(1.0, float(P.maxmp)), Color("#2f66cf"))
+		draw_rect(Rect2(o + Vector2(48, 46) * u, Vector2(102, 4) * u), Color("#201119"))               # 경험치
+		draw_rect(Rect2(o + Vector2(49, 47) * u, Vector2(roundf(100.0 * clampf(float(P.xp) / P.next, 0, 1)), 2) * u), Color("#ffd05a"))
+		for it in its: var z: Vector2 = Hud.hsz(it[0]); draw_texture_rect(Hud.hx(it[0]), Rect2((it[1] - z / 2).round(), z), false, Color(1, 1, 1, it[2]))
+
 class HudDraw extends Control:
 	var hud
 	var runes: Array = []
@@ -536,7 +577,7 @@ class HudDraw extends Control:
 		var top: float = info_bottom + 6.0
 		p.y = maxf(p.y, top + sz + 4)
 		var r := Rect2(p.x - w / 2 - 9, p.y - sz - 3, w + 18, sz + 9)
-		if r.intersects(Rect2(0, 0, 215, 110)) or r.end.x > hud.pause_b.position.x - 4 and r.position.y < hud.mini.position.y + hud.mini.size.y + 16: return      # 얼굴판·작은 지도 뒤에 반쯤 가려진 이름표는 안 그림
+		if r.intersects(Rect2(0, 0, 176, 66)) or r.end.x > hud.pause_b.position.x - 4 and r.position.y < hud.mini.position.y + hud.mini.size.y + 16: return      # 얼굴판·작은 지도 뒤에 반쯤 가려진 이름표는 안 그림
 		var b := StyleBoxFlat.new(); b.bg_color = Color(.05, .03, .07, .7); b.set_corner_radius_all(4); b.border_color = edge; b.set_border_width_all(1)
 		draw_style_box(b, r)
 		text(p, t, sz, col, HORIZONTAL_ALIGNMENT_CENTER, f, 3, Color("#120810"))
@@ -605,35 +646,12 @@ class HudDraw extends Control:
 		_world_labels(game, G, P)
 		var Tp: float = 8 + ins.t; var cx = vs.x / 2; var bw: float = min(272.0, vs.x * .33)
 		var poison: bool = P.poisonT > 0
-		# 마법서 HUD: 놋쇠 틀(640×280) 왼쪽 생명 물약병 · 가운데 주인공 · 오른쪽 마나 물약병
-		# 왼쪽 위로(예전보다 30% 작게)
-		var FW: float = min(210.0, vs.x * .24); var kf: float = FW / 640.0
-		var fx0: float = ins.l + 8; var fy: float = Tp - 4; var fh: float = 280.0 * kf
-		var hc := Vector2(fx0 + 100 * kf, fy + 165 * kf); var mc := Vector2(fx0 + 540 * kf, fy + 165 * kf); var oR: float = 74 * kf
-		var hf: float = clamp(P.hp / max(1.0, float(P.maxhp)), 0, 1)
-		var mf: float = clamp(P.mp / max(1.0, float(P.maxmp)), 0, 1)
-		draw_circle(hc, oR, Color(.05, .02, .04, .92)); draw_circle(mc, oR, Color(.02, .03, .07, .92))
-		_orb(hc, oR, hf, hud.v2("hud_orb_hp"), Color(.75, 1.0, .5) if poison else Color.WHITE)
-		_orb(mc, oR, mf, hud.v2("hud_orb_mp"), Color.WHITE)
-		if P.ward > 0: draw_arc(hc, oR * .94, PI * .6, PI * .6 + PI * 1.8 * min(1.0, P.ward / P.maxhp), 32, Color(.59, .76, 1, .9), 3.0 * kf + 1, true)
-		var gl: Texture2D = hud.v2("hud_orb_glass")
-		draw_texture_rect(gl, Rect2(hc - Vector2(oR, oR), Vector2(oR, oR) * 2), false, Color(1, 1, 1, .7))
-		draw_texture_rect(gl, Rect2(mc - Vector2(oR, oR), Vector2(oR, oR) * 2), false, Color(1, 1, 1, .7))
-		# 가운데: 주인공 얼굴 + 경험치 고리
-		var pc := Vector2(fx0 + 320 * kf, fy + 115 * kf); var pR: float = 92 * kf
-		draw_circle(pc, pR, Color(.06, .04, .08, 1))
-		var ptx: Texture2D = hud.v2("pt_hero_" + String(P.get("hero", "girl")))
-		if ptx == null: ptx = hud.v2("pt_hero_girl")
-		_disc_tex(pc, pR * .98, ptx, Rect2(.12, .06, .76, .76))
-		var xf: float = clamp(float(P.xp) / P.next, 0, 1)
-		if xf > 0: draw_arc(pc, pR * .93, -PI / 2, -PI / 2 + TAU * xf, 48, Color("#ffd76a"), 3.0 * kf + 1.2, true)
-		draw_texture_rect(hud.v2("hud_orb_frame"), Rect2(fx0, fy, FW, fh), false)
+		# 왼쪽 위: 얼굴·레벨 칸 + 생명(위)·마나(아래) 막대. 틀과 채움은 HudPx, 글자는 여기
+		var u: float = Hud.U; var fx0: float = ins.l + 8; var fy: float = Tp - 2; var FW: float = Hud.hsz("panel").x
 		var nf: Font = Ui.num if Ui.num else dfont()
-		text(Vector2(hc.x, hc.y + oR * .45), "%d" % ceili(P.hp), 12, Color("#fff3e0"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#2a0608"))
-		text(Vector2(mc.x, mc.y + oR * .45), "%d" % floori(P.mp), 12, Color("#eef6ff"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#06122a"))
-		# 아래 두루마리: 레벨
-		text(Vector2(pc.x, fy + 246 * kf), "Lv %d" % P.lv, 10, Color("#3a1d10"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 0)
-		fh += 18
+		text(Vector2(fx0 + 99 * u, fy + 13 * u + 4.5), "%d / %d" % [ceili(P.hp), ceili(P.maxhp)], 11, Color("#fff3e0"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#2a0608"))
+		text(Vector2(fx0 + 99 * u, fy + 35 * u + 4.5), "%d / %d" % [floori(P.mp), floori(P.maxmp)], 11, Color("#eef6ff"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#06122a"))
+		text(Vector2(fx0 + 22.5 * u, fy + 44 * u), "Lv %d" % P.lv, 11, Color("#ffe6a8"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
@@ -656,10 +674,7 @@ class HudDraw extends Control:
 		# 미니맵 표시
 		var mm: TextureRect = hud.mini
 		if mm.visible:
-			# 새 틀 440×320, 안쪽 352×197 이 (43,77): 지도를 덮게 맞추고 가운데
-			var fk: float = mm.size.x / 352.0
-			var fo: Vector2 = mm.position - Vector2(43, 77) * fk
-			draw_rect(Rect2(mm.position - Vector2(1, 7), mm.size + Vector2(2, 14)), Color(.62, .50, .35, .96))
+			draw_rect(Rect2(mm.position, mm.size), Color(.62, .50, .35, .96))
 			var st = game.mg.stairs; marks = []
 			if st != null and st.found: marks.append([hud.mini_pos(st.x, st.y), Color("#ffd76a")])
 			if G.portal != null: marks.append([hud.mini_pos(G.portal.x, G.portal.y), Color("#7fb2ff")])
@@ -671,7 +686,7 @@ class HudDraw extends Control:
 			for e in bosses:
 				tot += max(0.0, e.hp); sh += e.shield; shm += e.shieldMax
 			# 내 생명·마나 막대 바로 아래 길게(양쪽 막대 끝에서 끝까지), 퍼센트 표시
-			var bL: float = cx - max(170.0, FW * .62); var bR: float = cx + max(170.0, FW * .62)
+			var bL: float = cx - 170.0; var bR: float = cx + 170.0
 			var br := Rect2(bL, info_bottom + 22, bR - bL, 12)     # 맨 윗줄(한 줄이든 두 줄이든) 바로 아래
 			var f: float = clamp(tot / max(1.0, G.bossMax), 0, 1)
 			draw_rect(br.grow(1.5), Color("#c9a24a"))
@@ -734,17 +749,14 @@ class HudDraw extends Control:
 		if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
 		if aim_tex == null: tknob(o, c, "ui_hud_aim_knob", PA); return
 		var d := c - o; var l := d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
-		var r: float = Hud.STICKR * .56
-		draw_texture_rect(aim_tex, Rect2(o + d * kk - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, PA + .12))
+		var r: float = 25.0
+		draw_texture_rect(aim_tex, Rect2(o + d * kk - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, .92))
 	func stick(c: Vector2, n: String, a: float) -> void:
-		var r: float = Hud.STICKR * 1.15
-		var t: Texture2D = hud.v2("hud_skill_ring")      # 양쪽 스틱 같은 모양
-		draw_texture_rect(t, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a))
+		pass      # 도트 틀은 HudPx 가 그림
 
 	func tknob(o: Vector2, c: Vector2, n: String, al := .9) -> void:
 		var d = c - o; var l = d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
-		var p = o + d * kk; var r: float = Hud.STICKR * .48
-		draw_texture_rect(Hud.tx(n), Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, al))
+		pass
 
 	func knob(o: Vector2, c: Vector2, col: Color) -> void:
 		var d = c - o; var l = d.length(); var k: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0

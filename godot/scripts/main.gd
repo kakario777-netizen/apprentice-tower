@@ -1948,6 +1948,7 @@ func _run_pilot() -> void:
 						var ev := InputEventMouseButton.new(); ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = pr; ev.position = vp; ev.global_position = vp; Input.parse_input_event(ev); await _frames(3)
 					await _frames(6)
 				"bolt": P.prim = {}; ui.open_bolt_pick(a[1] if a.size() > 1 else "", a.size() > 2)
+				"pad": pad_mode(a[1] == "1"); hud.set_pad(a[1] == "1")
 				"name": ui.intro_page = 2; ui._render_intro()
 				"lumen": P.tut = 1; P.lesson = 0; ui.open_talk({id = "guide", name = "루멘 교수"}); ui.talk_page = int(a[1]); ui._render_talk()
 				"key": var k := InputEventKey.new(); k.keycode = OS.find_keycode_from_string(a[1]); k.pressed = true; Input.parse_input_event(k); await _frames(8)
