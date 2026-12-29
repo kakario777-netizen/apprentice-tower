@@ -13,7 +13,7 @@ static var TEX := {}
 static var PROPM := {}
 
 static func tex(path: String) -> Texture2D:
-	if not TEX.has(path): TEX[path] = load(path)
+	if not TEX.has(path): TEX[path] = load(path) if ResourceLoader.exists(path) else null
 	return TEX[path]
 
 static func props_meta() -> Dictionary:

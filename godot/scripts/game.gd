@@ -1189,6 +1189,7 @@ func place_portal() -> void:
 			var q: Vector2 = p0 + Vector2(cos(a), sin(a) * .8) * d
 			if _portal_ok(q): G.portal.x = q.x; G.portal.y = q.y; return
 func _portal_ok(q: Vector2) -> bool:
+	if P != null and hyp(q.x - P.x, q.y - P.y) < 52.0: return false      # 내 발밑에 생기면 곧바로 빨려 들어감(1-6 입구에서 마을로 튕기던 버그)
 	if mg.hits(q.x, q.y, 34) or mg.hits(q.x, q.y - 40, 24): return false
 	for d in mg.decor:
 		if not d.has("pos"): continue
@@ -1202,7 +1203,16 @@ func _portal_ok(q: Vector2) -> bool:
 		if Vector2(n.x, n.y).distance_to(q) < 50: return false
 	return true
 
+# 탑 보스: 체력을 층에 맞는 화력으로 1~2분에 잡히게(예전 값은 10층에서 10분 넘게 걸림), 초반 보스는 예고를 길게·공격을 덜 아프게
+func _tower_boss_tune(b: Dictionary) -> void:
+	if story() or G.get("grave") != null or G.floor <= 0 or G.floor > D.ROOF: return
+	var k: float = clampf((G.floor - 5) / 95.0, 0.0, 1.0); var hk: float = lerpf(.24, .5, k) * (1.25 if b.get("named", false) else 1.0)
+	for q in ["hp", "max", "shield", "shieldMax"]: b[q] *= hk
+	b.early = clampf(1.0 - (G.floor - 5) / 25.0, 0.0, 1.0); b.dmg *= lerpf(1.0, .72, b.early)
 func spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
+	var b := _spawn_floor_boss(kind, x, y); var m0: float = b.max; _tower_boss_tune(b); G.bossMax += b.max - m0
+	return b
+func _spawn_floor_boss(kind: String, x: float, y: float) -> Dictionary:
 	var f: int = G.floor
 	if kind == "named":
 		var t := pick_type()
@@ -1261,6 +1271,9 @@ func spawn_elite(t: String, x: float, y: float) -> Dictionary:
 		if e.max > hcap:
 			var r2: float = hcap / e.max; e.hp *= r2; e.max *= r2; e.shield *= r2; e.shieldMax *= r2
 		e.dmg = min(e.dmg, ref.y * lerpf(2.0, 3.0, k))
+	elif not story() and G.get("grave") == null and G.floor < D.ROOF:      # 탑 유니크: 보스보다 질기지 않게(일반의 16~32배), 초반엔 덜 아프게
+		for q in ["hp", "max", "shield", "shieldMax"]: e[q] *= .45
+		e.dmg *= lerpf(.7, 1.0, clampf(G.floor / 30.0, 0.0, 1.0)); e.early = clampf(1.0 - G.floor / 30.0, 0.0, 1.0)
 	return e
 
 # 엘리트 특성(솔로몬킵·디아블로식): 이름 앞에 붙고, 층이 높을수록 개수가 늘어남
@@ -3154,7 +3167,8 @@ func update(dt: float) -> void:
 			c.opening = 0.0; sfx.emit("creak")
 	# 포탈: 다가가면 천천히 걸어 들어가며 화면이 어두워진다
 	if G.portal != null and G.portal.get("vis", false) and G.time > G.portal.get("close_at", 0.0) + .6: G.portal = null
-	if G.portal != null and G.pull == null and not G.portal.get("vis", false) and G.time - G.portal.get("born", -9.0) > .5 and hyp(P.x - G.portal.x, P.y - (G.portal.y + 8)) < 30:
+	if G.portal != null and G.portal.get("way", false) and not G.portal.get("armed", false) and hyp(P.x - G.portal.x, P.y - (G.portal.y + 8)) > 42: G.portal.armed = true      # 귀환 문은 한 번 떨어졌다 다가가야 작동
+	if G.portal != null and G.pull == null and (G.portal.get("armed", false) or not G.portal.get("way", false)) and not G.portal.get("vis", false) and G.time - G.portal.get("born", -9.0) > .5 and hyp(P.x - G.portal.x, P.y - (G.portal.y + 8)) < 30:
 		sfx.emit("portal")
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.portal.x, ty = G.portal.y - 4, what = "portal", dur = 1.1}
 	upd_terrace_event(dt)

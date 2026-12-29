@@ -1934,6 +1934,7 @@ func _run_pilot() -> void:
 						while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
 					while G.pendingLv > 0: _ms_pick()
 					hud.build_buttons(); P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play"); await _frames(3); ui.hide_all(); game.set_state("play")
+				"next": game.next_floor(); ui.hide_all(); game.set_state("play"); await _frames(int(a[1]) if a.size() > 1 else 3); print("PILOT 다음 층 → 층", G.floor, " P=", Vector2(P.x, P.y), " start=", game.mg.start, " down=", game.mg.down, " door=", game.mg.door, " portal=", G.portal, " pull=", G.pull)
 				"god": G.sb = {god = true, mana = true, nocd = false, still = false} if a[1] == "1" else null
 				"tp": P.x = float(a[1]); P.y = float(a[2])
 				"lobby": ui.hide_all(); ui.gsel.char = a[1]; Game.grave_put("chars", ["sirmin", "lucre", "morth", "aliss", "gris", "athic", "andra", "wegnus"]); ui.open_grave_lobby(); await _frames(6)
