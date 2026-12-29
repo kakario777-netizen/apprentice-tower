@@ -1,0 +1,59 @@
+{
+ "ProFlashReferenceImage": {
+  "properties": {
+   "image": {
+    "$ref": "#/components/schemas/Base64Image"
+   },
+   "size": {
+    "$ref": "#/components/schemas/ProFlashImageSize"
+   },
+   "usage_description": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Usage Description"
+   }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+   "image",
+   "size"
+  ],
+  "title": "ProFlashReferenceImage",
+  "description": "Encoded image with native dimensions and its subject/style instructions."
+ },
+ "ProFlashStyleOptions": {
+  "properties": {
+   "color_palette": {
+    "type": "boolean",
+    "title": "Color Palette",
+    "default": true
+   },
+   "outline": {
+    "type": "boolean",
+    "title": "Outline",
+    "default": true
+   },
+   "detail": {
+    "type": "boolean",
+    "title": "Detail",
+    "default": true
+   },
+   "shading": {
+    "type": "boolean",
+    "title": "Shading",
+    "default": true
+   }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "title": "ProFlashStyleOptions",
+  "description": "Choose which visual traits to copy from the style image."
+ }
+}

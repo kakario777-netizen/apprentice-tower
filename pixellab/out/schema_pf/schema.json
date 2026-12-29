@@ -1,0 +1,199 @@
+{
+ "/create-image-pro-flash": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (Pro Flash)",
+   "description": "Create one native pixel-art image with an optional left-box style image.\n\nPoll GET /v2/background-jobs/{background_job_id}; completed last_response\ncontains encoded PNGs, image_url, source_image_id and actual billing usage.\nDownload through /mcp/images/{background_job_id}/download. Save the durable\nsource_image_id for later Pro Flash character/object rotations. Five image\ngeneration units provisionally; query /v2/pro-flash/cost for current pricing.\n\nOptional colour palette (`target_palette`, beta): 2-256 hex colours the image\nis drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any\nLospec palette as hex), plus an optional `max_colors` cap. The style image\nkeeps lending its look; its colours give way to the palette.",
+   "operationId": "create_image_pro_flash",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/ProFlashImageSize",
+         "properties": {
+          "width": {
+           "type": "integer",
+           "multipleOf": 4.0,
+           "maximum": 256.0,
+           "minimum": 16.0
+          },
+          "height": {
+           "type": "integer",
+           "multipleOf": 4.0,
+           "maximum": 256.0,
+           "minimum": 16.0
+          }
+         },
+         "description": "Native sizes: 16x16 (experimental), 24x24, 32x32, 32x48, 48x48, 64x64, 96x64, 96x96, 128x128. Custom size (Beta): integer width 16–256 and height 16–256. Both dimensions must be multiples of 4 pixels. Pixel-grid recovery uses image-to-pixel-art with fixer when needed. No native image resizing."
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "default": true
+        },
+        "style_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ProFlashReferenceImage"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "style_options": {
+         "$ref": "#/components/schemas/ProFlashStyleOptions"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors the image is drawn for them and every pixel is one of them; max_colors (2-64) caps the image."
+        },
+        "seed": {
+         "type": "integer",
+         "minimum": 0.0,
+         "title": "Seed",
+         "description": "Recorded seed; the same seed does not promise the same image.",
+         "default": 0
+        },
+        "project_id": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "uuid"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Project Id"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImageProFlashRequest",
+       "description": "Create exactly one image; style art must fit without rescaling."
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id"
+         },
+         "image_id": {
+          "type": "string",
+          "title": "Image Id"
+         },
+         "source_image_id": {
+          "type": "string",
+          "title": "Source Image Id"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status"
+         },
+         "output_count": {
+          "type": "integer",
+          "title": "Output Count",
+          "default": 1
+         },
+         "image_size": {
+          "$ref": "#/components/schemas/ProFlashImageSize"
+         },
+         "estimated_generations": {
+          "type": "integer",
+          "title": "Estimated Generations"
+         },
+         "pricing_provisional": {
+          "type": "boolean",
+          "title": "Pricing Provisional",
+          "default": true
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "image_id",
+         "source_image_id",
+         "status",
+         "image_size",
+         "estimated_generations"
+        ],
+        "title": "ProFlashImageResponse",
+        "description": "Queued image identifiers; source_image_id becomes usable on completion."
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "detail": {
+          "items": {
+           "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+         }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ }
+}
