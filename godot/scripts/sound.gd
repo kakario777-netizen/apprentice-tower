@@ -73,7 +73,8 @@ var amb_name := ""
 var amb_vol := 0.0
 var atw: Tween
 func amb(name: String, vol := 1.0) -> void:
-	if name == amb_name and is_equal_approx(vol, amb_vol): return
+	if name != "" and not ResourceLoader.exists("res://sound/sfx/%s.ogg" % name): name = ""
+	if name == amb_name and is_equal_approx(vol * sfx_vol, amb_vol): return
 	if amb_p.get_parent() == null: add_child(amb_p)
 	if atw and atw.is_valid(): atw.kill()
 	atw = create_tween()
@@ -86,18 +87,40 @@ func amb(name: String, vol := 1.0) -> void:
 			var s := _stream("res://sound/sfx/%s.ogg" % name, true)
 			atw.tween_callback(func(): amb_p.stream = s; amb_p.volume_db = -50.0; amb_p.play())
 			atw.tween_property(amb_p, "volume_db", target, .9)
-	amb_name = name; amb_vol = vol
+	amb_name = name; amb_vol = vol * sfx_vol
 
 # ---------------- 효과음 ----------------
 # 전체적으로 크다는 의견 → 모든 효과음을 한 단계(약 -3dB) 낮춤
 const MASTER := .68
-const GAIN := {hit = .45, coin = .5, coin2 = .5, click = .55, step = .35, hurt = .55, die = .6, arrow = .55, eorb = .5, pickup = .6, item = .7, boom = .75, arcane = .5, fire = .75, creak = .6, chest = .7, levelup = .8, roar = .8}
+const GAIN := {hit = .45, coin = .5, coin2 = .5, click = .55, step = .35, hurt = .55, die = .6, arrow = .55, eorb = .5, pickup = .6, item = .7, boom = .75, arcane = .5, fire = .75, creak = .6, chest = .7, levelup = .8, roar = .8, bolt_storm = .5, bolt_frost = .5, hit_fire = .45, hit_storm = .4, hit_frost = .45, die_bone = .6, die_slime = .6, efire = .55, melee = .4, growl = .4, wallhit = .35, ward_hit = .5, tele = .4, phurt = .55, done = .8, boss = .85}
+# 새 효과음(el_*)이 있으면 그것을, 여러 벌(el_이름, el_이름2, el_이름3)이면 번갈아, 없으면 예전 소리. 예전에도 없던 소리는 OLD 의 비슷한 소리("" = 조용)
+const OLD := {bolt_storm = "arcane", bolt_frost = "arcane", hit_fire = "hit", hit_storm = "hit", hit_frost = "hit", die_bone = "die", die_slime = "die", efire = "eorb", done = "levelup", boss = "roar",
+	melee = "", ward_hit = "", growl = "", wallhit = "", tele = ""}
+const GAP := {growl = 2600, melee = 110, ward_hit = 180, tele = 700, phurt = 160, hit = 55, hit_fire = 55, hit_storm = 90, hit_frost = 55}      # 같은 소리 사이 최소 간격(ms)
+var alts := {}
+var alt_last := {}
+func _pick(name: String) -> AudioStream:
+	if not alts.has(name):
+		var l: Array = []
+		for k in ["", "2", "3", "4"]:
+			var p := "res://sound/sfx/el_%s%s.ogg" % [name, k]
+			if ResourceLoader.exists(p): l.append(p)
+		if l.is_empty():
+			var o: String = OLD.get(name, name)
+			if o != "": l.append("res://sound/sfx/%s.ogg" % o)
+		alts[name] = l
+	var L: Array = alts[name]
+	if L.is_empty(): return null
+	var i := randi() % L.size()
+	if L.size() > 1 and i == int(alt_last.get(name, -1)): i = (i + 1) % L.size()
+	alt_last[name] = i
+	return _stream(L[i])
 func play(name: String, vol := 1.0, pitch_var := .08) -> void:
 	if sfx_vol <= .01: return
 	var now := Time.get_ticks_msec()
-	if last.get(name, -1000) > now - 45: return
+	if last.get(name, -9000) > now - int(GAP.get(name, 45)): return
 	last[name] = now
-	var s := _stream("res://sound/sfx/%s.ogg" % name)
+	var s := _pick(name)
 	if s == null: return
 	var p: AudioStreamPlayer = null
 	for q in pool:
@@ -114,7 +137,7 @@ func loop(name: String) -> void:
 	loop_name = name
 	if name == "":
 		var tw := create_tween(); tw.tween_property(loop_p, "volume_db", -60.0, .15); tw.tween_callback(_loop_off); return
-	loop_p.stream = _stream("res://sound/sfx/%s.ogg" % name, true)
+	loop_p.stream = _stream("res://sound/sfx/%s%s.ogg" % ["el_" if ResourceLoader.exists("res://sound/sfx/el_%s.ogg" % name) else "", name], true)
 	var target := db(sfx_vol * MASTER * LOOP_GAIN.get(name, .6))
 	loop_p.volume_db = target - 14.0; loop_p.play()
 	create_tween().tween_property(loop_p, "volume_db", target, .12)   # 부드럽게 시작

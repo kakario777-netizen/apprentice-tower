@@ -136,7 +136,7 @@ func _ready() -> void:
 	game.toast.connect(hud.show_toast)
 	game.story_say.connect(hud.story_lines)
 	game.saved.connect(hud.show_saving)
-	add_child(snd); game.sfx.connect(snd.play)
+	add_child(snd); game.sfx.connect(snd.play); game.foot.connect(_foot)
 	game.ui.connect(_on_ui)
 	game.rumble.connect(_rumble)
 	# 타이틀: 마을 장면을 배경으로
@@ -1310,6 +1310,22 @@ func _run_samples() -> void:
 	get_tree().quit()
 
 # ---------------- 소리: 장면에 맞는 배경음 · 누르는 동안 나는 소리 ----------------
+# 내 발소리: 바닥에 따라 풀/돌. 싸움 소리를 가리지 않게 작게
+func _outdoor() -> bool: return game.G.floor == 0 or game.mg.terrace or String(game.mg.sset).begins_with("f")
+func _foot() -> void: snd.play("cs_%s%d" % ["sgrass" if _outdoor() else "smarble", randi() % 4 + 1], .26, .1)
+# 둘레 소리: 마을 분수와 새, 들판, 묘지 바람, 던전 물방울, 탑의 바람
+func _ambient_frame() -> void:
+	var G = game.G; var n := ""; var v := .4
+	if G.state in ["play", "pause", "levelup"]:
+		if G.floor == 0: n = "cs_night" if game.mg.town != null and game.mg.town.get("grave", false) else "el_amb_town"
+		elif G.get("grave") != null: n = "el_amb_grave"
+		elif game.lesson_on(): n = "cs_birds" if int(G.ls.step) < 3 else ""
+		elif game.story(): n = "cs_night" if _outdoor() else "el_amb_dungeon"
+		else: n = "el_amb_tower"
+		if n == "cs_night": v = .28
+	if n.begins_with("el_") and not ResourceLoader.exists("res://sound/sfx/%s.ogg" % n): n = "cs_birds" if n == "el_amb_town" else ("cs_night" if n == "el_amb_grave" else ""); v = .28
+	snd.amb(n, v)
+
 func _sound_frame() -> void:
 	var G = game.G
 	if G == null or (ui != null and ui.get_node_or_null("cutlayer/cutscene") != null): return          # 컷신 동안은 컷신이 음악을 고름
@@ -1328,7 +1344,7 @@ func _sound_frame() -> void:
 				if game.lesson_on() and int(G.ls.step) < 4: id = "town" if int(G.ls.step) < 3 else ""      # 수업까지는 평화로운 음악 → 습격 직전 뚝 끊김
 				elif boss: id = "final" if G.floor == D.ROOF else "boss"
 				else: id = "d%d" % (D.theme(G.floor) + 1)
-	snd.music(id)
+	snd.music(id); _ambient_frame()
 	var lp := ""
 	if G.state == "play" and game.inp.firing and game.P.active != null and G.floor > 0 and game.P.mp > 1:
 		var k: String = game.attack_of(game.P.active).kind

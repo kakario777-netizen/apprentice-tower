@@ -11,6 +11,7 @@ const STORY_BOSS_HP := .3   # 스토리 모드 보스 체력(탑 기준의 30%) 
 const STORY_BOSS_K := {hp = .18, dmg = .7}
 const BOSS_HP := 35.0   # 층 보스 체력 배수(20배 → 아직 약하다는 의견으로 35배. 비전탄 다중 시전 약화와 합치면 체감 4~5배)
 const COW_HP := 20.0    # 토끼 동산 쪽(괴생물·토끼왕)은 그대로
+signal foot              # 내 발소리
 signal sfx(name: String)        # 효과음
 signal saved                    # 저장할 때마다(오른쪽 위 "자동 저장 중…")
 
@@ -187,7 +188,7 @@ func q_kill(e: Dictionary) -> void:
 		if not hit: continue
 		var d: Dictionary = P.quest[q.id]; d.n = int(d.n) + 1
 		if int(d.n) >= int(q.n):
-			d.st = 2; toast.emit("부탁 완료 · 마을로 가자"); sfx.emit("levelup")
+			d.st = 2; toast.emit("부탁 완료 · 마을로 가자"); sfx.emit("done")
 		elif int(q.n) <= 5 or int(d.n) % 5 == 0: toast.emit("%s %d/%d" % [q.goal, int(d.n), int(q.n)])
 func q_finish(q: Dictionary) -> void:
 	if not q_ready(q): return
@@ -992,7 +993,7 @@ func _mis_done() -> void:
 	G.mis.done = true; G.mis.tEnd = -1.0
 	if G.get("fcleared") == null: G.fcleared = {}
 	G.fcleared[G.floor] = true
-	G.banner = {text = "목표 완료!", t = 2.0}; sfx.emit("levelup"); gain_xp(40 + lvf() * 15)
+	G.banner = {text = "목표 완료!", t = 2.0}; sfx.emit("done"); gain_xp(40 + lvf() * 15)
 	var an: String = s_area().get("name", ""); say_once("done:" + an, Story.DONE.get(an), true)
 
 func mis_text() -> String:
@@ -1519,7 +1520,7 @@ func kill_enemy(e: Dictionary) -> void:
 		toast.emit("보물 도깨비를 잡았다!"); sfx.emit("chest")
 		for i in 14: G.drops.append({id = nid(), x = e.x + rnd(-30, 30), y = e.y + rnd(-18, 18), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2.5))), t = .5, vx = rnd(-120, 120), vy = rnd(-80, 80), h = 4.0, vh = rnd(100, 200)})
 		drop_item(e.x, e.y, "", 3.0); drop_item(e.x + 20, e.y, "", 3.0)
-	sfx.emit("roar" if (e.isBoss or e.get("elite", false)) else "die")
+	sfx.emit(_die_snd(e))
 	if P.get("mode", "tower") == "rpg":
 		P.mp = min(P.maxmp, P.mp + 1)
 		G.combo = int(G.get("combo", 0)) + 1; G.comboT = 3.0
@@ -1643,7 +1644,7 @@ func enemy_shot(e: Dictionary, kind: String, ang: float, speed: float, extra := 
 
 func enemy_fire(e: Dictionary) -> void:
 	var a = atan2(P.y - e.y, P.x - e.x)
-	sfx.emit("arrow" if e.d.atk == "arrow" else "eorb")
+	sfx.emit("arrow" if e.d.atk == "arrow" else ("efire" if e.d.atk == "fireball" else "eorb"))
 	match e.d.atk:
 		"arrow": enemy_shot(e, "arrow", a + rnd(-.05, .05), 270, {r = 4.0, life = 2.0})
 		"orb": enemy_shot(e, e.d.get("orb", e.get("orb", "ice")), a, 130, {r = 7.0, homing = 1.0 if story() else 1.6, life = 3.6 if story() else 5.0})
@@ -1754,7 +1755,7 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 			e.vx += (tv.x - e.vx) * k0; e.vy += (tv.y - e.vy) * k0; mg.move(e, e.vx * dt, e.vy * dt)
 			return
 	if not e.aggro:
-		if not e.get("calm", false) and (d < 360 and mg.los(e.x, e.y, P.x, P.y) or d < 150): e.aggro = true
+		if not e.get("calm", false) and (d < 360 and mg.los(e.x, e.y, P.x, P.y) or d < 150): e.aggro = true; sfx.emit("growl")
 		elif e.get("wander", false):
 			# 혼자 어슬렁: 가끔 새 자리를 골라 천천히 걸어감
 			e.wt -= dt
@@ -1831,7 +1832,7 @@ func start_attack(e: Dictionary) -> void:
 	var w := wind_time(e); var px: Array = px_of(e); var hf: float = strike_of(String(px[0]) if px.size() > 3 else "")
 	e.windT = w; e.windMax = w; e.atkDur = clampf(w / hf, .42, 1.0); e.atkT = e.atkDur; e.at = 0.0
 func _melee_hit(e: Dictionary) -> void:
-		hurt_player(e.dmg)
+		sfx.emit("melee"); hurt_player(e.dmg)
 		match e.d.get("onhit", ""):
 			"poison":
 				P.poisonT = 3.0; P.poisonDps = max(P.poisonDps, e.dmg * .16)
@@ -1893,6 +1894,16 @@ func nearest_enemy(x: float, y: float, range: float, need_los: bool, exclude):
 			bd = d; best = e
 	return best
 
+# 속성마다 다른 소리
+func _el_snd(els: Dictionary, f: String, st: String, fr: String, ar: String) -> String:
+	return f if els.has("fire") else (st if els.has("storm") else (fr if els.has("frost") else ar))
+func _die_snd(e: Dictionary) -> String:
+	if e.isBoss or e.get("elite", false): return "roar"
+	var t := String(e.type)
+	if t.contains("slime") or t in ["s_sewer", "s_ink", "s_ink_p", "g_maggot", "g_homunculus", "g_homunculus_s"]: return "die_slime"
+	if String(e.d.get("spr", t)) in ["skel", "archer", "mage", "lich"] or t in ["g_flameskull", "g_bonemaster"]: return "die_bone"
+	return "die"
+
 func fire(dt: float, ang: float) -> void:
 	var a = attack_of(P.active); var quick: float = (1 + .12 * P["pass"].get("quick", 0)) * (1 + P.st.cast)
 	if a.kind == "shot":
@@ -1902,7 +1913,7 @@ func fire(dt: float, ang: float) -> void:
 			hint_once("nomp", "마나가 바닥났다! 마나 물약을 마시거나, 마을의 미라에게서 사 두자. 값은 내 레벨에 맞춰 정해진다")
 			return
 		P.mp -= a.mana; P.cdShot = a.cd / quick
-		sfx.emit("fire" if a.els.has("fire") else "arcane")
+		sfx.emit(_el_snd(a.els, "fire", "bolt_storm", "bolt_frost", "arcane"))
 		var n: int = 1 + (P.es.get("multi", 0) if a.els.has("arcane") else 0)
 		# 다중 시전: 발 수는 늘지만 한 발 피해는 줄어든다(5발이어도 합쳐서 2배 남짓)
 		var mk: float = 1.0 / (1.0 + .35 * (n - 1))
@@ -2000,7 +2011,7 @@ func jag(x1: float, y1: float, x2: float, y2: float, amp: float) -> Array:
 
 func shot_hit(s: Dictionary, e: Dictionary) -> bool:
 	var dmg = rnd(s.dmg[0], s.dmg[1]); damage_enemy(e, dmg, s.els); s.hitSet[e.id] = true
-	sfx.emit("hit")
+	sfx.emit(_el_snd(s.els, "hit_fire", "hit_storm", "hit_frost", "hit"))
 	if s.els.has("arcane") and P.es.get("siphon", 0): P.mp = min(P.maxmp, P.mp + 1.2 * P.es.siphon)
 	if s.els.has("fire"):
 		var bl: int = P.es.get("blast", 0); var rad: float = 26.0 + 18 * bl      # 화염 = 묵직한 한 방 + 기본 작은 폭발
@@ -2095,6 +2106,7 @@ func hurt_player(d: float) -> void:
 	d *= 1 - min(.5, P.st.res)
 	if P.ward > 0:
 		var a: float = min(P.ward, d); P.ward -= a; d -= a
+		if a > 1: sfx.emit("ward_hit")
 	P.hp -= d; P.inv = .25
 	if d > 1: sfx.emit("phurt")
 	if d > 3: P.hitT = .2
@@ -2438,7 +2450,7 @@ func upd_grave(dt: float) -> void:
 				if ep != null: _grave_buff(spawn_elite(pick_type(), ep.x, ep.y))
 	if gv.left <= 0 and live == 0:
 		gv.state = "break"; gv.t = 4.0
-		G.banner = {text = "웨이브 %d 정리!" % gv.wave, t = 2.0}; sfx.emit("levelup")
+		G.banner = {text = "웨이브 %d 정리!" % gv.wave, t = 2.0}; sfx.emit("done")
 		gain_xp(int(4 + gv.wave * 2))
 
 # ================= 레벨업 선택지 =================
@@ -2848,7 +2860,7 @@ func upd_terrace_event(dt: float) -> void:
 		for e in G.enemies:
 			if not e.dead:
 				e.dead = true; smoke(e.x, e.y, 5)
-		G.banner = {text = "버텨냈다!", t = 2.6}; sfx.emit("levelup")
+		G.banner = {text = "버텨냈다!", t = 2.6}; sfx.emit("done")
 		for i in 3: drop_item(P.x + rnd(-40, 40), P.y - 30 + rnd(-20, 20), "", 2.5)
 		for i in ri(6, 10): G.drops.append({id = nid(), x = P.x + rnd(-50, 50), y = P.y + rnd(-40, 30), kind = "gold", v = max(1, int(round((6 + lvf() * 3) * GOLD_RATE * 2))), t = .5, vx = rnd(-80, 80), vy = rnd(-60, 60), h = 4.0, vh = rnd(100, 160)})
 		G.drops.append({id = nid(), x = P.x, y = P.y + 30, kind = "pothp", t = .5})
@@ -3059,6 +3071,9 @@ func update(dt: float) -> void:
 	P.firing = inp.firing
 	P.cdShot -= dt; P.inv -= dt; P.slowT -= dt; P.hardenT -= dt; P.potCd -= dt
 	var spd = hyp(P.vx, P.vy); P.walk += spd * dt * .11
+	if spd > 60:
+		G.stepT = float(G.get("stepT", 0.0)) - dt * clampf(spd / 170.0, .6, 1.5)
+		if G.stepT <= 0.0: G.stepT = .36; foot.emit()
 	if spd > 60 and randf() < dt * 9:
 		G.fx.append({x = P.x + rnd(-4, 4), y = P.y + P.r, vx = rnd(-12, 12), vy = rnd(-14, -4), life = .4, max = .4, color = "#5a4a6a" if G.floor else "#6a7a5a", size = rnd(1.5, 2.6), dust = 1})
 	tut_tick(dt)
@@ -3177,7 +3192,7 @@ func update(dt: float) -> void:
 				continue
 			if near and (st.get("alcove", false) or o[1] == "stairs"):
 				var stair: bool = o[1] == "stairs" or o[1] == "down"
-				sfx.emit("step")
+				sfx.emit("stairs" if stair else "step")
 				G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = st.x, ty = st.y - (58 if stair else 24), what = o[1], dur = 1.6 if stair else 1.0}
 				return
 	if lesson_on(): _lesson_tick(dt)
@@ -3242,6 +3257,7 @@ func update(dt: float) -> void:
 			s.life = 0.0
 			if s.els.has("fire"):
 				fire_explode(s.x - s.vx * dt * 2, s.y - s.vy * dt * 2, .7); sfx.emit("boom")
+			else: sfx.emit("wallhit")
 			continue
 		if s.els.has("fire"):
 			# 불덩이 꼬리: 뒤로 흩어지며 커지고 노랑→주황→검붉게 식는 불꽃
@@ -3483,6 +3499,7 @@ func _tt(e: Dictionary, k := 1.0) -> float:
 func tele(shape: String, x: float, y: float, delay: float, dmg: float, ex := {}) -> Dictionary:
 	var z := {kind = "tele", shape = shape, x = x, y = y, life = delay, max = delay, dmg = dmg, pre = 0.0, cap = .45}
 	for k in ex.keys(): z[k] = ex[k]
+	if not z.get("warn_only", false): sfx.emit("tele")
 	G.zones.append(z); return z
 
 func in_tele(z: Dictionary, px: float, py: float, pr: float) -> bool:

@@ -391,7 +391,7 @@ static var _sheets := {}
 var _gmat: ShaderMaterial
 
 func play(list: Array, f: Font, on_done: Callable) -> void:
-	cuts = list; font = f; done_cb = on_done
+	cuts = list; font = f; done_cb = on_done; get_viewport().gui_snap_controls_to_pixels = false
 	set_anchors_preset(Control.PRESET_FULL_RECT); size = vs(); mouse_filter = Control.MOUSE_FILTER_STOP
 	var bgc := ColorRect.new(); bgc.color = Color("#08070c"); bgc.size = vs(); bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bgc)
 	view = Control.new(); view.size = vs(); view.clip_contents = true; view.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(view)
@@ -417,6 +417,10 @@ func play(list: Array, f: Font, on_done: Callable) -> void:
 	skip_bar.add_theme_stylebox_override("fill", fg); skip_bar.add_theme_stylebox_override("background", bgs); skip_bar.visible = false; add_child(skip_bar)
 	_next()
 
+# 실제 화면의 점 하나에 맞춤(떨림 방지). 고도의 기본 맞춤은 논리 단위라 폰에서는 3점씩 끊김 → 꺼 두고 직접 맞춘다
+func _sc() -> float: return maxf(.5, get_viewport().get_final_transform().get_scale().y)
+func _snap(p: Vector2) -> Vector2: return (p * _sc()).round() / _sc()
+func _exit_tree() -> void: get_viewport().gui_snap_controls_to_pixels = true
 func vs() -> Vector2: return get_viewport_rect().size
 func k() -> float: return clamp(vs().y / 620.0, .85, 1.8)      # 글자 크기 배율(화면 높이 기준)
 func zoom() -> float: return vs().y / VIEW_H
@@ -732,7 +736,11 @@ func _camera(dt: float) -> void:
 	var off := Vector2.ZERO
 	if shake_t > 0.0:
 		shake_t -= dt; var sa: float = shake_a * clamp(shake_t / .35, 0.0, 1.0); off = Vector2(randf_range(-1, 1), randf_range(-.6, .6)) * sa
-	world.position = vs() / 2 - cur * z + off
+	world.position = _snap(vs() / 2 - cur * z + off)
+	for id in acts:      # 인물도 화면 점에 맞춰 그림(걸을 때 점이 일렁이지 않게)
+		var a: Dictionary = acts[id]
+		if a.has("sink"): continue
+		var sp := _to_screen((a.n as Node2D).position); (a.spr as Sprite2D).position = (_snap(sp) - sp) / z
 
 func _to_screen(p: Vector2) -> Vector2: return world.position + p * world.scale.x
 
@@ -1001,13 +1009,13 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 func _full_in(F: Dictionary) -> void:
 	var tex := _art(String(F.img)); if tex == null: return
 	var v := vs(); var box := Control.new(); box.size = v; box.clip_contents = true; box.mouse_filter = Control.MOUSE_FILTER_IGNORE; fulls.add_child(box); full_n = box
-	var im := TextureRect.new(); im.texture = tex; im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; im.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(im)
+	var im := Sprite2D.new(); im.texture = tex; im.centered = false; im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; box.add_child(im)      # UI 칸(TextureRect)은 자리가 화면 점에 끊겨 맞춰져 확대할 때 떨림
 	var base: float = maxf(v.x / tex.get_width(), v.y / tex.get_height())
 	var z: Array = F.get("z", [1.0, 1.06]); var f: Array = F.get("f", [[.5, .5], [.5, .5]])
 	var place := func(u: float) -> void:
 		var sz := Vector2(tex.get_width(), tex.get_height()) * base * lerpf(float(z[0]), float(z[1]), u)
 		var c := Vector2(f[0][0], f[0][1]).lerp(Vector2(f[1][0], f[1][1]), u)
-		im.size = sz; im.position = Vector2(clampf(v.x / 2 - c.x * sz.x, v.x - sz.x, 0.0), clampf(v.y / 2 - c.y * sz.y, v.y - sz.y, 0.0))
+		im.scale = Vector2(sz.x / tex.get_width(), sz.y / tex.get_height()); im.position = Vector2(clampf(v.x / 2 - c.x * sz.x, v.x - sz.x, 0.0), clampf(v.y / 2 - c.y * sz.y, v.y - sz.y, 0.0))
 	place.call(0.0)
 	var g := Gradient.new(); g.set_color(0, Color(.04, .02, .07, 0.0)); g.set_color(1, Color(.04, .02, .07, .62)); g.set_offset(0, .55)
 	var gt := GradientTexture2D.new(); gt.gradient = g; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.width = 4; gt.height = 128
@@ -1048,13 +1056,13 @@ void fragment(){
 	var v := vs(); var h: float = v.y * fh; var chr := img.begins_with("ch_")
 	if chr: h *= 1.35
 	var w: float = h * float(tex.get_width()) / float(tex.get_height())
-	var im := TextureRect.new(); im.texture = tex; im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.size = Vector2(w, h); im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var im := Sprite2D.new(); im.texture = tex; im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; var sc0 := Vector2(w / tex.get_width(), h / tex.get_height()); im.scale = sc0
 	var mt := ShaderMaterial.new(); mt.shader = _mem_sh; mt.set_shader_parameter("cut", 1.0 if chr else 0.0); im.material = mt
 	var y: float = v.y * .06 if chr else (v.y - h) / 2.0
-	im.position = Vector2(v.x * fx - w / 2.0, y + v.y * .05); im.pivot_offset = im.size / 2.0; im.modulate.a = 0.0; mems.add_child(im)
+	im.position = Vector2(v.x * fx, y + h / 2.0 + v.y * .05); im.modulate.a = 0.0; mems.add_child(im)
 	var mv := im.create_tween(); mv.set_parallel(true)
-	mv.tween_property(im, "position:y", y - v.y * .06, life + 1.0)
-	if not chr: mv.tween_property(im, "scale", Vector2(1.07, 1.07), life + 1.0)
+	mv.tween_property(im, "position:y", y + h / 2.0 - v.y * .06, life + 1.0)
+	if not chr: mv.tween_property(im, "scale", sc0 * 1.07, life + 1.0)
 	if not chr:                                    # 큰 그림이 뜬 동안 가운데 작은 인물은 숨김(겹쳐 비치지 않게)
 		for id in acts:
 			var st := (acts[id].spr as Sprite2D).create_tween(); st.tween_property(acts[id].spr, "modulate:a", 0.0, .3); st.tween_interval(max(.1, life - .9)); st.tween_property(acts[id].spr, "modulate:a", 1.0, .6)
@@ -1419,8 +1427,8 @@ func _fit(h: Control) -> void:
 	var bub: Control = h.get_node("bub"); bub.reset_size()
 	var ts := bub.get_combined_minimum_size(); bub.size = ts
 	h.size = (h.get_node("art") as Balloon).fit(ts) if h.has_node("art") else ts
-	bub.position = (h.size - ts) / 2.0
-	if h.has_node("art"): (h.get_node("art") as Node2D).position = h.size / 2.0
+	bub.position = _snap((h.size - ts) / 2.0)
+	if h.has_node("art"): (h.get_node("art") as Node2D).position = _snap(h.size / 2.0)
 
 # 꼬리를 말하는 사람 머리(풍선이 아래에 있으면 발) 쪽으로
 func _aim(h: Control, over: String) -> void:
@@ -1461,7 +1469,7 @@ func _place_bubble(node: Control, over: String, blocks: Array, area: Rect2) -> v
 				for id in acts:
 					if id != over and lane.size.y > 4 and lane.intersects(_body(acts[id])): cost += 500.0
 				if cost < bs: bs = cost; best = q
-	node.position = best
+	node.position = _snap(best)
 	_aim(node, over)
 
 func _tick_lines() -> void:
@@ -1477,7 +1485,7 @@ func _tick_lines() -> void:
 		if bc.x < -20 or bc.x > v.x + 20: nd.modulate.a = move_toward(nd.modulate.a, 0.0, .12); continue
 		var want: Vector2 = (s.base as Vector2) + mv
 		nd.position = Vector2(clamp(want.x, area.position.x, max(area.position.x, area.end.x - nd.size.x)), clamp(want.y, area.position.y, max(area.position.y, area.end.y - nd.size.y)))
-		_aim(nd, String(s.over))
+		nd.position = _snap(nd.position); _aim(nd, String(s.over))
 	for s in shown:       # 효과음 글씨는 소리처럼 잠깐만
 		if String(s.kind) == "x" and s.placed and not s.has("off_x") and t_cut > float(s.at) + 1.7 and is_instance_valid(s.node):
 			s.off_x = true; var xn: Control = s.node; var tx0 := create_tween(); tx0.tween_property(xn, "modulate:a", 0.0, .35); tx0.tween_callback(func(): xn.visible = false)
@@ -1509,7 +1517,7 @@ func _tick_lines() -> void:
 			for r in blocks:
 				if Rect2(pos, node.size).intersects(r): pos.y = r.end.y + 4
 			pos.x = clamp(pos.x, area.position.x, max(area.position.x, area.end.x - node.size.x))
-			node.position = pos
+			node.position = _snap(pos)
 		elif acts.has(String(s.over)):
 			_place_bubble(node, String(s.over), blocks, area)
 			var me := _body(acts[s.over]); var tx: float = node.position.x + clamp(me.get_center().x - node.position.x, 30.0, max(30.0, node.size.x - 30.0))
