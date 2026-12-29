@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "0ee34f58-b9b0-4588-8404-850ee99feb05",
+ "status": "completed",
+ "created_at": "2026-12-29T17:07:14.414163+00:00",
+ "last_response": {
+  "seed": 3,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 52,
+  "action": "Removing background",
+  "height": 52,
+  "images": [
+   {
+    "type": "base64",
+    "width": 52,
+    "base64": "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",
+    "height": 52
+   }
+  ],
+  "prompt": "A round THIN wooden slot ring for a skill button, ring touching all four edges of the canvas, perfectly circular, wood band only 4 pixels thick, four tiny brass rivets, the inside is one flat empty black circle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "c62388cc-fbdb-5797-afc0-75766c3df224",
+  "image_id": "c62388cc-fbdb-5797-afc0-75766c3df224",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c62388cc-fbdb-5797-afc0-75766c3df224/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170729Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=97d39b5cf5edd011b82d562240d7cd6774ee9ffd392007b5948fb2f8143f1c1a",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "395297c3-1aad-4442-b76f-2575dac2cdc4",
+  "billing_charged": true,
+  "source_image_id": "c62388cc-fbdb-5797-afc0-75766c3df224",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:07:14.448486+00:00"
+ }
+}
