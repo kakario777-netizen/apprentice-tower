@@ -1790,6 +1790,17 @@ func _run_bosstest() -> void:
 # 인트로 목소리 파일 이름 뽑기·빠진 것 확인(개발용): VOICEIDS=1 … --voiceids
 func _run_voiceids() -> void:
 	await get_tree().process_frame
+	if OS.get_environment("CUTSHOT") != "":      # CUTSHOT="장면:줄,장면:줄…" 그 줄이 떠 있는 화면만 찍음(줄 -1 = 큰 그림만)
+		ui.root.visible = false; hud.visible = false; var c2 := Cutscene.new(); var l2 := CanvasLayer.new(); l2.layer = 50; add_child(l2); l2.add_child(c2)
+		DirAccess.make_dir_recursive_absolute(samples_dir); c2.play(Cutscene.PROLOGUE, ui.display, func(): get_tree().quit())
+		for e in OS.get_environment("CUTSHOT").split(","):
+			var bi := int(e.get_slice(":", 0)); var li := int(e.get_slice(":", 1))
+			while c2.idx < bi: c2._next()
+			Engine.time_scale = 14.0; var goal: float = c2.full_at + 1.6 if li < 0 else float(c2.line_t[mini(li, c2.line_t.size() - 1)]) + .9
+			while c2.t_cut < goal and c2.idx == bi: await get_tree().process_frame
+			Engine.time_scale = 1.0; c2.audit(e)
+			if OS.get_environment("NOSNAP") == "": await _snap("cut_%d_%d" % [bi, li])
+		get_tree().quit(); return
 	var cs := Cutscene.new(); var pv := OS.get_environment("VOICEPLAY")
 	if pv != "":      # VOICEPLAY="처음,끝" 장면만 실제로 재생(영상 뽑기: --write-movie)
 		ui.root.visible = false; hud.visible = false; cs.snd = snd; var cl := CanvasLayer.new(); cl.layer = 50; add_child(cl); cl.add_child(cs)

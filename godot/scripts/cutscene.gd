@@ -126,7 +126,7 @@ const PROLOGUE := [
 			["L1-.7", "anim", "father", "give", "hold"], ["L1+.3", "pop", "serena", "p_brooch", 4.6]],
 		lines = [["s", "father", "세레나, 생일 축하한다."], ["w", .6], ["s", "father", "네 어머니가 꼭 너에게 주라고 했던 브로치란다."], ["s", "serena", "어머니의… 평생 소중히 할게요, 아버지."]]},
 	{cmds = [[0.0, "anim", "father", "idle"], ["L1+1.0", "emote", "father", "…"], ["L3-.3", "face", "father", "south"], ["L3+1.6", "face", "father", "west"]], line_at = .6,
-		lines = [["s", "serena", "어머니는… 어떤 분이셨어요?"], ["w", .4], ["s", "father", "너처럼, 손끝이 참 따뜻한 사람이었지."], ["s", "serena", "초상화 한 장 없잖아요. 왜 다들 어머니 이야기만 나오면 조용해져요?"], ["w", .6], ["s", "father", "…네가 조금 더 크면, 그때 다 말해 주마."], ["w", .4]]},
+		lines = [["s", "serena", "어머니는… 어떤 분이셨어요?"], ["w", .4], ["s", "father", "너처럼, 손끝이 참 따뜻한 사람이었지."], ["s", "serena", "초상화 한 장 없잖아요. 왜 다들 어머니 이야기만 나오면 조용해져요?"], ["w", 1.6], ["s", "father", "…네가 조금 더 크면, 그때 다 말해 주마."], ["w", .4]]},
 	{put = [["leonard", 16.4, 7.1, "west"]], cmds = [[0.0, "move", "father", 11.0, 7.9, "walk"], [0.2, "move", "leonard", 9.2, 7.1, "walk"], [1.4, "face", "father", "west"],
 			["L0-.8", "anim", "leonard", "kneel", "hold"], ["L1+1.0", "emote", "martha", "♪"], ["L2", "anim", "leonard", "idle"]],
 		lines = [["w", .8], ["s", "leonard", "세레나 영애. 이번 황궁 무도회, 제 팔을 잡아 주시겠습니까?"], ["s", "serena", "…기꺼이요, 레너드 경."], ["n", "그때는 몰랐다. 그 손이 가장 먼저 나를 놓을 줄은."]]},
@@ -136,9 +136,9 @@ const PROLOGUE := [
 		cmds = [["L0-.4", "snd", "brush", .9], ["L1-.3", "face", "serena", "east"], ["L1+1.6", "emote", "maid", "♪"]], line_at = 1.0,
 		lines = [["s", "maid", "아가씨, 가만히 좀 계세요. 머리가 또 엉켰잖아요."], ["s", "serena", "로라 손이 제일 편한걸. 어릴 때부터 그랬어."], ["n", "로라는 하녀였지만, 내게는 언니나 다름없었다."]]},
 	{cmds = [["L1-.3", "face", "maid", "south"], ["L2-.4", "emote", "serena", "!"], ["L3-.3", "face", "maid", "west"], ["L5-.3", "face", "maid", "south"]],
-		lines = [["s", "serena", "참, 테오는 좀 어때? 열은 내렸어?"], ["w", .4], ["s", "maid", "…아직이요. 의원님이 약을 바꿔야 한대요. 금화 서른 닢이라고…"], ["s", "serena", "서른 닢? 왜 이제 말해. 아버지께 말씀드릴게!"], ["s", "maid", "안 돼요! 벌써 세 번이나 도와주셨잖아요. 더는, 염치가 없어요."], ["s", "serena", "염치는 무슨. 우린 가족이잖아."], ["w", .7], ["s", "maid", "네… 아가씨."]]},
+		lines = [["s", "serena", "참, 테오는 좀 어때? 열은 내렸어?"], ["w", .4], ["s", "maid", "…아직이요. 의원님이 약을 바꿔야 한대요. 금화 서른 닢이라고…"], ["s", "serena", "서른 닢? 왜 이제 말해. 아버지께 말씀드릴게!"], ["s", "maid", "안 돼요! 벌써 세 번이나 도와주셨잖아요. 더는, 염치가 없어요."], ["s", "serena", "염치는 무슨. 우린 가족이잖아."], ["w", 1.3], ["s", "maid", "네… 아가씨."]]},
 	{lead = "maid", talk_moving = true, cmds = [["L0+4.0", "snd", "dooropen"], ["L0+1.4", "move", "serena", 6.6, 7.2, "walk"], ["L0+4.6", "rm", "serena"], ["L1-.6", "face", "maid", "south"], ["L2+1.0", "emote", "maid", "…"]],
-		lines = [["s", "serena", "장터에서 테오 줄 사과라도 사 올게. 기다려!"], ["w", 1.8], ["t", "금화 서른 닢. 내 십 년 치 품삯."], ["t", "고마운데… 고마운데 왜 이렇게, 비참하지."], ["w", .6]]},
+		lines = [["s", "serena", "장터에서 테오 줄 사과라도 사 올게. 기다려!"], ["w", 1.8], ["t", "금화 서른 닢. 내 십 년 치 품삯."], ["w", 1.2], ["t", "고마운데… 고마운데 왜 이렇게, 비참하지."], ["w", .6]]},
 	# 마을 장터, 낮
 	{map = "market", place = "며칠 뒤 · 마을 장터", cam = [10.0, 5.2], crowd = ["v4", "g3"], put = [["serena", 15.4, 6.2, "west"], ["martha", 16.6, 6.5, "west"], ["granny", 5.0, 6.6, "east"],
 			["v4", 6.6, 5.2, "south"], ["g3", 13.8, 5.2, "south"]],
@@ -156,12 +156,12 @@ const PROLOGUE := [
 	# 아버지 서재, 그날 밤
 	{map = "study", dark = true, place = "그날 밤 · 아버지의 서재", cam = [7.4, 4.0], put = [["father", 4.9, 4.4, "east"], ["envoy", 7.5, 4.5, "west"], ["serena", 1.6, 3.0, "east"]],
 		cmds = [["L1+1.5", "emote", "father", "!"]],
-		line_at = .9, lines = [["s", "father", "이 밤중에, 왕실에서 무슨 일이오."], ["s", "envoy", "장터에서 따님이 노파의 손을 고쳤다지요. 본 사람이 여럿입니다."], ["w", .3], ["s", "father", "…약초를 발라 준 것뿐이오."], ["s", "envoy", "지난달 벨로아 남작도 그렇게 말했지요. 그 집은 지금, 재만 남았습니다만."]]},
+		line_at = .9, lines = [["s", "father", "이 밤중에, 왕실에서 무슨 일이오."], ["s", "envoy", "장터에서 따님이 노파의 손을 고쳤다지요. 본 사람이 여럿입니다."], ["w", 1.3], ["s", "father", "…약초를 발라 준 것뿐이오."], ["s", "envoy", "지난달 벨로아 남작도 그렇게 말했지요. 그 집은 지금, 재만 남았습니다만."]]},
 	{cmds = [["L0-.3", "emote", "serena", "!"], ["L1+.2", "anim", "father", "block", "hold"], ["L2", "anim", "father", "idle"]],
 		lines = [["s", "father", "지금, 나를 협박하는 거요?"], ["s", "envoy", "충고입니다. 황궁 무도회에는 꼭 따님과 함께 오십시오."], ["s", "envoy", "오지 않으면… 숨기는 게 있다고 여길 테니까요."], ["w", .4]]},
-	{lead = "serena", cam = [6.0, 4.0], cmds = [["L0-.3", "emote", "serena", "…"], ["L1-.2", "face", "serena", "south"]], line_at = .9, lines = [["t", "마녀 사냥…? 내가, 그 손을 고쳐 줘서…?"], ["t", "나 때문에, 우리 집이."]]},
+	{lead = "serena", cam = [6.0, 4.0], cmds = [["L0-.3", "emote", "serena", "…"], ["L1-.2", "face", "serena", "south"]], line_at = .9, lines = [["t", "마녀 사냥…? 내가, 그 손을 고쳐 줘서…?"], ["w", 1.4], ["t", "나 때문에, 우리 집이."]]},
 	{rm = ["envoy"], cam = [7.4, 4.0], cmds = [[0.6, "move", "serena", 3.8, 4.5, "walk"], [1.0, "face", "father", "west"], ["L3-.2", "emote", "father", "…"]],
-		lines = [["w", .3], ["s", "serena", "아버지… 다 들었어요. 제가 그 손을 못 본 척했으면…"], ["s", "father", "아니다. 그건 잘못이 아니야. 절대로."], ["w", .4], ["s", "father", "무도회만 넘기자. 그다음엔, 네 어머니 고향으로 가자꾸나. 둘이서."], ["s", "serena", "거기선… 꽃을 피워도 돼요?"], ["s", "father", "그래. 온 들판에 피워도 된다."], ["w", .6]]},
+		lines = [["w", .3], ["s", "serena", "아버지… 다 들었어요. 제가 그 손을 못 본 척했으면…"], ["w", 1.0], ["s", "father", "아니다. 그건 잘못이 아니야. 절대로."], ["w", 1.0], ["s", "father", "무도회만 넘기자. 그다음엔, 네 어머니 고향으로 가자꾸나. 둘이서."], ["s", "serena", "거기선… 꽃을 피워도 돼요?"], ["w", 1.3], ["s", "father", "그래. 온 들판에 피워도 된다."], ["w", .6]]},
 	# 같은 밤, 정원 뒤편
 	{map = "garden", dark = true, place = "같은 시각 · 저택 뒤뜰", cam = [14.6, 6.6], lead = "maid", put = [["maid", 13.6, 7.4, "south"]],
 		cmds = [["L1-.3", "anim", "maid", "tremble", "hold"]], line_at = 1.3,
@@ -169,20 +169,20 @@ const PROLOGUE := [
 	{put = [["shadow", 19.6, 7.3, "west"]], talk_moving = true, cmds = [[0.2, "move", "shadow", 15.2, 7.3, "walk"], ["L1-.4", "anim", "maid", "idle"], ["L1-.4", "face", "maid", "east"], ["L1-.3", "emote", "maid", "!"], ["L2-.4", "anim", "shadow", "give", "hold"], ["L4-.3", "emote", "maid", "…"]], line_at = 1.9,
 		lines = [["s", "shadow", "동생이, 많이 아프다지."], ["s", "maid", "누, 누구세요? 테오를 어떻게…"], ["w", .4], ["x", "짤랑"], ["s", "shadow", "금화 백 닢이다. 약값을 치르고도, 남쪽에 집 한 채를 살 돈이지."], ["s", "maid", "저한테 왜… 이런 큰돈을…"], ["w", .3]]},
 	{cmds = [["L1-.4", "emote", "maid", "!"], ["L2-.2", "anim", "maid", "shout", "hold"], ["L3-.2", "anim", "maid", "idle"]],
-		lines = [["s", "shadow", "별것 아니다. 이 목걸이를, 네 아가씨 방 서랍에 넣어 두어라."], ["s", "maid", "이건, 왕녀 전하의 목걸이잖아요! 그럼 아가씨가 도둑으로 몰려요!"], ["s", "maid", "못 해요. 아가씨는 저를… 가족이라고 하신 분이에요."], ["w", .5], ["s", "shadow", "가족? 가족이 남의 머리를 빗기고, 품삯을 받던가."], ["w", .5]]},
+		lines = [["s", "shadow", "별것 아니다. 이 목걸이를, 네 아가씨 방 서랍에 넣어 두어라."], ["s", "maid", "이건, 왕녀 전하의 목걸이잖아요! 그럼 아가씨가 도둑으로 몰려요!"], ["w", 1.1], ["s", "maid", "못 해요. 아가씨는 저를… 가족이라고 하신 분이에요."], ["w", 1.2], ["s", "shadow", "가족? 가족이 남의 머리를 빗기고, 품삯을 받던가."], ["w", .5]]},
 	{cmds = [[0.0, "face", "maid", "south"], ["L1-.3", "anim", "maid", "tremble", "hold"], ["L2-.3", "anim", "maid", "idle"], ["L2-.3", "face", "maid", "east"]],
-		lines = [["s", "shadow", "저 아이는 백작가 아가씨다. 하룻밤 꾸중이면 끝날 일이야."], ["s", "shadow", "하지만 네 동생은… 하룻밤도 못 버티겠지."], ["w", 1.2], ["s", "maid", "정말… 꾸중으로 끝나는 거죠? 아무도, 안 다치는 거죠?"], ["s", "shadow", "물론이다."], ["w", .5]]},
-	{lead = "maid", cmds = [[0.0, "anim", "shadow", "idle"], [0.2, "move", "shadow", 20.4, 7.0, "walk"], [2.8, "rm", "shadow"], ["L0-.3", "face", "maid", "south"], ["L1-.3", "anim", "maid", "tremble", "hold"]], line_at = 2.2, lines = [["t", "하룻밤이면 된댔어. 하룻밤이면…"], ["t", "아가씨라면… 용서해 주실 거야."], ["w", .6]]},
+		lines = [["s", "shadow", "저 아이는 백작가 아가씨다. 하룻밤 꾸중이면 끝날 일이야."], ["s", "shadow", "하지만 네 동생은… 하룻밤도 못 버티겠지."], ["w", 2.0], ["s", "maid", "정말… 꾸중으로 끝나는 거죠? 아무도, 안 다치는 거죠?"], ["w", 1.1], ["s", "shadow", "물론이다."], ["w", .5]]},
+	{lead = "maid", cmds = [[0.0, "anim", "shadow", "idle"], [0.2, "move", "shadow", 20.4, 7.0, "walk"], [2.8, "rm", "shadow"], ["L0-.3", "face", "maid", "south"], ["L1-.3", "anim", "maid", "tremble", "hold"]], line_at = 2.2, lines = [["t", "하룻밤이면 된댔어. 하룻밤이면…"], ["w", 1.2], ["t", "아가씨라면… 용서해 주실 거야."], ["w", .6]]},
 	# 무도회 날 저녁: 목걸이를 넣고 — 하필 그때, 아가씨가 약값을 건넴
 	{map = "parlor", dark = true, place = "무도회 날 저녁 · 세레나의 방", cam = [5.5, 3.9], lead = "maid", put = [["maid", 6.6, 4.4, "west"]],
 		cmds = [[0.8, "move", "maid", 3.6, 3.3, "walk"], [2.6, "face", "maid", "north"], ["L0+.8", "emote", "maid", "…"]], line_at = 2.9, lines = [["x", "드르륵"], ["w", .8], ["t", "넣었어. 이제… 모른 척하기만 하면 돼."], ["w", .3]]},
 	{put = [["serena", 6.6, 6.9, "north"]], talk_moving = true, cmds = [[0.0, "snd", "dooropen"], [0.0, "move", "serena", 5.0, 3.8, "walk"], ["L0+.4", "face", "maid", "east"], ["L0+.4", "emote", "maid", "!"], ["L1-.3", "face", "serena", "west"], ["L2-.2", "anim", "serena", "cast", "hold"], ["L4+.5", "anim", "serena", "idle"]], line_at = 1.4,
-		lines = [["s", "serena", "로라? 거기서 뭐 해?"], ["w", .8], ["s", "maid", "아, 아니에요! 머리핀을… 찾느라고요."], ["s", "serena", "마침 잘됐다. 손 좀 줘 봐."], ["x", "짤랑"], ["s", "serena", "테오 약값이야. 귀걸이를 하나 팔았어. 아버지껜 비밀이다?"], ["w", .8]]},
+		lines = [["s", "serena", "로라? 거기서 뭐 해?"], ["w", 1.0], ["s", "maid", "아, 아니에요! 머리핀을… 찾느라고요."], ["w", 0.9], ["s", "serena", "마침 잘됐다. 손 좀 줘 봐."], ["x", "짤랑"], ["s", "serena", "테오 약값이야. 귀걸이를 하나 팔았어. 아버지껜 비밀이다?"], ["w", .8]]},
 	{talk_moving = true, cmds = [["L2+2.0", "snd", "dooropen", .8], ["L0-.3", "anim", "maid", "tremble", "hold"], ["L1+.6", "emote", "serena", "♪"], ["L2+.8", "move", "serena", 6.6, 7.4, "run"], ["L2+2.6", "rm", "serena"]],
 		lines = [["s", "maid", "아가씨가 왜… 저 같은 걸 위해서…"], ["s", "serena", "또 그런다. 가족이라니까."], ["s", "serena", "앗, 늦겠다! 다녀올게, 로라!"], ["w", 1.4]]},
 	{lead = "maid", cmds = [["L0-.3", "anim", "maid", "idle"], ["L0-.3", "face", "maid", "north"], ["L0-.4", "emote", "maid", "!"]], lines = [["w", .5], ["t", "꺼내야 해. 지금이라도… 지금이라도!"], ["w", .3]]},
 	{put = [["shadow", 7.3, 4.6, "west"]], cmds = [["L0+.3", "face", "maid", "east"], ["L0+.4", "emote", "maid", "!"], ["L1+1.8", "move", "shadow", 5.0, 3.9, "walk"], ["L2-.3", "anim", "maid", "tremble", "hold"]], line_at = 1.0,
-		lines = [["s", "shadow", "서랍은… 잘 닫았나?"], ["w", .6], ["s", "maid", "이제 돈은 필요 없어요. 돌려드릴게요! 그러니까 제발…"], ["s", "shadow", "늦었다. 넌 이미, 이쪽 사람이야."], ["w", .7]]},
+		lines = [["s", "shadow", "서랍은… 잘 닫았나?"], ["w", 1.2], ["s", "maid", "이제 돈은 필요 없어요. 돌려드릴게요! 그러니까 제발…"], ["w", 1.3], ["s", "shadow", "늦었다. 넌 이미, 이쪽 사람이야."], ["w", .7]]},
 	# 황궁 무도회 — 행복의 정점
 	{music = "cs_ball", map = "ballroom", place = "그날 밤 · 황궁 무도회", cam = [9.0, 3.7],
 		put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "west"], ["noble", 13.0, 3.9, "east"], ["noble2", 14.2, 3.9, "west"],
@@ -198,21 +198,21 @@ const PROLOGUE := [
 		cmds = [[0.2, "move", "leonard", 7.4, 4.7, "walk"], ["L2+1.0", "emote", "leonard", "…"]],
 		lines = [["s", "shadow", "늦었군, 레너드 경."], ["s", "leonard", "하나만 묻겠소. 그녀는… 정말 마녀요?"], ["s", "shadow", "그게 중요한가? 다들 그렇게 믿게 될 거라는 게 중요하지."], ["w", .4]]},
 	{cmds = [["L1-.3", "face", "leonard", "south"], ["L3-.3", "face", "leonard", "east"], ["L3-.2", "anim", "leonard", "cold", "hold"]],
-		lines = [["s", "shadow", "마녀의 약혼자로 함께 타겠나, 마녀를 고발한 영웅이 되겠나."], ["w", .5], ["s", "leonard", "방금 나더러… 근사하다고 했소. 그렇게, 웃으면서."], ["s", "shadow", "로웬의 영지 절반. 그리고 경의 목숨. 값은 충분할 텐데."], ["w", 1.0], ["s", "leonard", "…오늘 밤, 끝내겠소."]]},
+		lines = [["s", "shadow", "마녀의 약혼자로 함께 타겠나, 마녀를 고발한 영웅이 되겠나."], ["w", 1.5], ["s", "leonard", "방금 나더러… 근사하다고 했소. 그렇게, 웃으면서."], ["s", "shadow", "로웬의 영지 절반. 그리고 경의 목숨. 값은 충분할 텐데."], ["w", 1.8], ["s", "leonard", "…오늘 밤, 끝내겠소."]]},
 	{lead = "shadow", cmds = [[0.2, "move", "leonard", 1.6, 5.0, "walk"], [2.9, "rm", "leonard"], ["L0-.4", "emote", "shadow", "…"]], line_at = 1.8, lines = [["t", "약혼자도, 하녀도. 사람은 참… 쉽게 무너져."], ["w", .5]]},
 	# ───── 전: 무너지다 ─────
 	{music = "cs_betray", map = "ballroom", dark = true, cam = [9.0, 3.7], crowd = ["g4"], put = [["lady_a", 5.0, 4.1, "east"], ["lady_b", 6.1, 4.7, "east"], ["noble", 13.0, 3.9, "west"], ["noble2", 14.2, 3.9, "west"],
 			["g1", 3.6, 5.7, "east"], ["g2", 4.8, 6.0, "east"], ["g3", 13.7, 6.3, "west"], ["g4", 12.5, 6.5, "west"], ["serena", 9.0, 5.1, "east"], ["leonard", 14.6, 5.0, "west"]],
 		cmds = [["L2-.3", "snd", "gasp"], [0.4, "move", "leonard", 10.9, 5.0, "walk"], ["L1-.6", "anim", "leonard", "cold", "hold"]], talk_moving = true,
-		lines = [["s", "serena", "레너드 경! 어디 계셨어요, 한참 찾았…"], ["w", .7], ["s", "leonard", "세레나 영애. 이 약혼은, 없던 일로 하겠소."], ["w", .5], ["c", "…지금, 뭐라고 했지?"]]},
+		lines = [["s", "serena", "레너드 경! 어디 계셨어요, 한참 찾았…"], ["w", 1.1], ["s", "leonard", "세레나 영애. 이 약혼은, 없던 일로 하겠소."], ["w", 1.6], ["c", "…지금, 뭐라고 했지?"]]},
 	{cmds = [[0.0, "emote", "serena", "!"], [0.3, "pop", "serena", "p_teacup", 2.2], [0.3, "fx", "shake", 1.2]],
-		line_at = .3, lines = [["x", "쨍그랑"], ["w", .5], ["s", "serena", "레너드…? 갑자기 왜 그래요."], ["w", .3], ["s", "leonard", "장터에서 그대 손이 빛나는 걸 본 사람이, 한둘이 아니오."]]},
+		line_at = .3, lines = [["x", "쨍그랑"], ["w", 1.1], ["s", "serena", "레너드…? 갑자기 왜 그래요."], ["w", 1.1], ["s", "leonard", "장터에서 그대 손이 빛나는 걸 본 사람이, 한둘이 아니오."]]},
 	{crowd = ["lady_a"], cmds = [["L1+.3", "emote", "serena", "!"], ["L2-.3", "face", "serena", "east"]],
 		lines = [["s", "serena", "그건… 다친 분을 도와드린 것뿐이에요!"], ["c", "어머, 인정했어. 방금 인정한 거 맞지?"], ["w", .3], ["s", "serena", "레너드, 저를 보세요. 제 눈을 보고 말해 주세요."], ["w", .4]]},
 	{cmds = [[0.0, "anim", "leonard", "idle"], [0.0, "face", "leonard", "east"], ["L1-.4", "face", "leonard", "west"], ["L1-.3", "anim", "leonard", "scorn", "hold"]], line_at = .9,
-		lines = [["s", "leonard", "…그 눈이, 무서운 거요."], ["w", .8], ["s", "leonard", "마녀와 혼인할 생각은 없소. 그 손, 두 번 다시 내게 내밀지 마시오."], ["w", .4]]},
+		lines = [["s", "leonard", "…그 눈이, 무서운 거요."], ["w", 1.5], ["s", "leonard", "마녀와 혼인할 생각은 없소. 그 손, 두 번 다시 내게 내밀지 마시오."], ["w", .4]]},
 	{put = [["maid", 3.2, 5.3, "east"]], cmds = [["L0+2.6", "snd", "gasp"], [0.0, "move", "maid", 7.3, 5.3, "run"], [0.9, "face", "serena", "west"], ["L0-.4", "anim", "maid", "shout", "hold"], ["L1-.5", "emote", "serena", "!"], ["L2-.3", "face", "maid", "south"], ["L2-.2", "anim", "maid", "tremble", "hold"]],
-		lines = [["w", .4], ["s", "maid", "사라진 왕녀 전하의 목걸이가… 아가씨 방 서랍에서 나왔어요!"], ["w", .4], ["s", "serena", "로라…? 네가 왜…"], ["s", "maid", "죄송해요… 죄송해요, 아가씨. 테오가… 테오가…"]]},
+		lines = [["w", .4], ["s", "maid", "사라진 왕녀 전하의 목걸이가… 아가씨 방 서랍에서 나왔어요!"], ["w", 1.6], ["s", "serena", "로라…? 네가 왜…"], ["w", 1.2], ["s", "maid", "죄송해요… 죄송해요, 아가씨. 테오가… 테오가…"]]},
 	{lead = "serena", cmds = [["L0-.2", "emote", "serena", "…"]], line_at = .7, lines = [["t", "탓할 수가 없었다. 그 애 손이, 나보다 더 떨리고 있어서."], ["w", .4]]},
 	{crowd = ["lady_a", "g4"], cmds = [["L1-.2", "face", "serena", "south"], ["L2-.2", "face", "serena", "east"], ["L3-.3", "face", "serena", "south"]],
 		lines = [["s", "serena", "아니에요! 전 그런 목걸이, 본 적도 없어요!"], ["c", "어머, 마녀에 도둑이기까지."], ["c", "로웬가도 끝이군."], ["s", "serena", "제발… 한 분이라도 믿어 주세요!"]]},
@@ -220,16 +220,16 @@ const PROLOGUE := [
 		lines = [["w", .6], ["s", "father", "내 딸에게서 물러서시오!"], ["s", "serena", "아버지…!"], ["s", "father", "고개 숙이지 마라, 세레나. 넌 잘못한 게 없어. 집에 가자."]]},
 	{map = "parlor", dark = true, place = "그날 밤 · 세레나의 방", cam = [9.0, 4.4], lead = "serena", put = [["serena", 5.4, 5.2, "north"]],
 		cmds = [[0.4, "move", "serena", 5.4, 4.5, "walk"], [1.0, "face", "serena", "south"], ["L2-.8", "anim", "serena", "cry", "hold"]], line_at = 1.4,
-		lines = [["t", "울면 지는 거야. 내일도 웃어야 해."], ["t", "날이 밝으면 다들 오해였다고 해 줄 거야."], ["w", .8], ["t", "…그런데 왜, 눈물이 멈추지 않지."], ["w", .6]]},
+		lines = [["t", "울면 지는 거야. 내일도 웃어야 해."], ["t", "날이 밝으면 다들 오해였다고 해 줄 거야."], ["w", 1.5], ["t", "…그런데 왜, 눈물이 멈추지 않지."], ["w", .6]]},
 	{put = [["father", 7.2, 7.0, "north"]], cmds = [[0.0, "snd", "dooropen", .8], [0.0, "move", "father", 6.6, 4.6, "walk"], [1.5, "face", "father", "west"], ["L1-.6", "anim", "serena", "idle"], ["L1-.6", "face", "serena", "east"], ["L3-.4", "face", "father", "south"], ["L4-.4", "emote", "serena", "!"], ["L5-.3", "face", "father", "west"]],
-		lines = [["s", "father", "세레나. 짐은 꾸려 두었다. 날이 밝기 전에 떠나자."], ["s", "serena", "도망치면… 제가 마녀라고 인정하는 거잖아요."], ["s", "serena", "전 아무 잘못도 안 했어요. 재판에서 전부 말할게요!"], ["w", .7], ["s", "father", "…네 어머니도, 꼭 그렇게 말했단다."], ["w", .5], ["s", "serena", "네…? 어머니가, 왜…"], ["s", "father", "나는 두 번은 못 잃는다. 가자, 세레나."], ["w", .5]]},
+		lines = [["s", "father", "세레나. 짐은 꾸려 두었다. 날이 밝기 전에 떠나자."], ["s", "serena", "도망치면… 제가 마녀라고 인정하는 거잖아요."], ["s", "serena", "전 아무 잘못도 안 했어요. 재판에서 전부 말할게요!"], ["w", 1.8], ["s", "father", "…네 어머니도, 꼭 그렇게 말했단다."], ["w", 1.3], ["s", "serena", "네…? 어머니가, 왜…"], ["w", 1.4], ["s", "father", "나는 두 번은 못 잃는다. 가자, 세레나."], ["w", .5]]},
 	# 3장. 잡으러 오다 — 성문
 	{map = "gate", dark = true, place = "날이 밝기 전 · 로웬 저택 정문", cam = [10.0, 5.9], put = [["father", 7.6, 6.7, "east"], ["serena", 6.2, 7.2, "east"], ["captain", 17.4, 7.0, "west"], ["knight", 18.4, 6.0, "west"],
 			["knight2", 18.8, 7.9, "west"], ["knight3", 20.0, 6.4, "west"]],
 		cmds = [[0.0, "snd", "hooves", .55], ["L1+.2", "snd", "neigh", .6], [0.5, "fx", "shake"], [1.0, "move", "captain", 11.8, 7.0, "run"], [1.2, "move", "knight", 13.6, 6.0, "run"], [1.3, "move", "knight2", 13.8, 7.9, "run"],
 			[1.5, "move", "knight3", 15.0, 6.6, "run"], [0.8, "emote", "serena", "!"], [0.8, "emote", "father", "!"]], line_at = .5,
-		lines = [["x", "쾅! 쾅!"], ["w", .5], ["s", "serena", "아버지, 우리 마차가 온 거예요?"], ["s", "father", "…아니다. 우리 마차가 아니야."], ["s", "father", "내 뒤에 있거라, 세레나."]]},
-	{cmds = [["L4+.3", "snd", "sword"], ["L1-.2", "emote", "father", "!"], ["L3-.3", "emote", "serena", "!"]], lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"], ["s", "father", "재판도 없이, 이게 무슨 짓이오!"], ["s", "captain", "재판은 필요 없다. 증인이 둘이나 나섰으니까."], ["s", "serena", "증인이… 둘?"], ["s", "captain", "백작을 끌어내라!"]]},
+		lines = [["x", "쾅! 쾅!"], ["w", .5], ["s", "serena", "아버지, 우리 마차가 온 거예요?"], ["w", 1.4], ["s", "father", "…아니다. 우리 마차가 아니야."], ["s", "father", "내 뒤에 있거라, 세레나."]]},
+	{cmds = [["L4+.3", "snd", "sword"], ["L1-.2", "emote", "father", "!"], ["L3-.3", "emote", "serena", "!"]], lines = [["s", "captain", "왕명이다. 로웬가는 마녀를 품은 죄로 작위와 재산을 몰수한다!"], ["s", "father", "재판도 없이, 이게 무슨 짓이오!"], ["s", "captain", "재판은 필요 없다. 증인이 둘이나 나섰으니까."], ["w", 1.0], ["s", "serena", "증인이… 둘?"], ["s", "captain", "백작을 끌어내라!"]]},
 	# 붙잡혀 끌려가는 동안은 말이 없고, 멈춰 세워진 뒤에야 돌아보며 외친다
 	# 병사가 아버지를 마주 본 채 바로 옆에 붙어 뒷걸음으로 천천히 끌고 감
 	{cam = [10.0, 6.3], cmds = [[0.0, "move", "knight2", 8.2, 6.65, "run"], [0.0, "move", "knight", 8.7, 5.9, "run"], [1.3, "fx", "shake", 1.5], [1.35, "emote", "father", "!"], [1.5, "face", "father", "west"], [1.7, "move", "father", 10.0, 7.7, "drag", true], [1.7, "move", "knight2", 10.6, 7.65, "drag", true], [1.8, "move", "knight", 8.8, 6.5, "walk"],
@@ -243,7 +243,7 @@ const PROLOGUE := [
 	# 4장. 뒷문 — 하인 복도
 	{map = "corridor", dark = true, place = "잠시 뒤 · 하인 복도", cam = [10.0, 2.7], put = [["serena", 8.6, 3.9, "east"], ["martha", 15.4, 3.9, "west"]],
 		cmds = [[0.3, "move", "martha", 10.2, 3.9, "run"]], lines = [["s", "martha", "아가씨, 이쪽으로요!"], ["s", "serena", "마사! 아버지가, 아버지가…!"], ["s", "martha", "알아요. 그러니 더더욱 가셔야 해요."]]},
-	{cmds = [["L0", "snd", "keys"], ["L1-.3", "emote", "serena", "!"]], lines = [["s", "martha", "뒷문 열쇠예요. …로라가, 두고 갔어요."], ["s", "serena", "로라가…?"], ["s", "martha", "울면서 다 털어놨어요. 누가 시켰는지는, 무서워서 말 못 하겠대요."], ["s", "serena", "…테오는? 테오 약은, 샀대?"], ["w", .5], ["s", "martha", "이 마당에 그 걱정이세요. 정말이지… 마님을 꼭 닮으셨어요."]]},
+	{cmds = [["L0", "snd", "keys"], ["L1-.3", "emote", "serena", "!"]], lines = [["s", "martha", "뒷문 열쇠예요. …로라가, 두고 갔어요."], ["w", 1.0], ["s", "serena", "로라가…?"], ["s", "martha", "울면서 다 털어놨어요. 누가 시켰는지는, 무서워서 말 못 하겠대요."], ["w", 1.4], ["s", "serena", "…테오는? 테오 약은, 샀대?"], ["w", 1.2], ["s", "martha", "이 마당에 그 걱정이세요. 정말이지… 마님을 꼭 닮으셨어요."]]},
 	{cmds = [["L0+.6", "pop", "serena", "p_grip", 4.6]],
 		lines = [["s", "martha", "그 브로치가 로웬가의 전부예요. 언젠가… 누군가는 알아줄 거예요."], ["s", "serena", "뭘…? 마사, 뭘 알아준다는 거야?"], ["s", "martha", "지금은 몰라도 돼요. 살아만 계세요."]]},
 	{cam = [7.0, 2.7], talk_moving = true, line_at = .5, cmds = [["L2+2.4", "snd", "dooropen", .9], ["L2-.2", "move", "martha", 10.6, 3.9, "walk", true], ["L2+1.2", "move", "serena", 1.6, 2.6, "run"], ["L2+3.0", "rm", "serena"]], lines = [["s", "serena", "마사도 같이 가!"], ["s", "martha", "늙은이 걸음으로는, 둘 다 잡혀요."], ["w", .4], ["s", "martha", "가세요! 돌아보지 말고!"], ["w", .9]]},
@@ -262,47 +262,47 @@ const PROLOGUE := [
 	{crowd = ["villager", "villager2"], put = [["granny", 0.4, 6.1, "east"]], talk_moving = true, cmds = [[0.0, "move", "granny", 5.4, 5.8, "walk"], [1.6, "emote", "serena", "!"], ["L0-.2", "face", "granny", "west"], ["L1+1.4", "anim", "granny", "fall", "hold"], ["L1+1.5", "fx", "shake", 1.0], ["L3-.2", "emote", "serena", "!"]], line_at = 2.4,
 		lines = [["s", "granny", "비키게! 이 아이가 내 손을 고쳐 줬어! 착한 아이야!"], ["c", "할멈도 마녀한테 홀린 거야!"], ["w", .4], ["s", "granny", "얘야… 도망치거라. 어서…"], ["s", "serena", "할머니!"], ["w", .3]]},
 	{lead = "serena", cmds = [[0.0, "anim", "villager2", "throw", "hold"], [0.6, "anim", "serena", "hit", "hold"], [0.7, "fx", "shake"], ["L0+.8", "anim", "serena", "idle"]], line_at = 1.5,
-		lines = [["s", "serena", "난 마녀가 아니야! 난 아무것도… 아무것도 안 했어!"], ["t", "지난주엔, 내게 웃어 주던 사람들이었는데."], ["w", .3]]},
+		lines = [["s", "serena", "난 마녀가 아니야! 난 아무것도… 아무것도 안 했어!"], ["w", 1.2], ["t", "지난주엔, 내게 웃어 주던 사람들이었는데."], ["w", .3]]},
 	# 6장. 벼랑(비·번개)
 	{map = "cliff", dark = true, rain = true, place = "마을 끝 · 벼랑", cam = [6.6, 4.4], put = [["serena", 12.8, 4.6, "west"]],
-		cmds = [[0.4, "fx", "thunder"], [0.2, "move", "serena", 4.6, 4.6, "run"], ["L1-.4", "emote", "serena", "!"], ["L2-.4", "face", "serena", "east"]], lines = [["x", "콰르릉!"], ["w", .9], ["t", "길이… 없어."], ["w", .3], ["t", "돌아갈 곳도, 이제는."]]},
+		cmds = [[0.4, "fx", "thunder"], [0.2, "move", "serena", 4.6, 4.6, "run"], ["L1-.4", "emote", "serena", "!"], ["L2-.4", "face", "serena", "east"]], lines = [["x", "콰르릉!"], ["w", .9], ["t", "길이… 없어."], ["w", 1.2], ["t", "돌아갈 곳도, 이제는."]]},
 	{rain = true, put = [["captain", 13.6, 4.6, "west"], ["knight", 14.6, 3.5, "west"], ["knight3", 14.8, 5.8, "west"]],
 		cmds = [[.9, "snd", "sword"], [0.0, "move", "captain", 9.0, 4.6, "run"], [0.2, "move", "knight", 11.2, 3.6, "run"], [0.3, "move", "knight3", 11.3, 5.9, "run"],
 			["L1-.3", "emote", "serena", "!"], ["L4+.8", "move", "captain", 8.2, 4.6, "walk"], ["L5-.8", "emote", "serena", "!"], ["L5-.5", "move", "serena", 3.9, 4.6, "walk", true]],
-		lines = [["s", "captain", "끝이다, 마녀. 네 약혼자도, 네 하녀도 전부 증언했다."], ["w", .3], ["s", "serena", "로라는… 그 애는 잘못 없어요."], ["s", "captain", "죽을 마당에, 남 걱정인가."], ["w", .3], ["s", "serena", "아버지는요? 아버지는… 어떻게 되셨어요?"], ["w", .5], ["s", "captain", "…곧 만나게 될 거다."], ["w", .9], ["s", "serena", "누가… 누가 좀…"], ["w", .4]]},
-	{rain = true, cmds = [["L0-.9", "snd", "heart"], ["L0-.6", "pop", "serena", "p_mouth", 4.2]], line_at = .9, lines = [["s", "serena", "살려 줘."], ["w", .8], ["n", "대답은 없었다. 빗소리뿐이었다."], ["w", .4]]},
-	{rain = true, lead = "serena", cmds = [[0.2, "emote", "serena", "!"], ["L1-.8", "anim", "serena", "burst", "hold"], ["L1", "fx", "light"], ["L1+.2", "pop", "serena", "p_burst", 3.0], ["L1+.3", "move", "captain", 10.0, 4.6, "run", true], ["L1+.3", "move", "knight", 11.9, 3.6, "run", true], ["L1+.4", "move", "knight3", 12.0, 5.9, "run", true]], line_at = .5,
-		lines = [["t", "브로치가… 뜨거워…?"], ["w", .5], ["x", "번쩍——!"], ["w", 1.4], ["s", "captain", "크윽… 뭐, 뭐냐 이 빛은!"]]},
+		lines = [["s", "captain", "끝이다, 마녀. 네 약혼자도, 네 하녀도 전부 증언했다."], ["w", 1.0], ["s", "serena", "로라는… 그 애는 잘못 없어요."], ["s", "captain", "죽을 마당에, 남 걱정인가."], ["w", 1.1], ["s", "serena", "아버지는요? 아버지는… 어떻게 되셨어요?"], ["w", 1.6], ["s", "captain", "…곧 만나게 될 거다."], ["w", 1.8], ["s", "serena", "누가… 누가 좀…"], ["w", .4]]},
+	{rain = true, full = {img = "p_mouth", from = 0, to = 1, lead = 1.9, hold = 1.6, z = [1.0, 1.14], f = [[.5, .42], [.5, .33]]}, cmds = [["L0-1.6", "snd", "heart"]], line_at = .5, lines = [["s", "serena", "살려 줘."], ["w", 1.8], ["n", "대답은 없었다. 빗소리뿐이었다."], ["w", .4]]},
+	{rain = true, lead = "serena", full = {img = "p_burst", from = 2, to = 1, lead = 3.0, fin = .35, z = [1.28, 1.0], f = [[.6, .55], [.5, .42]]}, cmds = [[0.2, "emote", "serena", "!"], ["L1-.8", "anim", "serena", "burst", "hold"], ["L1", "fx", "light"], ["L1+.3", "move", "captain", 10.0, 4.6, "run", true], ["L1+.3", "move", "knight", 11.9, 3.6, "run", true], ["L1+.4", "move", "knight3", 12.0, 5.9, "run", true]], line_at = .5,
+		lines = [["t", "브로치가… 뜨거워…?"], ["w", .5], ["x", "번쩍——!"], ["w", .5], ["s", "captain", "크윽… 뭐, 뭐냐 이 빛은!"]]},
 	{rain = true, cmds = [[0.0, "anim", "serena", "idle"], [0.0, "face", "serena", "south"], ["L2-.2", "face", "serena", "east"], ["L2+.5", "move", "serena", 3.65, 4.6, "walk", true]],
-		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"], ["s", "serena", "아니야… 난, 난 그냥…"], ["w", .3]]},
+		lines = [["s", "serena", "…이게, 뭐야? 내가… 이걸…?"], ["s", "knight", "보, 봐라! 진짜 마녀다!"], ["w", 1.0], ["s", "serena", "아니야… 난, 난 그냥…"], ["w", .3]]},
 	# 발밑이 무너져 균형을 잃는 순간까지만 보여 주고 천천히 어두워짐. 떨어지는 모습은 다음 검은 화면에서
 	{rain = true, fade = 1.3, cmds = [[0.3, "fx", "shake", 3.0], [0.6, "emote", "serena", "!"], [1.1, "fx", "shake", 4.0], ["L1+.7", "fx", "shake", 5.0], ["L1+.8", "anim", "serena", "fall", "hold:4"]], line_at = .4, lines = [["x", "우르르——"], ["w", .7], ["s", "captain", "발밑이…!"], ["w", .4]]},
 	# ───── 떨어지는 동안의 독백 ─────
 	{music = "cs_void", map = "abyss", mood = "abyss", put = [["serena", 6.0, 2.9, "east"]], cmds = [[0.0, "sink", "serena", 9.0]], line_at = 2.6,
 		lines = [["m", "…아."], ["w", .8], ["m", "떨어지고 있구나, 나."], ["w", 1.6]]},
-	{rm = ["serena"], cmds = [[0.2, "mem", "p_fall", .5, 1.0, 8.0]], line_at = 1.4,
+	{rm = ["serena"], cmds = [[0.2, "mem", "p_fall", .5, 1.5, 9.5]], line_at = 1.4,
 		lines = [["m", "이상하다. 하나도 무섭지 않아."], ["m", "빗방울들이, 나랑 나란히 떨어지고 있어."]]},
 	{cmds = [["L0-.4", "mem", "ch_leonard", .36, .92, 4.0], ["L1-.4", "mem", "ch_maid", .64, .92, 4.6], ["L2-.4", "mem", "ch_martha", .36, .92, 4.6], ["L3-.4", "mem", "ch_father", .64, .92, 5.0]], line_at = 1.2,
 		lines = [["m", "레너드. 끝까지, 내 눈을 안 봐 줬네."], ["m", "테오 약은… 구했을까. 로라, 또 울고 있으면 안 되는데."], ["m", "마사는 무사할까. 돌아보지 말라던 목소리가, 떨리고 있었는데."], ["m", "아버지… 어머니 고향, 같이 가기로 했잖아요."]]},
-	{cmds = [["L0", "snd", "heart", .6], ["L2", "snd", "heart", .6], ["L0-.2", "mem", "p_mouth", .5, 1.0, 14.5]], line_at = .9,
+	{cmds = [["L0", "snd", "heart", .6], ["L2", "snd", "heart", .6], ["L0-.2", "mem", "p_mouth", .5, 1.3, 16.0]], line_at = .9,
 		lines = [["m", "난 뭘 그렇게 잘못했을까."], ["m", "시든 꽃을 피운 것? 다친 손을 낫게 해 준 것?"], ["m", "그게… 죽어야 할 만큼의 죄였을까."], ["m", "한 번쯤은, 누가 물어봐 주길 바랐는데. 정말 네가 그랬느냐고."]]},
-	{cmds = [["L0-.3", "mem", "p_grip", .5, 1.0, 16.0], ["L2+1.0", "glow"], ["E+.2", "fx", "white"]], line_at = .9,
+	{cmds = [["L0-.3", "mem", "p_grip", .5, 1.3, 17.5], ["L2+1.0", "glow"], ["E+.2", "fx", "white"]], line_at = .9,
 		lines = [["m", "만약에. 정말 만약에, 다음이 있다면…"], ["m", "온 들판에, 꽃을 피워도 되는 곳에서."], ["m", "이 손을, 숨기지 않아도 되는 곳에서…"], ["m", "다시 한번, 웃어 보고 싶어."]]},
 	{map = "abyss", mood = "abyss", white = true, cmds = [["L1+.6", "calm"]], line_at = 2.0, lines = [["m", "……"], ["m", "얼마나 오래, 잠들어 있었을까."], ["m", "빗소리가 멎고… 어디선가, 작은 소리가 들린다."], ["x", "째깍… 째깍…"], ["w", .8]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
 	{music = "cs_wake", map = "attic", mood = "now", wake = true, place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 2.0, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .4]]},
-	{cmds = [[0.0, "snd", "blanket"], [0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.3, lines = [["s", "girl", "하아…! 살아… 있어?"], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"]]},
-	{cmds = [[0.0, "move", "girl", 6.3, 3.2, "walk"], [1.2, "face", "girl", "north"], ["L0-.4", "pop", "girl", "p_mirror", 4.4]], lines = [["w", .5], ["s", "girl", "이 얼굴… 누구야?"], ["s", "girl", "머리도, 손도… 내가 아니야."]]},
-	{cmds = [[0.0, "face", "girl", "south"], [0.3, "anim", "girl", "hold", "hold"], ["L0-.4", "pop", "girl", "p_brooch", 4.4]], line_at = 1.1, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"], ["s", "girl", "꿈이 아니었어. 전부… 진짜였어."]]},
-	{cmds = [[0.0, "move", "girl", 4.4, 3.1, "walk"], [1.0, "face", "girl", "north"], ["L0-.5", "pop", "girl", "p_window", 6.4]], lines = [["w", .6], ["s", "girl", "사람이… 하늘을 날고 있어?"], ["s", "girl", "…마법? 저게 전부… 마법이야?"], ["s", "girl", "그런데 아무도, 도망치지 않아…."]]},
+	{cmds = [[0.0, "snd", "blanket"], [0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.3, lines = [["s", "girl", "하아…! 살아… 있어?"], ["w", 1.2], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"]]},
+	{cmds = [[0.0, "move", "girl", 6.3, 3.2, "walk"], [1.2, "face", "girl", "north"], ["L0-.1", "emote", "girl", "!"]], full = {img = "p_mirror", from = 0, to = 1, lead = 2.4, hold = 1.5, z = [1.0, 1.1], f = [[.5, .37], [.5, .39]]}, lines = [["w", .5], ["s", "girl", "이 얼굴… 누구야?"], ["w", 1.5], ["s", "girl", "머리도, 손도… 내가 아니야."]]},
+	{cmds = [[0.0, "face", "girl", "south"], [0.3, "anim", "girl", "hold", "hold"], ["L0-.4", "pop", "girl", "p_brooch", 4.4]], line_at = 1.1, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"], ["w", 1.6], ["s", "girl", "꿈이 아니었어. 전부… 진짜였어."]]},
+	{cmds = [[0.0, "move", "girl", 4.4, 3.1, "walk"], [1.0, "face", "girl", "north"], ["E-.2", "emote", "girl", "…"]], full = {img = "p_window", from = 0, to = 2, lead = 3.6, hold = 2.2, z = [1.45, 1.0], f = [[.28, .32], [.5, .39]]}, lines = [["w", .6], ["s", "girl", "사람이… 하늘을 날고 있어?"], ["w", 1.6], ["s", "girl", "…마법? 저게 전부… 마법이야?"], ["w", 1.6], ["s", "girl", "그런데 아무도, 도망치지 않아…."]]},
 	{lead = "girl", cmds = [[0.0, "move", "girl", 8.0, 3.5, "walk"], [1.8, "face", "girl", "north"], ["L2-.3", "face", "girl", "south"]],
-		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"], ["t", "이번엔… 숨기지 않아도, 되는 걸까."], ["w", .8]]},
+		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["w", 1.2], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"], ["w", 1.5], ["t", "이번엔… 숨기지 않아도, 되는 걸까."], ["w", .8]]},
 	# 8장. 지각 — 종이새 편지가 창으로 날아든다
 	{lead = "girl", cam = [5.4, 3.0], cmds = [["L0+.9", "emote", "girl", "!"], ["L1-.2", "face", "girl", "west"]], line_at = .5, lines = [["x", "땡— 땡— 땡—"], ["w", 1.0], ["s", "girl", "종소리…? 방금, 무슨 종이야?"], ["w", .3]]},
 	{lead = "girl", put = [["paperbird", 4.4, 1.9, "east"]], cmds = [[0.2, "move", "paperbird", 6.3, 3.5, "walk"], [0.0, "snd", "paper", 1.2], ["L1+.2", "emote", "girl", "!"], ["L2-.5", "snd", "paper", .8], ["L3-.4", "snd", "paper", .7]], line_at = .5,
 		lines = [["x", "파닥파닥"], ["w", .3], ["s", "paperbird", "지각! 지각! 지각일세!"], ["s", "girl", "나를… 부르는 거야?"], ["s", "paperbird", "신입생! 첫 수업은 야외 실습일세. 종이 친 지 벌써 십 분이 지났어!"], ["w", .2]]},
 	{lead = "girl", cmds = [["L0-.3", "move", "paperbird", 6.8, 3.7, "walk"], ["L0-.2", "snd", "paper", .8], ["L1+.4", "emote", "girl", "…"], ["L2-.3", "face", "girl", "south"]], line_at = .4,
-		lines = [["s", "paperbird", "광장 분수 앞으로 당장 오게. 단추는 뛰면서 잠그고!"], ["t", "잔소리하는 편지라니."], ["t", "…그래도, 나를 기다리는 사람이 있구나."], ["w", .3]]},
+		lines = [["s", "paperbird", "광장 분수 앞으로 당장 오게. 단추는 뛰면서 잠그고!"], ["t", "잔소리하는 편지라니."], ["w", 1.4], ["t", "…그래도, 나를 기다리는 사람이 있구나."], ["w", .3]]},
 	{lead = "girl", talk_moving = true, fade = .8, cmds = [["L0-.3", "face", "girl", "west"], ["L1-.2", "move", "girl", 5.4, 6.6, "run"], ["L1+1.2", "snd", "dooropen"], ["L1+1.5", "move", "paperbird", 5.6, 6.4, "walk"], ["L1+1.4", "snd", "paper"]], line_at = .3,
 		lines = [["s", "paperbird", "…그리고 나를 구겨서 버리지 말게. 다 보고 있네."], ["s", "girl", "가, 갈게! 지금 간다니까!"], ["w", 1.0]]},
 ]
@@ -338,6 +338,10 @@ var hint: Label
 var flash: ColorRect
 var voice_pl: AudioStreamPlayer
 var mems: Control            # 독백 뒤로 스쳐 가는 기억 그림
+var fulls: Control            # 화면을 가득 채우는 그림
+var full_at := -1.0
+var full_end := -1.0
+var full_n: Control = null
 var line_t: Array = []        # 이번 비트 각 줄이 뜨는 때
 var line_end := 0.0
 var plan_end := 0.0
@@ -399,6 +403,7 @@ func play(list: Array, f: Font, on_done: Callable) -> void:
 		var bar := ColorRect.new(); bar.color = Color("#08070c"); bar.size = Vector2(vs().x, vs().y * .06); bar.position = Vector2(0, 0 if top else vs().y * .94)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bar)
 	pops = Control.new(); pops.size = vs(); pops.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(pops)
+	fulls = Control.new(); fulls.size = vs(); fulls.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(fulls)
 	txt = Control.new(); txt.size = vs(); txt.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(txt)
 	flash = ColorRect.new(); flash.color = Color(1, 1, 1, 0); flash.size = vs(); flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(flash)
 	place_l = Label.new(); place_l.add_theme_font_override("font", f); place_l.add_theme_font_size_override("font_size", int(21 * k()))
@@ -432,6 +437,8 @@ func _process(dt: float) -> void:
 		if late > .15 and String(m[1]) == "move" and acts.has(String(m[2])) and acts[String(m[2])].tw: (acts[String(m[2])].tw as Tween).custom_step(late)
 	for id in acts.keys(): _tick_actor(acts[id], dt); _footstep(acts[id], dt)
 	_camera(dt)
+	if full_at >= 0.0 and full_n == null and t_cut >= full_at and t_cut < full_end: _full_in(cuts[idx].full)
+	if full_n != null and t_cut >= full_end: _full_out(.6)
 	_tick_lines()
 	# 다음이 다른 장소면 끝 0.35초 동안 어두워짐. 새 장소는 0.5초에 걸쳐 밝아짐
 	var va := 0.0
@@ -479,6 +486,7 @@ func _finish() -> void:
 
 func _next() -> void:
 	if voice_pl: voice_pl.stop()
+	if full_n != null: _full_out(.3)
 	# 이전 비트에서 못 끝낸 명령은 결과만 바로 적용(이동은 도착 자리로)
 	for c in pend: _cmd(c, true)
 	pend = []
@@ -518,7 +526,7 @@ func _next() -> void:
 	line_end = _lines(c)
 	pend = _plan(c, true)                 # 대사에 묶인 몸짓까지 다시 정리
 	var last: bool = idx + 1 >= cuts.size() or cuts[idx + 1].has("map")      # 장소가 바뀌기 전에는 여운을 더 둠
-	dur = max(3.0, max(line_end + (1.1 if last else .5), plan_end + .7))
+	dur = max(3.0, max(line_end + (1.3 if last else .75), plan_end + .7))
 	_fx(String(c.get("fx", "")))
 	if idx == 0 or c.has("map"): _camera(10.0)
 
@@ -989,6 +997,36 @@ func _popup(a: Dictionary, img: String, life: float) -> void:
 	tw.chain().tween_property(box, "modulate:a", 0.0, .3)
 	tw.chain().tween_callback(box.queue_free)
 
+# 화면을 가득 채우는 그림: 스르르 나타나 천천히 움직임(z 배율, f 바라보는 곳 — 처음 → 끝). 가장자리에 옅은 그늘
+func _full_in(F: Dictionary) -> void:
+	var tex := _art(String(F.img)); if tex == null: return
+	var v := vs(); var box := Control.new(); box.size = v; box.clip_contents = true; box.mouse_filter = Control.MOUSE_FILTER_IGNORE; fulls.add_child(box); full_n = box
+	var im := TextureRect.new(); im.texture = tex; im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; im.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(im)
+	var base: float = maxf(v.x / tex.get_width(), v.y / tex.get_height())
+	var z: Array = F.get("z", [1.0, 1.06]); var f: Array = F.get("f", [[.5, .5], [.5, .5]])
+	var place := func(u: float) -> void:
+		var sz := Vector2(tex.get_width(), tex.get_height()) * base * lerpf(float(z[0]), float(z[1]), u)
+		var c := Vector2(f[0][0], f[0][1]).lerp(Vector2(f[1][0], f[1][1]), u)
+		im.size = sz; im.position = Vector2(clampf(v.x / 2 - c.x * sz.x, v.x - sz.x, 0.0), clampf(v.y / 2 - c.y * sz.y, v.y - sz.y, 0.0))
+	place.call(0.0)
+	var g := Gradient.new(); g.set_color(0, Color(.04, .02, .07, 0.0)); g.set_color(1, Color(.04, .02, .07, .62)); g.set_offset(0, .55)
+	var gt := GradientTexture2D.new(); gt.gradient = g; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.width = 4; gt.height = 128
+	var sh := TextureRect.new(); sh.texture = gt; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.size = v; sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if int(F.get("to", -1)) >= int(F.get("from", 0)): box.add_child(sh)
+	box.modulate.a = 0.0
+	box.create_tween().tween_property(box, "modulate:a", 1.0, float(F.get("fin", .7)))
+	box.create_tween().tween_method(place, 0.0, 1.0, maxf(1.0, full_end - full_at + .6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for o in shown:      # 떠 있던 말은 치움
+		if o.placed and String(o.kind) != "x" and is_instance_valid(o.node): _fade(o.node)
+	for pp in pops.get_children(): if pp is Control: _fade(pp)
+func _fade(n: Control) -> void:
+	var tw := create_tween(); tw.tween_property(n, "modulate:a", 0.0, .25); tw.tween_callback(func(): if is_instance_valid(n): n.visible = false)
+func _full_out(len: float) -> void:
+	var b := full_n; full_n = null; full_at = -1.0
+	var tw := create_tween(); tw.tween_property(b, "modulate:a", 0.0, len).set_trans(Tween.TRANS_SINE); tw.tween_callback(b.queue_free)
+	for o in shown:
+		if bool(o.cap) and o.placed and is_instance_valid(o.node): _fade(o.node)
+
 # 스쳐 가는 기억: 말풍선 틀 없이, 가장자리가 어둠에 녹은 그림이 천천히 떠오르며(내가 떨어지므로) 사라짐
 static var _mem_sh: Shader
 func _memory(img: String, fx: float, fh: float, life: float) -> void:
@@ -1116,6 +1154,21 @@ const NAME_COL := {serena = "#8c3b5e", leonard = "#33467a", maid = "#6b5847", ca
 const INK := Color("#3d2414")
 const PAPER := Color("#fff8ea")
 
+# 숨 고르기: 앞 말이 끝나고 다음 말이 나오기까지. 말끝을 흐리거나 머뭇거리며 시작하면 길게, 서로 소리칠 때는 바짝
+func _breath(a: Array, b: Array) -> float:
+	if a.is_empty() or String(a[0]) in ["x", "m"] or String(b[0]) in ["x", "m"]: return .3
+	var ta := String(a[-1]); var tb := String(b[-1]); var same: bool = String(a[0]) == String(b[0]) and (a.size() < 3 or a[1] == b[1])
+	if ta.ends_with("!") and tb.ends_with("!") and not same: return .15
+	if String(a[0]) == "c" and String(b[0]) == "c": return .3
+	var g := .4 if same else .5
+	if ta.ends_with("…") or ta.ends_with("…?"): g += .55
+	elif ta.ends_with("?"): g += .2
+	if tb.begins_with("…"): g += .7
+	elif tb.substr(0, 6).contains("…"): g += .3
+	if String(b[0]) == "t" or String(a[0]) == "t": g += .35      # 속으로 생각하는 틈
+	if String(b[0]) == "n" or String(a[0]) == "n": g += .3
+	return minf(g, 1.7)
+
 func _lines(c: Dictionary) -> float:
 	for ch in txt.get_children(): ch.queue_free()
 	shown = []
@@ -1125,9 +1178,19 @@ func _lines(c: Dictionary) -> float:
 	var lead: String = String(c.get("lead", "serena" if acts.has("serena") else "girl"))
 	var at: float = float(c.get("line_at", .4))
 	line_t = []
+	full_at = -1.0; full_end = -1.0
+	var F: Dictionary = c.get("full", {}); var f0: int = int(F.get("from", 0)); var f1: int = int(F.get("to", -1))
+	var prev: Array = []; var rest := 0.0
 	for l in c.get("lines", []):
 		var kind: String = l[0]
-		if kind == "w": at += float(l[1]); continue
+		if kind == "w": rest += float(l[1]); continue
+		if n > 0: at += maxf(rest, _breath(prev, l)) + minf(rest, .2)
+		else: at += rest + (.35 if String(l[-1]).begins_with("…") else 0.0)
+		rest = 0.0; prev = l
+		if not F.is_empty() and n == f0:      # 큰 그림: 먼저 가만히 바라보고(lead) → 대사 → 잠깐 더(hold) → 빠져나옴
+			if stops.has(lead): at = max(at, float(stops[lead]) + .5)
+			full_at = at; at += float(F.get("lead", 2.4))
+			if f1 < f0: full_end = at; at += .7
 		var t: String = l[-1]
 		var who := ""; var over := ""; var nm := ""
 		match kind:
@@ -1138,24 +1201,27 @@ func _lines(c: Dictionary) -> float:
 			"s":
 				who = l[1]; over = who
 				nm = String(NAMES.get(who.rstrip("0123456789"), who))
-		var node := _bubble(kind, t, nm, who)
+		var cap: bool = full_at >= 0.0 and full_end < 0.0 and kind != "x"
+		var node := _bubble(kind, t, nm, who if who != "" else over, cap)
 		node.modulate.a = 0.0; txt.add_child(node); _fit(node)
 		match kind:
 			"n": node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .075))
 			"m": node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .78 - node.size.y / 2.0))
 			"x": node.set_meta("fixed", Vector2(v.x * .56, v.y * .10)); node.rotation = deg_to_rad(-6)
 			"c":
-				node.rotation = deg_to_rad([-2.5, 2.0, -1.5][crowd % 3])
 				if over == "": node.set_meta("fixed", Vector2([.06, .5, .2][crowd % 3] * v.x, [.12, .2, .3][crowd % 3] * v.y))
+		if cap: node.set_meta("fixed", Vector2((v.x - node.size.x) / 2.0, v.y * .93 - node.size.y))
 		if over != "" and stops.has(over) and not c.get("talk_moving", false): at = max(at, float(stops[over]) + .15)
 		line_t.append(at)
-		shown.append({node = node, text = t, kind = kind, at = at, who = who, over = over, placed = false, off = Vector2.ZERO, i = n})
+		shown.append({node = node, text = t, kind = kind, at = at, who = who, over = over, placed = false, off = Vector2.ZERO, i = n, cap = cap})
 		var vid := voice_id(kind, who if kind in ["s", "c"] else over, t); var vs0 := _voice(vid)
 		shown[-1].voice = vs0
 		if OS.has_environment("VOICEIDS") and kind != "x": print("VID ", vid, "|", kind, "|", vs0 != null, "|", t)
-		at += max(_read_time(l), vs0.get_length() + .25) if vs0 else _read_time(l)
+		at += max(_read_time(l), vs0.get_length()) if vs0 else _read_time(l)
+		if full_at >= 0.0 and full_end < 0.0 and n >= f1: at += float(F.get("hold", 1.6)); full_end = at; at += .5
 		n += 1
-	return at
+	if not prev.is_empty() and (String(prev[-1]).ends_with("…") or String(prev[0]) == "t"): rest = maxf(rest, .5)      # 여운
+	return at + rest
 
 func _sb(bg: Color, bc: Color, bw: int, rad: int, ml: int, mt: int) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new(); st.bg_color = bg; st.set_corner_radius_all(rad); st.corner_detail = 10
@@ -1180,19 +1246,28 @@ func _lbl(t: String, fs: int, col: Color, wrap: bool) -> Label:
 			if bi > 0: l.text = t.substr(0, bi) + "\n" + t.substr(bi + 1)
 	return l
 
-func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
+# 픽셀 한 점의 크기(논리 단위). 화면에서는 늘 정수 점(1080p에서 3점)이라 고르게 보임
+func _px() -> float:
+	var sc: float = maxf(.5, get_viewport().get_final_transform().get_scale().y)
+	return maxf(2.0, roundf(1.1 * sc)) / sc
+
+func _bubble(kind: String, t: String, nm: String, who: String, cap := false) -> Control:
 	var h := Control.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bub := VBoxContainer.new(); bub.name = "bub"; bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bub.add_theme_constant_override("separation", int(-1 * k())); bub.alignment = BoxContainer.ALIGNMENT_CENTER
 	var l: Label; var art: Balloon = null
-	match kind:
+	var id := who.rstrip("0123456789"); var ac := Color(String(NAME_COL.get(id, "#a8845a"))); var ncol := ac
+	if cap and kind != "x":        # 큰 그림 위: 아래쪽 자막판
+		art = Balloon.new(); art.kind = "cap"; art.fill = Color(.07, .05, .11, .74); art.line = Color("#0d0814"); art.accent = Color("#d9b66a"); nm = ""
+		l = _lbl(t, 20, Color("#fff6e2") if kind != "t" else Color("#e9defc"), true)
+	else: match kind:
 		"n":
-			art = Balloon.new(); art.kind = "band"
-			l = _lbl(t, 19, Color("#fbf1dc"), true)
-			l.add_theme_color_override("font_outline_color", Color(.05, .03, .06, .85)); l.add_theme_constant_override("outline_size", 7)
+			art = Balloon.new(); art.kind = "band"; art.fill = Color(.10, .07, .12, .80); art.line = Color("#120a14"); art.accent = Color("#b8935a")
+			l = _lbl(t, 18, Color("#fbf1dc"), true)
 		"t":
-			art = Balloon.new(); art.kind = "cloud"; art.fill = Color("#fbf8ff"); art.line = Color("#4b4168")
-			l = _lbl(t, 18, Color("#4a3a70"), true)
+			art = Balloon.new(); art.kind = "cloud"
+			if id == "shadow": art.fill = Color("#33254d"); art.line = Color("#0f0819"); art.accent = Color("#7d5fb8"); l = _lbl(t, 18, Color("#eadcff"), true)
+			else: art.fill = Color("#f6f1ff"); art.line = Color("#443866"); art.accent = Color("#a795d6"); l = _lbl(t, 18, Color("#46366e"), true)
 		"m":
 			l = _lbl(t, 25, Color("#f4efff"), true)
 			l.add_theme_color_override("font_outline_color", Color(.03, .03, .09, .9)); l.add_theme_constant_override("outline_size", 10); l.add_theme_constant_override("line_spacing", 8)
@@ -1201,119 +1276,143 @@ func _bubble(kind: String, t: String, nm: String, who: String) -> Control:
 			l.add_theme_color_override("font_outline_color", Color("#1a0c06")); l.add_theme_constant_override("outline_size", 12)
 			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .5)); l.add_theme_constant_override("shadow_offset_y", 4)
 		"c":
-			art = Balloon.new(); art.kind = "say"; art.fill = Color("#f4f1ea"); art.line = Color("#5a5048"); art.ink = 1.7
-			l = _lbl(t, 15, Color("#3a2a1a"), true)
+			art = Balloon.new(); art.kind = "crowd"; art.fill = Color("#e9e3d8"); art.line = Color("#4d4238"); art.accent = Color("#9a8a74")
+			l = _lbl(t, 15, Color("#3a2f26"), true)
 		_:
-			art = Balloon.new(); art.kind = "shout" if t.ends_with("!") and not t.contains("…") else "say"
-			l = _lbl(t, 19, Color("#2a1a14"), true)
+			art = Balloon.new(); art.accent = ac.lightened(.25)
+			if id == "shadow":
+				art.kind = "dark"; art.fill = Color("#2a1c40"); art.line = Color("#0c0614"); art.accent = Color("#8a63cc"); ncol = Color("#b99aec"); l = _lbl(t, 18, Color("#f1e6ff"), true)
+			elif id == "paperbird":
+				art.kind = "letter"; art.fill = Color("#fbf0d2"); art.line = Color("#4a2f1c"); art.accent = Color("#bf9458"); l = _lbl(t, 18, Color("#4a2f1c"), true)
+			elif t.ends_with("!") and not t.contains("…"):
+				art.kind = "shout"; art.fill = Color("#fffdf6"); art.line = Color("#2a100e"); art.accent = Color("#e07a5a"); l = _lbl(t, 21, Color("#3a120c"), true)
+			elif t.begins_with("…") or t.count("…") >= 2:
+				art.kind = "weak"; art.fill = Color("#f3f3f8"); art.line = Color("#5d5a72"); art.accent = Color("#a9a8c4"); l = _lbl(t, 17, Color("#3e3b52"), true)
+			else: art.kind = "say"; l = _lbl(t, 19, Color("#2a1a14"), true)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if nm != "":          # 이름은 딱지 대신, 풍선 안 첫 줄에 인물 색 작은 글씨로
-		var tl := _lbl(nm, 13, Color(String(NAME_COL.get(who.rstrip("0123456789"), "#6b4a2a"))), false)
+		var tl := _lbl(nm, 13, ncol, false)
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; bub.add_child(tl)
 	bub.add_child(l)
-	if art: art.name = "art"; art.k = k(); art.rng_seed = hash(t); h.add_child(art)
+	if art: art.name = "art"; art.px = _px(); art.rng_seed = hash(t); h.add_child(art)
 	h.add_child(bub)
 	return h
 
-# 말풍선 그림: 몸통과 꼬리를 하나의 테두리로 이어 그림(이음새 없음). say 둥근 말 · shout 외침(뾰족) · cloud 생각(뭉게구름) · band 내레이션(번지는 어둠)
+# 말풍선 그림(픽셀): 글 크기에 맞춰 그 자리에서 점으로 찍음 → 늘리거나 줄이지 않아 점 크기가 늘 같음.
+#  say 말 · weak 머뭇거림(흔들리는 테두리) · shout 외침(뾰족) · cloud 생각(뭉게구름) · dark 그림자(검은 연기) · crowd 군중 · letter 종이새 편지 · band 내레이션 · cap 큰 그림 위 자막
 class Balloon extends Node2D:
-	var kind := "say"; var fill := Color("#fffdf8"); var line := Color("#241713"); var ink := 2.3
-	var k := 1.0; var rng_seed := 0; var r := Vector2(60, 30); var tip := Vector2.ZERO; var has_tip := false
-	var body := PackedVector2Array(); var shape := PackedVector2Array(); var dots: Array = []
-	static var _band: Texture2D
-	# 글 크기 → 풍선 반지름(글 네 귀가 테두리 안에 들어오게)
+	const MODE := {say = 0, weak = 1, shout = 2, cloud = 3, dark = 4, letter = 5, band = 6, crowd = 0, cap = 6}
+	const PAD := {say = Vector2(11, 6), weak = Vector2(16, 7), shout = Vector2(13, 9), cloud = Vector2(12, 8), dark = Vector2(13, 8), letter = Vector2(13, 8), band = Vector2(20, 7), crowd = Vector2(9, 5), cap = Vector2(22, 8)}
+	const GROW := {shout = 8.0, cloud = 5.0, dark = 3.0}
+	var kind := "say"; var fill := Color("#fffaf0"); var line := Color("#2b1a18"); var accent := Color("#c9a878"); var night := false
+	var px := 1.0; var hs := Vector2(40, 16); var rng_seed := 0
+	static var _sh: Shader
+	static var _white: Texture2D
 	func fit(txt: Vector2) -> Vector2:
-		var e := 2.6; var hw := txt.x * .5 + 5.0 * k; var hh := txt.y * .5 + 1.0 * k
-		var rx := hw + 13.0 * k; var ry := hh + 7.0 * k
-		while pow(hw / rx, e) + pow(hh / ry, e) > 1.0: rx += 1.5 * k; ry += .6 * k
-		if kind == "cloud": rx += 7.0 * k; ry += 5.0 * k
-		if kind == "band": rx = hw + 64.0 * k; ry = hh + 20.0 * k
-		r = Vector2(rx, ry); _make_body(e)
-		var m := 0.0
-		match kind:
-			"shout": m = 10.0 * k
-			"cloud": m = 8.0 * k
-		return (r + Vector2(m, m)) * 2.0
-	func _make_body(e: float) -> void:
-		var g := RandomNumberGenerator.new(); g.seed = rng_seed
-		var base := PackedVector2Array(); var n := 240
-		var ph := g.randf() * TAU
-		for i in n:
-			var a := TAU * i / n; var c := cos(a); var q := sin(a)
-			var p := Vector2(sign(c) * pow(abs(c), 2.0 / e) * r.x, sign(q) * pow(abs(q), 2.0 / e) * r.y)
-			base.append(p * (1.0 + .010 * sin(a * 3.0 + ph) + .007 * sin(a * 5.0 - ph)))      # 손으로 그은 듯 살짝 고르지 않게
-		if kind == "say" or kind == "band": body = base; return
-		# 둘레를 따라 같은 간격으로 마디를 나눔
-		var acc: Array = [0.0]
-		for i in n: acc.append(float(acc[i]) + base[i].distance_to(base[(i + 1) % n]))
-		var per: float = acc[n]; var step := (27.0 if kind == "shout" else 36.0) * k; var cnt: int = max(10, int(per / step))
-		var at := func(d: float) -> Vector2:
-			d = fposmod(d, per); var i := 0
-			while i < n - 1 and float(acc[i + 1]) < d: i += 1
-			return base[i].lerp(base[(i + 1) % n], (d - float(acc[i])) / max(.001, float(acc[i + 1]) - float(acc[i])))
-		var cuts: Array = []
-		for i in cnt: cuts.append((i + g.randf_range(-.18, .18)) * per / cnt)
-		body = PackedVector2Array()
-		for i in cnt:
-			var d0: float = cuts[i]; var d1: float = float(cuts[(i + 1) % cnt]) + (per if i == cnt - 1 else 0.0)
-			var a0: Vector2 = at.call(d0); var a1: Vector2 = at.call(d1); var md: Vector2 = at.call((d0 + d1) * .5)
-			if kind == "cloud":
-				var c := md + md.normalized() * 17.0 * k
-				for j in 7: var u := j / 7.0; body.append(a0.lerp(c, u).lerp(c.lerp(a1, u), u))
-			else:
-				var o0 := a0 + a0.normalized() * (5.0 + 5.0 * absf(sin(i * 2.4 + ph))) * k; var i1 := (i + 1) % cnt
-				var o1 := a1 + a1.normalized() * (5.0 + 5.0 * absf(sin(i1 * 2.4 + ph))) * k
-				for j in 6: var u := j / 6.0; body.append(o0.lerp(md, u).lerp(md.lerp(o1, u), u))
-		shape = body
-	# 꼬리 끝을 (풍선 가운데 기준) head 쪽으로
+		var pd: Vector2 = PAD[kind]
+		hs = Vector2(ceilf(txt.x * .5 / px + pd.x), ceilf(txt.y * .5 / px + pd.y))
+		if _sh == null: _sh = Shader.new(); _sh.code = CODE
+		if _white == null:
+			var im := Image.create(2, 2, false, Image.FORMAT_RGBA8); im.fill(Color.WHITE); _white = ImageTexture.create_from_image(im)
+		var m := ShaderMaterial.new(); m.shader = _sh; material = m
+		m.set_shader_parameter("mode", int(MODE[kind])); m.set_shader_parameter("px", px); m.set_shader_parameter("hs", hs); m.set_shader_parameter("seed", float(absi(rng_seed) % 97))
+		m.set_shader_parameter("fill", fill); m.set_shader_parameter("ink", line); m.set_shader_parameter("acc", accent); m.set_shader_parameter("tail", 0)
+		m.set_shader_parameter("plain", kind == "crowd"); queue_redraw()
+		var g: float = GROW.get(kind, 0.0)
+		return (hs + Vector2(g, g) * .7) * 2.0 * px
+	# 꼬리: 말하는 사람과 가장 가까운 아래(위) 모서리에서 짧게 뻗음
 	func aim(head: Vector2) -> void:
-		has_tip = true; tip = head; dots = []; shape = body
-		var dir := head.normalized(); var t := 1.0
-		var ed := pow(pow(absf(dir.x) / r.x, 2.6) + pow(absf(dir.y) / r.y, 2.6), -1.0 / 2.6)      # 그 방향 테두리까지 거리
-		var room: float = head.length() - ed
-		if kind == "cloud":
-			var s := clampf(room - 9.0 * k, 18.0 * k, 40.0 * k)
-			for d in [[.18, 5.0], [.60, 3.4], [.95, 2.1]]: dots.append([dir * (ed + 9.0 * k + s * float(d[0])) + Vector2(dir.y, -dir.x) * 3.0 * k * sin(float(d[0]) * 5.0), float(d[1]) * k])
-		elif kind != "band":
-			var ln := clampf(room - 3.0 * k, 9.0 * k, 58.0 * k); var end := dir * (ed + ln)
-			var side := Vector2(-dir.y, dir.x); var w := (8.5 if kind == "say" else 9.5) * k * (.8 if ink < 2.0 else 1.0)
-			var root := dir * ed * .78; var bend := (1.0 if head.x >= 0.0 else -1.0) * ln * .16
-			var pl := PackedVector2Array(); var pr := PackedVector2Array()
-			for j in 11:
-				var u := j / 10.0; var c := root.lerp(end, u) + side * bend * sin(u * PI)
-				var ww := w * pow(1.0 - u, .85) + .4
-				pl.append(c + side * ww); pr.append(c - side * ww)
-			pr.reverse(); pl.append_array(pr)
-			var best := 0.0
-			for g in Geometry2D.merge_polygons(body, pl):
-				if Geometry2D.is_polygon_clockwise(g): continue
-				var bb := Rect2(g[0], Vector2.ZERO)
-				for p in g: bb = bb.expand(p)
-				if bb.get_area() > best: best = bb.get_area(); shape = g
-		queue_redraw()
-	func _ring(pts: PackedVector2Array, off: Vector2, col: Color, w: float) -> void:
-		var q := PackedVector2Array()
-		for p in pts: q.append(p + off)
-		q.append(q[0]); q.append(q[1]); draw_polyline(q, col, w, true)
+		if MODE[kind] == 6 or material == null: return
+		var h := head / px; var dn := 1.0 if h.y >= 0.0 else -1.0
+		var root := Vector2(clampf(h.x, -hs.x + 15.0, hs.x - 15.0) if hs.x > 16.0 else 0.0, dn * (hs.y - 2.0))
+		var d := h - root; var ln := clampf(d.length() - 3.0, 9.0, 24.0 if kind == "cloud" else 19.0)
+		var tip := (root + d.normalized() * ln).round()
+		if dn * tip.y < hs.y + 5.0: tip.y = dn * (hs.y + 5.0)
+		var m := material as ShaderMaterial
+		m.set_shader_parameter("tail", 2 if kind == "cloud" else 1); m.set_shader_parameter("root", root.round()); m.set_shader_parameter("tip", tip)
 	func _draw() -> void:
-		if kind == "band":
-			if _band == null:
-				var im := Image.create(128, 64, false, Image.FORMAT_RGBA8)
-				for y in 64:
-					for x in 128:
-						var a := smoothstep(0.0, .34, .5 - absf((x + .5) / 128.0 - .5)) * smoothstep(0.0, .40, .5 - absf((y + .5) / 64.0 - .5))
-						im.set_pixel(x, y, Color(.05, .03, .07, .80 * a))
-				_band = ImageTexture.create_from_image(im)
-			draw_texture_rect(_band, Rect2(-r, r * 2.0), false); return
-		if shape.is_empty(): shape = body
-		var sh := PackedVector2Array()
-		for p in shape: sh.append(p + Vector2(2.0, 4.0) * k)
-		draw_colored_polygon(sh, Color(0, 0, 0, .20))
-		_ring(shape, Vector2(.7, 1.0) * k, line, ink * k)          # 오른쪽 아래가 조금 더 굵은 펜선
-		draw_colored_polygon(shape, fill)
-		_ring(shape, Vector2.ZERO, line, ink * k)
-		for d in dots:
-			draw_circle(d[0], float(d[1]) + ink * k * .8, line, true, -1.0, true); draw_circle(d[0], float(d[1]), fill, true, -1.0, true)
+		var R := (hs + Vector2(34, 34)) * px
+		draw_texture_rect(_white, Rect2(-R, R * 2.0), false)
+	const CODE := """
+shader_type canvas_item;
+uniform int mode; uniform float px; uniform vec2 hs; uniform float seed;
+uniform vec4 fill : source_color; uniform vec4 ink : source_color; uniform vec4 acc : source_color;
+uniform int tail; uniform vec2 root; uniform vec2 tip; uniform bool plain;
+varying vec2 pos;
+void vertex(){ pos = VERTEX; }
+float h1(float n){ return fract(sin(n * 91.7 + seed * 3.1) * 4375.5); }
+float around(vec2 a, vec2 b, float r){          // 위 가운데 → 모서리 → 옆 가운데까지 테두리를 따라간 거리
+	if (a.x < b.x && a.y > b.y - 2.0) return a.x;
+	if (a.y > b.y) return b.x + r * atan(a.x - b.x, a.y - b.y);
+	return b.x + r * 1.5708 + (b.y - a.y);
+}
+float body(vec2 q){
+	vec2 a = abs(q);
+	if (mode == 6) return max(max(a.x - hs.x, a.y - hs.y), a.x + a.y - (hs.x + hs.y - 5.0));
+	if (mode == 5) return max(max(a.x - hs.x, a.y - hs.y), q.x - q.y - (hs.x + hs.y - 8.0));
+	float r = min(mode == 0 ? 8.0 : (mode == 1 ? 40.0 : (mode == 3 ? 12.0 : 10.0)), hs.y - 1.0);
+	vec2 b = hs - r; vec2 d = a - b;
+	float sd = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - r;
+	if (mode == 0 || sd < -4.0) return sd;
+	float s = around(a, b, r); float per = b.x + r * 1.5708 + b.y;
+	float qd = (q.x > 0.0 ? 1.0 : 0.0) + (q.y > 0.0 ? 2.0 : 0.0);
+	float tk = floor(TIME * 4.0);
+	if (mode == 1) return sd + .75 * sin(s * .19 + qd * 1.7 + tk * 1.3);
+	if (mode == 2){
+		float n = max(2.0, floor(per / 15.0 + .5)); float u = s / per * n; float i = floor(u); float f = abs(fract(u) - .5) * 2.0;
+		return sd - (1.0 - f) * (4.0 + 8.0 * h1(i + qd * 13.0)) + .5;
+	}
+	if (mode == 3){
+		float n = max(2.0, floor(per / 15.0 + .5)); float u = s / per * n; float f = (fract(u) - .5) * 2.0;
+		return sd - 5.0 * sqrt(max(0.0, 1.0 - f * f)) + .5;
+	}
+	float w = sin(s * .42 + qd * 2.3 + tk * .55) + .6 * sin(s * .83 - tk * .8 + qd);
+	return sd - 2.4 * max(0.0, w);
+}
+float tl(vec2 q){
+	if (tail == 0) return 9.0;
+	vec2 d = tip - root; float L = max(1.0, length(d)); d /= L;
+	if (tail == 2){
+		vec2 o = root + d * 2.0;
+		return min(min(length(q - o - d * L * .42) - 3.4, length(q - o - d * L * .74) - 2.3), length(q - o - d * L) - 1.4);
+	}
+	float u = dot(q - root, d) / L; if (u < -.1 || u > 1.0) return 9.0;
+	float o = dot(q - root, vec2(-d.y, d.x)) - sign(tip.x + .01) * 1.6 * sin(clamp(u, 0.0, 1.0) * 3.1416);
+	return abs(o) - (mode == 2 ? 5.0 : 4.4) * (1.0 - u) - .3;
+}
+bool in_(vec2 q){ return min(body(q), tl(q)) < 0.0; }
+void fragment(){
+	vec2 q = floor(pos / px) + .5; vec4 c = vec4(0.0);
+	if (in_(q)){
+		float b = body(q); c = fill;
+		if (!in_(q + vec2(0.0, 1.0)) || !in_(q + vec2(0.0, 2.0)) || !in_(q + vec2(1.0, 0.0))) c.rgb = mix(fill.rgb, acc.rgb, .42);      // 아래·오른쪽 그늘
+		else if (!in_(q - vec2(0.0, 1.0)) || !in_(q - vec2(1.0, 0.0))) c.rgb = mix(fill.rgb, vec3(1.0), mode == 4 ? .22 : .9);            // 위 반짝임
+		if (!plain && (mode == 0 || mode == 5) && tl(q) > 1.5){                       // 안쪽 가는 테 + 네 귀 점장식
+			vec2 a = abs(q); vec2 e = hs - 4.0;
+			if (b < -3.0 && b >= -4.0 && !(mode == 5 && mod(floor(q.x + q.y), 4.0) < 2.0)) c.rgb = mix(c.rgb, acc.rgb, .38);
+			if (mode == 0 && abs(a.x - e.x + 2.0) + abs(a.y - e.y + 2.0) < 1.6) c.rgb = mix(c.rgb, acc.rgb, .8);
+		}
+		if (mode == 6){
+			vec2 a = abs(q); float i = b;
+			if (i < -2.0 && i >= -3.0) c = vec4(acc.rgb, .85);
+			if (abs(a.x - hs.x + 9.0) + a.y < 3.2) c = vec4(acc.rgb, 1.0);
+		}
+		if (mode == 5 && q.x > hs.x - 8.0 && q.y < -hs.y + 8.0){ c.rgb = mix(fill.rgb, acc.rgb, .55); if (q.x < hs.x - 7.0 || q.y > -hs.y + 7.0) c.rgb = ink.rgb; }      // 접힌 귀
+	}
+	else if (in_(q + vec2(1.0, 0.0)) || in_(q - vec2(1.0, 0.0)) || in_(q + vec2(0.0, 1.0)) || in_(q - vec2(0.0, 1.0))) c = mode == 6 ? vec4(ink.rgb, .9) : ink;
+	else if (mode == 2 && (in_(q - vec2(1.0)) || in_(q - vec2(0.0, 2.0)) || in_(q - vec2(2.0, 0.0)))) c = ink;                          // 외침은 굵은 테
+	else if (mode == 4 && (in_(q + vec2(2.0, 0.0)) || in_(q - vec2(2.0, 0.0)) || in_(q + vec2(0.0, 2.0)) || in_(q - vec2(0.0, 2.0)))) c = vec4(acc.rgb, .55);
+	else if (mode != 6 && in_(q - vec2(1.0, 3.0))) c = vec4(.05, .02, .06, .30);
+	if (mode == 5){                                                                    // 붉은 봉랍
+		vec2 e = q - vec2(-hs.x + 9.0, hs.y - 1.0); float r = length(e);
+		if (r < 5.2) c = vec4(.36, .06, .09, 1.0);
+		if (r < 4.2) c = vec4(.76, .17, .20, 1.0);
+		if (r < 4.2 && e.x + e.y < -2.2) c = vec4(.93, .45, .42, 1.0);
+		if (abs(e.x) + abs(e.y) < 1.6) c = vec4(.50, .08, .11, 1.0);
+	}
+	COLOR = vec4(c.rgb, c.a * COLOR.a);
+}
+"""
 
 # 풍선 크기 맞추기
 func _fit(h: Control) -> void:
@@ -1393,7 +1492,7 @@ func _tick_lines() -> void:
 		if SFX.has(String(s.text)): _snd(String(SFX[String(s.text)]))
 		for o in shown:        # 같은 인물의 앞 말, 두 줄 이상 지난 말은 치움(화면에 많아야 두 개)
 			if o == s or not o.placed or not is_instance_valid(o.node): continue
-			if (String(s.over) != "" and String(o.over) == String(s.over)) or String(o.kind) == "m" or (String(o.kind) == "n" and String(s.kind) == "n") or int(s.i) - int(o.i) >= 2:
+			if (String(s.over) != "" and String(o.over) == String(s.over)) or String(o.kind) == "m" or bool(o.cap) or bool(s.cap) or (String(o.kind) == "n" and String(s.kind) == "n") or int(s.i) - int(o.i) >= 2:
 				var on: Control = o.node
 				if on.visible: var tw0 := create_tween(); tw0.tween_property(on, "modulate:a", 0.0, .15); tw0.tween_callback(func(): on.visible = false)
 		var pos: Vector2
@@ -1401,7 +1500,7 @@ func _tick_lines() -> void:
 		for o in shown:
 			if o == s: break
 			if not o.placed or not is_instance_valid(o.node) or not (o.node as Control).visible or int(s.i) - int(o.i) >= 2: continue
-			if (String(s.over) != "" and String(o.over) == String(s.over)) or String(o.kind) == "m" or (String(o.kind) == "n" and String(s.kind) == "n"): continue
+			if (String(s.over) != "" and String(o.over) == String(s.over)) or String(o.kind) == "m" or bool(o.cap) or bool(s.cap) or (String(o.kind) == "n" and String(s.kind) == "n"): continue
 			blocks.append(Rect2((o.node as Control).position, (o.node as Control).size).grow(6))
 		for pp in pops.get_children():
 			if pp is Control and not (pp is Label) and not pp.has_meta("gone"): blocks.append(Rect2(pp.position, pp.size).grow(12))
