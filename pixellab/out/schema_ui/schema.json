@@ -1,0 +1,1066 @@
+{
+ "/create-ui-asset": {
+  "post": {
+   "tags": [
+    "Game UI"
+   ],
+   "summary": "Create UI panel (Pro)",
+   "description": "Generate a shape-based pixel-art UI panel from a text description.\n\nReturns immediately with a `background_job_id` and `ui_asset_id`. Poll\n`GET /v2/ui-assets/{ui_asset_id}` until `status` is `completed`, then read\n`image_url`.\n\nProvide `pieces` to control the panel shape (editor view coords: longer side 512,\nshorter side aspect-scaled); omit it for a default full-canvas rounded-rect panel.",
+   "operationId": "create_ui_asset_create_ui_asset_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "Style description for the UI panel (e.g. 'wooden RPG panel with gold trim')"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_ui_asset__ImageSize",
+         "description": "Output image size in pixels (192–688; max per axis depends on aspect)"
+        },
+        "pieces": {
+         "anyOf": [
+          {
+           "items": {
+            "anyOf": [
+             {
+              "$ref": "#/components/schemas/UiPieceRect"
+             },
+             {
+              "$ref": "#/components/schemas/UiPieceCircle"
+             },
+             {
+              "$ref": "#/components/schemas/UiPiecePolygon"
+             }
+            ]
+           },
+           "type": "array",
+           "maxItems": 256
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Pieces",
+         "description": "Optional shape template (validated). Each piece needs a unique `id`, a `kind`, and an optional `label`. Allowed kinds: rounded_rect {x,y,w,h,radius} — x,y is its TOP-LEFT corner; circle {x,y,r} and polygon {x,y,r,sides,phase} — x,y is the CENTRE and r a radius. Coords are on a virtual editor canvas, never the output size: the longer side spans 0–512 and the shorter side is round(512 * shorter / longer) of the OUTPUT, so the 16:9 688x384 panel is authored on 512x286 and 600x448 on 512x382. Coords past the grid are clipped, not refused. `label` steers what is DRAWN inside a piece (a label containing 'icon' gets a pictogram); an UNLABELLED piece is drawn as a plain empty container frame — no icon, text or artwork, and its label is drawn across the guide image rather than clipped to the shape, so a long one bleeds over its neighbours. Omit `pieces` AND `elements` for a default full-canvas rounded-rect panel; with `elements` alone you get those elements, not a panel."
+        },
+        "elements": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array",
+           "maxItems": 256
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Elements",
+         "description": "Optional named UI element types to scaffold the panel from (auto-positioned, no coords needed). Available: button, icon_button, toolbar, tab, panel, window, health_bar, avatar, triangle, pentagon, hexagon, octagon. Combine with `pieces` for custom shapes; omit both for a default full-canvas panel."
+        },
+        "style_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Base64Image"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional style reference image (PNG/JPEG base64)"
+        },
+        "color_palette": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 200
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Color Palette",
+         "description": "Optional palette specification (e.g. 'brown and gold')"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of the image is one of them; max_colors (2-64) caps the colours of the image."
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Remove background after generation",
+         "default": true
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation"
+        },
+        "name": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Name",
+         "description": "Friendly name for the saved asset"
+        },
+        "project_id": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Project Id",
+         "description": "If set, assign the finished asset to this project"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "CreateUIAssetRequest",
+       "description": "Request for POST /v2/ui-assets (shape-based UI panel generation).",
+       "example": {
+        "color_palette": "brown and gold",
+        "description": "wooden RPG panel with gold trim",
+        "image_size": {
+         "height": 256,
+         "width": 256
+        },
+        "no_background": true
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "UI generation job accepted and processing",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for polling status"
+         },
+         "ui_asset_id": {
+          "type": "string",
+          "title": "Ui Asset Id",
+          "description": "UI asset ID (available immediately; poll until ready)"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "ui_asset_id"
+        ],
+        "title": "CreateUIAssetResponse",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "status": "processing",
+         "ui_asset_id": "223e4567-e89b-12d3-a456-426614174111"
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/generate-ui-v2": {
+  "post": {
+   "tags": [
+    "Game UI"
+   ],
+   "summary": "Generate UI (Pro)",
+   "description": "Generate pixel art UI elements from text description.\n\nThis endpoint creates pixel art UI elements such as buttons, health bars,\ninventory slots, dialogue boxes, and other game interface components.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- Text-to-image UI generation\n- Optional concept image for design guidance\n- Optional color palette specification\n- Automatic background removal\n- Optimized for game UI assets\n- Non-blocking: returns job ID immediately\n\n**Supported Sizes:**\n- Minimum 16x16. Maximum depends on aspect ratio (e.g. 512x512 for square, 688x384 for 16:9).\n\n**Example Descriptions:**\n- \"medieval stone button with gold trim\"\n- \"sci-fi health bar with neon glow\"\n- \"wooden inventory slot with metal corners\"\n- \"pixel art dialogue box with decorative border\"\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, images are in `last_response`\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_ui_v2(\n    description=\"medieval stone button\",\n    image_size=dict(width=256, height=256),\n    color_palette=\"brown and gold\"\n)\n\nresponse.images[0].pil_image().save(\"button.png\")\n```",
+   "operationId": "generate_ui_v2_generate_ui_v2_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description",
+         "description": "Description of the UI element to generate (e.g., 'medieval stone button', 'sci-fi health bar')"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__generate_ui_v2__ImageSize",
+         "description": "Output image size (16 to aspect-ratio max, e.g. 512x512 square)"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0.0
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed for reproducible generation"
+        },
+        "no_background": {
+         "anyOf": [
+          {
+           "type": "boolean"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "No Background",
+         "description": "Remove background from generated UI element",
+         "default": true
+        },
+        "concept_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ConceptImage"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Optional concept image to guide the UI design"
+        },
+        "color_palette": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 200
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Color Palette",
+         "description": "Optional color palette specification (e.g., 'brown and gold', 'blue and silver')"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every image is one of them; max_colors (2-64) caps the colours of every image."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description"
+       ],
+       "title": "GenerateUIV2Request",
+       "description": "Request model for generate-ui-v2 endpoint",
+       "example": {
+        "color_palette": "brown and gold",
+        "description": "medieval stone button with gold trim",
+        "image_size": {
+         "height": 256,
+         "width": 256
+        },
+        "no_background": true,
+        "seed": 42
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "UI generation job accepted and processing",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID for polling status"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id"
+        ],
+        "title": "GenerateUIV2Response",
+        "description": "Response model for generate-ui-v2 endpoint (background job)",
+        "example": {
+         "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+         "status": "processing",
+         "usage": {
+          "type": "usd",
+          "usd": 0.0
+         }
+        }
+       },
+       "example": {
+        "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+        "status": "processing",
+        "usage": {
+         "type": "usd",
+         "usd": 0.0
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/ui-assets/{ui_asset_id}/split": {
+  "post": {
+   "tags": [
+    "Game UI"
+   ],
+   "summary": "Split UI template into elements",
+   "description": "Cut a template (what `create-ui-asset` makes) into one UI asset per\nshape: each button, bar, frame or icon becomes its own PNG you can place, 9-slice,\ngive states and download. Free; nothing is generated.\n\n`GET /v2/ui-assets/{id}` shows `split_preview` first: the boxes this cuts by default.\nSend `boxes` to cut your own instead. A template splits once: delete its elements to\nsplit it differently. Afterwards `GET /v2/ui-assets/{id}` lists them under `elements`,\nand editing or deleting an element re-composes the template's image from them.",
+   "operationId": "split_ui_asset_ui_assets__ui_asset_id__split_post",
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "parameters": [
+    {
+     "name": "ui_asset_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Ui Asset Id"
+     }
+    }
+   ],
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/SplitUIAssetRequest"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Request"
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "Split",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "elements": {
+          "items": {
+           "$ref": "#/components/schemas/UIAssetPart"
+          },
+          "type": "array",
+          "title": "Elements",
+          "description": "The new elements"
+         }
+        },
+        "type": "object",
+        "required": [
+         "elements"
+        ],
+        "title": "SplitUIAssetResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "404": {
+     "description": "UI asset not found"
+    },
+    "422": {
+     "description": "Not a template, already split, or a box off the image"
+    }
+   }
+  }
+ },
+ "/ui-assets/states": {
+  "post": {
+   "tags": [
+    "Game UI"
+   ],
+   "summary": "Create UI element states",
+   "description": "Make states for elements split from a UI template (`POST\n/v2/ui-assets/{id}/split`): hover, pressed, disabled, selected, or anything you\ndescribe. Each becomes a UI asset of kind `state` under its element, in the same art.\n\nOne generation draws every element in every state on one labelled grid, so a set stays consistent. Priced by that grid's side (each element plus an 18 px margin, a 24 px label per state): 10 generations up to 256 px, 15 up to 341, 25 above. One 64x24 button in hover + pressed is 10; two 96x32 buttons in the same two states are 15. Charged when the states are saved.\n\nPoll `GET /v2/background-jobs/{background_job_id}` (usually 1-2 minutes); when\n`status` is `completed`, `last_response.created_state_ids` are the new states\n(`failed` names any that could not be saved). `GET /v2/ui-assets/{element or template\nid}` lists them under `states`.",
+   "operationId": "create_ui_states_ui_assets_states_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "element_ids": {
+         "items": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "type": "array",
+         "maxItems": 64,
+         "minItems": 1,
+         "title": "Element Ids",
+         "description": "Elements to make the states for (ids from a split template's `elements`). All of them in one generation: the states match across them."
+        },
+        "states": {
+         "items": {
+          "$ref": "#/components/schemas/UIStateSpec"
+         },
+         "type": "array",
+         "maxItems": 16,
+         "minItems": 1,
+         "title": "States",
+         "description": "The states every element gets"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every state is one of them; max_colors (2-64) caps the colours of every state."
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "element_ids",
+        "states"
+       ],
+       "title": "CreateUIStatesRequest"
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Queued",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id",
+          "description": "Background job ID to poll"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "Job status",
+          "default": "processing"
+         },
+         "generations": {
+          "type": "integer",
+          "title": "Generations",
+          "description": "What this costs in generations (credits users pay the same tier's price), charged when the states are saved"
+         },
+         "count": {
+          "type": "integer",
+          "title": "Count",
+          "description": "State images it makes (elements x states)"
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "generations",
+         "count"
+        ],
+        "title": "CreateUIStatesResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient generations or credits"
+    },
+    "404": {
+     "description": "An element id that isn't one of your elements"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many concurrent jobs"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-image-pixen": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (pixen)",
+   "description": "Generates a pixel art image using the Pixen model.\n\nSupported image size:\n- Minimum side 16 and maximum area 512x512\n- Width and height must be divisible by 4\n- Must be square when either side is below 32\n\nSupported features:\n- Transparent background\n- Outline and detail style controls\n- View and direction\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_pixen(\n    description=\"cute wizard\",\n    image_size=dict(width=64, height=64),\n    no_background=True,\n)\nresponse.image.pil_image()\n```",
+   "operationId": "generate_image_pixen_create_image_pixen_post",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "title": "Description",
+         "description": "Text description of the image to generate"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_pixen__ImageSize"
+        },
+        "outline": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Outline"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Outline style"
+        },
+        "detail": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Detail"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Detail level (default: highly detailed)",
+         "default": "highly detailed"
+        },
+        "view": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/CameraView"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Camera view angle"
+        },
+        "direction": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Direction"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Subject direction"
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "description": "Generate with transparent background. Up to 65,536 px of area (e.g. 256x256 or 512x128); larger canvases are refused with it on.",
+         "default": false
+        },
+        "background_removal_task": {
+         "type": "string",
+         "enum": [
+          "remove_simple_background",
+          "remove_complex_background"
+         ],
+         "title": "Background Removal Task",
+         "description": "Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better",
+         "default": "remove_simple_background"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "Seed decides the starting noise"
+        },
+        "enhance_prompt": {
+         "type": "boolean",
+         "title": "Enhance Prompt",
+         "description": "If true, automatically expand your description into a richer, more detailed prompt before generating — equivalent to calling /v2/enhance-pixen-prompt first and passing the result here. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
+         "default": false
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImagePixenRequest",
+       "description": "Request model for Pixen image generation endpoint",
+       "example": {
+        "description": "cute wizard",
+        "detail": "highly detailed",
+        "image_size": {
+         "height": 64,
+         "width": 64
+        },
+        "no_background": true
+       }
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "200": {
+     "description": "Successfully generated image",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "image": {
+          "$ref": "#/components/schemas/Base64Image"
+         },
+         "enhanced_prompt": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Enhanced Prompt",
+          "description": "The expanded prompt used for generation. Populated only when enhance_prompt=true."
+         },
+         "enhance_usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true."
+         }
+        },
+        "type": "object",
+        "required": [
+         "image"
+        ],
+        "title": "CreateImagePixenResponse"
+       },
+       "example": {
+        "image": {
+         "type": "base64",
+         "base64": "data:image/png;base64,..."
+        },
+        "usage": {
+         "type": "usd",
+         "usd": 0.01
+        }
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Invalid API token"
+    },
+    "402": {
+     "description": "Insufficient credits"
+    },
+    "422": {
+     "description": "Validation error"
+    },
+    "429": {
+     "description": "Too many requests"
+    },
+    "529": {
+     "description": "Rate limit exceeded"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ },
+ "/create-image-pro-flash": {
+  "post": {
+   "tags": [
+    "Create Image"
+   ],
+   "summary": "Create image (Pro Flash)",
+   "description": "Create one native pixel-art image with an optional left-box style image.\n\nPoll GET /v2/background-jobs/{background_job_id}; completed last_response\ncontains encoded PNGs, image_url, source_image_id and actual billing usage.\nDownload through /mcp/images/{background_job_id}/download. Save the durable\nsource_image_id for later Pro Flash character/object rotations. Five image\ngeneration units provisionally; query /v2/pro-flash/cost for current pricing.\n\nOptional colour palette (`target_palette`, beta): 2-256 hex colours the image\nis drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any\nLospec palette as hex), plus an optional `max_colors` cap. The style image\nkeeps lending its look; its colours give way to the palette.",
+   "operationId": "create_image_pro_flash",
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "properties": {
+        "description": {
+         "type": "string",
+         "maxLength": 2000,
+         "minLength": 1,
+         "title": "Description"
+        },
+        "image_size": {
+         "$ref": "#/components/schemas/ProFlashImageSize",
+         "properties": {
+          "width": {
+           "type": "integer",
+           "multipleOf": 4.0,
+           "maximum": 256.0,
+           "minimum": 16.0
+          },
+          "height": {
+           "type": "integer",
+           "multipleOf": 4.0,
+           "maximum": 256.0,
+           "minimum": 16.0
+          }
+         },
+         "description": "Native sizes: 16x16 (experimental), 24x24, 32x32, 32x48, 48x48, 64x64, 96x64, 96x96, 128x128. Custom size (Beta): integer width 16–256 and height 16–256. Both dimensions must be multiples of 4 pixels. Pixel-grid recovery uses image-to-pixel-art with fixer when needed. No native image resizing."
+        },
+        "no_background": {
+         "type": "boolean",
+         "title": "No Background",
+         "default": true
+        },
+        "style_image": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ProFlashReferenceImage"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "style_options": {
+         "$ref": "#/components/schemas/ProFlashStyleOptions"
+        },
+        "target_palette": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/TargetPalette"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors the image is drawn for them and every pixel is one of them; max_colors (2-64) caps the image."
+        },
+        "seed": {
+         "type": "integer",
+         "minimum": 0.0,
+         "title": "Seed",
+         "description": "Recorded seed; the same seed does not promise the same image.",
+         "default": 0
+        },
+        "project_id": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "uuid"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Project Id"
+        }
+       },
+       "additionalProperties": false,
+       "type": "object",
+       "required": [
+        "description",
+        "image_size"
+       ],
+       "title": "CreateImageProFlashRequest",
+       "description": "Create exactly one image; style art must fit without rescaling."
+      }
+     }
+    },
+    "required": true
+   },
+   "responses": {
+    "202": {
+     "description": "Successful Response",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "usage": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/Usage"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "example": {
+           "type": "usd",
+           "usd": 0.02
+          }
+         },
+         "background_job_id": {
+          "type": "string",
+          "title": "Background Job Id"
+         },
+         "image_id": {
+          "type": "string",
+          "title": "Image Id"
+         },
+         "source_image_id": {
+          "type": "string",
+          "title": "Source Image Id"
+         },
+         "status": {
+          "type": "string",
+          "title": "Status"
+         },
+         "output_count": {
+          "type": "integer",
+          "title": "Output Count",
+          "default": 1
+         },
+         "image_size": {
+          "$ref": "#/components/schemas/ProFlashImageSize"
+         },
+         "estimated_generations": {
+          "type": "integer",
+          "title": "Estimated Generations"
+         },
+         "pricing_provisional": {
+          "type": "boolean",
+          "title": "Pricing Provisional",
+          "default": true
+         }
+        },
+        "type": "object",
+        "required": [
+         "background_job_id",
+         "image_id",
+         "source_image_id",
+         "status",
+         "image_size",
+         "estimated_generations"
+        ],
+        "title": "ProFlashImageResponse",
+        "description": "Queued image identifiers; source_image_id becomes usable on completion."
+       }
+      }
+     }
+    },
+    "422": {
+     "description": "Validation Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "detail": {
+          "items": {
+           "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+         }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+       }
+      }
+     }
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ]
+  }
+ }
+}
