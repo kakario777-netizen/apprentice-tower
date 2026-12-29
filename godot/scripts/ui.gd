@@ -906,11 +906,16 @@ func open_grave_lobby(_back_f = null) -> void:
 	var gch: Dictionary = Game.grave_char(gsel.char)
 	body = rcol
 	var gl = label("묘지 금화 %d" % rec.gold, 15, Color("#8a5a10"), display); gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; rcol.add_child(gl)
-	var cdl = label("%s %s — %s" % [gch.title, gch.name, gch.desc], 13, INK); cdl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cdl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; rcol.add_child(cdl)
+	var cdl = label("%s %s — %s" % [gch.title, gch.name, gch.desc], 13, INK); cdl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cdl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cdl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cdl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var chb := HBoxContainer.new(); chb.add_theme_constant_override("separation", 8); rcol.add_child(chb)
+	var cat := AtlasTexture.new(); cat.atlas = load("res://art/px8/hero_g_%s.png" % gsel.char); cat.region = Rect2(12, 188, 64, 66)
+	var cpt := TextureRect.new(); cpt.texture = cat; cpt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; cpt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; cpt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; cpt.custom_minimum_size = Vector2(56, 52)
+	chb.add_child(cpt); chb.add_child(cdl)
 	var fp: HFlowContainer = sec.call("퍽 (이번 판만 · %d/%d칸 · 합계 %d)" % [gsel.perks.size(), rec.slots, cost], rcol)
 	for pk in Game.GRAVE_PERKS:
 		var pid: String = pk.id; var on: bool = pid in gsel.perks
 		var b = _chip(fp, "%s %d" % [pk.name, pk.price], func():
+			if gsel.get("tonic", false): gsel.erase("tonic")      # 강장제(반값)는 지난번 퍽 그대로일 때만
 			if pid in gsel.perks: gsel.perks.erase(pid)
 			elif gsel.perks.size() < int(rec.slots):
 				gsel.perks.append(pid); main.hud.show_toast(Game.grave_perk(pid).desc)
@@ -940,7 +945,7 @@ func open_grave_lobby(_back_f = null) -> void:
 		Game.grave_put("gold", rec.gold - pay); Game.grave_put("last", gsel.perks.duplicate())
 		var sel: Dictionary = gsel.duplicate(true); gsel.perks = []; gsel.erase("tonic")
 		main.grave_start(sel)
-	var brow = HBoxContainer.new(); brow.alignment = BoxContainer.ALIGNMENT_CENTER; brow.add_theme_constant_override("separation", 10); rcol.add_child(brow)
+	var brow = HBoxContainer.new(); brow.alignment = BoxContainer.ALIGNMENT_CENTER; brow.add_theme_constant_override("separation", 10); lcol.add_child(brow)      # 왼쪽 장 아래(오른쪽 장은 퍽이 많아 밀려남)
 	var gb = _seal(btn("시작%s" % (" (퍽 %d)" % pay if pay > 0 else ""), go)); gb.custom_minimum_size = Vector2(190, 44); brow.add_child(gb)
 	var bb_ = _sbtn("돌아가기", func(): (_back_f.call() if _back_f != null else open_modes()), true, 13); bb_.size_flags_vertical = Control.SIZE_SHRINK_CENTER; brow.add_child(bb_)
 	_focus_first()

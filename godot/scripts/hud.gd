@@ -718,7 +718,7 @@ class HudDraw extends Control:
 			else:
 				stick(R0, "ui_hud_aim_base", PA); aim_icon(R0, R0, P)
 			if false:
-				var ip := "res://ui/el_%s.png" % P.active      # 가만히 있을 때: 지금 쏘는 마법 그림
+				var ip := ("res://ui/fus_%s.png" % str(P.active).replace("+", "_") if str(P.active).contains("+") else "res://ui/el_%s.png" % P.active)      # 가만히 있을 때: 지금 쏘는 마법 그림
 				if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
 				if aim_tex != null: draw_texture_rect(aim_tex, Rect2(R0 - Vector2(25, 25), Vector2(50, 50)), false, Color(1, 1, 1, .92))
 				else: tknob(R0, R0, "ui_hud_aim_knob", .55)
@@ -729,7 +729,7 @@ class HudDraw extends Control:
 	const PA := .62      # 양쪽 스틱 투명도(가만히 있을 때나 움직일 때나 똑같이)
 	# 오른쪽 스틱 손잡이 = 지금 쏘는 마법(동그란 그림). 왼쪽 손잡이와 같은 방식으로 움직임
 	func aim_icon(o: Vector2, c: Vector2, P) -> void:
-		var ip := "res://ui/el_%s.png" % P.active
+		var ip := ("res://ui/fus_%s.png" % str(P.active).replace("+", "_") if str(P.active).contains("+") else "res://ui/el_%s.png" % P.active)
 		if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
 		if aim_tex == null: tknob(o, c, "ui_hud_aim_knob", PA); return
 		var d := c - o; var l := d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0

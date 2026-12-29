@@ -160,6 +160,7 @@ func _ready() -> void:
 	if bossstat: _run_bossstat(); return
 	if layoutaudit: _run_layoutaudit(); return
 	if OS.get_cmdline_user_args().has("--playtour"): _run_playtour(); return
+	if OS.get_cmdline_user_args().has("--pilot"): _run_pilot(); return
 	if OS.get_cmdline_user_args().has("--mapshot"): _run_mapshot(); return
 	if OS.get_cmdline_user_args().has("--locktest"): _run_locktest(); return
 	if OS.get_cmdline_user_args().has("--reachtest"): _run_reachtest(); return
@@ -532,7 +533,7 @@ func _auto_flip(dt: float) -> void:
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_REVERSE_LANDSCAPE if cur != DisplayServer.SCREEN_REVERSE_LANDSCAPE else DisplayServer.SCREEN_LANDSCAPE)
 
 func _process(dt: float) -> void:
-	if simtest: return
+	if simtest or pilot_hold: return
 	dt = min(dt, .05)
 	_auto_flip(dt)
 	var st = _pad_frame()
@@ -1890,6 +1891,135 @@ func _sim_gear() -> void:
 		i -= 1
 	for it in P.bag: game.G.gold += game.item_value(it)
 	P.bag.clear()
+
+# 직접 조작 점검에서 레벨업 카드 고르기
+func _ms_pick() -> void:
+	var o: Array = game.build_options()
+	if o.is_empty(): game.G.pendingLv = 0; return
+	var best = o[0]; var bw := -1.0
+	for x in o:
+		var w: float = {prim = 3.0, sub = 2.6, fusion = 3.5, sec = 1.6, secnew = 2.4}.get(x.kind, 1.0) + randf() * 1.6
+		if w > bw: bw = w; best = x
+	game.apply_option(best)
+	if game.G.state == "levelup": game.G.state = "play"
+
+# 직접 조작(개발용): --pilot --samples=DIR  DIR/in.txt 에 한 줄씩 적은 명령을 하고 멈춰서 기다림
+#  start tower|rpg|grave 맵 난이도 캐릭터 / floor N / tap x y / wait 초 / go 초 [x y|stairs|mark|enemy|npc id] / move 초 dx dy / fight 초 / kite 초 / cast id / pot id / lv N / god 0|1 / key ESC / shot 이름
+#  끝에 @N 을 붙이면 그 시간 동안 N장을 고르게 찍음
+var pilot_hold := false
+func _run_pilot() -> void:
+	DirAccess.make_dir_recursive_absolute(samples_dir); hud.touch_ui = true; game.no_save = true; await _frames(12); var fin := samples_dir + "/in.txt"; var sn := 0
+	print("PILOT 준비")
+	while true:
+		if not FileAccess.file_exists(fin): pilot_hold = true; OS.delay_msec(25); await get_tree().process_frame; continue
+		var txt := FileAccess.get_file_as_string(fin); DirAccess.remove_absolute(fin); pilot_hold = false
+		for ln in txt.split("\n", false):
+			var shots := 0
+			if ln.contains("@"): shots = int(ln.get_slice("@", 1)); ln = ln.get_slice("@", 0)
+			var a: PackedStringArray = ln.strip_edges().split(" ", false); var P = game.P; var G = game.G
+			if a.is_empty(): continue
+			match a[0]:
+				"start":
+					ui.hide_all(); seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 5)
+					if a[1] == "grave": game.start_grave({map = int(a[2]), diff = int(a[3]), char = a[4], perks = []}); hud.build_buttons()
+					else: game.next_mode = a[1]; game.new_game("norm"); game.set_state("play"); hud.build_buttons()
+					game.no_save = true; await _frames(6)
+				"learn": P.prim[a[1]] = 1; P.active = a[1]; P.rp["prim:" + a[1]] = 1; P.tut = 99; P.lesson = 3; game.recalc(); hud.build_buttons()
+				"floor": G.floor = int(a[1]); G.cleared = []; G.fcache = {}; game.gen_floor(); ui.hide_all(); game.set_state("play"); await _frames(4)
+				"lv":
+					while P.lv < int(a[1]): game.gain_xp(P.next)
+					if P.get("mode", "tower") == "rpg":
+						while P.sp > 0:
+							if not (game.rpg_learn("prim", P.active) or game.rpg_learn("sub", {fire = "blast", arcane = "split", storm = "chain", frost = "chill"}.get(P.active, "blast")) or game.rpg_learn("sec", "nova") or game.rpg_learn("sec", "ward")): break
+						while P.stp > 0: game.rpg_stat(["int", "vit", "ene", "int"][P.stp % 4])
+					while G.pendingLv > 0: _ms_pick()
+					hud.build_buttons(); P.hp = P.maxhp; P.mp = P.maxmp; game.set_state("play"); await _frames(3); ui.hide_all(); game.set_state("play")
+				"god": G.sb = {god = true, mana = true, nocd = false, still = false} if a[1] == "1" else null
+				"tp": P.x = float(a[1]); P.y = float(a[2])
+				"lobby": ui.hide_all(); ui.gsel.char = a[1]; Game.grave_put("chars", ["sirmin", "lucre", "morth", "aliss", "gris", "athic", "andra", "wegnus"]); ui.open_grave_lobby(); await _frames(6)
+				"wave": G.grave.wave = int(a[1]) - 1; G.grave.state = "break"; G.grave.t = .1; G.enemies = []
+				"cast": game.cast_sec(a[1])
+				"pot": game.use_pot(a[1])
+				"tap":
+					var vp := Vector2(float(a[1]), float(a[2]))
+					for pr in [true, false]:
+						var ev := InputEventMouseButton.new(); ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = pr; ev.position = vp; ev.global_position = vp; Input.parse_input_event(ev); await _frames(3)
+					await _frames(6)
+				"key": var k := InputEventKey.new(); k.keycode = OS.find_keycode_from_string(a[1]); k.pressed = true; Input.parse_input_event(k); await _frames(8)
+				"wait", "go", "move", "fight", "kite":
+					var aimb: bool = a.size() > 2 and a[2] == "boss"
+					var sec := float(a[1]); var t := 0.0; var nx := 0.0; var gap: float = sec / maxf(1.0, shots); var rp := 0.0; var goal = null; var h0: float = P.hp; var hurt := 0.0; var k0: int = G.kills; var side := 1.0
+					nx = gap * .6
+					while t < sec:
+						P = game.P; G = game.G
+						var near = game.nearest_enemy(P.x, P.y, 330, true, null) if G.floor > 0 else null; var mv := Vector2.ZERO; var fire_ := false; var nd: float = 1e9 if near == null else Game.hyp(near.x - P.x, near.y - P.y)
+						if aimb:      # 보스가 보이면 보스부터 노림
+							for e in G.enemies:
+								if e.isBoss and not e.dead and e.get("named", true) and Game.hyp(e.x - P.x, e.y - P.y) < 340: near = e; nd = Game.hyp(e.x - P.x, e.y - P.y); break
+						if a[0] == "move": mv = Vector2(float(a[2]), float(a[3]))
+						elif a[0] == "go":
+							var g: String = a[2] if a.size() > 2 else "enemy"
+							if g == "stairs": goal = Vector2(game.mg.stairs.x, game.mg.stairs.y) if game.mg.stairs != null else null
+							elif g == "mark": goal = game._lesson_marker()
+							elif g == "npc":
+								for n in G.npcs:
+									if n.id == a[3]: goal = Vector2(n.x, n.y + 34)
+							elif g == "enemy":
+								var e0 = game.nearest_enemy(P.x, P.y, 9000, false, null); goal = Vector2(e0.x, e0.y) if e0 != null else null
+							else: goal = Vector2(float(a[2]), float(a[3]))
+							rp -= get_process_delta_time()
+							if goal != null:
+								if rp <= 0: _sim_bfs(goal); rp = .7
+								mv = _sim_dir(P)
+								if goal.distance_to(Vector2(P.x, P.y)) < 14: mv = Vector2.ZERO
+							if near != null and nd < 300: fire_ = true
+							if near != null and nd < 110: mv = (Vector2(P.x, P.y) - Vector2(near.x, near.y)).normalized()
+						elif a[0] == "fight" or a[0] == "kite":
+							fire_ = near != null
+							if a[0] == "kite":
+								for e in G.enemies:
+									var v := Vector2(P.x - e.x, P.y - e.y)
+									if not e.dead and v.length() < 170: mv += v.normalized() * (1.0 - v.length() / 170.0)
+								for z in G.zones:      # 붉은 예고는 보고 피함
+									if z.kind == "tele" and float(z.get("pre", 0.0)) < .3 and game.in_tele(z, P.x, P.y, P.r + 14.0):
+										var out := Vector2(P.x - z.x, P.y - z.y).normalized() if z.shape != "line" else Vector2.from_angle(float(z.get("ang", 0.0)) + PI / 2)
+										mv = (out if z.shape != "donut" or Game.hyp(P.x - z.x, P.y - z.y) > (float(z.get("r0", 0)) + float(z.get("r", 0))) / 2.0 else -out) * 3.0
+								for q in G.eshots:
+									var vq := Vector2(P.x - q.x, P.y - q.y); var pv := Vector2(-q.vy, q.vx).normalized()
+									if vq.length() < 80 and vq.dot(Vector2(q.vx, q.vy)) > 0: mv += pv * (1.0 if vq.dot(pv) >= 0 else -1.0) * 1.2
+								var lt = null; var ld := 280.0      # 줍기: 둘레가 비었을 때 가까운 것부터
+								for q in G.drops:
+									var dq: float = Vector2(q.x - P.x, q.y - P.y).length()
+									if dq < ld: ld = dq; lt = q
+								if lt != null and mv.length() < .3: mv += Vector2(lt.x - P.x, lt.y - P.y).normalized() * .9
+								elif mv.length() > .1: mv = mv.normalized() + mv.normalized().rotated(1.57 * side) * .6
+								if P.hp < P.maxhp * .4 and P.pot.get("pothp", 0) > 0 and P.potCd <= 0: game.use_pot("pothp")
+								if P.mp < P.maxmp * .1 and P.pot.get("potmp", 0) > 0 and P.potCd <= 0: game.use_pot("potmp")
+								if mv.length() > .6:
+									for sid in P.secOrder:
+										if P.secCd.get(sid, 0.0) <= 0 and P.mp > D.sec_mana(sid, 1) * 1.5: game.cast_sec(sid); break
+								if G.get("grave") != null: mv += (Vector2(game.mg.MW * 16, game.mg.MH * 16) - Vector2(P.x, P.y)) * .0008
+								if game.mg.hits(P.x + mv.x * 26, P.y + mv.y * 26, 10): side = -side; mv = mv.rotated(side)
+								mv = mv.limit_length(1.0)
+						test_inp = {mx = mv.x, my = mv.y, firing = fire_, ang = atan2(near.y - P.y, near.x - P.x) if near != null else 0.0} if a[0] != "wait" else null
+						RenderingServer.render_loop_enabled = shots > 0 and t >= nx - .12
+						await get_tree().process_frame; t += get_process_delta_time()
+						if game.P.hp < h0: hurt += h0 - game.P.hp
+						h0 = game.P.hp
+						if shots > 0 and t >= nx: nx += gap; sn += 1; await _snap("p%04d" % sn)
+						if G.state == "levelup" and not OS.has_environment("LVSTOP"): 
+							while G.pendingLv > 0: _ms_pick()
+							ui.hide_all(); game.set_state("play"); hud.build_buttons()
+						if G.state == "dead": break
+					RenderingServer.render_loop_enabled = true; test_inp = null
+					print("PILOT %s → P(%d,%d) hp %d/%d mp %d/%d lv%d 층%d 처치+%d 받은피해 %d 남은적 %d 상태 %s 물약 %s 금화 %d%s" % [ln.strip_edges(), P.x, P.y, P.hp, P.maxhp, P.mp, P.maxmp, P.lv, G.floor, G.kills - k0, hurt, G.enemies.size(), G.state, [P.pot.get("pothp", 0), P.pot.get("potmp", 0)], G.gold, (" 웨이브 %d" % G.grave.wave) if G.get("grave") != null else ""])
+				"shot": sn += 1; await _snap("p%04d" % sn)
+				"info":
+					var ab: Dictionary = game.attack_of(P.active)
+					print("PILOT 정보 ", P.active, " ", P.prim, " 화력/초 ", int(ab.dps) if ab.has("dps") else int((ab.dmg[0] + ab.dmg[1]) / 2.0 / ab.cd), " | ", G.enemies.map(func(e): return "%s%s %d/%d 방%d 공%.0f" % ["★" if e.isBoss else "", e.type, e.hp, e.max, e.shield, e.dmg]).slice(0, 8))
+				"quit": get_tree().quit(); return
+		pilot_hold = true
+		var f := FileAccess.open(samples_dir + "/done.txt", FileAccess.WRITE); f.store_string(str(sn)); f.close()
 
 func _run_simtest() -> void:
 	await get_tree().process_frame

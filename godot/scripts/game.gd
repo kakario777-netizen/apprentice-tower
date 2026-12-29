@@ -271,7 +271,7 @@ func recalc() -> void:
 	for sd in D.SECONDARIES:
 		var l = P.sec.get(sd.id, 0)
 		P.esec[sd.id] = min(sd.max + 2, l + bc.get(sd.id, 0)) if l else 0
-	P.maxhp = int(round(50 + 15 * pv.get("vigor", 0) + 3 * (P.lv - 1) + st.hp))
+	P.maxhp = int(round(50 + 15 * pv.get("vigor", 0) + (7 if P.get("mode", "tower") == "grave" else 3) * (P.lv - 1) + st.hp))
 	P.maxmp = int(round(60 + 15 * pv.get("well", 0) + 2 * (P.lv - 1) + st.mp))
 	if P.get("mode", "tower") == "rpg":
 		P.maxhp = int(round(32 + 12 * pv.get("vigor", 0) + 4 * (P.lv - 1) + st.hp))   # 레벨당 생명 +4(자동 플레이에서 중반 이후 사망이 잦아서)
@@ -1607,6 +1607,8 @@ func kill_enemy(e: Dictionary) -> void:
 		else: drop_stone(e.x, e.y + 10, ri(1, 3))
 	if e.isBoss and G.get("grave") != null:
 		G.banner = {text = "%s 처치!" % e.name, t = 2.4}
+		for k in ["pothp", "potmp"]: P.pot[k] = mini(pot_max(k), int(P.pot.get(k, 0)) + 2)      # 보스 보상: 물약 2개씩
+		toast.emit("물약을 2개씩 얻었다"); ui.emit("belt")
 	elif e.isBoss and G.floor != D.COW and not _other_boss_alive(null): boss_cleared()
 
 func _other_boss_alive(ex) -> bool:
@@ -1738,8 +1740,10 @@ func upd_enemy(e: Dictionary, dt: float) -> void:
 		e.t1 -= dt
 		if e.t1 <= 0:
 			e.t1 = 11.0; ring(e.x, e.y, 10, 70, .5, e.d.color)
-			for i in 2:
-				var a = rnd(0, TAU); var s = spawn_enemy(e.type, e.x + cos(a) * 50, e.y + sin(a) * 50); s.aggro = true; s.xp = 1
+			var mt: String = e.type if G.get("grave") == null else String(D.GRAVE_POOL[clampi(int(G.grave.map), 0, D.GRAVE_POOL.size() - 1)][0][0])      # 묘지 보스는 졸개를 부름(보스급을 끝없이 복제하던 문제)
+			var al: int = G.enemies.filter(func(o): return not o.dead and o.get("minion", false)).size()
+			for i in (2 if al < 6 else 0):
+				var a = rnd(0, TAU); var s = spawn_enemy(mt, e.x + cos(a) * 50, e.y + sin(a) * 50); s.aggro = true; s.xp = 1; s.minion = true
 	var dx: float = P.x - e.x; var dy: float = P.y - e.y; var d: float = max(1.0, hyp(dx, dy))
 	if e.has("herd") and int(e.herd) < G.herds.size():
 		var hd: Dictionary = G.herds[e.herd]
@@ -2273,7 +2277,7 @@ const GRAVE_MAPS := [
 	{name = "지하 납골당", desc = "몬스터가 단단하고 엘리트가 자주 섞여 나와요.", spd = 1.0, hp = 1.4, rate = 1.0},
 	{name = "지옥 골짜기", desc = "몬스터가 빠르고 더 많이 몰려와요.", spd = 1.25, hp = 1.1, rate = 1.4},
 ]
-const GRAVE_OPEN_WAVE := 15        # 이 웨이브까지 버티면 다음 묘지가 열림
+const GRAVE_OPEN_WAVE := 10        # 이 웨이브까지 버티면 다음 묘지가 열림
 const GRAVE_DIFFS := [
 	{name = "견습", hp = 1.0, dmg = 1.0, gold = 1.0},
 	{name = "마법사", hp = 1.6, dmg = 1.4, gold = 1.6},
@@ -2339,6 +2343,7 @@ func grave_finish() -> void:
 func start_grave(sel: Dictionary) -> void:
 	no_save = true
 	G = fresh_g("norm"); P = fresh_p(); P.mode = "grave"
+	P.hero = "g_" + String(sel.char)      # 마법사마다 옷·머리 색이 다름
 	var ch := grave_char(sel.char)
 	G.grave = {map = sel.map, diff = sel.diff, char = sel.char, perks = sel.perks, wave = 0, state = "break", t = 2.5, left = 0, spT = 0.0, form = 0, tot = 0.0, saved = false}
 	clear_level(); G.npcs = []; G.portal = null; G.stash = null; G.pull = null; G.herds = []
@@ -2388,6 +2393,16 @@ func _grave_pos(a: float, dmin := 400.0, dmax := 470.0):
 func _grave_buff(e: Dictionary) -> void:
 	var m: Dictionary = GRAVE_MAPS[G.grave.map]; var df: Dictionary = GRAVE_DIFFS[G.grave.diff]
 	e.aggro = true; e.spd *= m.spd; e.hp *= m.hp * df.hp; e.max *= m.hp * df.hp; e.dmg *= df.dmg
+	var ez: float = {1: .65, 2: .75, 3: .88}.get(int(G.grave.wave), 1.0)      # 첫 웨이브들은 시원하게 쓸리게
+	e.hp *= ez; e.max *= ez
+
+# 묘지 보스: 그 웨이브 일반 몬스터의 30~50배 체력(잡는 데 40~60초), 한 대에 생명의 1/4쯤까지
+func _grave_boss_tune(b: Dictionary) -> void:
+	var w: int = G.grave.wave; var m: Dictionary = GRAVE_MAPS[G.grave.map]; var df: Dictionary = GRAVE_DIFFS[G.grave.diff]
+	b.max = 30.0 * (1 + .25 * (G.floor - 1)) * (1 + .03 * (P.lv - 1)) * m.hp * df.hp * (26.0 + w * 1.2); b.hp = b.max
+	b.lvl = .5 + w * .05; b.early = clampf(1.0 - (w - 5) / 15.0, 0.0, 1.0)      # 첫 보스는 예고가 길고 탄이 적게, 뒤로 갈수록 거세게
+	b.dmg = minf(b.dmg * .42, P.maxhp * .26 * (1.0 + (df.dmg - 1.0) * .5))
+func _grave_xp(w: int) -> float: return 1.4 if w <= 5 else 1.1
 
 func _grave_boss_wave(w: int) -> bool:
 	return w % (3 if "boss" in G.grave.perks else 5) == 0
@@ -2396,24 +2411,41 @@ func _grave_next_wave() -> void:
 	var gv: Dictionary = G.grave
 	gv.wave += 1; gv.state = "fight"
 	var w: int = gv.wave; var m: Dictionary = GRAVE_MAPS[gv.map]
-	G.floor = clampi(1 + w * 2, 1, 99)          # 웨이브가 오를수록 강한 몬스터
-	gv.left = int((8 + w * 3) * m.rate); gv.spT = 0.0
+	G.floor = clampi(1 + int(w * 1.5), 1, 99)          # 웨이브가 오를수록 강한 몬스터
+	gv.left = int((10 + w * 3) * m.rate); gv.spT = 0.0
 	gv.zombie = w % 4 == 0                       # 좀비 웨이브: 한 종류가 대량으로
 	if gv.zombie: gv.left = int(gv.left * 1.6)
 	gv.form = randi() % 3                        # 진형: 0 한쪽에서 · 1 사방 포위 · 2 두 갈래
 	gv.ang = rnd(0, TAU)
 	if _grave_boss_wave(w):
+		gv.left = int(gv.left * .55)                 # 보스전에는 졸개를 줄임
 		var kinds := ["named", "sub", "tier"]
 		var p = _grave_pos(gv.ang, 330, 380)
 		if p != null:
 			force_pick = D.GRAVE_BOSS[clampi(int(gv.map), 0, D.GRAVE_BOSS.size() - 1)]
 			var b := spawn_floor_boss("named", p.x, p.y); force_pick = ""
 			b.name = D.MONSTERS[b.type].name if w < 10 else "%s %s" % [pick(NAMED_PRE), D.MONSTERS[b.type].name]
-			_grave_buff(b); b.hp *= .3; b.max *= .3; G.bossMax = b.max
+			_grave_buff(b); _grave_boss_tune(b); G.bossMax = b.max
 			if "boss" in gv.perks: b.xp = int(b.xp * 1.5)
-			G.banner = {text = "웨이브 %d · %s" % [w, b.name], t = 3.0}; sfx.emit("roar")
+			G.banner = {text = "웨이브 %d · %s" % [w, b.name], t = 3.0}; sfx.emit("boss")
+	elif w % 7 == 0:      # 포위: 둥글게 둘러싸고 조여 옴
+		G.banner = {text = "웨이브 %d · 포위당했다!" % w, t = 2.4}; sfx.emit("growl")
+		var t1 := pick_type()
+		for i in 5:
+			if D.MONSTERS[t1].atk == "melee": break
+			t1 = pick_type()
+		for i in 16 + w:
+			var a2: float = i * TAU / (16 + w); var x2: float = P.x + cos(a2) * 330; var y2: float = P.y + sin(a2) * 270
+			if x2 < 40 or y2 < 40 or x2 > mg.MW * T - 40 or y2 > mg.MH * T - 40 or mg.hits(x2, y2, 14): continue
+			var e2 := spawn_enemy(t1, x2, y2, .6); _grave_buff(e2); e2.xp = maxi(1, int(e2.xp * _grave_xp(w)))
+		gv.left = int(gv.left * .6)
 	else:
 		G.banner = {text = "웨이브 %d%s" % [w, " · 좀비 떼!" if gv.zombie else ""], t = 2.0}
+	if w % 3 == 0:      # 보물 도깨비: 도망 다니다 잡으면 금화와 장비가 쏟아짐
+		var tp = _grave_pos(rnd(0, TAU), 240, 320)
+		if tp != null:
+			var tg := spawn_enemy("bat", tp.x, tp.y); _grave_buff(tg); tg.treasure = true; tg.fearT = 1e9; tg.hp *= 3.0; tg.max *= 3.0; tg.spd *= 1.1; tg.goneT = 26.0
+			toast.emit("보물 도깨비가 나타났다! 달아나기 전에 잡자")
 
 func upd_grave(dt: float) -> void:
 	var gv = G.get("grave")
@@ -2423,7 +2455,20 @@ func upd_grave(dt: float) -> void:
 	if P.get("autopot", false) and P.hp < P.maxhp * .3 and P.potCd <= 0 and P.pot.get("pothp", 0) > 0: use_pot("pothp")
 	var live := 0
 	for e in G.enemies:
-		if not e.dead: live += 1
+		if e.has("goneT"):      # 보물 도깨비는 시간이 지나면 사라짐
+			e.goneT -= dt
+			if e.goneT <= 0 and not e.dead: e.dead = true; smoke(e.x, e.y, 10); toast.emit("보물 도깨비가 달아났다")
+			continue
+		if not e.dead:
+			live += 1 if not e.isBoss else 10
+			# 지형에 걸려 못 오는 몬스터(6초 동안 제자리·멀리 있음)는 가까운 빈자리로 다시 나옴 — 웨이브가 멈추던 문제
+			e.gwT = float(e.get("gwT", 0.0)) + dt
+			if e.gwT > 6.0:
+				var here := Vector2(e.x, e.y); var dp: float = here.distance_to(Vector2(P.x, P.y))
+				if e.d.spd > 0 and dp > 260.0 and here.distance_to(e.get("gwP", Vector2(-999, -999))) < 40.0:
+					var np = _grave_pos(rnd(0, TAU), 330, 420)
+					if np != null: e.x = np.x; e.y = np.y; smoke(e.x, e.y, 6)
+				e.gwT = 0.0; e.gwP = Vector2(e.x, e.y)
 	if gv.state == "break":
 		gv.t -= dt
 		if gv.t <= 0: _grave_next_wave()
@@ -2437,20 +2482,29 @@ func upd_grave(dt: float) -> void:
 		if gv.form == 1: a = rnd(0, TAU)
 		elif gv.form == 2: a = gv.ang + (PI if randf() < .5 else 0.0)
 		var t: String = "zombie" if gv.zombie else pick_type()
+		if D.MONSTERS[t].atk != "melee": grp = mini(grp, 3)      # 쏘는 몬스터가 한꺼번에 떼로 나오지 않게
 		var c = _grave_pos(a)
 		if c != null:
 			for k in grp:
 				var off := Vector2(rnd(-40, 40), rnd(-30, 30))
 				var pp: Vector2 = c + off
 				if mg.hits(pp.x, pp.y, 14): pp = c
-				var e := spawn_enemy(t, pp.x, pp.y); _grave_buff(e); e.xp = max(1, int(e.xp * .8))
+				var e := spawn_enemy(t, pp.x, pp.y); _grave_buff(e); e.xp = maxi(1, int(e.xp * _grave_xp(gv.wave)))
 			gv.left -= grp
 			# 엘리트도 가끔(납골당은 자주)
 			if randf() < (.12 if gv.map == 1 else .05) and gv.wave >= 3:
 				var ep = _grave_pos(a)
-				if ep != null: _grave_buff(spawn_elite(pick_type(), ep.x, ep.y))
-	if gv.left <= 0 and live == 0:
-		gv.state = "break"; gv.t = 4.0
+				if ep != null:
+					var el := spawn_elite(pick_type(), ep.x, ep.y); _grave_buff(el)      # 묘지 정예: 일반 몬스터의 7~10배 체력, 공격 1.6배쯤
+					var kh: float = rnd(7, 10) * D.MONSTERS[el.type].hp * (1 + .25 * (G.floor - 1)) * (1 + .03 * (P.lv - 1)) * GRAVE_MAPS[gv.map].hp * GRAVE_DIFFS[gv.diff].hp / maxf(1.0, el.max)
+					el.hp *= kh; el.max *= kh; el.dmg *= .55; el.spd = minf(el.spd, P.speed * .8); el.xp = int(el.xp * .5)
+	if gv.left <= 0 and live <= 2:      # 한두 마리를 찾아다니지 않아도 다음 웨이브로
+		gv.state = "break"; gv.t = 3.5
+		P.hp = minf(P.maxhp, P.hp + P.maxhp * .15); P.mp = minf(P.maxmp, P.mp + P.maxmp * .4)      # 숨 돌리기
+		if gv.wave % 4 == 0:      # 네 웨이브마다 성소 하나
+			var sp = _grave_pos(rnd(0, TAU), 150, 230)
+			if sp != null:
+				G.sev = G.get("sev", []).filter(func(v): return not v.done); G.sev.append({k = pick(["heal", "heal", "wis"]), x = sp.x, y = sp.y, done = false, id = nid()}); toast.emit("근처에 성소가 나타났다")
 		G.banner = {text = "웨이브 %d 정리!" % gv.wave, t = 2.0}; sfx.emit("done")
 		gain_xp(int(4 + gv.wave * 2))
 
@@ -3126,7 +3180,7 @@ func update(dt: float) -> void:
 		G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = G.redPortal.x, ty = G.redPortal.y - 4, what = "cow", dur = 1.1}
 	for k in P.secCd.keys(): P.secCd[k] = max(0.0, P.secCd[k] - dt)
 	var stas = in_stasis(P)
-	P.mp = min(P.maxmp, P.mp + (.16 if P.get("mode", "tower") == "rpg" else 1.0) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
+	P.mp = min(P.maxmp, P.mp + (.16 if P.get("mode", "tower") == "rpg" else (1.7 if P.get("mode", "tower") == "grave" else 1.0)) * (8 * (1 + .25 * P["pass"].get("calm", 0) + P.st.regen) + .3 * P.lv + (10 if stas else 0)) * dt)
 	P.hp = min(P.maxhp, P.hp + (.4 + (4 if stas else 0)) * dt)
 	if P.poisonT > 0:
 		P.poisonT -= dt; P.hp = max(1.0, P.hp - P.poisonDps * dt)
