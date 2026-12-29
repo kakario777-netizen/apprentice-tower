@@ -61,7 +61,7 @@ func v2(n: String) -> Texture2D:
 func _ready() -> void:
 	layer = 1
 	for n in ["pt_hero_girl", "pt_hero_boy", "bk_tab_icons"]: v2(n)
-	for n in ["panel", "map", "ring", "knob", "knob_ring", "btn", "slot", "slot_big"]: hx(n)
+	for n in ["panel", "map", "ring", "knob", "btn", "slot", "slot_big", "fill_hp", "fill_mp", "cap_hp", "cap_mp"]: hx(n)
 	set_u(get_viewport())
 	var root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -74,7 +74,7 @@ func _ready() -> void:
 	mini_top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mini_top.draw.connect(func():
 		if game.P == null: return
-		mini_top.draw_texture_rect(hx("map"), Rect2(-Vector2(6, 5) * U, hsz("map")), false)      # 틀은 지도 그림 위에
+		mini_top.draw_texture_rect(hx("map"), Rect2(-Vector2(7, 7) * U, hsz("map")), false)      # 틀은 지도 그림 위에
 		for m in draw.marks:
 			var c: Vector2 = m[0] - mini.position
 			mini_top.draw_circle(c, 4.2, Color(.1, .04, .06)); mini_top.draw_circle(c, 3.0, m[1])
@@ -270,10 +270,10 @@ func _process(dt: float) -> void:
 		_upd_cooldowns()
 	# 지도: 평소 크기 그대로, 화면이 좁거나 낮아서 틀이 잘릴 만한 해상도에서만 줄인다
 	mini.visible = on or (game.G != null and game.G.state in ["pause", "levelup"])
-	mini.custom_minimum_size = Vector2.ZERO; mini.size = Vector2(92, 72) * U      # 틀(103×82) 안쪽
-	mini.position = Vector2(vs.x - ins.r - 8 - 97 * U, ins.t + 6 + 5 * U)
+	mini.custom_minimum_size = Vector2.ZERO; mini.size = Vector2(84, 65) * U      # 틀(98×79) 안쪽
+	mini.position = Vector2(vs.x - ins.r - 8 - 91 * U, ins.t + 6 + 7 * U)
 	# 설정·가방: 지도 바로 왼쪽에 세로로
-	var bx: float = mini.position.x - 6 * U - 4 - hsz("btn").x
+	var bx: float = mini.position.x - 7 * U - 4 - hsz("btn").x
 	pause_b.position = Vector2(bx, ins.t + 6)
 	bag_b.position = Vector2(bx, ins.t + 6 + hsz("map").y - hsz("btn").y)
 	save_l.position = Vector2((vs.x - save_l.size.x) / 2.0, vs.y - ins.b - 26)      # 목표 글과 겹치지 않게 아래 가운데
@@ -486,13 +486,13 @@ func read_touch(P, PSX: Vector2) -> Dictionary:
 # 도트 틀 전용(가장 가까운 점으로 그려 또렷함). HudDraw 아래에 깔림
 class HudPx extends Control:
 	var hud
-	func _bar(p: Vector2, f: float, c: Color) -> void:
-		var u: float = Hud.U; var w: float = roundf(100.0 * clampf(f, 0, 1)) * u
-		if f > 0 and w < u: w = u
-		draw_rect(Rect2(p, Vector2(w, 10 * u)), c)
-		draw_rect(Rect2(p, Vector2(w, 1 * u)), c.lightened(.2)); draw_rect(Rect2(p + Vector2(0, 1 * u), Vector2(w, 2 * u)), c.lightened(.45))
-		draw_rect(Rect2(p + Vector2(0, 7 * u), Vector2(w, 3 * u)), c.darkened(.32))
-		if w > 2 * u and f < 1.0: draw_rect(Rect2(p + Vector2(w - u, 0), Vector2(u, 10 * u)), c.lightened(.6))
+	# 유리관 속 물약: 채움 그림을 길이만큼 자르고 끝에 물약 끝모양을 붙임
+	func _liquid(p: Vector2, f: float, n: String, mod := Color.WHITE) -> void:
+		if f <= 0: return
+		var u: float = Hud.U; var t: Texture2D = Hud.hx("fill_" + n); var c: Texture2D = Hud.hx("cap_" + n); var h: float = t.get_height(); var cw: float = c.get_width()
+		var w: float = maxf(cw, roundf(104.0 * clampf(f, 0, 1)))
+		draw_texture_rect_region(t, Rect2(p, Vector2(w - cw, h) * u), Rect2(0, 0, w - cw, h), mod)
+		draw_texture_rect(c, Rect2(p + Vector2(w - cw, 0) * u, Vector2(cw, h) * u), false, mod)
 	func _draw() -> void:
 		var game = hud.game
 		var its: Array = hud.stick_items()
@@ -501,13 +501,13 @@ class HudPx extends Control:
 		draw_texture_rect(Hud.hx("panel"), Rect2(o, Hud.hsz("panel")), false)
 		var fn := "face_" + String(P.get("hero", "girl"))
 		if not ResourceLoader.exists("res://art/hud/%s.png" % fn): fn = "face_girl"
-		draw_texture_rect(Hud.hx(fn), Rect2(o + Vector2(4, 5) * u, Hud.hsz(fn)), false)
-		draw_rect(Rect2(o + Vector2(4, 34) * u, Vector2(37, 11) * u), Color(.09, .05, .12, .78))      # 레벨 글자 받침
-		_bar(o + Vector2(49, 8) * u, P.hp / maxf(1.0, float(P.maxhp)), Color("#7fae2e") if P.poisonT > 0 else Color("#c9283c"))
-		if P.ward > 0: draw_rect(Rect2(o + Vector2(49, 8) * u, Vector2(roundf(100.0 * minf(1.0, P.ward / P.maxhp)), 3) * u), Color("#a9d4ff"))
-		_bar(o + Vector2(49, 30) * u, P.mp / maxf(1.0, float(P.maxmp)), Color("#2f66cf"))
-		draw_rect(Rect2(o + Vector2(48, 46) * u, Vector2(102, 4) * u), Color("#201119"))               # 경험치
-		draw_rect(Rect2(o + Vector2(49, 47) * u, Vector2(roundf(100.0 * clampf(float(P.xp) / P.next, 0, 1)), 2) * u), Color("#ffd05a"))
+		draw_texture_rect(Hud.hx(fn), Rect2(o + Vector2(7, 6) * u, Hud.hsz(fn)), false)
+		draw_rect(Rect2(o + Vector2(4, 32) * u, Vector2(36, 13) * u), Color("#170d0a")); draw_rect(Rect2(o + Vector2(5, 33) * u, Vector2(34, 11) * u), Color("#3e2116"))      # 레벨 명판
+		_liquid(o + Vector2(51, 7) * u, P.hp / maxf(1.0, float(P.maxhp)), "hp", Color(.62, 1.5, .5) if P.poisonT > 0 else Color.WHITE)
+		if P.ward > 0: draw_rect(Rect2(o + Vector2(51, 7) * u, Vector2(roundf(104.0 * minf(1.0, P.ward / P.maxhp)), 2) * u), Color("#bfe2ff"))
+		_liquid(o + Vector2(51, 27) * u, P.mp / maxf(1.0, float(P.maxmp)), "mp")
+		draw_rect(Rect2(o + Vector2(46, 41) * u, Vector2(116, 4) * u), Color("#170d0a"))               # 경험치
+		draw_rect(Rect2(o + Vector2(47, 42) * u, Vector2(roundf(114.0 * clampf(float(P.xp) / P.next, 0, 1)), 2) * u), Color("#ffd05a"))
 		for it in its: var z: Vector2 = Hud.hsz(it[0]); draw_texture_rect(Hud.hx(it[0]), Rect2((it[1] - z / 2).round(), z), false, Color(1, 1, 1, it[2]))
 
 class HudDraw extends Control:
@@ -649,9 +649,9 @@ class HudDraw extends Control:
 		# 왼쪽 위: 얼굴·레벨 칸 + 생명(위)·마나(아래) 막대. 틀과 채움은 HudPx, 글자는 여기
 		var u: float = Hud.U; var fx0: float = ins.l + 8; var fy: float = Tp - 2; var FW: float = Hud.hsz("panel").x
 		var nf: Font = Ui.num if Ui.num else dfont()
-		text(Vector2(fx0 + 99 * u, fy + 13 * u + 4.5), "%d / %d" % [ceili(P.hp), ceili(P.maxhp)], 11, Color("#fff3e0"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#2a0608"))
-		text(Vector2(fx0 + 99 * u, fy + 35 * u + 4.5), "%d / %d" % [floori(P.mp), floori(P.maxmp)], 11, Color("#eef6ff"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#06122a"))
-		text(Vector2(fx0 + 22.5 * u, fy + 44 * u), "Lv %d" % P.lv, 11, Color("#ffe6a8"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
+		text(Vector2(fx0 + 103 * u, fy + 12.5 * u + 4.5), "%d / %d" % [ceili(P.hp), ceili(P.maxhp)], 11, Color("#fff3e0"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#2a0608"))
+		text(Vector2(fx0 + 103 * u, fy + 32 * u + 4.5), "%d / %d" % [floori(P.mp), floori(P.maxmp)], 11, Color("#eef6ff"), HORIZONTAL_ALIGNMENT_CENTER, nf, 4, Color("#06122a"))
+		text(Vector2(fx0 + 22 * u, fy + 42.5 * u), "Lv %d" % P.lv, 11, Color("#ffe6a8"), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color("#1a0c10"))
 		if G.goldPulse > 0: G.goldPulse -= 1.0 / 60
 		var gp: float = max(0.0, G.goldPulse)
 		var wh: String = ("토끼 동산" if G.floor == D.COW else ("옥상" if G.floor == D.ROOF else "%d층" % G.floor)) if G.floor else "마을"
@@ -749,7 +749,7 @@ class HudDraw extends Control:
 		if ip != aim_path: aim_path = ip; aim_tex = load(ip) if ResourceLoader.exists(ip) else null      # 붙잡아 두지 않으면 흰 네모로 나옴
 		if aim_tex == null: tknob(o, c, "ui_hud_aim_knob", PA); return
 		var d := c - o; var l := d.length(); var kk: float = Hud.STICKR * .7 / l if l > Hud.STICKR * .7 else 1.0
-		var r: float = 25.0
+		var r: float = 23.0
 		draw_texture_rect(aim_tex, Rect2(o + d * kk - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, .92))
 	func stick(c: Vector2, n: String, a: float) -> void:
 		pass      # 도트 틀은 HudPx 가 그림
