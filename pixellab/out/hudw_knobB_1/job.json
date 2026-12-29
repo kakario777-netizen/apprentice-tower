@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "8c0d12ac-0ad9-4e7c-a8b0-0495448ace4f",
+ "status": "completed",
+ "created_at": "2026-12-29T17:05:23.140512+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 64,
+  "action": "Removing background",
+  "height": 64,
+  "images": [
+   {
+    "type": "base64",
+    "width": 64,
+    "base64": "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",
+    "height": 64
+   }
+  ],
+  "prompt": "Outer diameter 48 pixels, perfectly circular. A round joystick knob: a polished domed walnut wood disc with a thin brass rim and a brass five-pointed star in the middle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "9a37e4b1-f413-5198-9948-2b5217aec13d",
+  "image_id": "9a37e4b1-f413-5198-9948-2b5217aec13d",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/9a37e4b1-f413-5198-9948-2b5217aec13d/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170536Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c057591cfdf92584433bec655d07b909f4170f640308f79b34db7c758e043d76",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "f0520220-81f1-49dc-bb7a-550fea687f8f",
+  "billing_charged": true,
+  "source_image_id": "9a37e4b1-f413-5198-9948-2b5217aec13d",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:05:23.21688+00:00"
+ }
+}
