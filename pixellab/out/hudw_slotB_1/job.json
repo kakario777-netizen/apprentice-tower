@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "b2136574-37bd-4d72-9f19-7299938a96e3",
+ "status": "completed",
+ "created_at": "2026-12-29T17:03:36.873997+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 64,
+  "action": "Removing background",
+  "height": 64,
+  "images": [
+   {
+    "type": "base64",
+    "width": 64,
+    "base64": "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",
+    "height": 64
+   }
+  ],
+  "prompt": "A round THIN wooden slot ring for a skill button, ring outer diameter 48 pixels, perfectly circular, wood band only 4 pixels thick, four tiny brass rivets, the inside is one flat empty black circle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "615b0fb3-d5fd-56c0-aa7c-d4f92b20208a",
+  "image_id": "615b0fb3-d5fd-56c0-aa7c-d4f92b20208a",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/615b0fb3-d5fd-56c0-aa7c-d4f92b20208a/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170349Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=271a58ff9a5fad142bf4f85be704d3f2c6d89caa9c70d8744e5244c616afacc6",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "d9fe9ac9-998d-44e3-8be4-b9f46edcac04",
+  "billing_charged": true,
+  "source_image_id": "615b0fb3-d5fd-56c0-aa7c-d4f92b20208a",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:03:36.904768+00:00"
+ }
+}

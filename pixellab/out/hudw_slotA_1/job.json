@@ -1,0 +1,50 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "a3eaf337-5da0-488c-861c-e839d39586a9",
+ "status": "completed",
+ "created_at": "2026-12-29T17:03:14.420486+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 56,
+  "action": "Removing background",
+  "height": 56,
+  "images": [
+   {
+    "type": "base64",
+    "width": 56,
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAEyElEQVR4nO2ZX2xTVRzHv/e067297ey6bqDrVpEMHS6BMKJukChREmqMMUZeDPJifDESl/CiJvJgjIr6aEyWuMWYmIDgfCAm7IGHoTGMCA+LgSnMhQrbaGlZu/XP7frnmN+pBR42kp57b/Hhfl7u7Z/z53d+f875/Q7g4ODg4ODg4ODg8GBQmjVQuGsDVxT9zmfO85hfSNg+vmK3QCQIMTxgYPdQl3j/9vjf+GmuAl1rrf1ZC+LG/DVb5uK2usPu8CYOYwmD2jJe2VUR3x2dWMHYtA+7h4CpKzlczLVA13S8N7gqfj87cxOToU5O78nULUsFVazsrDsU4BGvgS/ffgxzM7cwcSkrvp+MB+4OWCwKjdEiPLmxjE61jGi/Hx0hDd//ksT4rAJjxbBsXooVnezsjvB4IYN3hzi8vITPpzzIGhX4NRd8OsNf15fWHKfN5+duzYuyUcDG9hYc2magt7cdb50swe8qrduuEZjZDl4Y3MlVxPHD4UfE52PTVeSNFaRzWeVGKqPcb5L0HzJJemYrLZhaqCKZMnDinXa4Czk80RMUZvtA6e/w8N8+6ePDQ16+q1vlFFxk+3qmbwvfsVnnB3ao/PRwWPTX8Z9vyqKYaUwm9tWrKhbTJXw3ZeDmkgupSkExG6QiyiKe6mHobQeOTLqEpmX7U2Qb0sruiyyjQ2M4c7WCstdnic/UNZlNxrC/r6a84zG/dN9MdhIaVtHrqyKXLWO+4LFMOOL8n1eVtKcNlxZc6AiY28mYTCPys+ciBtIVN36cU02Z0HrQKWcy04pkpoxotyEspmkCFotc7F3hUIvYCuxCVWvr1uYqC4tpmoBlo3AnsNA+ZxekxbEZHbM5Jj0OkzFP0louXcBioWyp760FV1URyGhflDFT1mgDOmrRpk4BoIq72YFd0HjRp9uxd4tLWE6jMJlBT/wcQ5uvdpC2G9Lgh+MuzMe5lL8zmUE/GP0aWwceRjMgDU7++g36uyrifNsUAfWHkvAkk2gW3D0t3dbd8GCqiujQEXR5mlYMwP59HyEiuRsx2UHJZCjVaQYHBzRcXpKbqiLTSGvV+BubKggHgNG5oG21FUqgo121ksfEgg5Kvxrtg5mdhMjQbYKCCi1iOueCAY9UH0ymEZUUTqeC4p1W2GzOtl7a9NLjJfF+Ju6WrtUwM5qbzwA+v1v6nHg/qBq3PayKMcz4OpNtSP5Q1yJlFuSXsAgqVWzQagWrc4uKqUobMzuZ369XxUo/2+OyREgSjs6dn74cxJVYARluLlIzM40pesaqARy7XBahnIQ0449Uj6Hn+9FWTF1MiK1BJnJaWvglIZVQgJ+dXsbezbTaeVwwGM8zT0P1TdKcdzWPw3uYSMVOLbQgUfUDSJianwIL96zOQAlvbuWYvQ2RDH9xToWm+da8h7hX05TYHn2+Ioq/H48nQVZh1d6qwIayPVW3X9/O0BbUxaQPjC6Kewg65tUrAhR5P3vRLX6fnb2NkfO1gzT5nFmzvBfbTiD0rJfmKWGlYHRyZBjXpk/h0Ng/iMUNHNymijToj5IXuXzVUsHq2HpiFjdMxaIoNzzauorX9tROIyMTRSQM8i+AbqDsulkimpYS1O8hiJBuf6nDwcHBwcHBwcEB/3f+BWlL+gCrw0ezAAAAAElFTkSuQmCC",
+    "height": 56
+   }
+  ],
+  "prompt": "A round THIN wooden slot ring for a skill button, ring outer diameter 40 pixels, perfectly circular, wood band only 4 pixels thick, four tiny brass rivets, the inside is one flat empty black circle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "a8c7c78a-d4d8-5123-8dc5-c4fb15ce6bbb",
+  "image_id": "a8c7c78a-d4d8-5123-8dc5-c4fb15ce6bbb",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a8c7c78a-d4d8-5123-8dc5-c4fb15ce6bbb/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170332Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=443b5b363aca4d8162a064621c52df1d55784a93c6a6cbfcc2c69cac8ced8ecb",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "d3ce4817-f256-48e6-8e32-24f24846d573",
+  "billing_charged": true,
+  "original_images": [
+   {
+    "type": "base64",
+    "width": 56,
+    "base64": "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",
+    "height": 56
+   }
+  ],
+  "source_image_id": "a8c7c78a-d4d8-5123-8dc5-c4fb15ce6bbb",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:03:14.456462+00:00"
+ }
+}
