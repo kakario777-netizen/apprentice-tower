@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 6.0
+ },
+ "id": "4b3ffc8f-791e-47aa-9b48-04e1dcf32cbb",
+ "status": "completed",
+ "created_at": "2026-12-29T17:00:37.099605+00:00",
+ "last_response": {
+  "seed": 2,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 168,
+  "action": "Removing background",
+  "height": 52,
+  "images": [
+   {
+    "type": "base64",
+    "width": 168,
+    "base64": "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",
+    "height": 52
+   }
+  ],
+  "prompt": "A slim wide RPG status panel: a square wooden portrait frame on the left with an empty flat black inside, attached to two long equal-length horizontal glass tube bars stacked one above the other in thin wooden frames with brass end caps. The upper tube is completely full of glossy red potion liquid, the lower tube completely full of glossy blue potion liquid, both filled from end to end. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "218a52cc-d1a3-5988-9e9e-b7866fab135f",
+  "image_id": "218a52cc-d1a3-5988-9e9e-b7866fab135f",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/218a52cc-d1a3-5988-9e9e-b7866fab135f/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170051Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0970064f4065d9c28d2a01ea05d6a40134a2222261da598ab4cd4cf6403dc3b3",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 6
+  },
+  "generation_id": "1ab947cb-739e-4960-963b-00bad896a504",
+  "billing_charged": true,
+  "source_image_id": "218a52cc-d1a3-5988-9e9e-b7866fab135f",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:00:37.13009+00:00"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 6.0
+ },
+ "id": "feed78bb-52ab-4cab-a45a-bb8380c7e697",
+ "status": "completed",
+ "created_at": "2026-12-29T17:00:14.814606+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 168,
+  "action": "Removing background",
+  "height": 52,
+  "images": [
+   {
+    "type": "base64",
+    "width": 168,
+    "base64": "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",
+    "height": 52
+   }
+  ],
+  "prompt": "A slim wide RPG status panel: a square wooden portrait frame on the left with an empty flat black inside, attached to two long equal-length horizontal glass tube bars stacked one above the other in thin wooden frames with brass end caps. The upper tube is completely full of glossy red potion liquid, the lower tube completely full of glossy blue potion liquid, both filled from end to end. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "d7955455-b1e7-550c-bcee-3bb2853574bd",
+  "image_id": "d7955455-b1e7-550c-bcee-3bb2853574bd",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d7955455-b1e7-550c-bcee-3bb2853574bd/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170031Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e6eafdc53b9d1995ed88c4bb98008942e8301ea9b9d7146e2a102b77f508a5b3",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 6
+  },
+  "generation_id": "e53c0cc1-c89e-4e6f-a02c-975bca9cb276",
+  "billing_charged": true,
+  "source_image_id": "d7955455-b1e7-550c-bcee-3bb2853574bd",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:00:14.848388+00:00"
+ }
+}

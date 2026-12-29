@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "7b656d2f-b2fc-4cee-b8a0-6311fd3f1b09",
+ "status": "completed",
+ "created_at": "2026-12-29T17:01:33.412308+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 40,
+  "action": "Removing background",
+  "height": 40,
+  "images": [
+   {
+    "type": "base64",
+    "width": 40,
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAEBUlEQVR4nO1YQYgbVRj+Mnmzk50mi+naXcmurYvVLrQFixQVdPXgSREPKnqw0EtF2osHry1ePOi19WIPFrGVIvagtIKI6KGo1apVNlLbNemySdvdprtNspPMZpKR/09mMm8yOQnzQPpByPvfvDfzzfe//5/3fuAu/udIBI2tZsp1XFcJEZHoUqHnU3vRaiYkgrlRwy1en0dn+aw/SZt4Hq/ueQIvzm1DetMIKhULMzu2wK7bqNdtLBSqeHBmDLpI4mrxDnbOjvtzaazddJCbGmOb2i2nzWPr6xt8P8LJr67gVH4R7cvvdYmaWX7u9twuJimCb7B84X28tu802yc+eA6lwlmsWBv4/Pti/00vlPy247r46cqKb5/P34xQpeSrEvZOo9Xm/9NvPoUnX3gI+w+dY/vcF4v+GF/B7Iju/nzqZW5btQ4ePfAZt1tOB3FAFxouHn8FZkbDxP05zD5zDOWG3VcwI5L4549bqNyo+pPiIufh1+8WMD5uwtrd8ddkIhggWzMGUkJj+5vSKuLGs1NZNHuiLNZseQ3WnDbmdkzids1G5U4DKpAZEdg+YXJ7fr7M/125AIwmNeyezWJzxkCzE69rPVAQ0fOf3nsf85EIks9tuw3TSPr+V4GxtC7ZWpA95SqCSoLZjM751ePgE/SwZbMBVRA9Upbd9nOmRPDadQuNZv+iKjw8MxatYNj/cUIXmrS0IhXcNp1Gs6UmgltOh0kZKYGl8rrfLxGkD7mjiCAhqODQIBH6QFdscHqZhAJ1wMUe45Qur4W4YaQEB2pkHiTQGlS5abWbjhQHkj9pI1mtt3ggRVXccFyX1SMOkQTX1mw/1cS91fIIjqaSCEIiODlpchTTQBUKikQCK7f7Ig0QJKRNoVRBoWtSoEoE02lDWaIm8Lml1el6MirNlEtVZq8SQtf4gxGZZigH1S1HWR50eqpRNhkgGCalIkiiILHwPtL0JiqCRPTWYBCSi6dzm5R/i9OmwN+F6nAX0xuoWoMpbVAc/9hJoBKHyo0C4fyfN/1SiQQ6uFf/OuHWf3/HXS986epCo5CK7acLzd1Yu+ouff0GP5/4SAoS6x8/PYmjH//G9uovRzDywOt46ZHHJfm9VBAsl3kYpj6NCc4LzqXi1LeXL3JVjSppdO2jM7n++PDNVxvdncTachn34BPup/KbYXSTZzCJBuGV1oI2gfoov9I2iv6pLEeg8hvZH57J44fjBzE1M47ahsOlj45d8/lICuYv3cC7bz/G9sKlIvbMZbifoooO9Eu3LEzfa/KxkDCR7R9ReR8ZShHeuCCotELw7kMlOLvmolSo4PBbe/laMb/EpZjICmv4huHNa7gS6kS4eFg9cBjCyyVYYb0L/Ef8C7hXCgS30LAfAAAAAElFTkSuQmCC",
+    "height": 40
+   }
+  ],
+  "prompt": "A square thin wooden button frame, border only 4 pixels thick, tiny brass corner caps, the inside is one flat empty black square. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "18d0e637-235f-5378-b8a2-a7a409b2e353",
+  "image_id": "18d0e637-235f-5378-b8a2-a7a409b2e353",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/18d0e637-235f-5378-b8a2-a7a409b2e353/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170144Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c0562fdb32d552e23449671f2cfa84227d413198741ecf56ab0dbf8bd3438eb2",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "ab4f866e-5adf-4ba3-af92-bcf18b1fffee",
+  "billing_charged": true,
+  "source_image_id": "18d0e637-235f-5378-b8a2-a7a409b2e353",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:01:33.445164+00:00"
+ }
+}

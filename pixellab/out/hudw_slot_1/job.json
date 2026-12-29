@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "cc10144a-081d-4334-89d9-63e7229e88e7",
+ "status": "completed",
+ "created_at": "2026-12-29T17:01:16.312596+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 48,
+  "action": "Removing background",
+  "height": 48,
+  "images": [
+   {
+    "type": "base64",
+    "width": 48,
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAERUlEQVR4nO1YXWhbZRh+Tpak+W2aZJr0P+3iZot2SLVqvVhBUduL7cL/KwvSizF2J+xO8MILQbwRFKZFBUUdqHeL4C7mlLrVZcLWtbTLuqZZ06SkaU/SJG1Se+R91xP8WdeT5JyicB4I55zw/bx/3/s+7wfo0KFDhw4d/2MIWiza6bBKJUlC6Q8Jpn1/3yKWW1d1T6Oai7XaLRIJ/XJvKxr3W2F84D4ce7YHLw6PYujBZh7z4YWbEj0T6xuqKKLKIn5LnWQzGvDu672IJ7Jo8jtxfnwBA881Y1Vcx+/XkxCyRgwNBJDPl3jOqc/DyG9u1ayIUKvFTYLAgssITyyV38+EY3jlmSZ8cy6OwS4/nDYTbHVG9B72lcec/OgiKNyqDS2hljjvD3hw7EjHvwT/eHx+x3mDB7xo8drhcZqxXtxiZb4KzWBsLo3ZtYKwJwqQ5Uee6uTNT397HV2tDcjmS/h6YlHxGrIilyIpnH7nKEY/HcOXl+cr9oRQjeXlkPkiNIMryQzyW6gaPR4bmt1W9qSY2cDb312rSAlDpRtSvBJuRVf5WYvwhKvpPHuPDn+j38GptxJUpIDXapHeH36Uhb86t4JfFjNQA0WzgJn5DBYTaxg92c9e1kQB13ZRiiZzbDW1MB4VIRaKiCdzFc9VrABZZbi/A1M30vytlvVlhG4uw2I24OfxBXxw/AnFXqjIA5R1kisFaIXotmflYqcEgtLYH+lr49ydzhbvmedrxasPNZYL3mdjt3atDYq4kM0AhCYTyBZKXFG1hM9tJb4EoiZyxlPFAz9+8hK/D71xBiVBExLLMEkSLp89gRuT03jtzXO7ciXFHghfnMJsbAWPBBo4a2iJ0PcXeK9/UvG7QVDKNgP3W/i9UJBwe60ILc9AOJmG22bBREzctSorykIUMgMdPgTrHRjs1vYMHGyrR6/Pg8M+l6LxBqUhNBVbRU/AzdlhL3ApklJEUxQpQG68tpRl+iAzSS0weMDLlILS6NRyDsuF3UmdYnNS97SwUoDLauafFmjx2tnD4UiK06iqlVhekPK0VrBth2dmY1PxHMUKUEWMigWmEu0+u+phNNLXxk9an/ZR2p1VxIUojG4v57gVVDOM+tpdZXZL6yupwDKEatrJYIMNjwf386Z04GrhRm8NHUKw04Oz5+cwGRcRWc1r25HR4rQJpVXK2ZTuTj0dZCtWghaHmef9Np1CZDbNlqfuTPOeWAbx9XaXlftZqg8EYqqEe3mEhKZxdGDzG5tsCDq0lDaruSOq+V6IetgXHm7ibzrcBI/bily+iPd+mMaRJwP46dc50C2Gy2niPE/jiPtPxkUWnDjPnt8L/ZUnyaTraHdj+X8S8rHn25FKiLgysQj/PgcLT60jge6BSjVcaKmmwN080uW1o77OiO4eJ8TMHYEzS3cKIVn8P3c3upMiBNk79E3FsJrbNx06dOjQoQM74E/T5fbeXgnxswAAAABJRU5ErkJggg==",
+    "height": 48
+   }
+  ],
+  "prompt": "A round thin wooden slot ring for a skill button, border only 4 pixels thick, four tiny brass rivets, the inside is one flat empty black circle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "0fcd1f64-411b-5804-a919-980c607c9011",
+  "image_id": "0fcd1f64-411b-5804-a919-980c607c9011",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/0fcd1f64-411b-5804-a919-980c607c9011/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170129Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=26615c6123e997241a8b5891b0d3d34b1cb908796f025a80c9f8f32a6f02e18f",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "692f618f-47dd-49ef-b149-698c532129d4",
+  "billing_charged": true,
+  "source_image_id": "0fcd1f64-411b-5804-a919-980c607c9011",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:01:16.341865+00:00"
+ }
+}

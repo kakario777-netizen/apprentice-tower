@@ -1,0 +1,42 @@
+{
+ "usage": {
+  "type": "generations",
+  "generations": 5.0
+ },
+ "id": "678306c6-65c4-4558-9b5a-1559d0e343f0",
+ "status": "completed",
+ "created_at": "2026-12-29T17:01:50.320968+00:00",
+ "last_response": {
+  "seed": 1,
+  "type": "message_done",
+  "model": "pro_flash",
+  "width": 48,
+  "action": "Removing background",
+  "height": 48,
+  "images": [
+   {
+    "type": "base64",
+    "width": 48,
+    "base64": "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",
+    "height": 48
+   }
+  ],
+  "prompt": "A round joystick knob: a polished domed walnut wood disc with a thin brass rim and a brass five-pointed star in the middle. Exactly the same material and pixel style as the reference: warm carved walnut wood with grain, small aged brass caps and rivets, dark brown outline, light from upper left. One single object, centered, filling the whole canvas, flat front view, no text, no icon, nothing else.",
+  "status": "completed",
+  "asset_id": "c4e31126-8d34-51c1-9e4f-7ebdfee175b7",
+  "image_id": "c4e31126-8d34-51c1-9e4f-7ebdfee175b7",
+  "job_kind": "creator-image",
+  "progress": 1.0,
+  "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/7e6f3608-5afa-43ff-87b0-20bc1458a94b/c4e31126-8d34-51c1-9e4f-7ebdfee175b7/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261229%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261229T170203Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c3482050730016268e836ab9e3eb8b3bb8bff5a1f75b1fdff7c55a0e626bdc89",
+  "billing_usage": {
+   "usd": 0.0,
+   "type": "generations",
+   "generations": 5
+  },
+  "generation_id": "4fce0fe7-54c9-4c7e-94fe-a762d30166c8",
+  "billing_charged": true,
+  "source_image_id": "c4e31126-8d34-51c1-9e4f-7ebdfee175b7",
+  "creator_image_saved": true,
+  "generation_started_at": "2026-12-29T17:01:50.347441+00:00"
+ }
+}
