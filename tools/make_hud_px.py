@@ -22,7 +22,7 @@ m=get('map_1'); m=grow(m,40,20); print('  지도 안쪽',hollow(m,(0,0,0,0))); s
 b=get('btn_1'); b=grow(b,20,b.shape[1]-b.shape[0]); hollow(b,DARK); sv(b,'btn')
 r=get('ring_2'); hollow(r,(24,12,10,96)); sv(r,'ring')
 sv(get('knobB_1'),'knob')
-s=get('slotB_1'); hollow(s,DARK); sv(s,'slot'); s=get('slotC_1'); hollow(s,DARK); sv(s,'slot_big')
+s=get('slotB_1'); hollow(s,DARK); sv(s,'slot'); s=get('slotD_4'); hollow(s,DARK); sv(s,'slot_big')
 # 얼굴 칸(30×31점): 지금 초상 그림의 원래 도트를 그대로 잘라 씀, 크림색 바탕만 뺌
 for f in glob.glob('godot/art/ui/v2/pt_hero_*.png'):
     if f.endswith('_frame.png'): continue
