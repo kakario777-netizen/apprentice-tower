@@ -2104,6 +2104,7 @@ func hurt_player(d: float) -> void:
 	if P.inv > 0 or G.state != "play" or (G.sb != null and G.sb.god): return
 	if P.hardenT > 0: d *= 1 - .2 * P.es.get("harden", 0)
 	d *= 1 - min(.5, P.st.res)
+	if G.floor == 1 and not lesson_on() and _lesson_marker() != null: d *= .65      # 첫 실전(토비를 구할 때까지)은 덜 아프게
 	if P.ward > 0:
 		var a: float = min(P.ward, d); P.ward -= a; d -= a
 		if a > 1: sfx.emit("ward_hit")

@@ -1032,7 +1032,7 @@ func _run_lesson() -> void:
 				goal = m
 			if near != null:
 				fire_ = true; ang = atan2(near.y - P.y, near.x - P.x); var nd := Game.hyp(near.x - P.x, near.y - P.y)
-				if nd < 120: mv = (Vector2(P.x, P.y) - Vector2(near.x, near.y)).normalized() * .8
+				if nd < 120 and fmod(t, 8.0) < 4.5: mv = (Vector2(P.x, P.y) - Vector2(near.x, near.y)).normalized() * .8
 		rp -= get_process_delta_time()
 		if mv == Vector2.ZERO and goal.distance_to(Vector2(P.x, P.y)) > 24.0:
 			if rp <= 0: _sim_bfs(goal); rp = .5
