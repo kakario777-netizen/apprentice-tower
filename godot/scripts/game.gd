@@ -1917,7 +1917,8 @@ func nearest_enemy(x: float, y: float, range: float, need_los: bool, exclude):
 func _el_snd(els: Dictionary, f: String, st: String, fr: String, ar: String) -> String:
 	return f if els.has("fire") else (st if els.has("storm") else (fr if els.has("frost") else ar))
 func _die_snd(e: Dictionary) -> String:
-	if e.isBoss or e.get("elite", false): return "roar"
+	if e.isBoss: return "die_boss"
+	if e.get("elite", false): return "roar"
 	var t := String(e.type)
 	if t.contains("slime") or t in ["s_sewer", "s_ink", "s_ink_p", "g_maggot", "g_homunculus", "g_homunculus_s"]: return "die_slime"
 	if String(e.d.get("spr", t)) in ["skel", "archer", "mage", "lich"] or t in ["g_flameskull", "g_bonemaster"]: return "die_bone"

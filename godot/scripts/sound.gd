@@ -92,9 +92,9 @@ func amb(name: String, vol := 1.0) -> void:
 # ---------------- 효과음 ----------------
 # 전체적으로 크다는 의견 → 모든 효과음을 한 단계(약 -3dB) 낮춤
 const MASTER := .68
-const GAIN := {hit = .45, coin = .5, coin2 = .5, click = .55, step = .35, hurt = .55, die = .6, arrow = .55, eorb = .5, pickup = .6, item = .7, boom = .75, arcane = .5, fire = .75, creak = .6, chest = .7, levelup = .8, roar = .8, bolt_storm = .5, bolt_frost = .5, hit_fire = .45, hit_storm = .4, hit_frost = .45, die_bone = .6, die_slime = .6, efire = .55, melee = .4, growl = .4, wallhit = .35, ward_hit = .5, tele = .4, phurt = .55, done = .8, boss = .85}
+const GAIN := {hit = .45, coin = .5, coin2 = .5, click = .55, step = .35, hurt = .55, die = .6, arrow = .55, eorb = .5, pickup = .6, item = .7, boom = .75, arcane = .5, fire = .75, creak = .6, chest = .7, levelup = .8, roar = .8, die_boss = .85, bolt_storm = .5, bolt_frost = .5, hit_fire = .45, hit_storm = .4, hit_frost = .45, die_bone = .6, die_slime = .6, efire = .55, melee = .4, growl = .4, wallhit = .35, ward_hit = .5, tele = .4, phurt = .55, done = .8, boss = .85}
 # 새 효과음(el_*)이 있으면 그것을, 여러 벌(el_이름, el_이름2, el_이름3)이면 번갈아, 없으면 예전 소리. 예전에도 없던 소리는 OLD 의 비슷한 소리("" = 조용)
-const OLD := {bolt_storm = "arcane", bolt_frost = "arcane", hit_fire = "hit", hit_storm = "hit", hit_frost = "hit", die_bone = "die", die_slime = "die", efire = "eorb", done = "levelup", boss = "roar",
+const OLD := {bolt_storm = "arcane", bolt_frost = "arcane", hit_fire = "hit", hit_storm = "hit", hit_frost = "hit", die_bone = "die", die_slime = "die", efire = "eorb", done = "levelup", boss = "roar", die_boss = "roar",
 	melee = "", ward_hit = "", growl = "", wallhit = "", tele = ""}
 const GAP := {growl = 2600, melee = 110, ward_hit = 180, tele = 700, phurt = 160, hit = 55, hit_fire = 55, hit_storm = 90, hit_frost = 55}      # 같은 소리 사이 최소 간격(ms)
 var alts := {}
