@@ -500,6 +500,7 @@ func enter_tower(from := 0) -> void:
 		ui.emit("buttons"); set_state("play"); return
 	G.townRet = null
 	G.floor = from if from > 0 else (G.resume if G.resume else 1)
+	if story(): G.floor = mini(G.floor, D.story_n())
 	gen_floor(); ui.emit("buttons"); set_state("play"); save()
 
 func floor_name(f: int) -> String:
@@ -1169,6 +1170,7 @@ func story_boss_tune(b: Dictionary) -> void:
 	var hp: float = mob_hp * lerpf(16.0, 44.0, k) * (1.35 if k < .3 and String(b.get("boss", "")) != "" else 1.0)      # 초반 큰 보스가 10초 만에 끝나던 것 보강
 	G.bossMax += hp - b.max; b.hp = hp; b.max = hp
 	b.dmg = mob_dmg * lerpf(1.6, 2.6, k)
+	b.split = true      # 스토리 보스는 반으로 갈라지지 않음(치즈 대왕·책 골렘 등이 여왕 개미귀신 둘로 변하고, 처치 대사·부탁이 안 되던 버그)
 	b.spd = min(b.spd, P.speed * lerpf(.55, .75, k))
 	b.shield = min(float(b.get("shield", 0.0)), hp * .3); b.shieldMax = b.shield
 	b.early = 1.0 - k
@@ -2988,6 +2990,11 @@ func prev_floor() -> void:
 func next_floor() -> void:
 	if G.floor >= D.ROOF:
 		game_over(true); return
+	if story() and G.floor >= D.story_n():      # 이야기의 마지막 구역: 다음 이야기가 나오기 전까지는 마을로(예전엔 탑 40층 보스방으로 떨어졌음)
+		if G.get("finSeen") == null: G.finSeen = {}
+		G.finSeen[int(s_area().ch)] = true; G.resume = D.story_n(); stash_floor(); go_town(false)
+		G.banner = {text = "첫 번째 이야기 끝 · 종이 울린 학교", t = 4.5}
+		say_once("ep1end", Story.EP1_END, true, 1.2); save(); return
 	stash_floor()
 	G.floor += 1; G.resume = G.floor; P.hp = min(P.maxhp, P.hp + P.maxhp * .3); P.mp = P.maxmp; P.ward = 0.0; gen_floor(); save()
 

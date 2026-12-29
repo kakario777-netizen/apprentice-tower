@@ -705,7 +705,8 @@ class HudDraw extends Control:
 			var a: float = min(1.0, G.banner.t); var by: float = max(vs.y * .24, info_bottom + 78.0) if hasb else vs.y * .24
 			var tw: float = dfont().get_string_size(G.banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 			draw_texture_rect(Hud.tx("ui_hud_banner"), Rect2(vs.x / 2 - 250, by - 38, 500, 57), false, Color(1, 1, 1, a))
-			text(Vector2(vs.x / 2, by), G.banner.text, 28, Color(1, .87, .6, a), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color(.12, .06, .016, .9 * a))
+			var bfs: int = clampi(int(28.0 * 296.0 / maxf(tw, 1.0)), 15, 28)      # 띠 안쪽 폭에 맞춰 글자를 줄임
+			text(Vector2(vs.x / 2, by - (28 - bfs) * .36), G.banner.text, bfs, Color(1, .87, .6, a), HORIZONTAL_ALIGNMENT_CENTER, dfont(), 4, Color(.12, .06, .016, .9 * a))
 		# 스틱
 		if not hud.pad_on and hud.touch_ui and G.state == "play":
 			var L0: Vector2 = hud.pad_pos(0); var R0: Vector2 = hud.pad_pos(1)

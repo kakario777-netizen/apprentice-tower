@@ -166,6 +166,9 @@ static func at(d: Dictionary, st: int) -> Variant:      # 단계 이하에서 �
 	for k in range(st, -1, -1):
 		if d.has(k): return d[k]
 	return null
+# 1-10 을 끝내고 마을로 돌아왔을 때
+const EP1_END := [["루멘 교수", "들리나? 종소리일세. 학교가 이제야 아침을 맞는군."], ["토비", "다들 깼어! …근데 우리 반 자리가 절반은 비었어."], ["나", "발자국은 숲으로 이어져 있었어요."], ["루멘 교수", "숲은 준비 없이 들어갈 곳이 아닐세. 오늘은 밥부터 먹고, 몸을 다지게."], ["나", "~그 망토. 어디선가 본 적이 있어."]]
+
 const FACE := {"루멘 교수": "lumen", "신입생": "freshman", "나": "hero", "토비": "toby", "학생 토비": "toby", "학생 리나": "rina", "리나": "rina", "사서 오르나": "orna", "사서 할머니 오르나": "orna", "정원사 브람": "bram", "매점 아주머니": "aunt", "상인 미라": "mira", "카엘 교수": "kael", "잠든 신입생": "freshman",
 	"베개 유령": "pillow", "치즈 대왕": "cheese", "책 골렘": "golem", "식인 꽃 여왕": "flower", "까마귀 왕": "crow", "문지기 석상": "statue", "수석 조교": "headta"}
 

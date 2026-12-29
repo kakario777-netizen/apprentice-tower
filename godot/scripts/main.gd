@@ -2017,7 +2017,7 @@ func _run_pilot() -> void:
 				"shot": sn += 1; await _snap("p%04d" % sn)
 				"info":
 					var ab: Dictionary = game.attack_of(P.active)
-					print("PILOT 정보 ", P.active, " ", P.prim, " 화력/초 ", int(ab.dps) if ab.has("dps") else int((ab.dmg[0] + ab.dmg[1]) / 2.0 / ab.cd), " | ", G.enemies.map(func(e): return "%s%s %d/%d 방%d 공%.0f" % ["★" if e.isBoss else "", e.type, e.hp, e.max, e.shield, e.dmg]).slice(0, 8))
+					print("PILOT 정보 ", P.active, " ", P.prim, " 화력/초 ", int(ab.dps) if ab.has("dps") else int((ab.dmg[0] + ab.dmg[1]) / 2.0 / ab.cd), " | ", G.enemies.map(func(e): return "%s%s %d/%d 방%d 공%.0f" % ["★" + String(e.get("name", "")) + "/" + String(e.get("boss", "")) + " " if e.isBoss else "", e.type, e.hp, e.max, e.shield, e.dmg]).slice(0, 8))
 				"quit": get_tree().quit(); return
 		pilot_hold = true
 		var f := FileAccess.open(samples_dir + "/done.txt", FileAccess.WRITE); f.store_string(str(sn)); f.close()

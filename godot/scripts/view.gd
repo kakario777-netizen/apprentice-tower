@@ -986,7 +986,7 @@ func _zigzag(a: Vector3, b: Vector3, amp_px: float, n := 0) -> Array:
 # 3D 점들을 따라 카메라를 향한 띠(폭은 웹 px)
 func _line3(im: ImmediateMesh, pts: Array, w: float, c: Color) -> void:
 	if pts.size() < 2: return
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var ps := PackedVector3Array()
 	for i in pts.size():
 		var p: Vector3 = pts[i]
 		var dv: Vector3 = pts[min(i + 1, pts.size() - 1)] - pts[max(i - 1, 0)]
@@ -994,20 +994,26 @@ func _line3(im: ImmediateMesh, pts: Array, w: float, c: Color) -> void:
 		if nrm.length() < .0001: nrm = Vector3(-dv.z, 0, dv.x)
 		if nrm.length() < .0001: nrm = Vector3(0, 1, 0)
 		nrm = nrm.normalized() * w * .5 * S
-		im.surface_set_color(c); im.surface_add_vertex(p + nrm)
-		im.surface_set_color(c); im.surface_add_vertex(p - nrm)
-	im.surface_end()
+		ps.append(p + nrm); ps.append(p - nrm)
+	_strip(im, ps, c)
+# 띠·면을 메시마다 한 표면에 모아 그린다(표면이 256개를 넘으면 오류가 나고 느려짐: 번개를 여럿에게 쏠 때)
+var im_on := {}
+func _im_begin(im: ImmediateMesh) -> void:
+	if not im_on.get(im, false): im.surface_begin(Mesh.PRIMITIVE_TRIANGLES); im_on[im] = true
+func _strip(im: ImmediateMesh, ps: PackedVector3Array, c: Color) -> void:
+	_im_begin(im); im.surface_set_color(c)
+	for i in range(0, ps.size() - 2):
+		im.surface_add_vertex(ps[i]); im.surface_add_vertex(ps[i + 1]); im.surface_add_vertex(ps[i + 2])
 
 func _line(im: ImmediateMesh, pts: Array, w: float, c: Color, h := .07) -> void:
 	if pts.size() < 2: return
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var ps := PackedVector3Array()
 	for i in pts.size():
 		var p: Vector2 = pts[i]
 		var dv: Vector2 = (pts[min(i + 1, pts.size() - 1)] - pts[max(i - 1, 0)])
 		var nrm = Vector2(-dv.y, dv.x).normalized() * w * .5
-		im.surface_set_color(c); im.surface_add_vertex(w3(p.x + nrm.x, p.y + nrm.y, h))
-		im.surface_set_color(c); im.surface_add_vertex(w3(p.x - nrm.x, p.y - nrm.y, h))
-	im.surface_end()
+		ps.append(w3(p.x + nrm.x, p.y + nrm.y, h)); ps.append(w3(p.x - nrm.x, p.y - nrm.y, h))
+	_strip(im, ps, c)
 
 func _circle_pts(x: float, y: float, r: float, a0 := 0.0, a1 := TAU, n := 40) -> Array:
 	var out: Array = []
@@ -1020,19 +1026,16 @@ func _circle_pts(x: float, y: float, r: float, a0 := 0.0, a1 := TAU, n := 40) ->
 const TELE_C := Color(.95, .3, .24)
 func _fill(im: ImmediateMesh, pts: Array, c: Color, h := .05) -> void:
 	if pts.size() < 3: return
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	_im_begin(im); im.surface_set_color(c)
 	for i in range(1, pts.size() - 1):
-		for q in [pts[0], pts[i], pts[i + 1]]:
-			im.surface_set_color(c); im.surface_add_vertex(w3(q.x, q.y, h))
-	im.surface_end()
+		for q in [pts[0], pts[i], pts[i + 1]]: im.surface_add_vertex(w3(q.x, q.y, h))
 
 func _annulus(im: ImmediateMesh, x: float, y: float, r0: float, r1: float, c: Color, h := .05) -> void:
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var ps := PackedVector3Array()
 	for i in 49:
 		var a: float = TAU * i / 48
-		im.surface_set_color(c); im.surface_add_vertex(w3(x + cos(a) * r1, y + sin(a) * r1, h))
-		im.surface_set_color(c); im.surface_add_vertex(w3(x + cos(a) * r0, y + sin(a) * r0, h))
-	im.surface_end()
+		ps.append(w3(x + cos(a) * r1, y + sin(a) * r1, h)); ps.append(w3(x + cos(a) * r0, y + sin(a) * r0, h))
+	_strip(im, ps, c)
 
 func _tele_draw(z: Dictionary) -> void:
 	var t: float = clampf(1 - z.life / max(z.max, .001), 0, 1)
@@ -1068,16 +1071,18 @@ func G_time() -> float: return game.G.time
 func P_pos() -> Vector2: return Vector2(game.P.x, game.P.y)
 
 func _disc(im: ImmediateMesh, x: float, y: float, r: float, c: Color, h := .05) -> void:
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	_im_begin(im); im.surface_set_color(c)
 	var n = 40
 	for i in n:
 		var a0 = TAU * i / n; var a1 = TAU * (i + 1) / n
 		for p in [Vector2(x, y), Vector2(x + cos(a0) * r, y + sin(a0) * r), Vector2(x + cos(a1) * r, y + sin(a1) * r)]:
-			im.surface_set_color(c); im.surface_add_vertex(w3(p.x, p.y, h))
-	im.surface_end()
+			im.surface_add_vertex(w3(p.x, p.y, h))
 
 static var BEAM_ART: bool = false
 func _sync_lines(G, P) -> void:
+	im_on.clear(); _sync_lines_in(G, P)
+	for im in im_on.keys(): im.surface_end()
+func _sync_lines_in(G, P) -> void:
 	BEAM_ART = Actor.art().has("fx_lightning_beam")
 	lines_add.clear_surfaces(); lines_mix.clear_surfaces()
 	var cam := get_viewport().get_camera_3d()
@@ -1143,11 +1148,7 @@ func _sync_lines(G, P) -> void:
 		var pul: float = .5 + .5 * sin(G.time * 2.4)
 		var pts: Array = [Vector2(st.x, st.y)]
 		for k in 25: pts.append(Vector2(st.x + cos(PI * k / 24) * 44, st.y + sin(PI * k / 24) * 44))
-		lines_mix.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-		for k in range(1, pts.size() - 1):
-			for q in [pts[0], pts[k], pts[k + 1]]:
-				lines_mix.surface_set_color(Color(.75, .75, .8, .16 + .06 * pul)); lines_mix.surface_add_vertex(w3(q.x, q.y, .04))
-		lines_mix.surface_end()
+		_fill(lines_mix, pts, Color(.75, .75, .8, .16 + .06 * pul), .04)
 		_line(lines_mix, pts.slice(1), 2.0, Color(.85, .85, .9, .35 + .15 * pul), .05)
 	# 계단 금빛 고리
 	if game.mg.stairs != null and G.floor > 0 and not game.mg.stairs.get("alcove", false) and not game.mg.stairs.has("ent") and not game.mg.stairs.get("road", false) and game.mg.is_seen(game.mg.stairs.x, game.mg.stairs.y):
