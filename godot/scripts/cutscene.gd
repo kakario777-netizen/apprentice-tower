@@ -104,7 +104,7 @@ const MAPS := {
 	abyss = {w = 12, h = 6, hollow = true, floor = ""},
 	attic = {w = 10, h = 5.6, floor = "tile_s_c04_floor_a", wall = "tile_s_c04_wall_front", top = "tile_s_c04_wall_top",
 		props = [["sp_c07_1", 4.4, 1.72, "", true], ["sp_c07_0", 6.3, 2.35], ["sp_c07_2", 8.5, 2.75], ["sp_c04_1", 8.9, 5.0]],
-		add = [["dec_c02_rug", 4.4, 4.3, 2.4, "d"], ["prop_dorm_bed_messy", 1.3, 3.5, 2.25], ["prop_dorm_nightstand", 2.7, 2.45, 1.1], ["prop_dorm_trunk", 1.3, 4.9, .85],
+		add = [["dec_c02_rug", 4.4, 4.3, 2.4, "d"], ["prop_dorm_bed", 1.3, 3.5, 2.25, "", "bed"], ["prop_dorm_nightstand", 2.7, 2.45, 1.1], ["prop_dorm_trunk", 1.3, 4.9, .85],
 			["prop_lib_books", 2.6, 5.0, .55], ["prop_cobweb_l", .55, 1.1, 1.0, "w"], ["prop_cobweb_r", 9.45, 1.1, 1.0, "w"], ["dec_f09_0", 6.4, 4.7, .7, "d"]]},
 }
 
@@ -290,21 +290,25 @@ const PROLOGUE := [
 		lines = [["m", "만약에. 정말 만약에, 다음이 있다면…"], ["m", "온 들판에, 꽃을 피워도 되는 곳에서."], ["m", "이 손을, 숨기지 않아도 되는 곳에서…"], ["m", "다시 한번, 웃어 보고 싶어."]]},
 	{map = "abyss", mood = "abyss", white = true, cmds = [["L1+.6", "calm"]], line_at = 2.0, lines = [["m", "……"], ["m", "얼마나 오래, 잠들어 있었을까."], ["m", "빗소리가 멎고… 어디선가, 작은 소리가 들린다."], ["x", "째깍… 째깍…"], ["w", .8]]},
 	# 7장. 눈을 뜨다(색이 돌아옴) — 다락방
-	{music = "cs_wake", map = "attic", mood = "now", wake = true, place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 4.4, 4.7, "south", "lie"]], line_at = 2.0, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .4]]},
-	{cmds = [[0.0, "snd", "blanket"], [0.0, "anim", "girl", "die", "rev"], [1.1, "emote", "girl", "!"]], line_at = 1.3, lines = [["s", "girl", "하아…! 살아… 있어?"], ["w", 1.2], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"]]},
-	{cmds = [[0.0, "move", "girl", 6.3, 3.2, "walk"], [1.2, "face", "girl", "north"], ["L0-.1", "emote", "girl", "!"]], full = {img = "p_mirror", from = 0, to = 1, lead = 2.4, hold = 1.5, z = [1.0, 1.1], f = [[.5, .37], [.5, .39]]}, lines = [["w", .5], ["s", "girl", "이 얼굴… 누구야?"], ["w", 1.5], ["s", "girl", "머리도, 손도… 내가 아니야."]]},
-	{cmds = [[0.0, "face", "girl", "south"], [0.3, "anim", "girl", "hold", "hold"], ["L0-.4", "pop", "girl", "p_brooch", 4.4]], line_at = 1.1, lines = [["s", "girl", "어머니의 브로치…? 이게 왜 여기에…"], ["w", 1.6], ["s", "girl", "꿈이 아니었어. 전부… 진짜였어."]]},
+	{music = "cs_wake", map = "attic", mood = "now", wake = true, place = "……어딘가의 다락방", cam = "girl", lead = "girl", put = [["girl", 1.3, 2.72, "south", "bed"]],
+		cmds = [[0.0, "bed", "sleep"], ["L0+1.6", "bed", "open"]], line_at = 2.4, lines = [["t", "…따뜻해. 비가… 그쳤나."], ["w", .8]]},
+	{cmds = [[0.0, "snd", "blanket"], [0.1, "bed", "sit"], [.5, "emote", "girl", "!"]], line_at = 1.0,
+		lines = [["s", "girl", "하아…! 살아… 있어?"], ["w", 1.2], ["s", "girl", "분명히, 벼랑에서 떨어졌는데…"], ["w", 1.2], ["s", "girl", "상처가… 없어. 누가, 치료해 준 거야?"], ["w", .6]]},
+	{cmds = [[0.0, "snd", "blanket"], [0.1, "rise", "girl", 2.75, 3.3], [.9, "move", "girl", 6.3, 3.2, "walk"], [3.2, "face", "girl", "north"], ["L0-.1", "emote", "girl", "!"]],
+		full = {img = "p_mirror", from = 0, to = 2, lead = 4.4, hold = 1.5, z = [1.0, 1.12], f = [[.5, .37], [.5, .39]]},
+		lines = [["w", .5], ["s", "girl", "이 얼굴… 누구야?"], ["w", 1.6], ["s", "girl", "…나야. 나인데… 어려졌어."], ["w", 1.2], ["s", "girl", "머리도, 눈도… 왜 달라진 거지?"]]},
+	{cmds = [[0.0, "face", "girl", "south"], [0.3, "anim", "girl", "hold", "hold"], ["L0-.4", "pop", "girl", "p_brooch", 4.4]], line_at = 1.1, lines = [["s", "girl", "어머니의 브로치… 빛이, 꺼져 있어."], ["w", 1.6], ["s", "girl", "꿈이 아니었어. 전부… 진짜였어."]]},
 	{cmds = [[0.0, "move", "girl", 4.4, 3.1, "walk"], [1.0, "face", "girl", "north"], ["E-.2", "emote", "girl", "…"]], full = {img = "p_window", from = 0, to = 2, lead = 3.6, hold = 2.2, z = [1.45, 1.0], f = [[.28, .32], [.5, .39]]}, lines = [["w", .6], ["s", "girl", "사람이… 하늘을 날고 있어?"], ["w", 1.6], ["s", "girl", "…마법? 저게 전부… 마법이야?"], ["w", 1.6], ["s", "girl", "그런데 아무도, 도망치지 않아…."]]},
-	{lead = "girl", cmds = [[0.0, "move", "girl", 8.0, 3.5, "walk"], [1.8, "face", "girl", "north"], ["L2-.3", "face", "girl", "south"]],
-		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」"], ["w", 1.2], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"], ["w", 1.5], ["t", "이번엔… 숨기지 않아도, 되는 걸까."], ["w", .8]]},
-	# 8장. 지각 — 종이새 편지가 창으로 날아든다
-	{lead = "girl", cam = [5.4, 3.0], cmds = [["L0+.9", "emote", "girl", "!"], ["L1-.2", "face", "girl", "west"]], line_at = .5, lines = [["x", "땡— 땡— 땡—"], ["w", 1.0], ["s", "girl", "종소리…? 방금, 무슨 종이야?"], ["w", .3]]},
+	{lead = "girl", cmds = [[0.0, "move", "girl", 8.0, 3.5, "walk"], [1.8, "face", "girl", "north"], ["L4-.3", "face", "girl", "south"]],
+		line_at = 2.0, lines = [["n", "책상 위 학생증 — 「아르카나 마법학원 신입생」 이름 칸은 비어 있다."], ["w", .8], ["n", "곁에 놓인 쪽지 — ‘갈 곳이 정해질 때까지, 이 방을 쓰게.’"], ["w", 1.2], ["t", "마녀라고 불태우던 세상이… 마법을 가르친다고?"], ["w", 1.5], ["t", "이번엔… 숨기지 않아도, 되는 걸까."], ["w", .8]]},
+	# 8장. 종이새 편지 — 루멘 교수가 몸은 괜찮은지 묻고 첫 수업에 부름
+	{lead = "girl", cam = [5.4, 3.0], cmds = [["L0+.9", "emote", "girl", "!"], ["L1-.2", "face", "girl", "west"]], line_at = .5, lines = [["x", "땡——"], ["w", 1.6], ["s", "girl", "종소리…? 방금, 무슨 종이야?"], ["w", .3]]},
 	{lead = "girl", put = [["paperbird", 4.4, 1.9, "east"]], cmds = [[0.2, "move", "paperbird", 6.3, 3.5, "walk"], [0.0, "snd", "paper", 1.2], ["L1+.2", "emote", "girl", "!"], ["L2-.5", "snd", "paper", .8], ["L3-.4", "snd", "paper", .7]], line_at = .5,
-		lines = [["x", "파닥파닥"], ["w", .3], ["s", "paperbird", "지각! 지각! 지각일세!"], ["s", "girl", "나를… 부르는 거야?"], ["s", "paperbird", "신입생! 첫 수업은 야외 실습일세. 종이 친 지 벌써 십 분이 지났어!"], ["w", .2]]},
-	{lead = "girl", cmds = [["L0-.3", "move", "paperbird", 6.8, 3.7, "walk"], ["L0-.2", "snd", "paper", .8], ["L1+.4", "emote", "girl", "…"], ["L2-.3", "face", "girl", "south"]], line_at = .4,
-		lines = [["s", "paperbird", "광장 분수 앞으로 당장 오게. 단추는 뛰면서 잠그고!"], ["t", "잔소리하는 편지라니."], ["w", 1.4], ["t", "…그래도, 나를 기다리는 사람이 있구나."], ["w", .3]]},
-	{lead = "girl", talk_moving = true, fade = .8, cmds = [["L0-.3", "face", "girl", "west"], ["L1-.2", "move", "girl", 5.4, 6.6, "run"], ["L1+1.2", "snd", "dooropen"], ["L1+1.5", "move", "paperbird", 5.6, 6.4, "walk"], ["L1+1.4", "snd", "paper"]], line_at = .3,
-		lines = [["s", "paperbird", "…그리고 나를 구겨서 버리지 말게. 다 보고 있네."], ["s", "girl", "가, 갈게! 지금 간다니까!"], ["w", 1.0]]},
+		lines = [["x", "파닥파닥"], ["w", .3], ["s", "paperbird", "깨어났군. 다행일세. 몸은 좀 괜찮은가?"], ["w", .5], ["s", "girl", "편지가… 말을 하네?"], ["w", .4], ["s", "paperbird", "나는 루멘 교수일세. 자네는 분수 앞에 쓰러져 있었네. 꼬박 사흘을 잤지."], ["w", .4]]},
+	{lead = "girl", cmds = [["L0-.3", "move", "paperbird", 6.8, 3.7, "walk"], ["L0-.2", "snd", "paper", .8], ["L2+.4", "emote", "girl", "…"], ["L2-.3", "face", "girl", "south"]], line_at = .4,
+		lines = [["s", "paperbird", "방금 그 종은 첫 수업을 알리는 종일세."], ["s", "paperbird", "무리가 아니라면, 광장 분수 앞으로 나와 보겠나."], ["w", .6], ["t", "쫓아내는 게 아니라… 와 보라고?"], ["w", 1.2], ["t", "…나를, 기다려 주는 사람이 있구나."], ["w", .5]]},
+	{lead = "girl", talk_moving = true, fade = .8, cmds = [["L0-.3", "face", "girl", "west"], ["L1+1.5", "move", "girl", 5.4, 6.6, "walk"], ["L1+3.2", "snd", "dooropen"], ["L1+2.2", "move", "paperbird", 5.6, 6.4, "walk"], ["L1+2.1", "snd", "paper"]], line_at = .3,
+		lines = [["s", "paperbird", "천천히 오게. 계단이 가파르니 조심하고."], ["s", "girl", "…네. 갈게요."], ["w", 2.6]]},
 ]
 
 const HOLD_SKIP := .8
@@ -664,6 +668,7 @@ func _build_map(id: String, dark: bool) -> void:
 		if dark: sp.material = _gmat
 		if flat or fl.contains("w"): deco.add_child(sp)
 		else: ysort.add_child(sp)
+		if p.size() > 5: props[String(p[5])] = sp; sp.set_meta("tex0", tex); sp.set_meta("sc0", sc); sp.set_meta("off0", sp.offset)
 	if M.has("grow"):
 		var g: Array = M.grow
 		var tex := _tex(String(g[0]))
@@ -781,6 +786,15 @@ func _put(p: Array) -> void:
 	a.anim = "idle"; a.mode = "loop"; a.t = 0.0
 	if p.size() > 4 and String(p[4]) == "lie":         # 누워 있음 = 쓰러지기 마지막 장면에 멈춤
 		a.anim = "die"; a.mode = "hold"; a.t = 99.0
+	(a.n as Node2D).visible = not (p.size() > 4 and String(p[4]) == "bed")      # 침대에 누워 있는 동안은 침대 그림이 대신함
+
+# 침대 그림 바꾸기: sleep(눈 감고 누움) · open(눈 뜸) · sit(일어나 앉음) · ""(빈 침대)
+func _bed(st: String) -> void:
+	var sp: Sprite2D = props.get("bed")
+	if sp == null: return
+	var k := 1.0 if st == "" else 3.0
+	sp.texture = sp.get_meta("tex0") if st == "" else load("res://art/cs/bed_%s.png" % st)
+	sp.scale = Vector2.ONE * float(sp.get_meta("sc0")) / k; sp.offset = (sp.get_meta("off0") as Vector2) * k
 
 func _remove(id: String) -> void:
 	if not acts.has(id): return
@@ -862,6 +876,10 @@ func _cmd(m: Array, instant: bool) -> void:
 			if a.is_empty() or instant: return
 			_set_anim(a, String(m[3]), String(m[4]) if m.size() > 4 else "loop")
 		"rm": _remove(id)
+		"bed": _bed(id)
+		"rise":                 # 침대에서 내려와 바닥에 섬
+			_bed(""); var ra: Dictionary = acts.get(id, {})
+			if not ra.is_empty(): (ra.n as Node2D).position = Vector2(m[3], m[4]) * T; ra.dest = (ra.n as Node2D).position; ra.dir = "south"; (ra.n as Node2D).visible = true
 		"pop":
 			if not instant and not a.is_empty(): _popup(a, String(m[3]), float(m[4]))
 		"emote":
@@ -1112,7 +1130,7 @@ func _emote(a: Dictionary, s: String) -> void:
 
 # ================= 연출 =================
 const SFX := {"쨍그랑": "cs_teacup", "쾅! 쾅!": "cs_gatebang", "쾅!": "cs_gatebang", "콰르릉!": "cs_thunder", "번쩍——!": "cs_burst", "우르르——": "cs_crumble", "짤랑": "cs_pouch", "드르륵": "cs_drawer",
-	"철벅 철벅": "cs_smud1", "두두두두—": "cs_hooves", "촤악—": "cs_tear", "째깍… 째깍…": "cs_tick", "땡— 땡— 땡—": "cs_bell", "파닥파닥": "cs_paper"}
+	"철벅 철벅": "cs_smud1", "두두두두—": "cs_hooves", "촤악—": "cs_tear", "째깍… 째깍…": "cs_tick", "땡——": "cs_bell", "파닥파닥": "cs_paper"}
 const SFX_VOL := {cs_thunder = 1.5, cs_burst = 1.4, cs_crumble = 1.4, cs_gatebang = 1.3, cs_hooves = 1.1, cs_teacup = 1.2, cs_bell = .9, cs_tick = .8}
 func _snd(name: String, vol := 1.0, pv := .04) -> void:
 	if snd != null: snd.play(name, vol * float(SFX_VOL.get(name, 1.0)), pv)

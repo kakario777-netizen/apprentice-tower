@@ -2,14 +2,10 @@
 배경음: cynicmusic(Town Theme RPG), yd(Dungeon Ambience), Paul Wortmann(Dark Cavern Ambient), JaggedStone(Loopable Dungeon Ambience),
   Wolfgang_(Battle Theme), RandomMind(Medieval: Defeat Theme), josepharaoh99 모음 "CC0 - Cinematic Music"(Once Upon a Time, Ancient Power of Serpents,
   Choir Chords, Exploration, Juhani Junkala - Epic Boss Battle, Victory)
-효과음: Kenney(50 RPG Sound Effects, Interface Sounds), rubberduck(80 CC0 RPG SFX, 100 CC0 SFX), JaggedStone(Magic Spell SFX), HaelDB(Spell sounds),
-  bart(Ice spells), artisticdude(Freeze Spell), qubodup(Swish)
-
-직접 만든 소리(tools/sfx_synth.py, 합성): arcane(보잉), fire(묵직한 발사), boom(폭발), frost(냉기 반복), creak(가벼운 나무 끼익)
-  — fire·boom 에는 rubberduck(80 CC0 RPG SFX, 100 CC0 SFX)의 CC0 소리를 낮춰 섞음
+효과음: 2026-12-30 부터 모두 아래 cs_*, el_* 로 바뀜(예전 CC0 효과음과 코드로 합성한 소리는 지움)
 
 토끼 머리: OpenGameArt "Rabbit" — Čestmír Dammer (Kelgar 프로젝트), CC0. tools/rabbit_head 에 8방향으로 그려 미노타우로스 몸에 붙임(눈은 붉게)
 
 인트로 음악 cs_spring, cs_ball, cs_shadow, cs_betray, cs_chase, cs_void, cs_wake: Suno 로 제작(개발자 본인)
 - cs_*.ogg (인트로·수업 효과음): ElevenLabs Sound Effects v3 로 생성(2026-12-29)
-- el_*.ogg (게임 효과음·둘레 소리): ElevenLabs Sound Effects v3 로 생성(2026-12-29~). 같은 이름의 예전 소리 대신 쓰임
+- el_*.ogg (게임 효과음·둘레 소리): ElevenLabs Sound Effects v3 로 생성(2026-12-29~).

@@ -111,7 +111,7 @@ func tut_marker() -> Variant:      # 지금 가야 할 곳(머리 위 화살표)
 	return null
 func tut_goal() -> String:
 	match int(P.get("tut", 99)):
-		1: return "분수 옆 루멘 교수에게 출석하자"
+		1: return "분수 옆 루멘 교수를 만나자"
 		2: return "정문으로 나가 야외 수업에 가자" if lesson() < 2 else "정문으로 나가 토비를 찾자"
 	return ""
 func tut_tick(dt: float) -> void:
@@ -3160,7 +3160,7 @@ func update(dt: float) -> void:
 		if hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50) and story() and int(P.get("tut", 99)) < 2:
 			# 튜토리얼: 마법을 받기 전엔 못 나간다
 			P.x -= gv.x * 50; P.y -= gv.y * 50; P.vx = 0.0; P.vy = 0.0
-			tip("출석부터 해야 해. 먼저 분수 옆 루멘 교수에게 가 보자", 3.5)
+			tip("먼저 분수 옆 루멘 교수에게 인사하러 가 보자", 3.5)
 		elif hyp(P.x - mg.gate.x, P.y - mg.gate.y) < 60 and (Vector2(P.x - mg.gate.x, P.y - mg.gate.y).dot(gv) > -50):
 			sfx.emit("step")
 			G.pull = {t = 0.0, fx = P.x, fy = P.y, tx = mg.gate.x + gv.x * 46, ty = mg.gate.y + gv.y * 46, what = "gate", dur = 1.3, face = atan2(gv.y, gv.x)}

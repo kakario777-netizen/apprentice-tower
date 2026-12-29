@@ -1030,7 +1030,7 @@ func _render_intro() -> void:
 			# 이름 정하기: 게임 안 한글 글자판(휴대폰 글자판을 쓰지 않음 — 가로 화면에서 화면을 덮거나 검은 화면으로 멈추던 문제)
 			var card = PanelContainer.new(); card.add_theme_stylebox_override("panel", panel_box(Vector4(20, 10, 20, 12))); card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			var cv = VBoxContainer.new(); cv.add_theme_constant_override("separation", 6); card.add_child(cv)
-			var hl_ = label("(이 몸의 이름은… 학생증에 적혀 있었다)", 15, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
+			var hl_ = label("학생증의 이름 칸이 비어 있다. 이제부터 쓸 이름은…", 15, GOLD, display); hl_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(hl_)
 			var pad := HangulPad.new()
 			var kw: float = clamp(min((vs.x - 120.0) / 11.5, (vs.y - 170.0) / 5.2), 30.0, 52.0)
 			pad.setup(String(game.P.get("name", "세린")) if String(game.P.get("name", "")) != "견습생" else "세린", display,
@@ -1059,20 +1059,64 @@ func _render_intro() -> void:
 	lay.add_child(tap); lay.mouse_filter = Control.MOUSE_FILTER_PASS
 	_focus_first()
 
-# 루멘 교수(튜토리얼): 볼트 고르기
-func open_bolt_pick() -> void:
-	_no_title_grad(); _begin("first")
-	box.add_child(h2("첫 마법"))
-	box.add_child(hlead("가장 자신 있는 볼트 하나를 고르세요. 다른 계열은 레벨이 오르면 스킬 책에서 배울 수 있어요."))
-	var opts: Array = []
-	for id in D.PRIM_ORDER:
-		var d: Dictionary = D.RPG_BOLT[id]; opts.append({icon = {t = "el", el = id}, tag = "볼트", title = d.name, desc = d.desc, color = D.PRIMARIES[id].color, id = id})
-	box.add_child(cards(opts, func(o):
-		var P = game.P
-		P.prim[o.id] = 1; P.active = o.id; P.rp["prim:" + o.id] = 1; game.recalc()
-		hide_all(); game.P.tut = 2; game.set_state("play"); main.hud.build_buttons()
-		game.tip("%s! 좋아. 이제 정문으로 나가 야외 수업에 가자" % D.RPG_BOLT[o.id].name, 6.0); game.save(), 980.0))
-	_focus_first()
+# 루멘 교수(튜토리얼): 첫 마법 배우기 — 네 가지 마법 구슬이 떠 있고, 하나를 누르면 교수가 설명 → "이 마법으로 할래요" → 배웠다!
+const BOLT_SAY := {
+	arcane = "매직 볼트. 기본 중의 기본일세. 가볍고 곧아서, 마나가 가장 적게 들지.",
+	fire = "파이어 볼트. 맞은 상대를 태운다네. 학교는 태우지 말게.",
+	storm = "라이트닝 볼트. 가장 빠르지만 제멋대로일세. 세게도, 약하게도 맞지.",
+	frost = "아이스 볼트. 맞은 상대가 느려진다네. 차분한 아이에게 잘 맞지."}
+func open_bolt_pick(sel := "", learned := false) -> void:
+	_no_title_grad(); _begin("first", .72, BoxContainer.ALIGNMENT_END)
+	var vs := uvs(); var stage := Control.new(); stage.custom_minimum_size = Vector2(min(860.0, vs.x - 40), max(150.0, vs.y - 236)); stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(stage)
+	var ids: Array = [sel] if learned else D.PRIM_ORDER
+	var gap: float = stage.custom_minimum_size.x / float(ids.size())
+	for i in ids.size():
+		var id: String = ids[i]; var on := id == sel; var col := Color({arcane = "#a06cff", fire = "#ff7a2a", storm = "#3f8cff", frost = "#6fd6ff"}[id])
+		var r: float = min(stage.custom_minimum_size.y * (.78 if learned else (.66 if on else .52)), 190.0 if learned else 150.0)
+		var c := Vector2(gap * (i + .5), stage.custom_minimum_size.y * .46)
+		var hold := Control.new(); hold.position = c; stage.add_child(hold); hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var gl := TextureRect.new(); gl.texture = World.glow_tex(); gl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; gl.size = Vector2.ONE * r * 2.1; gl.position = -gl.size / 2; gl.modulate = Color(col, .85 if on else .4)
+		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE; var am := CanvasItemMaterial.new(); am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; gl.material = am; hold.add_child(gl)
+		var b := TextureButton.new(); b.texture_normal = load(icon_path({t = "el", el = id})); b.ignore_texture_size = true; b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.size = Vector2.ONE * r; b.position = -b.size / 2; hold.add_child(b)
+		if sel != "" and not on: b.modulate = Color(.72, .7, .78)
+		var nl := label(D.RPG_BOLT[id].name, 17 if on else 15, GOLD if on else INK, display); nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; nl.size = Vector2(gap, 24)
+		nl.position = Vector2(gap * i, min(c.y + r / 2 + 8, stage.custom_minimum_size.y - 26)); stage.add_child(nl)
+		var tw := hold.create_tween().set_loops()        # 둥실둥실
+		tw.tween_property(hold, "position:y", c.y - 6, 1.1 + i * .13).set_trans(Tween.TRANS_SINE); tw.tween_property(hold, "position:y", c.y + 4, 1.1 + i * .13).set_trans(Tween.TRANS_SINE)
+		if learned:
+			b.disabled = true; hold.scale = Vector2.ONE * .3
+			hold.create_tween().tween_property(hold, "scale", Vector2.ONE, .45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			b.focus_mode = Control.FOCUS_ALL
+			if on or (sel == "" and i == 0): b.set_meta("def", true)
+			b.focus_entered.connect(func(): gl.modulate.a = 1.0); b.focus_exited.connect(func(): gl.modulate.a = .85 if on else .4)
+			b.pressed.connect(func(): main.snd.play({arcane = "arcane", fire = "fire", storm = "bolt_storm", frost = "bolt_frost"}[id]); open_bolt_pick(id))
+	var say := "마음이 가는 걸로 하나 골라 보게. 눌러 보면 어떤 마법인지 말해 주지."
+	if sel != "": say = BOLT_SAY[sel]
+	if learned: say = "합격일세. 처음인데 손끝이 아주 곧군. 나머지 마법은 차차 스킬 책에서 배우게."
+	var TW: float = min(780.0, vs.x - 40)
+	var tb := PanelContainer.new(); tb.add_theme_stylebox_override("panel", panel_box(Vector4(20, 14, 20, 14))); tb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; tb.custom_minimum_size = Vector2(TW, 150)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); tb.add_child(h)
+	var por := _portrait({id = "guide", name = "루멘 교수"}); por.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(por)
+	var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 6); h.add_child(v)
+	if learned: v.add_child(label("%s · %s 배웠다!" % [String(game.P.get("name", "견습생")), D.RPG_BOLT[sel].name + "를"], 18, GOLD, display))
+	else:
+		var np := PanelContainer.new(); np.add_theme_stylebox_override("panel", inset_box(Vector4(12, 3, 12, 3))); np.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; np.add_child(label("루멘 교수", 15, GOLD, display)); v.add_child(np)
+	var tx := label(say, 15); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.custom_minimum_size = Vector2(0, 44); tx.size_flags_vertical = Control.SIZE_EXPAND_FILL; tx.vertical_alignment = VERTICAL_ALIGNMENT_TOP; v.add_child(tx)
+	var rr := HBoxContainer.new(); rr.alignment = BoxContainer.ALIGNMENT_END; rr.custom_minimum_size.y = 40; v.add_child(rr)
+	if learned:
+		var ok := btn("다녀올게요", func():
+			hide_all(); game.P.tut = 2; game.set_state("play"); main.hud.build_buttons()
+			game.tip("%s를 배웠어요! 이제 정문으로 나가 첫 수업에 가요" % D.RPG_BOLT[sel].name, 6.0); game.save())
+		ok.set_meta("def", true); rr.add_child(ok)
+	elif sel != "":
+		rr.add_child(btn("이 마법으로 할래요", func():
+			var P = game.P
+			P.prim[sel] = 1; P.active = sel; P.rp["prim:" + sel] = 1; game.recalc()
+			main.snd.play("levelup"); open_bolt_pick(sel, true)))
+	box.add_child(tb); _focus_first()
 
 func open_first() -> void:      # 1) 이름 → 2) 첫 마법(한 화면에 다 넣으면 카드가 잘림)
 	_no_title_grad(); _begin("first")
@@ -1380,10 +1424,11 @@ func _render_talk() -> void:
 		lines = ["묘지에 가려고? 그 몸으로는 금방 쓰러질 거야. 내 마법을 빌려 줄 테니, 누구의 힘을 빌릴지 골라 보렴."]
 	var tutl: bool = n.id == "guide" and game.story() and int(game.P.get("tut", 99)) == 1
 	if tutl:
-		lines = ["%s %s. 종이 친 지 십 분일세." % [String(game.P.get("name", "견습생")), "군" if String(game.P.get("hero", "girl")) == "boy" else "양"],
-			"나는 야외 실습을 맡은 루멘 교수네. 고양이인 건 신경 쓰지 말게. 변신술 시범을 보이다 안 풀렸어. 흔한 일이지.",
-			"입학식은 점심이니, 그 전에 첫 수업부터 하세. 정문 밖 공터에서 볼트 맞히기를 할 걸세.",
-			"출석부에 적어야 하니, 가장 자신 있는 볼트를 하나 고르게."]
+		lines = ["왔군. 얼굴빛이 한결 낫구먼. {이름}… 좋은 이름일세.",
+			"나는 루멘 교수. 이 학교에 제일 오래 있었지. 고양이인 건 신경 쓰지 말게. 변신술 시범을 보이다 안 풀렸어. 흔한 일이지.",
+			"어디서 왔는지는 묻지 않겠네. 말하고 싶을 때 하게. …자네를 보니, 옛 제자가 떠오르는구먼. 아닐세. 늙은이 혼잣말이야.",
+			"곧 정문 밖 공터에서 첫 수업이 있네. 몸이 괜찮으면 가 보게.",
+			"다만 가는 길이 위험할 수도 있으니, 그 전에 마법 하나만 가르쳐 주지."]
 	elif n.id == "guide" and ckey == "" and game.story():
 		var sl = Story.at(Story.LUMEN, game.story_stage()) if game.lesson() >= 2 else Story.MORNING_LUMEN
 		if sl != null: lines = sl
@@ -1454,7 +1499,7 @@ func _render_talk() -> void:
 					btns.append(btn("다른 얘기", func(): talk_plain = true; talk_page = 0; _render_talk(), true))
 					btns.append(btn("응, 다녀올게", close_talk))
 			elif tutl:
-				btns.append(btn("볼트 고르기", func(): talk_npc = null; open_bolt_pick()))
+				btns.append(btn("배울래요", func(): talk_npc = null; open_bolt_pick()))
 			elif ckey == "cow_q" or ckey == "cow_open":
 				btns.append(btn("알겠습니다", func():
 					game.cow_talk_done(ckey); close_talk()))
